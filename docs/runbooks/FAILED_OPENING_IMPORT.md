@@ -66,7 +66,7 @@ select i.id, i.status, i.journal_batch_id,
  where i.project_id = :project_id and i.status = 'POSTED';
 ```
 
-### Interpreting the twelve rejection reasons
+### Interpreting the thirteen rejection reasons
 
 | Reason | What it means | Fix in the source file |
 | --- | --- | --- |
@@ -75,6 +75,7 @@ select i.id, i.status, i.journal_batch_id,
 | `PARTY_NOT_ALLOWED` | A party was given for a mapping that has none | Remove the party |
 | `PARTY_NOT_IN_ORGANIZATION` | The party belongs to another tenant | Create/select the correct party in this organization |
 | `CASH_ACCOUNT_REQUIRED` | Opening bank cash needs a project cash account | Supply the cash account |
+| `CASH_ACCOUNT_NOT_ALLOWED` | A cash account was given for a mapping that has none | Remove the cash account |
 | `CASH_ACCOUNT_OUT_OF_SCOPE` | The cash account is not this project's | Use a cash account of this project |
 | `INVALID_AMOUNT` | The amount is not a valid integer minor-unit value | Correct the amount; no thousands separators, no decimals beyond the currency's minor unit |
 | `BOTH_SIDES_SET` | Both debit and credit are non-zero on one row | Split into two rows |

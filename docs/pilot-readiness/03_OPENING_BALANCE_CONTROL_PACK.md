@@ -90,7 +90,7 @@ maps back to the line that caused it.
 ## 6. Step 5 — Row-level validation
 
 - The import maker stages the import in the pilot workspace: source file name, SHA-256 checksum of the final worksheet export, declared totals from §4, then the rows.
-- Validation runs; the product produces per-row outcomes with the twelve explicit rejection reasons (listed in `02_DATA_INTAKE_CONTRACT.md` DS-09).
+- Validation runs; the product produces per-row outcomes with the thirteen explicit rejection reasons (listed in `02_DATA_INTAKE_CONTRACT.md` DS-09).
 - **Pass condition for this step:** status `VALIDATED` or `READY_FOR_APPROVAL` with **zero rejected rows** and computed totals equal to declared totals to the minor unit.
 - **Evidence:** import record id, checksum, accepted/rejected counts, declared and computed variances (both must be 0).
 

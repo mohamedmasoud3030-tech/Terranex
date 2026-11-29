@@ -195,7 +195,7 @@ One row per balance, using **only** the six locked mapping codes:
 | description | yes | 1–500 characters; unsafe control characters rejected |
 
 - **Control totals (all exact to the minor unit):** declared debit total = computed debit total; declared credit total = computed credit total; debits = credits; variance = 0 or the import does not post.
-- **Rejection conditions:** the twelve product reasons — `UNKNOWN_MAPPING_CODE`, `PARTY_REQUIRED`, `PARTY_NOT_ALLOWED`, `PARTY_NOT_IN_ORGANIZATION`, `CASH_ACCOUNT_REQUIRED`, `CASH_ACCOUNT_OUT_OF_SCOPE`, `INVALID_AMOUNT`, `BOTH_SIDES_SET`, `NO_AMOUNT`, `SIDE_CONTRADICTS_MAPPING`, `DUPLICATE_ROW_IN_FILE`, `DESCRIPTION_INVALID`. **Any** rejected row blocks posting (rejected-row atomicity).
+- **Rejection conditions:** the thirteen product reasons — `UNKNOWN_MAPPING_CODE`, `PARTY_REQUIRED`, `PARTY_NOT_ALLOWED`, `PARTY_NOT_IN_ORGANIZATION`, `CASH_ACCOUNT_REQUIRED`, `CASH_ACCOUNT_NOT_ALLOWED`, `CASH_ACCOUNT_OUT_OF_SCOPE`, `INVALID_AMOUNT`, `BOTH_SIDES_SET`, `NO_AMOUNT`, `SIDE_CONTRADICTS_MAPPING`, `DUPLICATE_ROW_IN_FILE`, `DESCRIPTION_INVALID`. **Any** rejected row blocks posting (rejected-row atomicity).
 - **Balances that fit no mapping code:** report them as a real modelling gap (ADR 0009 §1) and resolve commercially — do not force them into the nearest code.
 - **Evidence:** source file name + SHA-256 checksum stored on the import record; signed trial balance reference in the evidence register. Full procedure: [`03_OPENING_BALANCE_CONTROL_PACK.md`](03_OPENING_BALANCE_CONTROL_PACK.md).
 

@@ -196,4 +196,39 @@ describe('the pilot pack stays true to the product', () => {
         'debit_minor_units,credit_minor_units,description',
     );
   });
+
+  it('documents every rejection reason the staging command can return', () => {
+    // A row rejected for a reason the contract does not list sends the operator
+    // hunting for a rule that exists only in SQL.
+    const migration = readFileSync(
+      'supabase/migrations/20260812000200_s7_opening_import.sql',
+      'utf8',
+    );
+    const emitted = [
+      ...new Set([...migration.matchAll(/v_reason := '([A-Z_]+)'/g)].map((m) => m[1])),
+    ].sort();
+    expect(emitted).toHaveLength(13);
+
+    const contract = readFileSync('docs/pilot-readiness/02_DATA_INTAKE_CONTRACT.md', 'utf8');
+    const sentence = contract.match(/\*\*Rejection conditions:\*\* the (\w+) product reasons — ([^.]+)\./);
+    expect(sentence).not.toBeNull();
+    const documented = [...sentence![2].matchAll(/`([A-Z_]+)`/g)].map((m) => m[1]).sort();
+    expect(documented).toEqual(emitted);
+    expect(sentence![1]).toBe('thirteen');
+
+    // The runbook an operator opens mid-incident carries the same table.
+    const runbook = readFileSync('docs/runbooks/FAILED_OPENING_IMPORT.md', 'utf8');
+    const section = runbook.slice(
+      runbook.indexOf('### Interpreting the thirteen rejection reasons'),
+    );
+    const explained = [
+      ...new Set(
+        [...section.slice(0, section.indexOf('\n### ', 1)).matchAll(/^\| `([A-Z_]+)` \|/gm)].map(
+          (m) => m[1],
+        ),
+      ),
+    ].sort();
+    expect(explained).toEqual(emitted);
+    expect(runbook).toContain('Interpreting the thirteen rejection reasons');
+  });
 });
