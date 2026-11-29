@@ -123,4 +123,41 @@ describe('the pilot pack stays true to the product', () => {
     expect(bare).toEqual([]);
     expect(intake).toContain('Every project surface below is reached under');
   });
+
+  it('pre-fills the coverage tracker from the contract, dataset for dataset', () => {
+    // The tracker is the operator's checklist. If the contract gains a dataset
+    // and the tracker does not, a required delivery silently goes unasked for.
+    const contract = readFileSync('docs/pilot-readiness/02_DATA_INTAKE_CONTRACT.md', 'utf8');
+    const declared = [
+      ...contract.matchAll(/^## (DS-\d\d) — (.+)$/gm),
+    ].map((match) => {
+      const body = contract.slice(match.index);
+      const section = body.slice(0, body.indexOf('\n## ', 1) + 1 || undefined);
+      const mandatory = section.match(/^\| Mandatory \| (.+?) \|$/m);
+      return [match[1], match[2].trim(), mandatory?.[1].trim() ?? 'MISSING'];
+    });
+    expect(declared).toHaveLength(17);
+    expect(declared.filter((row) => row[2] === 'MISSING')).toEqual([]);
+
+    const tracker = readFileSync(
+      'docs/pilot-readiness/templates/source-data-coverage-tracker.csv',
+      'utf8',
+    )
+      .trim()
+      .split('\n');
+    expect(tracker[0]).toBe(
+      'dataset_id,dataset_name,mandatory_status,delivered,delivery_reference,as_of_date,' +
+        'declared_control_total_minor_units,currency,quality_gate_result,rejection_reason,' +
+        'evidence_reference',
+    );
+    // Every row carries the same eleven columns; a comma inside an unquoted
+    // field would change the count and is caught here rather than mid-pilot.
+    const rows = tracker.slice(1).map((line) => {
+      const cells = line.split(',');
+      expect(cells).toHaveLength(11);
+      return cells.slice(0, 3);
+    });
+    expect(rows).toEqual(declared);
+    expect(contract).toContain('is pre-filled with one row per dataset in this contract');
+  });
 });
