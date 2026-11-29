@@ -43,14 +43,21 @@ Final anonymous smoke test on production:
 
 ## 2. Greenfield database verification
 
-The live database was verified against the repository after activation.
+The live database was verified against the repository **at activation on
+2026-08-13**. The table below is that verification record: it is evidence of
+what was true then, not a claim about the repository today. The repository has
+grown since (112 migrations as of 2026-11-29, against the 32 applied at
+activation), so any later migration is verified by the CI replay
+(`npm run db:test`) and by the forward-only migration process, not by this
+table. Re-verifying live state means re-running the checks in this section
+against the live project and re-dating the result.
 
 | Check | Verified result |
 | --- | --- |
-| Canonical Greenfield tables | **62 / 62 present** |
+| Canonical Greenfield tables (at activation, 2026-08-13) | **62 / 62 present** |
 | Unrelated/legacy `public` application tables | **0** |
 | Tables explicitly required by migrations to use `FORCE ROW LEVEL SECURITY` | **22 / 22** |
-| Applied migration ledger | **32 / 32** |
+| Applied migration ledger (at activation, 2026-08-13) | **32 / 32** |
 | Frontend `.from(...)` object references inspected | **28** |
 | Frontend `.rpc(...)` function references inspected | **18** |
 | Missing frontend-referenced tables/views in live DB | **0** |
