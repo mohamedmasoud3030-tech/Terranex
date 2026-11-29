@@ -160,4 +160,40 @@ describe('the pilot pack stays true to the product', () => {
     expect(rows).toEqual(declared);
     expect(contract).toContain('is pre-filled with one row per dataset in this contract');
   });
+
+  it('publishes the opening mapping registry the migration actually locks', () => {
+    // A mapping reviewer works from doc 03, not from SQL. If the pack table and
+    // the registry disagree on a side or a party requirement, the reviewer
+    // approves a mapping the staging command will reject line by line.
+    const migration = readFileSync(
+      'supabase/migrations/20260812000200_s7_opening_import.sql',
+      'utf8',
+    );
+    const registry = [
+      ...migration.matchAll(
+        /\('(OPENING_[A-Z_]+)','[A-Z_]+','[^']*','(DEBIT|CREDIT)',(true|false),(true|false)\)/g,
+      ),
+    ].map((m) => [m[1], m[2].toLowerCase(), m[3] === 'true', m[4] === 'true'] as const);
+    expect(registry).toHaveLength(6);
+
+    const control = readFileSync(
+      'docs/pilot-readiness/03_OPENING_BALANCE_CONTROL_PACK.md',
+      'utf8',
+    );
+    const published = [
+      ...control.matchAll(
+        /^\| `(OPENING_[A-Z_]+)` \| (debit|credit) \| (no|DS-03 party) \| (no|the project cash account) \|$/gm,
+      ),
+    ].map((m) => [m[1], m[2], m[3] !== 'no', m[4] !== 'no'] as const);
+    expect(published).toEqual(registry);
+
+    const worksheet = readFileSync(
+      'docs/pilot-readiness/templates/opening-import-worksheet.csv',
+      'utf8',
+    ).split('\n')[0];
+    expect(worksheet).toBe(
+      'row_ref,mapping_code,party_reference,cash_account_reference,' +
+        'debit_minor_units,credit_minor_units,description',
+    );
+  });
 });

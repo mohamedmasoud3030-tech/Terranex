@@ -94,7 +94,11 @@ This proves the currently shipped frontend has the required live table/RPC surfa
 
 ## 4. Environment readiness classification
 
-| Required item | State |
+Recorded at activation on **2026-08-13**, from that day's live verification. The
+states below describe the environment then; the repository has grown since (§2),
+so read them as the activation record and not as a claim about today.
+
+| Required item | State at activation |
 | --- | --- |
 | Dedicated Terranex Supabase project | **READY / verified** |
 | Greenfield schema replay | **COMPLETE** |
