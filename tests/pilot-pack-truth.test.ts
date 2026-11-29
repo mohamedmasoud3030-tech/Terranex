@@ -160,4 +160,75 @@ describe('the pilot pack stays true to the product', () => {
     expect(rows).toEqual(declared);
     expect(contract).toContain('is pre-filled with one row per dataset in this contract');
   });
+
+  it('publishes the opening mapping registry the migration actually locks', () => {
+    // A mapping reviewer works from doc 03, not from SQL. If the pack table and
+    // the registry disagree on a side or a party requirement, the reviewer
+    // approves a mapping the staging command will reject line by line.
+    const migration = readFileSync(
+      'supabase/migrations/20260812000200_s7_opening_import.sql',
+      'utf8',
+    );
+    const registry = [
+      ...migration.matchAll(
+        /\('(OPENING_[A-Z_]+)','[A-Z_]+','[^']*','(DEBIT|CREDIT)',(true|false),(true|false)\)/g,
+      ),
+    ].map((m) => [m[1], m[2].toLowerCase(), m[3] === 'true', m[4] === 'true'] as const);
+    expect(registry).toHaveLength(6);
+
+    const control = readFileSync(
+      'docs/pilot-readiness/03_OPENING_BALANCE_CONTROL_PACK.md',
+      'utf8',
+    );
+    const published = [
+      ...control.matchAll(
+        /^\| `(OPENING_[A-Z_]+)` \| (debit|credit) \| (no|DS-03 party) \| (no|the project cash account) \|$/gm,
+      ),
+    ].map((m) => [m[1], m[2], m[3] !== 'no', m[4] !== 'no'] as const);
+    expect(published).toEqual(registry);
+
+    const worksheet = readFileSync(
+      'docs/pilot-readiness/templates/opening-import-worksheet.csv',
+      'utf8',
+    ).split('\n')[0];
+    expect(worksheet).toBe(
+      'row_ref,mapping_code,party_reference,cash_account_reference,' +
+        'debit_minor_units,credit_minor_units,description',
+    );
+  });
+
+  it('documents every rejection reason the staging command can return', () => {
+    // A row rejected for a reason the contract does not list sends the operator
+    // hunting for a rule that exists only in SQL.
+    const migration = readFileSync(
+      'supabase/migrations/20260812000200_s7_opening_import.sql',
+      'utf8',
+    );
+    const emitted = [
+      ...new Set([...migration.matchAll(/v_reason := '([A-Z_]+)'/g)].map((m) => m[1])),
+    ].sort();
+    expect(emitted).toHaveLength(13);
+
+    const contract = readFileSync('docs/pilot-readiness/02_DATA_INTAKE_CONTRACT.md', 'utf8');
+    const sentence = contract.match(/\*\*Rejection conditions:\*\* the (\w+) product reasons — ([^.]+)\./);
+    expect(sentence).not.toBeNull();
+    const documented = [...sentence![2].matchAll(/`([A-Z_]+)`/g)].map((m) => m[1]).sort();
+    expect(documented).toEqual(emitted);
+    expect(sentence![1]).toBe('thirteen');
+
+    // The runbook an operator opens mid-incident carries the same table.
+    const runbook = readFileSync('docs/runbooks/FAILED_OPENING_IMPORT.md', 'utf8');
+    const section = runbook.slice(
+      runbook.indexOf('### Interpreting the thirteen rejection reasons'),
+    );
+    const explained = [
+      ...new Set(
+        [...section.slice(0, section.indexOf('\n### ', 1)).matchAll(/^\| `([A-Z_]+)` \|/gm)].map(
+          (m) => m[1],
+        ),
+      ),
+    ].sort();
+    expect(explained).toEqual(emitted);
+    expect(runbook).toContain('Interpreting the thirteen rejection reasons');
+  });
 });
