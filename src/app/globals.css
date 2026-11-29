@@ -2117,3 +2117,10 @@ table { font-size: 0.875rem; }
   /* Comfortable tap targets on the phone. */
   .button { min-height: 44px; }
 }
+
+.file-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}

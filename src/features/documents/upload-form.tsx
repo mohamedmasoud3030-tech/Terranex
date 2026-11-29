@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo } from 'react';
 import { uploadGeneralDocument } from './actions';
+import { FileField } from '@/shared/ui/file-field';
 import { DOCUMENT_CATEGORIES } from './schema';
 import { DOCUMENT_CATEGORY_LABEL } from './labels';
 import { commandIdempotencyKey } from '@/shared/idempotency';
@@ -50,7 +51,7 @@ export function GeneralDocumentUploadForm({
       </label>
       <label>
         الملف
-        <input type="file" name="file" required accept="application/pdf,image/jpeg,image/png" />
+        <FileField name="file" required accept="application/pdf,image/jpeg,image/png" />
       </label>
       <small className="muted">PDF أو JPEG أو PNG، بحد أقصى 10 ميجابايت. يُحفظ الملف في تخزين خاص ولا يمكن تعديله بعد الرفع.</small>
       {state.error && <p className="error" role="alert">{state.error}</p>}

@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState } from 'react';
 import { importBankStatementCommand } from '@/features/finance/command-actions';
+import { FileField } from '@/shared/ui/file-field';
 import { useCommandIdempotencyKey } from '@/shared/idempotency/use-command-idempotency-key';
 import { parseStatementText, serializeForImport, type ParsedStatementLine } from './statement-parse';
 
@@ -155,13 +156,11 @@ export function OwnerBankImportForm({
       </label>
       <label>
         ملف كشف الحساب (Excel أو CSV)
-        <input
-          ref={fileInput}
-          type="file"
+        <FileField
+          inputRef={fileInput}
           accept=".xlsx,.csv,.tsv,.txt"
           disabled={!account || reading}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
+          onFile={(file) => {
             if (file) void handleFile(file);
           }}
         />
