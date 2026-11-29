@@ -7,6 +7,14 @@ const migration = readFileSync(
 );
 const decisions = readFileSync('docs/OPEN_BUSINESS_DECISIONS.md', 'utf8');
 
+// These fixtures replay migrations into a pre-livestock database that has no
+// project result view yet, so a later read model must stay out of them.
+const FORWARD_UPGRADE_FIXTURES = [
+  'supabase/tests/43_gf014_field_activity_forward_upgrade.sh',
+  'supabase/tests/45_gf015_input_application_forward_upgrade.sh',
+  'supabase/tests/49_gf016_harvest_inventory_forward_upgrade.sh',
+];
+
 /**
  * The draft split is a proposal, not a policy. These assertions exist so that
  * nobody can quietly turn it into one: the moment the migration writes a policy
@@ -48,6 +56,13 @@ describe('draft investor split (working assumption, not a policy)', () => {
     expect(migration).toContain("'WORKING_ASSUMPTION_NOT_APPROVED'::text as assumption_status");
     expect(migration).toContain("'CONTRIBUTED_CAPITAL'::text as split_basis");
     expect(migration).toContain("r.management_result->'policy_availability'");
+  });
+
+  it('stays out of the pre-livestock forward-upgrade fixtures', () => {
+    for (const fixture of FORWARD_UPGRADE_FIXTURES) {
+      expect(readFileSync(fixture, 'utf8'), `${fixture} would replay the draft view early`)
+        .toContain('20261129*.sql');
+    }
   });
 
   it('leaves the owner decisions open in the register', () => {
