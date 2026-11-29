@@ -131,5 +131,33 @@ begin
        and b.allowed_mime_types @> array['image/jpeg','image/png','image/webp','video/mp4']::text[]
   ) then raise exception 'LCM_FAIL media bucket envelope'; end if;
 
+  -- The screen needs both storage policies the command itself never exercises:
+  -- a signed read link, and removal of an upload whose registration failed.
+  if (
+    select count(*) from pg_policies
+     where schemaname='storage' and tablename='objects'
+       and policyname in ('livestock_media_object_read','livestock_media_unregistered_delete')
+  ) <> 2 then
+    raise exception 'LCM_FAIL media object access policies missing';
+  end if;
+
+  perform set_config('request.jwt.claim.sub',v_owner::text,true);
+  perform set_config('role','authenticated',false);
+  if not exists (
+    select 1 from storage.objects o
+     where o.bucket_id=public.livestock_media_bucket() and o.name=v_name
+  ) then raise exception 'LCM_FAIL member cannot read the registered media object'; end if;
+  execute 'reset role';
+
+  if v_other_user is not null then
+    perform set_config('request.jwt.claim.sub',v_other_user::text,true);
+    perform set_config('role','authenticated',false);
+    if exists (
+      select 1 from storage.objects o
+       where o.bucket_id=public.livestock_media_bucket() and o.name=v_name
+    ) then raise exception 'LCM_FAIL another tenant can read the media object'; end if;
+    execute 'reset role';
+  end if;
+
   raise notice 'LCM_OK cohort media attached, isolated and inert';
 end $$;
