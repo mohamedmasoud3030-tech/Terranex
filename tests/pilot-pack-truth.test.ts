@@ -83,4 +83,44 @@ describe('the pilot pack stays true to the product', () => {
     // A seventh code in the pack would mean someone invented a mapping.
     expect([...seen].sort()).toEqual([...OPENING_CODES].sort());
   });
+
+  it('names project routes under the project, not at the root', () => {
+    // Project surfaces live at /projects/{id}/<surface>; a bare `/cash` or
+    // `/pilot` in the pack would send an operator to a not-found page.
+    const surfaceRoot = 'src/app/(app)/projects/[projectId]';
+    const surfaces = new Set(
+      readdirSync(surfaceRoot).filter((name) =>
+        existsSync(join(surfaceRoot, name, 'page.tsx')),
+      ),
+    );
+    expect(surfaces.size).toBeGreaterThan(10);
+
+    // Routes that legitimately sit at the root of the app shell.
+    const rootRoutes = new Set(
+      readdirSync('src/app/(app)')
+        .concat(readdirSync('src/app'))
+        .filter((name) => existsSync(join('src/app/(app)', name, 'page.tsx')) ||
+          existsSync(join('src/app', name, 'page.tsx'))),
+    );
+
+    const bare: string[] = [];
+    const missing: string[] = [];
+    for (const file of files) {
+      for (const match of readFileSync(file, 'utf8').matchAll(/`(\/[a-zA-Z0-9{}/_-]*)`/g)) {
+        const route = match[1].replace(/\/+$/, '');
+        const project = route.match(/^\/projects\/\{id\}\/([a-z0-9-]+)$/);
+        if (project) {
+          if (!surfaces.has(project[1])) missing.push(`${file} -> ${route}`);
+          continue;
+        }
+        const root = route.match(/^\/([a-z0-9-]+)$/);
+        if (root && surfaces.has(root[1]) && !rootRoutes.has(root[1])) {
+          bare.push(`${file} -> ${route}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+    expect(bare).toEqual([]);
+    expect(intake).toContain('Every project surface below is reached under');
+  });
 });
