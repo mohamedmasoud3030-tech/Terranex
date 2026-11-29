@@ -96,22 +96,4 @@ This log keeps answers the product owner gave in conversation. An entry here is 
 
 ## 7. Draft implementation of the split (working assumption, not a decision)
 
-A draft read model now exists so the proposed arithmetic can be reviewed before
-any decision is recorded: `public.project_investor_split_draft_read`
-(`supabase/migrations/20261129010000_project_investor_split_draft.sql`). It
-answers one question — if the split were pro rata to contributed capital, what
-would each investor's share of a project's management result be — and it:
-
-- splits the project's own management result, so an investor never shares in
-  another project's result (BD-003);
-- carries `assumption_status = 'WORKING_ASSUMPTION_NOT_APPROVED'` and the
-  result view's `policy_availability`, which still states
-  `INVESTOR_ENTITLEMENT_NOT_ACTIVATED`;
-- publishes any rounding difference instead of assigning it by an invented rule;
-- posts nothing, allocates nothing, pays nothing, and leaves `policy_authority`
-  empty, so the S5 write gates remain closed.
-
-This is a proposal on a draft branch. BD-003, BD-004 and BD-006 stay **OPEN**:
-adopting the split still needs a recorded decision, and nothing in the live app
-reads this view yet.
-
+A draft read model (`20261129010000_project_investor_split_draft.sql`) shows what the split would be if it were pro rata to contributed capital, per project, stamped `WORKING_ASSUMPTION_NOT_APPROVED`. It posts, allocates and pays nothing, and nothing in the live app reads it. BD-003, BD-004 and BD-006 stay **OPEN**: adopting the split still needs a recorded decision.
