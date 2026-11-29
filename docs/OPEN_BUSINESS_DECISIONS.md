@@ -84,6 +84,7 @@ Still deferred / not implied:
 
 An explicit answer from the authorized decision-maker is valid business evidence once it is recorded here (or in a linked approved ADR) with its scope and effective context. An unrecorded casual remark, UI label, legacy field, synthetic demo, existing code path, or matching monetary amount is not sufficient authority by itself.
 
+
 ## 6. Owner input log (not a resolution)
 
 This log keeps answers the product owner gave in conversation. An entry here is evidence for a later decision. It does not change any status above and does not authorize investor logic (§5 still governs).
@@ -92,3 +93,25 @@ This log keeps answers the product owner gave in conversation. An entry here is 
 |---|---|---|---|---|
 | 2026-11-28 | Is the money in the projects from external investors, or only the owner's own money? | External investors ("مستثمرين"), via the product owner's Telegram reply. | BD-002 (who provides capital), and it makes BD-003, BD-004 and BD-006 to BD-012 relevant rather than optional | BD-002 stays OPEN: the answer names the source class but not which investors, which projects, or lenders and co-investment by the operating company. BD-001 to BD-012 stay OPEN. No investor logic is built. |
 | 2026-11-28 | Do investors join one project, or the whole portfolio (and can one investor have different terms per project)? | Project by project, not the portfolio; terms can differ per project. The product owner replied "اوك اعتمد" to the status update whose only open investor question was this one, via Telegram message 30250197. | BD-003 | BD-003 stays OPEN as a formal resolution: the reply approves the question asked in a status message rather than a signed decision, and it does not say whether one investor may join several projects under different terms or whether portfolio-level participation is ever allowed. BD-001 to BD-012 stay OPEN. No investor logic is built. |
+
+## 7. Draft implementation of the split (working assumption, not a decision)
+
+A draft read model now exists so the proposed arithmetic can be reviewed before
+any decision is recorded: `public.project_investor_split_draft_read`
+(`supabase/migrations/20261129010000_project_investor_split_draft.sql`). It
+answers one question — if the split were pro rata to contributed capital, what
+would each investor's share of a project's management result be — and it:
+
+- splits the project's own management result, so an investor never shares in
+  another project's result (BD-003);
+- carries `assumption_status = 'WORKING_ASSUMPTION_NOT_APPROVED'` and the
+  result view's `policy_availability`, which still states
+  `INVESTOR_ENTITLEMENT_NOT_ACTIVATED`;
+- publishes any rounding difference instead of assigning it by an invented rule;
+- posts nothing, allocates nothing, pays nothing, and leaves `policy_authority`
+  empty, so the S5 write gates remain closed.
+
+This is a proposal on a draft branch. BD-003, BD-004 and BD-006 stay **OPEN**:
+adopting the split still needs a recorded decision, and nothing in the live app
+reads this view yet.
+
