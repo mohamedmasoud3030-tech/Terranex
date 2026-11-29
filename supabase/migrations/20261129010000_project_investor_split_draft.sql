@@ -34,19 +34,14 @@ project_result as (
          r.management_result->'policy_availability' as policy_availability
     from public.project_operating_result_read r
 ),
-share as (
+ratio as (
   select c.organization_id, c.project_id, c.currency, c.participant_id,
          c.contributed_minor_units,
          t.total_contributed_minor_units,
          pr.operating_result_minor_units,
          pr.policy_availability,
-         case
-           when t.total_contributed_minor_units > 0
-            and pr.operating_result_minor_units is not null
-           then round(c.contributed_minor_units::numeric
-                      * pr.operating_result_minor_units::numeric
-                      / t.total_contributed_minor_units)::bigint
-         end as pro_rata_result_minor_units
+         c.contributed_minor_units::numeric
+           / t.total_contributed_minor_units::numeric as share_ratio
     from contributed c
     join project_total t
       on (t.organization_id, t.project_id, t.currency)
@@ -54,6 +49,7 @@ share as (
     left join project_result pr
       on (pr.organization_id, pr.project_id, pr.currency)
        = (c.organization_id, c.project_id, c.currency)
+   where t.total_contributed_minor_units > 0
 )
 select
   s.organization_id,
@@ -65,22 +61,24 @@ select
   s.contributed_minor_units,
   s.total_contributed_minor_units,
   -- Exact proportion, stated in millionths so nothing is lost to a decimal cast.
-  case
-    when s.total_contributed_minor_units > 0
-    then round(s.contributed_minor_units::numeric * 1000000
-               / s.total_contributed_minor_units)::bigint
-  end as share_per_million,
+  round(s.share_ratio * 1000000)::bigint as share_per_million,
   s.operating_result_minor_units,
-  s.pro_rata_result_minor_units,
+  case
+    when s.operating_result_minor_units is not null
+    then round(s.share_ratio * s.operating_result_minor_units::numeric)::bigint
+  end as pro_rata_result_minor_units,
   -- Rounded shares cannot always add back to the exact total. The difference is
   -- published instead of being pushed onto one investor by an invented rule.
-  s.operating_result_minor_units - sum(s.pro_rata_result_minor_units) over (
-    partition by s.organization_id, s.project_id, s.currency
-  ) as rounding_residual_minor_units,
+  s.operating_result_minor_units - sum(
+    case
+      when s.operating_result_minor_units is not null
+      then round(s.share_ratio * s.operating_result_minor_units::numeric)::bigint
+    end
+  ) over (partition by s.organization_id, s.project_id, s.currency) as rounding_residual_minor_units,
   'CONTRIBUTED_CAPITAL'::text as split_basis,
   'WORKING_ASSUMPTION_NOT_APPROVED'::text as assumption_status,
   s.policy_availability
-from share s
+from ratio s
 join public.project_participants pp
   on (pp.organization_id, pp.id) = (s.organization_id, s.participant_id)
 join public.parties p

@@ -41,15 +41,15 @@ describe('draft investor split (working assumption, not a policy)', () => {
   it('splits exactly the project management result by contributed capital', () => {
     expect(migration).toContain("r.management_result->>'amount_minor_units'");
     expect(migration).toContain('sum(c.contribution_minor_units)::bigint as contributed_minor_units');
-    expect(migration).toContain('* pr.operating_result_minor_units::numeric');
-    expect(migration).toContain('/ t.total_contributed_minor_units');
+    expect(migration).toContain('/ t.total_contributed_minor_units::numeric as share_ratio');
+    expect(migration).toContain('round(s.share_ratio * s.operating_result_minor_units::numeric)');
     // Exact proportion in millionths, never a float percentage.
     expect(migration).toContain('1000000');
   });
 
   it('publishes the rounding difference instead of inventing who absorbs it', () => {
     expect(migration).toContain('rounding_residual_minor_units');
-    expect(migration).toContain('sum(s.pro_rata_result_minor_units) over (');
+    expect(migration).toContain(') over (partition by s.organization_id, s.project_id, s.currency) as rounding_residual_minor_units');
   });
 
   it('labels itself as an assumption and carries the entitlement block forward', () => {
