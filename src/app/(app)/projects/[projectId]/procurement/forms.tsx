@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useMemo, useState } from 'react';
+import { FileField } from '@/shared/ui/file-field';
 import type { ActionState } from '@/features/auth/actions';
 import type { Party } from '@/features/funding/queries';
 import type { CashAccountPosition } from '@/features/finance/queries';
@@ -235,7 +236,7 @@ export function ProcurementEvidenceForm({ organizationId, projectId, subject, su
     </select></label>
     <label>عنوان المستند<input name="title" required minLength={3} maxLength={200} /></label>
     <label>نسخة جديدة من مستند سابق <span className="muted">(اختياري)</span><select name="documentId"><option value="">مستند جديد — الإصدار 1</option>{Array.from(new Map(existing.map((item) => [item.document_id, item])).values()).map((item) => <option key={item.document_id} value={item.document_id}>{item.title} — بعد الإصدار {item.version_number}</option>)}</select></label>
-    <label>الملف الخاص<input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required /></label>
+    <label>الملف الخاص<FileField name="file" accept="application/pdf,image/jpeg,image/png" required /></label>
     <p className="muted full">PDF أو JPEG أو PNG، بحد أقصى 10 MB. لإضافة إصدار جديد اختر المستند السابق واستخدم نفس العنوان والتصنيف. النسخ والروابط المسجلة لا تُعدّل ولا تُحذف.</p>
     <div className="full"><Result state={state} pending={pending} label="رفع وربط الدليل" pendingLabel="جارٍ التحقق والرفع الخاص…" /></div>
   </form>;
