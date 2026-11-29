@@ -238,3 +238,41 @@ describe('pre-owner policy-safety boundary: policy-dependent writes fail closed'
     expect(result.mandatoryMissing).not.toContain('DS05_COMMITMENTS');
   });
 });
+
+describe('the draft investor split stays inert', () => {
+  const draft = readFileSync(
+    'supabase/migrations/20261129010000_project_investor_split_draft.sql',
+    'utf8',
+  );
+
+  it('is one caller-scoped read view', () => {
+    expect(draft).toContain('create view public.project_investor_split_draft_read with (security_invoker=on)');
+    expect(draft).toContain('grant select on public.project_investor_split_draft_read to authenticated');
+  });
+
+  it('cannot become a policy, a command or a distribution', () => {
+    expect(draft).not.toMatch(/create (or replace )?function/i);
+    expect(draft).not.toMatch(/create table/i);
+    expect(draft).not.toMatch(/insert into public\.(policy_authority|s5_|journal_)/i);
+    expect(draft).not.toMatch(/update public\./i);
+  });
+
+  it('states its basis, its assumption and the exact arithmetic', () => {
+    expect(draft).toContain("'CONTRIBUTED_CAPITAL'::text as split_basis");
+    expect(draft).toContain("'WORKING_ASSUMPTION_NOT_APPROVED'::text as assumption_status");
+    expect(draft).toContain("r.management_result->>'amount_minor_units'");
+    expect(draft).toContain('as share_ratio');
+    expect(draft).toContain('as rounding_residual_minor_units');
+  });
+
+  it('stays out of the pre-livestock forward-upgrade fixtures', () => {
+    for (const fixture of [
+      'supabase/tests/43_gf014_field_activity_forward_upgrade.sh',
+      'supabase/tests/45_gf015_input_application_forward_upgrade.sh',
+      'supabase/tests/49_gf016_harvest_inventory_forward_upgrade.sh',
+    ]) {
+      expect(readFileSync(fixture, 'utf8'), `${fixture} would replay the draft view early`)
+        .toContain('20261129*.sql');
+    }
+  });
+});
