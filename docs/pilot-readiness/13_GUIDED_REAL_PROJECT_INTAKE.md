@@ -16,13 +16,21 @@ Readiness is **derived** from canonical S0–S7 records plus a thin declaration 
 | Step | Existing surface |
 | --- | --- |
 | Organization / project | S0 `create_organization`, `create_investment_project` |
-| Parties, investors, agreement, commitments, calls, contributions | S1 commands and `/terms`, `/funding` forms |
-| Ownership / allocation weights summing to 100% | S5 `s5_configure_allocation_rules` |
-| Cash accounts, bank statements | S2 commands and `/cash` forms |
+| Parties, investors, agreement, commitments, calls, contributions | S1 commands and the `/projects/{id}/terms`, `/projects/{id}/funding` forms |
+| Ownership / allocation weights | **Not an intake step.** S5 allocation rules stay dormant behind the investor-policy gate (BD-004 / BD-006) and the intake readiness no longer asks for weights or for a 100% total |
+| Cash accounts, bank statements | S2 commands and the `/projects/{id}/cash` forms |
 | Accounting period | S6 `s6_create_accounting_period` (UI was missing; now wrapped) |
-| Real-estate profile, assets, parcels, acquisition, budget | S3 commands and `/operations` forms |
-| Opening import lifecycle | S7 `s7_*` commands and `/pilot` forms |
+| Real-estate profile, assets, parcels, acquisition, budget | S3 commands and the `/projects/{id}/operations` forms |
+| Opening import lifecycle | S7 `s7_*` commands and the `/projects/{id}/pilot` forms |
 | Reconciliation / readiness numbers | S7 checkpoints and `s7_pilot_acceptance_report_read` |
+
+Every project surface below is reached under `/projects/{id}/`; the surface
+name on its own is not a route and returns not-found.
+
+A pilot operator who reaches the ownership/allocation row should not go looking
+for weight configuration: the intake path records identity, agreement,
+commitments, calls and contributions, and allocation/distribution stays blocked
+until a recorded owner decision activates the investor policy.
 
 ## What was added (smallest missing UX)
 

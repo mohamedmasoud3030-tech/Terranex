@@ -17,7 +17,7 @@
 | Documents | Source documents are **never delivered into this repository or into Terranex storage** (v1 has no document storage; evidence references are identifiers pointing at the customer's own systems — see `docs/runbooks/README.md`). |
 | Rejection standard | A row failing any validation rule is returned to the customer for correction at source. There is no "import anyway" path: the S7 opening import refuses to post while any row is rejected. |
 
-**Preparation worksheets** (blank, header-only): `templates/opening-import-worksheet.csv`, `templates/source-data-coverage-tracker.csv`, `templates/pilot-evidence-register.csv`.
+**Preparation worksheets:** `templates/source-data-coverage-tracker.csv` is pre-filled with one row per dataset in this contract (DS-01…DS-17) and its declared mandatory status, so a dataset cannot be missed by omission; the operator fills the delivery, control-total and evidence columns. `templates/opening-import-worksheet.csv` and `templates/pilot-evidence-register.csv` are blank, header-only.
 
 **Dataset coverage legend:** `MANDATORY` — pilot cannot pass PRM-04 without it; `CONDITIONAL` — mandatory only when the fact exists for the selected project; `EVIDENCE-ONLY` — never imported, referenced only.
 
