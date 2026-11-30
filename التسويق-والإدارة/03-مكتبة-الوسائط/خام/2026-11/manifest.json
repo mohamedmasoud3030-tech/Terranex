@@ -1623,12 +1623,57 @@
         "original_preserved": true,
         "quality_note": "دقة منخفضة (848x464) — تصلح كمادة مرجعية أو لقطات مونتاج قصيرة، لا كملء شاشة."
       }
+    },
+    {
+      "id": "gh-a45",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a45.mov",
+      "original_file": "IMG_0270.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "ed63c5dedb6b81265bb3471ce9e1252b53dfdb58",
+      "sha256": "064efdd098dbf96e37897e77cf1bd4fb26b294476437cc74465e33a85966fc6f",
+      "bytes": 5306144,
+      "display_geometry": {
+        "width": 848,
+        "height": 464,
+        "orientation": "landscape",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 25.3,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "لقطة داخل المظلة على حوض العلف: أبقار هولشتاين واقفة على العلف خلف سور شبكي، وحوش ترابي، وسياج من الجريد ومبانٍ طوب في الخلفية. تبدأ اللقطة برفع سريع لسقف المظلة ثم تنزل على البقر. لا يظهر أشخاص.",
+      "quality": 0.44,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-11-30",
+        "channel": "owner-telegram",
+        "source_message": "38534694",
+        "received_bytes": 5306144,
+        "codec": "h264/aac, 30 fps, 848x464",
+        "original_preserved": true,
+        "quality_note": "المحتوى مُخزَّن مدوَّرًا 90° عكس عقارب الساعة بلا بيانات دوران في الملف؛ يحتاج تدويرًا 90° مع عقارب الساعة في المونتاج. دقة منخفضة (848x464) مثل gh-a44."
+      }
     }
   ],
   "later_additions": [
     {
       "ids": [
-        "gh-a44"
+        "gh-a44",
+        "gh-a45"
       ],
       "date": "2026-11-30",
       "channel": "owner-telegram",
