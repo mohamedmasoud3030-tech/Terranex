@@ -2348,6 +2348,54 @@
         "original_preserved": true,
         "quality_note": "أصل كما وصل، بلا تغيير."
       }
+    },
+    {
+      "id": "gh-a60",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a60.mp4",
+      "original_file": "proxy-df703f0e.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake-2"
+      ],
+      "source_prs": [],
+      "git_blob_sha": "c4034fec459d947f0535d45fb45a148505dd67b4",
+      "sha256": "3ddec8eb6afde0a4f505d635479f1a63ce4b8d7a5873fa5ddfb743feba830751",
+      "bytes": 2197840,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 4.2,
+      "category": [
+        "goats",
+        "farm",
+        "pen",
+        "b-roll"
+      ],
+      "description": "ماعز بني وأسود داخل حظيرة بسياج سلك تحت سقف من القش، وسطل أبيض وحوض أزرق وخزان مياه، ثم تدور الكاميرا نحو الشمس. لا يوجد أشخاص.",
+      "quality": 0.65,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RXYQZ4K4RF33XT72GRPEPW",
+        "received_bytes": 2197840,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720x1280 بدل الأصل (26 ميجابايت) الذي تجاوز حد النقل."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "غير معروف (أصل على هاتف المالك)",
+        "original_bytes": 26000000,
+        "original_location": "owner's phone"
+      }
     }
   ],
   "later_additions": [
@@ -2368,7 +2416,8 @@
         "gh-a56",
         "gh-a57",
         "gh-a58",
-        "gh-a59"
+        "gh-a59",
+        "gh-a60"
       ],
       "date": "2026-11-30",
       "channel": "owner-telegram",
