@@ -2103,6 +2103,111 @@
         "original_preserved": true,
         "quality_note": "أصل 4K HEVC كما وصل، بلا تغيير. الملف يحمل بيانات دوران 90° فيظهر رأسيًا."
       }
+    },
+    {
+      "id": "gh-a55",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a55.mp4",
+      "original_file": "proxy-0998d426.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "1d2c6b6da0e824dda8f1e0ccb7c387da19c74418",
+      "sha256": "7ec89c2b7049e3d4f6ca629a6a4b4ddb02d38d67a554df8f6f24cecc0a6c1aae",
+      "bytes": 2117895,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 4.12,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "عجول هولشتاين سوداء وبيضاء تأكل القش من حوض خرساني خلف عمود حديد، ويد وساعد عامل بملابس رمادية يوزع القش. اليد والذراع فقط، بلا وجه.",
+      "quality": 0.7,
+      "privacy_flags": [
+        "يد وساعد عامل"
+      ],
+      "consent_required": true,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RSZPHBXW0KPH3P36C1400E",
+        "received_bytes": 2117895,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720x1280 بدل الأصل (26 ميجابايت) الذي تجاوز حد النقل."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "غير معروف (أصل على هاتف المالك)",
+        "original_bytes": 26000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a56",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a56.mp4",
+      "original_file": "proxy-476fd43f.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "a351c265496bed0ab0842d7be749392cae0501ee",
+      "sha256": "da03b5ec9385a7f62d2aaa3d509670c3acf48657c7d9a7f6313f4003f9d36d09",
+      "bytes": 2275050,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 4.2,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "worker"
+      ],
+      "description": "عامل بملابس رمادية وقبعة وحذاء أصفر يوزع القش على الأحواض الخرسانية والبقر الأسود والأبيض يأكل، ثم تتحرك الكاميرا على صف الأحواض. جزء من وجه العامل (جانبي) يظهر في بعض اللقطات، والجسم كامل.",
+      "quality": 0.65,
+      "privacy_flags": [
+        "شخص يظهر جزء من وجهه",
+        "عامل بجسم كامل"
+      ],
+      "consent_required": true,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RSZRPA5A0YRQ232F4S114V",
+        "received_bytes": 2275050,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720x1280 بدل الأصل (27 ميجابايت) الذي تجاوز حد النقل."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "غير معروف (أصل على هاتف المالك)",
+        "original_bytes": 27000000,
+        "original_location": "owner's phone"
+      }
     }
   ],
   "later_additions": [
@@ -2118,7 +2223,9 @@
         "gh-a51",
         "gh-a52",
         "gh-a53",
-        "gh-a54"
+        "gh-a54",
+        "gh-a55",
+        "gh-a56"
       ],
       "date": "2026-11-30",
       "channel": "owner-telegram",
