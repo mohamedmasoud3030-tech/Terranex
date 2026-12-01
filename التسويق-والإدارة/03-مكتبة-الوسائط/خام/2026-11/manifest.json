@@ -2003,6 +2003,60 @@
         "original_bytes": 60000000,
         "original_location": "owner's phone"
       }
+    },
+    {
+      "id": "gh-a53",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a53.mp4",
+      "original_file": "proxy-c3707d2a.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "02e110e24c8e9352598f606ec47a45c2f24da6a2",
+      "sha256": "db99625cdac7fd7b5212da6b0b7bb97574847f771c2f8f040aa0cc66f57e8593",
+      "bytes": 16428066,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 31.89,
+      "category": [
+        "cattle",
+        "farm",
+        "brand-scale",
+        "calves",
+        "b-roll"
+      ],
+      "description": "جولة رأسية: تبدأ على قفص الوزن الأصفر (HARM SCALES وأرقام الهاتف ظاهرة) في الفناء تحت سماء زرقاء، ثم تدخل المظلة وتمر على الحوض، وعجول بنية وبقر أسود وأبيض ينظرون للكاميرا ويأكلون القش، ونخيل ومبانٍ في الخلفية. في أول ثوانٍ تظهر شخصية صغيرة بعيدة جدًا عند حافة الفناء على اليسار، بلا ملامح.",
+      "quality": 0.75,
+      "privacy_flags": [
+        "شخص بعيد جدًا بلا ملامح في أول اللقطة",
+        "أرقام هاتف على لافتة الميزان"
+      ],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RSB57PPMQ3RWRWPTQKDJBX",
+        "received_bytes": 16428066,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720p بدل الأصل 4K (33 ميجابايت) الذي بقي على هاتف المالك."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "3840x2160",
+        "original_bytes": 33000000,
+        "original_location": "owner's phone"
+      }
     }
   ],
   "later_additions": [
@@ -2016,7 +2070,8 @@
         "gh-a49",
         "gh-a50",
         "gh-a51",
-        "gh-a52"
+        "gh-a52",
+        "gh-a53"
       ],
       "date": "2026-11-30",
       "channel": "owner-telegram",
