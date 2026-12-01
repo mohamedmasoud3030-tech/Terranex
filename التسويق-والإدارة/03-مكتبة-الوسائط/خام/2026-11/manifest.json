@@ -2303,6 +2303,51 @@
         "original_preserved": true,
         "quality_note": "أصل 4K HEVC كما وصل، بلا تغيير. الملف يحمل بيانات دوران 90° فيظهر رأسيًا."
       }
+    },
+    {
+      "id": "gh-a59",
+      "kind": "image",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/صور-حيوانات-ومزارع/gh-a59.jpg",
+      "original_file": "image-bc56d7a2.jpg",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "de842cd3f95edcadc8803f777155da406bee9afe",
+      "sha256": "afd334d96f6b18f133c8a31b3c2c129e441b65e0889c916338510342c9039166",
+      "bytes": 3848502,
+      "display_geometry": {
+        "width": 4500,
+        "height": 3504,
+        "orientation": "landscape",
+        "rotation_degrees": 0
+      },
+      "duration_sec": null,
+      "category": [
+        "cattle",
+        "farm",
+        "pen",
+        "feeding",
+        "wide-angle"
+      ],
+      "description": "منظر واسع لعجول سوداء وبنية بعلامات أذن صفراء تأكل القش من حوض خرساني طويل تحت سقف معدني، وممر بجانبه وسقف من القش في الخلفية. لا يوجد أشخاص.",
+      "quality": 0.92,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RT44JY5W5117XE2KA19CG7",
+        "received_bytes": 3848502,
+        "codec": "jpeg 4500x3504",
+        "original_preserved": true,
+        "quality_note": "أصل كما وصل، بلا تغيير."
+      }
     }
   ],
   "later_additions": [
@@ -2322,7 +2367,8 @@
         "gh-a55",
         "gh-a56",
         "gh-a57",
-        "gh-a58"
+        "gh-a58",
+        "gh-a59"
       ],
       "date": "2026-11-30",
       "channel": "owner-telegram",
