@@ -26,6 +26,8 @@ double-entry finance, period close, risk and decisions in one system.
 - The four long-frozen PRs were dispositioned 2026-10-22: #181, #185,
   #186 merged; #180 closed as superseded by #187.
 
+- Latest check (2026-12-01): vitest 91 files / 1209 tests, tsc, eslint and build (54 routes) all clean; Greenfield CI green on `main`.
+
 ## Open items
 
 - Real-customer validation, buyer UAT and commercial evidence: not
