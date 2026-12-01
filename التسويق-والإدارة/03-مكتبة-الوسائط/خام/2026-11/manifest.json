@@ -2057,6 +2057,52 @@
         "original_bytes": 33000000,
         "original_location": "owner's phone"
       }
+    },
+    {
+      "id": "gh-a54",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a54.mov",
+      "original_file": "video-bd242cd9.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "b4a8921dd0a0f4caf45bc7a3d80de165309fefa0",
+      "sha256": "9e1dce96f10125b0054bb7132d17c9d4ccc79da26c6539ceceb2a4d8322ad5c2",
+      "bytes": 19969897,
+      "display_geometry": {
+        "width": 2160,
+        "height": 3840,
+        "orientation": "portrait",
+        "rotation_degrees": 90
+      },
+      "duration_sec": 2.42,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "close-up"
+      ],
+      "description": "لقطة قريبة لعجل هولشتاين أسود بخط أبيض على الجبهة وعلامة أذن صفراء وعلامة خضراء على بقرة خلفه، يشم العلف المخلوط (تبن مفروم) في يد شخص تمتد من أسفل الكادر وتفرد العلف. تظهر اليد والساعد بكم أسود فقط، بلا وجه.",
+      "quality": 0.92,
+      "privacy_flags": [
+        "يد وساعد شخص"
+      ],
+      "consent_required": true,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RSZB84ZR7A7TWHE8X6PXSW",
+        "received_bytes": 19969897,
+        "codec": "hevc/aac, 3840x2160 codé, rotation 90°, 60 fps",
+        "original_preserved": true,
+        "quality_note": "أصل 4K HEVC كما وصل، بلا تغيير. الملف يحمل بيانات دوران 90° فيظهر رأسيًا."
+      }
     }
   ],
   "later_additions": [
@@ -2071,7 +2117,8 @@
         "gh-a50",
         "gh-a51",
         "gh-a52",
-        "gh-a53"
+        "gh-a53",
+        "gh-a54"
       ],
       "date": "2026-11-30",
       "channel": "owner-telegram",
