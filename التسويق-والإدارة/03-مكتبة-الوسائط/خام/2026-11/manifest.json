@@ -2396,6 +2396,50 @@
         "original_bytes": 26000000,
         "original_location": "owner's phone"
       }
+    },
+    {
+      "id": "gh-a61",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a61.mov",
+      "original_file": "video-4828397b.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake-2"
+      ],
+      "source_prs": [
+        254
+      ],
+      "git_blob_sha": "09c0e6ca80e63c32aa1d578b34a7cf7cd97e262d",
+      "sha256": "1dd2d2cedbc7826cdfa86ddce9e78e195183b7795d0da7b71ed97ce36817d9c5",
+      "bytes": 17753368,
+      "display_geometry": {
+        "width": 2160,
+        "height": 3840,
+        "orientation": "portrait",
+        "rotation_degrees": 90
+      },
+      "duration_sec": 2.43,
+      "category": [
+        "sheep",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "قطيع خراف بني وأبيض يأكل البرسيم الأخضر حول معلف معدني في أرض مفتوحة، وخروف نائم في المقدمة، ونخيل ومنازل في الخلفية. لا يوجد أشخاص.",
+      "quality": 0.9,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RYG2NEJMB599WK0NAHVRTQ",
+        "received_bytes": 17753368,
+        "codec": "hevc/aac, 3840x2160 coded, rotation 90, 60 fps",
+        "original_preserved": true,
+        "quality_note": "أصل 4K HEVC كما وصل، بلا تغيير. الملف يحمل بيانات دوران 90° فيظهر رأسيًا."
+      }
     }
   ],
   "later_additions": [
@@ -2417,7 +2461,8 @@
         "gh-a57",
         "gh-a58",
         "gh-a59",
-        "gh-a60"
+        "gh-a60",
+        "gh-a61"
       ],
       "date": "2026-11-30",
       "channel": "owner-telegram",
