@@ -1579,6 +1579,800 @@
       "ad_eligible_at_intake": true,
       "status": "editorial-review-required",
       "publish_approved": false
+    },
+    {
+      "id": "gh-a44",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a44.mov",
+      "original_file": "IMG_0270.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "73fb4233605a19804e1d8e92229a89873a830d70",
+      "sha256": "4d4495d52f0f8fe9b9e0390276a9986704d6f881e1a60ac16d67e863b2181dbd",
+      "bytes": 8152832,
+      "display_geometry": {
+        "width": 848,
+        "height": 464,
+        "orientation": "landscape",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 38.93,
+      "category": [
+        "cattle",
+        "farm",
+        "brand-scale",
+        "b-roll"
+      ],
+      "description": "جولة داخل حوش الماشية: تبدأ على قفص الوزن الأصفر (HARM SCALES / TERRANEX LLC) في الفناء، ثم تكمل يسارًا إلى المظلة المعدنية، وتنزل على حوض العلف بطول الحوش حيث أبقار هولشتاين وبقر بني، وفي الخلفية نخيل ومباني مجاورة. لا يظهر أشخاص في اللقطات.",
+      "quality": 0.44,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-11-30",
+        "channel": "owner-telegram",
+        "source_message": "38530097",
+        "received_bytes": 8152832,
+        "codec": "h264/aac, 30 fps, 848x464",
+        "original_preserved": true,
+        "quality_note": "دقة منخفضة (848x464) — تصلح كمادة مرجعية أو لقطات مونتاج قصيرة، لا كملء شاشة."
+      }
+    },
+    {
+      "id": "gh-a45",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a45.mov",
+      "original_file": "IMG_0270.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "ed63c5dedb6b81265bb3471ce9e1252b53dfdb58",
+      "sha256": "064efdd098dbf96e37897e77cf1bd4fb26b294476437cc74465e33a85966fc6f",
+      "bytes": 5306144,
+      "display_geometry": {
+        "width": 848,
+        "height": 464,
+        "orientation": "landscape",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 25.3,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "لقطة داخل المظلة على حوض العلف: أبقار هولشتاين واقفة على العلف خلف سور شبكي، وحوش ترابي، وسياج من الجريد ومبانٍ طوب في الخلفية. تبدأ اللقطة برفع سريع لسقف المظلة ثم تنزل على البقر. لا يظهر أشخاص.",
+      "quality": 0.44,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-11-30",
+        "channel": "owner-telegram",
+        "source_message": "38534694",
+        "received_bytes": 5306144,
+        "codec": "h264/aac, 30 fps, 848x464",
+        "original_preserved": true,
+        "quality_note": "المحتوى مُخزَّن مدوَّرًا 90° عكس عقارب الساعة بلا بيانات دوران في الملف؛ يحتاج تدويرًا 90° مع عقارب الساعة في المونتاج. دقة منخفضة (848x464) مثل gh-a44."
+      }
+    },
+    {
+      "id": "gh-a46",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a46.mov",
+      "original_file": "IMG_0279.MOV",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "a4b7ac0856daebe3d70534b988371ac03631ff38",
+      "sha256": "caec7aa372659e958435698818015bbb1813e55b706ee687dfffd847ed53d082",
+      "bytes": 5474667,
+      "display_geometry": {
+        "width": 464,
+        "height": 848,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 26.0,
+      "category": [
+        "cattle",
+        "water-trough",
+        "farm",
+        "b-roll"
+      ],
+      "description": "لقطة رأسية على حوض مياه خرساني: بقر أسود مربوط بحبال يشرب من الحوض، وبقرة أخرى بجانبه، ثم تتسع اللقطة فتُظهر الحوش ببقر أسود بأذنين موسومتين باللون الأصفر وبقرة فاتحة راقدة على التراب، وسقف من الجريد، وسور شبكي، ودلوان في المقدمة. لا يظهر أشخاص.",
+      "quality": 0.36,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-telegram",
+        "source_message": "43888911",
+        "received_bytes": 5474667,
+        "codec": "h264/aac, 30 fps, 464x848 portrait",
+        "original_preserved": true,
+        "quality_note": "نسخة مضغوطة من تليجرام (464x848 رأسية)؛ تصلح للريلز والستوري، لا لملء شاشة أفقي. لا تحتاج تدويرًا."
+      }
+    },
+    {
+      "id": "gh-a47",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a47.mov",
+      "original_file": "video-502f0e94.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "4b686aea9a1f493b34b2a3edb1b2d1024c3c7b0a",
+      "sha256": "9bc08572d61bfd5e9e4b701afacbb446f4122197ed7f6eee9fb31e4774c703b7",
+      "bytes": 19723919,
+      "display_geometry": {
+        "width": 2160,
+        "height": 3840,
+        "orientation": "portrait",
+        "rotation_degrees": 90
+      },
+      "duration_sec": 3.05,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "لقطة قريبة على حوض العلف: رؤوس أبقار هولشتاين سوداء وبيضاء تأكل القش، أحدها بعلامة أذن صفراء، وحبال حول رقابها، وحافة الحوض الخرساني في المقدمة. لا يظهر أشخاص.",
+      "quality": 0.9,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RQF5GW1BVR63HTVGXVZ3CR",
+        "received_bytes": 19723919,
+        "codec": "hevc/aac, 3840x2160 codé, rotation 90°, 60 fps",
+        "original_preserved": true,
+        "quality_note": "أصل 4K HEVC كما وصل، بلا تغيير. الملف يحمل بيانات دوران 90° فيظهر رأسيًا في المشغلات."
+      }
+    },
+    {
+      "id": "gh-a48",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a48.mov",
+      "original_file": "video-e68a2396.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "538d018a3a7ddcb50f400d7b1ad15679f96fd9e2",
+      "sha256": "9ad4e83afa697cceded2f8e72f3d7bbec7a04b13fb8eb1331a669d969b7af1aa",
+      "bytes": 17115051,
+      "display_geometry": {
+        "width": 2160,
+        "height": 3840,
+        "orientation": "portrait",
+        "rotation_degrees": 90
+      },
+      "duration_sec": 2.63,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "بقرة صغيرة سوداء وبيضاء واقفة على أرض موحلة بجانب الحوض، حبل أخضر حول رقبتها، وعمود خشبي في الخلف. لا يظهر أشخاص.",
+      "quality": 0.9,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RQF794FNT17AJ3ZFG0TBMG",
+        "received_bytes": 17115051,
+        "codec": "hevc/aac, 3840x2160 codé, rotation 90°, 60 fps",
+        "original_preserved": true,
+        "quality_note": "أصل 4K HEVC كما وصل، بلا تغيير، مع بيانات دوران 90°."
+      }
+    },
+    {
+      "id": "gh-a49",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a49.mp4",
+      "original_file": "proxy-1046e15e.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "cc59cee2ec9dfd680efa2151d3d14636fa7f1b5f",
+      "sha256": "78fa8ebccf62db0d67cf1f2b9f57dfa3984f16be69d53362e92852ef68900547",
+      "bytes": 6215899,
+      "display_geometry": {
+        "width": 1080,
+        "height": 1920,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 3.73,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "بقرة سوداء تأكل القش من الحوض، ويد وساعد عامل بملابس رمادية عليها رقعة حمراء يوزع القش. اليد والذراع فقط، بلا وجه.",
+      "quality": 0.7,
+      "privacy_flags": [
+        "يد عامل"
+      ],
+      "consent_required": true,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RQEZSWQM5XHYZHK5C5KZSN",
+        "received_bytes": 6215899,
+        "codec": "h264/aac, 1080x1920, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 1080x1920 بدل الأصل 4K (22 ميجابايت) الذي تجاوز حد النقل."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "3840x2160",
+        "original_bytes": 22000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a50",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a50.mp4",
+      "original_file": "proxy-ab2384a1.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "4b9fa37cd465c1ba9054752462aa4e218c7b91fa",
+      "sha256": "beede234219bed599245c05b349fae383d950d4b77e847de9c7fe1db74728845",
+      "bytes": 17036347,
+      "display_geometry": {
+        "width": 1080,
+        "height": 1920,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 8.58,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "عدة رؤوس بقر (أسود وبني وأسود أبيض بعلامة أذن صفراء) مزدحمة على القش عند الحوض بين مواسير معدنية. لا يظهر أشخاص.",
+      "quality": 0.7,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RQF5CK2ZJTF3X3DP5Y6V4V",
+        "received_bytes": 17036347,
+        "codec": "h264/aac, 1080x1920, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 1080x1920 بدل الأصل 4K (53 ميجابايت)."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "3840x2160",
+        "original_bytes": 53000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a51",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a51.mp4",
+      "original_file": "proxy-34afe680.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "5a2e6d76d9e34badd0d8e519def6e28a1fdf86ab",
+      "sha256": "9c7c2e3892d12a026040aa74c2befcb9cbec21689239796ba3a6de4ef8d544e5",
+      "bytes": 5766112,
+      "display_geometry": {
+        "width": 1080,
+        "height": 1920,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 3.48,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "لقطة قريبة جدًا لبقرة صغيرة سوداء بحبل رقبة عليه خيط أخضر، تمضغ القش، وبقرة فاتحة خلفها على اليسار. لا يظهر أشخاص.",
+      "quality": 0.7,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RQFCQ0JR7YH4CPN6VBG0B3",
+        "received_bytes": 5766112,
+        "codec": "h264/aac, 1080x1920, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 1080x1920 بدل الأصل 4K (22 ميجابايت)."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "3840x2160",
+        "original_bytes": 22000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a52",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a52.mp4",
+      "original_file": "proxy-4fbabc62.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "5a6285456eedb89c363d9b7542fc9225190a0ad5",
+      "sha256": "68fa5871255e82d28d3d1c7c58a8d148cb553856b13cbb9c1fc5dab2330a80d3",
+      "bytes": 12012954,
+      "display_geometry": {
+        "width": 1080,
+        "height": 1920,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 9.81,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "الحوض من أعلى: بقر يأكل القش على الجانبين وأرضية الحوض الترابية، وسور شبكي ومبانٍ في الخلفية. في لحظة واحدة يظهر جزء من كتف شخص بملابس داكنة في الزاوية السفلية (المصور نفسه) بلا وجه.",
+      "quality": 0.7,
+      "privacy_flags": [
+        "جزء من كتف المصور"
+      ],
+      "consent_required": true,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RQH8BM31BFEKM84R7KKXRJ",
+        "received_bytes": 12012954,
+        "codec": "h264/aac, 1080x1920, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 1080x1920 بدل الأصل 4K (60 ميجابايت)."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "3840x2160",
+        "original_bytes": 60000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a53",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a53.mp4",
+      "original_file": "proxy-c3707d2a.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "02e110e24c8e9352598f606ec47a45c2f24da6a2",
+      "sha256": "db99625cdac7fd7b5212da6b0b7bb97574847f771c2f8f040aa0cc66f57e8593",
+      "bytes": 16428066,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 31.89,
+      "category": [
+        "cattle",
+        "farm",
+        "brand-scale",
+        "calves",
+        "b-roll"
+      ],
+      "description": "جولة رأسية: تبدأ على قفص الوزن الأصفر (HARM SCALES وأرقام الهاتف ظاهرة) في الفناء تحت سماء زرقاء، ثم تدخل المظلة وتمر على الحوض، وعجول بنية وبقر أسود وأبيض ينظرون للكاميرا ويأكلون القش، ونخيل ومبانٍ في الخلفية. في أول ثوانٍ تظهر شخصية صغيرة بعيدة جدًا عند حافة الفناء على اليسار، بلا ملامح.",
+      "quality": 0.75,
+      "privacy_flags": [
+        "شخص بعيد جدًا بلا ملامح في أول اللقطة",
+        "أرقام هاتف على لافتة الميزان"
+      ],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RSB57PPMQ3RWRWPTQKDJBX",
+        "received_bytes": 16428066,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720p بدل الأصل 4K (33 ميجابايت) الذي بقي على هاتف المالك."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "3840x2160",
+        "original_bytes": 33000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a54",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a54.mov",
+      "original_file": "video-bd242cd9.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "b4a8921dd0a0f4caf45bc7a3d80de165309fefa0",
+      "sha256": "9e1dce96f10125b0054bb7132d17c9d4ccc79da26c6539ceceb2a4d8322ad5c2",
+      "bytes": 19969897,
+      "display_geometry": {
+        "width": 2160,
+        "height": 3840,
+        "orientation": "portrait",
+        "rotation_degrees": 90
+      },
+      "duration_sec": 2.42,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "close-up"
+      ],
+      "description": "لقطة قريبة لعجل هولشتاين أسود بخط أبيض على الجبهة وعلامة أذن صفراء وعلامة خضراء على بقرة خلفه، يشم العلف المخلوط (تبن مفروم) في يد شخص تمتد من أسفل الكادر وتفرد العلف. تظهر اليد والساعد بكم أسود فقط، بلا وجه.",
+      "quality": 0.92,
+      "privacy_flags": [
+        "يد وساعد شخص"
+      ],
+      "consent_required": true,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RSZB84ZR7A7TWHE8X6PXSW",
+        "received_bytes": 19969897,
+        "codec": "hevc/aac, 3840x2160 codé, rotation 90°, 60 fps",
+        "original_preserved": true,
+        "quality_note": "أصل 4K HEVC كما وصل، بلا تغيير. الملف يحمل بيانات دوران 90° فيظهر رأسيًا."
+      }
+    },
+    {
+      "id": "gh-a55",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a55.mp4",
+      "original_file": "proxy-0998d426.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "1d2c6b6da0e824dda8f1e0ccb7c387da19c74418",
+      "sha256": "7ec89c2b7049e3d4f6ca629a6a4b4ddb02d38d67a554df8f6f24cecc0a6c1aae",
+      "bytes": 2117895,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 4.12,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "عجول هولشتاين سوداء وبيضاء تأكل القش من حوض خرساني خلف عمود حديد، ويد وساعد عامل بملابس رمادية يوزع القش. اليد والذراع فقط، بلا وجه.",
+      "quality": 0.7,
+      "privacy_flags": [
+        "يد وساعد عامل"
+      ],
+      "consent_required": true,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RSZPHBXW0KPH3P36C1400E",
+        "received_bytes": 2117895,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720x1280 بدل الأصل (26 ميجابايت) الذي تجاوز حد النقل."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "غير معروف (أصل على هاتف المالك)",
+        "original_bytes": 26000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a56",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a56.mp4",
+      "original_file": "proxy-476fd43f.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "a351c265496bed0ab0842d7be749392cae0501ee",
+      "sha256": "da03b5ec9385a7f62d2aaa3d509670c3acf48657c7d9a7f6313f4003f9d36d09",
+      "bytes": 2275050,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 4.2,
+      "category": [
+        "cattle",
+        "farm",
+        "feeding",
+        "worker"
+      ],
+      "description": "عامل بملابس رمادية وقبعة وحذاء أصفر يوزع القش على الأحواض الخرسانية والبقر الأسود والأبيض يأكل، ثم تتحرك الكاميرا على صف الأحواض. جزء من وجه العامل (جانبي) يظهر في بعض اللقطات، والجسم كامل.",
+      "quality": 0.65,
+      "privacy_flags": [
+        "شخص يظهر جزء من وجهه",
+        "عامل بجسم كامل"
+      ],
+      "consent_required": true,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RSZRPA5A0YRQ232F4S114V",
+        "received_bytes": 2275050,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720x1280 بدل الأصل (27 ميجابايت) الذي تجاوز حد النقل."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "غير معروف (أصل على هاتف المالك)",
+        "original_bytes": 27000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a57",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a57.mp4",
+      "original_file": "proxy-f939d08e.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "f06332a191552c5d4d322539c968fdefbea56c92",
+      "sha256": "9dc9be5aad66910e6c13cc3d771613e973a5f8287caa538cdb80be744ff57167",
+      "bytes": 2621942,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 4.82,
+      "category": [
+        "cattle",
+        "farm",
+        "pen",
+        "b-roll"
+      ],
+      "description": "تجول بالكاميرا بين أحواض خرسانية وعجول هولشتاين سوداء وبيضاء وبنية، بعضها بعلامات أذن صفراء وبرتقالية، والقش في الأحواض وسماء مشمسة. لا يوجد أشخاص.",
+      "quality": 0.7,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RT0S0Z3T83ZVEZ5Q3R35ZZ",
+        "received_bytes": 2621942,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720x1280 بدل الأصل (30 ميجابايت) الذي تجاوز حد النقل."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "غير معروف (أصل على هاتف المالك)",
+        "original_bytes": 30000000,
+        "original_location": "owner's phone"
+      }
+    },
+    {
+      "id": "gh-a58",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a58.mov",
+      "original_file": "video-a79c7856.mov",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "6f10ec8fe2f46e3633fb4297e3d33793079cfab1",
+      "sha256": "1bc44a496f242903ec857a449a29bbe7643d73904d2bd612ca88aa837901843c",
+      "bytes": 9929646,
+      "display_geometry": {
+        "width": 2160,
+        "height": 3840,
+        "orientation": "portrait",
+        "rotation_degrees": 90
+      },
+      "duration_sec": 1.58,
+      "category": [
+        "cattle",
+        "farm",
+        "pen",
+        "feeding",
+        "b-roll"
+      ],
+      "description": "عجول سمراء وسوداء في حظيرة بسقف معدني تأكل القش من حوض خرساني طويل، بعضها بعلامات أذن صفراء وأخرى بحبل على الوجه، وممر في المنتصف وسماء مشمسة. لا يوجد أشخاص.",
+      "quality": 0.9,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RT2YE3KQR2CH673C794N9F",
+        "received_bytes": 9929646,
+        "codec": "hevc/aac, 3840x2160 coded, rotation 90, 60 fps",
+        "original_preserved": true,
+        "quality_note": "أصل 4K HEVC كما وصل، بلا تغيير. الملف يحمل بيانات دوران 90° فيظهر رأسيًا."
+      }
+    },
+    {
+      "id": "gh-a59",
+      "kind": "image",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/صور-حيوانات-ومزارع/gh-a59.jpg",
+      "original_file": "image-bc56d7a2.jpg",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "de842cd3f95edcadc8803f777155da406bee9afe",
+      "sha256": "afd334d96f6b18f133c8a31b3c2c129e441b65e0889c916338510342c9039166",
+      "bytes": 3848502,
+      "display_geometry": {
+        "width": 4500,
+        "height": 3504,
+        "orientation": "landscape",
+        "rotation_degrees": 0
+      },
+      "duration_sec": null,
+      "category": [
+        "cattle",
+        "farm",
+        "pen",
+        "feeding",
+        "wide-angle"
+      ],
+      "description": "منظر واسع لعجول سوداء وبنية بعلامات أذن صفراء تأكل القش من حوض خرساني طويل تحت سقف معدني، وممر بجانبه وسقف من القش في الخلفية. لا يوجد أشخاص.",
+      "quality": 0.92,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RT44JY5W5117XE2KA19CG7",
+        "received_bytes": 3848502,
+        "codec": "jpeg 4500x3504",
+        "original_preserved": true,
+        "quality_note": "أصل كما وصل، بلا تغيير."
+      }
+    }
+  ],
+  "later_additions": [
+    {
+      "ids": [
+        "gh-a44",
+        "gh-a45",
+        "gh-a46",
+        "gh-a47",
+        "gh-a48",
+        "gh-a49",
+        "gh-a50",
+        "gh-a51",
+        "gh-a52",
+        "gh-a53",
+        "gh-a54",
+        "gh-a55",
+        "gh-a56",
+        "gh-a57",
+        "gh-a58",
+        "gh-a59"
+      ],
+      "date": "2026-11-30",
+      "channel": "owner-telegram",
+      "note": "مواد وصلت من المالك في المحادثة بعد دفعة الاستيراد؛ تُسجَّل في assets ولا تُغيّر أرقام دفعة 2026-11-06 أعلاه."
     }
   ]
 }
