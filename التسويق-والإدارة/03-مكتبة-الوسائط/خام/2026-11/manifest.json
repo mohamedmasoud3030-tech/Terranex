@@ -2208,6 +2208,56 @@
         "original_bytes": 27000000,
         "original_location": "owner's phone"
       }
+    },
+    {
+      "id": "gh-a57",
+      "kind": "video",
+      "archive_path": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a57.mp4",
+      "original_file": "proxy-f939d08e.mp4",
+      "source_branches": [
+        "stream-a/marketing-farm-media-intake"
+      ],
+      "source_prs": [
+        253
+      ],
+      "git_blob_sha": "f06332a191552c5d4d322539c968fdefbea56c92",
+      "sha256": "9dc9be5aad66910e6c13cc3d771613e973a5f8287caa538cdb80be744ff57167",
+      "bytes": 2621942,
+      "display_geometry": {
+        "width": 720,
+        "height": 1280,
+        "orientation": "portrait",
+        "rotation_degrees": 0
+      },
+      "duration_sec": 4.82,
+      "category": [
+        "cattle",
+        "farm",
+        "pen",
+        "b-roll"
+      ],
+      "description": "تجول بالكاميرا بين أحواض خرسانية وعجول هولشتاين سوداء وبيضاء وبنية، بعضها بعلامات أذن صفراء وبرتقالية، والقش في الأحواض وسماء مشمسة. لا يوجد أشخاص.",
+      "quality": 0.7,
+      "privacy_flags": [],
+      "consent_required": false,
+      "ad_eligible_at_intake": true,
+      "status": "archived-not-publication-approved",
+      "publish_approved": false,
+      "intake": {
+        "date": "2026-12-01",
+        "channel": "owner-imessage",
+        "source_message": "phonemsg-01M8RT0S0Z3T83ZVEZ5Q3R35ZZ",
+        "received_bytes": 2621942,
+        "codec": "h264/aac, 720x1280, 60 fps",
+        "original_preserved": false,
+        "quality_note": "نسخة بروكسي 720x1280 بدل الأصل (30 ميجابايت) الذي تجاوز حد النقل."
+      },
+      "proxy": {
+        "of_original": true,
+        "original_resolution": "غير معروف (أصل على هاتف المالك)",
+        "original_bytes": 30000000,
+        "original_location": "owner's phone"
+      }
     }
   ],
   "later_additions": [
@@ -2225,7 +2275,8 @@
         "gh-a53",
         "gh-a54",
         "gh-a55",
-        "gh-a56"
+        "gh-a56",
+        "gh-a57"
       ],
       "date": "2026-11-30",
       "channel": "owner-telegram",
