@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { formatMinorUnits } from '@/shared/money';
 import { getCurrentMembership, getCashAccountPositions } from '@/features/finance/queries';
@@ -85,6 +86,13 @@ import {
   SplitForm,
   WeightEventForm,
 } from './forms';
+import {
+  formatMediaSize,
+  isImageMedia,
+  livestockMediaTypeLabel,
+} from '@/features/livestock/media';
+import { type LivestockCohortMediaRead, getLivestockCohortMedia } from '@/features/livestock/media-queries';
+import { LivestockMediaForm } from './media-forms';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
 
 export const dynamic = 'force-dynamic';
@@ -560,6 +568,64 @@ function Sales({
   );
 }
 
+function CohortMedia({ media }: Readonly<{ media: readonly LivestockCohortMediaRead[] }>) {
+  if (media.length === 0) return <p className="muted">لم تُرفع صور أو فيديوهات للدفعات بعد.</p>;
+  const byCohort = new Map<string, LivestockCohortMediaRead[]>();
+  for (const item of media) {
+    const items = byCohort.get(item.cohort_reference) ?? [];
+    items.push(item);
+    byCohort.set(item.cohort_reference, items);
+  }
+  return (
+    <>
+      <p className="muted">
+        الصور والفيديو دليل مرئي على الدفعة، محفوظ في تخزين خاص. الرابط يفتح لمدة 5 دقائق، والملف لا
+        يتغير بعد الرفع. لا يترتب على رفع صورة أي قيد مالي ولا تغيير في العدد.
+      </p>
+      {[...byCohort.entries()].map(([reference, items]) => (
+        <div className="stack" key={reference}>
+          <h3>{reference}</h3>
+          <div className="media-grid">
+            {items.map((item) => (
+              <figure className="media-tile" key={item.id}>
+                {isImageMedia(item.mime_type) && item.view_url ? (
+                  <a href={item.view_url} target="_blank" rel="noreferrer">
+                    <Image
+                      src={item.view_url}
+                      alt={item.title}
+                      width={480}
+                      height={320}
+                      unoptimized
+                      style={{ width: '100%', height: 'auto' }}
+                    />
+                  </a>
+                ) : (
+                  <div className="media-placeholder">{livestockMediaTypeLabel(item.mime_type)}</div>
+                )}
+                <figcaption>
+                  <strong>{item.title}</strong>
+                  <small className="muted">
+                    {item.view_url ? (
+                      <a href={item.view_url} target="_blank" rel="noreferrer">
+                        {isImageMedia(item.mime_type) ? 'فتح الصورة' : 'تشغيل الفيديو'}
+                      </a>
+                    ) : (
+                      'الرابط غير متاح الآن'
+                    )}
+                  </small>
+                  <small className="muted">
+                    {formatMediaSize(item.size_bytes)} · {dateTime(item.uploaded_at)}
+                  </small>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function CohortResults({ results }: Readonly<{ results: readonly LivestockCohortResultRead[] }>) {
   if (results.length === 0) return <p className="muted">لا توجد نتائج لعرضها.</p>;
   return (
@@ -634,6 +700,7 @@ export default async function LivestockPage({
     costAttributions,
     results,
     issues,
+    media,
   ] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockSites(projectId),
@@ -657,6 +724,7 @@ export default async function LivestockPage({
     getLivestockCostAttributions(projectId),
     getLivestockCohortResults(projectId),
     getLivestockCohortIssues(projectId),
+    getLivestockCohortMedia(projectId),
   ]);
   if (!membership) {
     return (
@@ -758,6 +826,7 @@ export default async function LivestockPage({
           { href: '#sites', label: 'المواقع' },
           { href: '#herds', label: 'القطعان' },
           { href: '#batches', label: 'الدفعات' },
+          { href: '#media', label: 'الصور والفيديو' },
           { href: '#location', label: 'الموقع الحالي' },
           { href: '#movements', label: 'الحركات' },
           { href: '#headcount', label: 'الأعداد' },
@@ -787,6 +856,15 @@ export default async function LivestockPage({
       <Section id="batches" title="الدفعات الحيوانية القابلة للعد">
         <CohortForm {...context} herds={herds} sites={sites} commandNonce={newCommandNonce()} />
         <Cohorts {...context} cohorts={cohorts} timeline={timeline} />
+      </Section>
+      <Section id="media" title="صور وفيديو الدفعة">
+        <LivestockMediaForm
+          organizationId={project.organization_id}
+          projectId={projectId}
+          cohorts={cohorts.map((cohort) => ({ id: cohort.id, reference: cohort.cohort_reference }))}
+          commandNonce={newCommandNonce()}
+        />
+        <CohortMedia media={media} />
       </Section>
       <Section
         id="location"

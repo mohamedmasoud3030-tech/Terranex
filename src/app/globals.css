@@ -1519,6 +1519,48 @@ tr.row-actions-row:hover { background: transparent; }
   .responsive-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-2); }
 }
 
+/* Photos and video attached to a batch. Tiles keep their own width so a
+   portrait phone photo never stretches the page sideways. */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.media-tile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  border-radius: var(--radius-md, 8px);
+  padding: var(--sp-2);
+}
+.media-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: var(--radius-md, 8px);
+}
+.media-tile figcaption { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.media-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  background: var(--surface-2, rgba(0, 0, 0, 0.04));
+  border-radius: var(--radius-md, 8px);
+  font-size: var(--fs-300);
+  color: var(--muted-2);
+}
+@media (max-width: 720px) {
+  .media-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-2); }
+  .media-tile img { max-height: 160px; }
+}
+
 /* Inline single-row form (budget line edits and similar). */
 form.inline,
 .inline {
