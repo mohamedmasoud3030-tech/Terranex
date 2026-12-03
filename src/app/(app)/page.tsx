@@ -14,6 +14,7 @@ import {
   type QualifiedResultView,
 } from '@/features/result/qualified-result';
 import { sectorLandingHref } from '@/features/workspace/nav';
+import { isSectorEnabled } from '@/features/workspace/edition';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
 import { FocusHero } from '@/features/mobile-focus/focus-hero';
 import { MobileFold } from '@/features/mobile-focus/mobile-fold';
@@ -60,7 +61,7 @@ export default async function Home() {
       />
     );
   }
-  const [projects, portfolios, assets, sectorPerformance, sectorResultRows, consolidation, integritySignals] =
+  const [allProjects, portfolios, assets, allSectorPerformance, allSectorResultRows, consolidation, integritySignals] =
     await Promise.all([
       getProjects(org.id),
       getPortfolios(org.id),
@@ -70,6 +71,10 @@ export default async function Home() {
       getOrganizationConsolidation(org.id),
       getIntegritySignals(org.id),
     ]);
+
+  const projects = allProjects.filter((p) => isSectorEnabled(p.sector));
+  const sectorPerformance = allSectorPerformance.filter((r) => isSectorEnabled(r.sector));
+  const sectorResultRows = allSectorResultRows.filter((r) => isSectorEnabled(r.sector));
 
   const resultBySector = new Map<string, QualifiedResultView>();
   const resultRowBySector = new Map(
