@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/shared/supabase/server';
 import { commandFailureState } from '@/shared/idempotency';
 import { projectSchema } from './schema';
+import { isSectorEnabled } from '@/features/workspace/edition';
 import type { ActionState } from '@/features/auth/actions';
 
 export async function createProject(prev: ActionState, form: FormData): Promise<ActionState> {
@@ -11,6 +12,9 @@ export async function createProject(prev: ActionState, form: FormData): Promise<
     return commandFailureState(prev, parsed.error.issues[0]?.message ?? 'البيانات غير صحيحة');
   }
   const p = parsed.data;
+  if (!isSectorEnabled(p.sector)) {
+    return commandFailureState(prev, 'هذا القطاع غير متاح في هذه النسخة.');
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('create_investment_project', {
     p_organization_id: p.organizationId,

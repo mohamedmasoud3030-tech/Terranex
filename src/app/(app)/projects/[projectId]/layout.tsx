@@ -1,3 +1,5 @@
+import { notFound } from 'next/navigation';
+import { isSectorEnabled } from '@/features/workspace/edition';
 import { getProject } from '@/features/projects/queries';
 import { sectionGroupsFor } from '@/features/workspace/nav';
 import { ProjectSideNav } from '@/shared/ui/project-side-nav';
@@ -12,6 +14,7 @@ export default async function ProjectLayout({
 }) {
   const { projectId } = await params;
   const project = await getProject(projectId);
+  if (project && !isSectorEnabled(project.sector)) notFound();
   const groups = project
     ? [
         { id: 'home', label: 'المشروع', items: [{ id: 'project-home', label: 'ملخص المشروع', href: `/projects/${projectId}` }] },

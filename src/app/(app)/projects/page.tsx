@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isSectorEnabled } from '@/features/workspace/edition';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
 import { PROJECT_LIFECYCLE_LABEL, SECTOR_LABEL, projectLifecycleTone } from '@/features/projects/labels';
@@ -44,7 +45,7 @@ export default async function ProjectsPage({
 
   const params = (await searchParams) ?? {};
   const activeSector = isSector(params.sector) ? params.sector : null;
-  const projects = await getProjects(organization.id);
+  const projects = (await getProjects(organization.id)).filter((project) => isSectorEnabled(project.sector));
 
   const countBySector = new Map<ProjectSector, number>();
   for (const project of projects) {
@@ -64,7 +65,7 @@ export default async function ProjectsPage({
       >
         كل القطاعات ({projects.length})
       </Link>
-      {SECTOR_ORDER.map((sector) => (
+      {SECTOR_ORDER.filter((sector) => isSectorEnabled(sector)).map((sector) => (
         <Link
           key={sector}
           href={`/projects?sector=${sector}`}
