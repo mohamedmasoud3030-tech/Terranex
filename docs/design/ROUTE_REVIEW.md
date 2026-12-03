@@ -32,7 +32,7 @@ has drifted from the code is worse than no count at all.
 | `/owner/ask` | 77 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/owner/bank-import` | 114 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/owner` | 200 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/` (home) | 366 | 1 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
+| `/` (home) | 371 | 1 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/parties` | 92 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/portfolios/[portfolioId]` | 424 | 3 | 3 | 0 | 6 | 0 | 2 | 2 | 0 | ✓ | ✓ |
 | `/portfolios/new` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✓ | ✓ |
