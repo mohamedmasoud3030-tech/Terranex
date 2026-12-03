@@ -14,6 +14,10 @@ npm run db:test              # SQL suites; needs psql and Docker or a local Post
 
 Setup for a first trial client: [`docs/pilot-readiness/README.md`](docs/pilot-readiness/README.md). Current state in one page: [`docs/STATUS.md`](docs/STATUS.md).
 
+## Livestock edition
+
+Set `NEXT_PUBLIC_EDITION=livestock` at build time to get a livestock-only product: real estate and agriculture are hidden from project creation, project lists and project pages, and the server refuses to create projects in them. Unset, the full product is built. No data is changed either way. Test: `tests/edition.test.ts`.
+
 ## Current status
 
 - Phase: Real Estate (S0–S7/GF-010/GF-011), Agriculture (GF-013–GF-019), and Livestock (GF-020–GF-024) are technically implemented for their authorized scopes.

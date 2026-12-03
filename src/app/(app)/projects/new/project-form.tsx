@@ -2,6 +2,7 @@
 import { useActionState, useMemo, useState } from 'react';
 import { createProject } from '@/features/projects/actions';
 import { SECTORS } from '@/features/projects/schema';
+import { enabledSectors } from '@/features/workspace/edition';
 import { commandIdempotencyKey } from '@/shared/idempotency';
 import { SECTOR_LABEL } from '@/shared/labels';
 import { JourneySteps } from '@/features/plain-language/journey-steps';
@@ -17,7 +18,7 @@ export default function NewProjectForm({ organizationId, commandNonce }: NewProj
     error: undefined,
     successCount: 0,
   });
-  const [sector, setSector] = useState<'REAL_ESTATE' | 'AGRICULTURE' | 'LIVESTOCK'>('REAL_ESTATE');
+  const [sector, setSector] = useState<'REAL_ESTATE' | 'AGRICULTURE' | 'LIVESTOCK'>(enabledSectors()[0]);
   const idempotencyKey = useMemo(
     () => commandIdempotencyKey('project-create', commandNonce, state.successCount ?? 0),
     [commandNonce, state.successCount],
@@ -37,7 +38,7 @@ export default function NewProjectForm({ organizationId, commandNonce }: NewProj
         <fieldset className="stack">
           <legend>{PROJECT_FORM_COPY.sectorLegend}</legend>
           <div className="form-grid">
-            {SECTORS.map((value) => (
+            {SECTORS.filter((value) => enabledSectors().includes(value)).map((value) => (
               <label key={value}>
                 <input
                   type="radio"
