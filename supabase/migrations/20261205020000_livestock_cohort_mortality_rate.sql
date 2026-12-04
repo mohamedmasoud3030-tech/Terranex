@@ -15,6 +15,12 @@
 --   NO_BASIS                basis = 0 and no mortality recorded
 --   BASIS_MISSING           mortality recorded but nothing ever entered
 --   BASIS_BELOW_MORTALITY   mortality exceeds the basis (quantity events drift)
+--
+-- BASIS_MISSING and BASIS_BELOW_MORTALITY are defensive: the mortality command
+-- refuses a quantity above the Cohort's current headcount and every commanded
+-- Cohort opens with a positive count, so neither state should be reachable.
+-- The view reports it rather than dividing, because a silent 0% would be a
+-- claim the events do not support.
 create view public.livestock_cohort_mortality_rate_read
 with (security_invoker=on) as
 select
