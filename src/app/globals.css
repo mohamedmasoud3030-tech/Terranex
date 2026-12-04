@@ -1010,6 +1010,9 @@ tr.row-actions-row:hover { background: transparent; }
 }
 /* Long status explanations (e.g. birth quantity effect) must wrap instead of
    pushing the page into horizontal scroll on narrow screens. */
+.rate-cell {
+  white-space: nowrap;
+}
 .status-wrap {
   white-space: normal;
   border-radius: var(--r-md);
