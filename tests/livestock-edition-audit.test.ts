@@ -60,3 +60,12 @@ describe('livestock edition: no stale sector copy', () => {
     expect(forms).toContain('تُضاف الولادات إلى عدد هذه الدفعة');
   });
 });
+
+describe('livestock edition: owner weekly cash is not misleading', () => {
+  it('hides organization-wide weekly cash when other-sector projects exist', () => {
+    const owner = readFileSync('src/app/(app)/owner/page.tsx', 'utf8');
+    expect(owner.match(/hiddenSectorProjects \? null/g)?.length).toBe(2);
+    const ask = readFileSync('src/app/(app)/owner/ask/page.tsx', 'utf8');
+    expect(ask).toContain("answer.id === 'cash-in'");
+  });
+});

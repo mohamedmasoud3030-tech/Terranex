@@ -63,10 +63,11 @@ export default async function OwnerSummaryPage() {
       />
       {hiddenSectorProjects ? (
         <p className="muted">
-          حركة الأسبوع تُحسب على مستوى المنظمة كلها وتشمل مشاريع خارج نسخة الماشية؛ باقي الأقسام تعرض مشاريع الماشية فقط.
+          حركة الأسبوع وآخر ٨ أسابيع مخفيتان في نسخة الماشية، لأن حسابهما على مستوى المنظمة كلها ويشمل مشاريع خارج الماشية. باقي الأقسام تعرض مشاريع الماشية فقط.
         </p>
       ) : null}
 
+      {hiddenSectorProjects ? null : (
       <StatGrid label="حركة الأسبوع">
         {summary.current.length === 0 ? (
           <Stat label="الأسبوع ده" value="مفيش حركة لسه" hint="أول قيد هيتسجل هيظهر هنا" />
@@ -106,6 +107,7 @@ export default async function OwnerSummaryPage() {
           />
         ))}
       </StatGrid>
+      )}
 
       <Section title="محتاج قرارك" description="حاجات مفتوحة متسجلة في الدفاتر ومستنياك">
         {overdue.length === 0 && suggestions.length === 0 ? (
@@ -160,6 +162,7 @@ export default async function OwnerSummaryPage() {
         ) : null}
       </Section>
 
+      {hiddenSectorProjects ? null : (
       <Section title="آخر ٨ أسابيع" description="صافي الحركة الأسبوعية لكل عملة">
         {summary.recentWeeks.length === 0 ? (
           <EmptyState title="مفيش حركة بعد" description="الأسابيع هتظهر هنا أول ما القيود تتسجل." />
@@ -175,6 +178,7 @@ export default async function OwnerSummaryPage() {
           />
         )}
       </Section>
+      )}
 
       <Section title="أرصدة الحسابات النقدية">
         {cashPositions.length === 0 ? (

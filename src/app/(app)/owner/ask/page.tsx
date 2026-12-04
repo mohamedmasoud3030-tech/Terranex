@@ -65,10 +65,10 @@ export default async function OwnerAskPage() {
       />
       {hiddenSectorProjects ? (
         <p className="muted">
-          حركة الأسبوع تُحسب على مستوى المنظمة كلها وتشمل مشاريع خارج نسخة الماشية؛ باقي الأقسام تعرض مشاريع الماشية فقط.
+          أسئلة الوارد والمنصرف الأسبوعي مخفية في نسخة الماشية، لأن حسابها على مستوى المنظمة كلها ويشمل مشاريع خارج الماشية.
         </p>
       ) : null}
-      {answers.map((answer) => (
+      {answers.filter((answer) => !(hiddenSectorProjects && (answer.id === 'cash-in' || answer.id === 'cash-out'))).map((answer) => (
         <Section key={answer.id} title={answer.question} description={TONE_LABEL[answer.tone]}>
           <div className="stack">
             {answer.lines.map((line, index) => (
