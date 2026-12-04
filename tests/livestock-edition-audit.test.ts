@@ -32,7 +32,7 @@ describe('livestock edition: organization-wide lists', () => {
   it('org-wide pages route their rows through the edition filter', () => {
     for (const f of ['invoices', 'documents', 'transactions', 'journal', 'owner', 'owner/ask']) {
       const src = readFileSync(`src/app/(app)/${f}/page.tsx`, 'utf8');
-      expect(src.includes('rowsInEdition') || src.includes('scopeOwnerData'), f).toBe(true);
+      expect(src.includes('rowsInEdition') || src.includes('loadOwnerScopedData'), f).toBe(true);
     }
     expect(readFileSync('src/app/(app)/intake/page.tsx', 'utf8')).toContain('projectsInEdition');
   });
