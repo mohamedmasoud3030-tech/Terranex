@@ -4,6 +4,7 @@ import { BarList } from '@/shared/ui/insight';
 import { EntryLinks } from '@/features/workspace/entry-links';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
+import { projectsInEdition, rowsInEdition } from '@/features/workspace/edition';
 import { getOrganizationProcurementEvidence } from '@/features/procurement/queries';
 import { EVIDENCE_CLASSIFICATION_LABEL, formatDate } from '@/features/procurement/labels';
 import { getOrganizationGeneralDocuments } from '@/features/documents/queries';
@@ -26,11 +27,14 @@ export default async function DocumentsPage() {
       />
     );
   }
-  const [docs, projects, generalDocs] = await Promise.all([
+  const [allDocs, allProjects, allGeneralDocs] = await Promise.all([
     getOrganizationProcurementEvidence(org.id),
     getProjects(org.id),
     getOrganizationGeneralDocuments(org.id),
   ]);
+  const projects = projectsInEdition(allProjects);
+  const docs = rowsInEdition(allDocs, allProjects);
+  const generalDocs = rowsInEdition(allGeneralDocs, allProjects);
   const projectName = new Map(projects.map((p) => [p.id, p.name]));
   const kinds = Object.keys(EVIDENCE_CLASSIFICATION_LABEL);
   return (

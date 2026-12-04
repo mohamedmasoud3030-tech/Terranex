@@ -19,3 +19,26 @@ export function isSectorEnabled(sector: string, edition?: string): boolean {
 export function isLivestockEdition(edition: string | undefined = process.env.NEXT_PUBLIC_EDITION): boolean {
   return edition === 'livestock';
 }
+
+/** Projects whose sector the current edition shows. Full product: all of them. */
+export function projectsInEdition<T extends { sector: string }>(
+  projects: ReadonlyArray<T>,
+  edition: string | undefined = process.env.NEXT_PUBLIC_EDITION,
+): T[] {
+  return projects.filter((project) => isSectorEnabled(project.sector, edition));
+}
+
+/**
+ * Rows of an organization-wide read model, kept only when they belong to a
+ * project the edition shows. Rows with no project (organization level) stay.
+ * Full product: rows come back untouched.
+ */
+export function rowsInEdition<R extends { project_id?: string | null }>(
+  rows: ReadonlyArray<R>,
+  allProjects: ReadonlyArray<{ id: string; sector: string }>,
+  edition: string | undefined = process.env.NEXT_PUBLIC_EDITION,
+): R[] {
+  if (!isLivestockEdition(edition)) return [...rows];
+  const visible = new Set(projectsInEdition(allProjects, edition).map((project) => project.id));
+  return rows.filter((row) => row.project_id == null || visible.has(row.project_id));
+}

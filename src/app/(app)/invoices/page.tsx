@@ -4,6 +4,7 @@ import { BarList } from '@/shared/ui/insight';
 import { EntryLinks } from '@/features/workspace/entry-links';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
+import { projectsInEdition, rowsInEdition, isLivestockEdition } from '@/features/workspace/edition';
 import { getOrganizationSupplierInvoices } from '@/features/procurement/queries';
 import { formatDate, formatPaymentState } from '@/features/procurement/labels';
 import { formatMinorUnits } from '@/shared/money';
@@ -37,12 +38,15 @@ export default async function InvoicesPage() {
       />
     );
   }
-  const [invoices, projects, customerInvoices, parties] = await Promise.all([
+  const [allInvoices, allProjects, allCustomerInvoices, parties] = await Promise.all([
     getOrganizationSupplierInvoices(org.id),
     getProjects(org.id),
     getCustomerInvoices(org.id),
     getParties(org.id),
   ]);
+  const projects = projectsInEdition(allProjects);
+  const invoices = rowsInEdition(allInvoices, allProjects);
+  const customerInvoices = rowsInEdition(allCustomerInvoices, allProjects);
   const cashAccounts = (
     await Promise.all(projects.map((p) => getCashAccountPositions(p.id)))
   ).flat();
@@ -62,7 +66,7 @@ export default async function InvoicesPage() {
       />
       <Section
         title="فواتير العملاء"
-        description="فواتير مبيعات مستقلة لا ترتبط بأصل أو محصول: تُقيد إيراد مبيعات وذمة مدينة على العميل، وتُحصَّل إلى حساب نقدي بالمشروع."
+        description={isLivestockEdition() ? "فواتير مبيعات مستقلة لا ترتبط بدفعة حيوانات: تُقيد إيراد مبيعات وذمة مدينة على العميل، وتُحصَّل إلى حساب نقدي بالمشروع. بيع الحيوانات نفسه يُسجَّل على الدفعة من مساحة القطيع." : "فواتير مبيعات مستقلة لا ترتبط بأصل أو محصول: تُقيد إيراد مبيعات وذمة مدينة على العميل، وتُحصَّل إلى حساب نقدي بالمشروع."}
       >
         {customerInvoices.length === 0 ? (
           <EmptyState

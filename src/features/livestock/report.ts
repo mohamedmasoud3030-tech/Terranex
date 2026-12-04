@@ -306,6 +306,9 @@ export type BatchReport = {
   nonKgFeedIssueCount: number;
   feedCost: readonly CurrencyRollup[];
   healthCost: readonly CurrencyRollup[];
+  /** Animal purchase cost attributed to the batch. Part of the batch cost and result. */
+  acquisitionCost: readonly CurrencyRollup[];
+  /** Labor, facilities, transport and other attributed cost (not feed, health or acquisition). */
   otherCost: readonly CurrencyRollup[];
   costInPeriod: readonly CurrencyRollup[];
   revenueInPeriod: readonly CurrencyRollup[];
@@ -514,7 +517,8 @@ export function buildFarmReport(input: FarmReportInput): FarmReport {
       nonKgFeedIssueCount: cohortFeed.length - kgIssues.length,
       feedCost: costRollup(['FEED']),
       healthCost: costRollup(['HEALTH']),
-      otherCost: costRollup(['ACQUISITION', 'LABOR', 'FACILITIES', 'TRANSPORT', 'OTHER']),
+      acquisitionCost: costRollup(['ACQUISITION']),
+      otherCost: costRollup(['LABOR', 'FACILITIES', 'TRANSPORT', 'OTHER']),
       costInPeriod,
       revenueInPeriod: revenue,
       resultInPeriod: subtractRollups(revenue, costInPeriod),

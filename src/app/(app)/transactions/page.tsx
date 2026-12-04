@@ -4,6 +4,7 @@ import { BarList } from '@/shared/ui/insight';
 import { EntryLinks } from '@/features/workspace/entry-links';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
+import { projectsInEdition, rowsInEdition } from '@/features/workspace/edition';
 import { getOrganizationStatementLines } from '@/features/finance/queries';
 import { formatDate } from '@/features/procurement/labels';
 import { formatMinorUnits } from '@/shared/money';
@@ -26,10 +27,12 @@ export default async function TransactionsPage() {
       />
     );
   }
-  const [lines, projects] = await Promise.all([
+  const [allLines, allProjects] = await Promise.all([
     getOrganizationStatementLines(org.id, LIMIT),
     getProjects(org.id),
   ]);
+  const projects = projectsInEdition(allProjects);
+  const lines = rowsInEdition(allLines, allProjects);
   const projectName = new Map(projects.map((p) => [p.id, p.name]));
   const matched = lines.filter((l) => l.is_reconciled).length;
   const inflow = totalsByCurrency(lines.filter((l) => BigInt(l.amount_minor_units) > 0n), (l) => l.currency, (l) => l.amount_minor_units);

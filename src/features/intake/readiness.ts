@@ -245,12 +245,12 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
 
   sections.push(snapshot.projectName
     ? section('DS02_PROJECT', 'PROJECT_SETUP', 'MANDATORY', 'COMPLETE',
-      `المشروع «${snapshot.projectName}» · قطاع عقاري · ${snapshot.reportingCurrency ?? 'EGP'}.`,
+      `المشروع «${snapshot.projectName}» · ${snapshot.sector === 'LIVESTOCK' ? 'قطاع ثروة حيوانية' : snapshot.sector === 'AGRICULTURE' ? 'قطاع زراعي' : 'قطاع عقاري'} · ${snapshot.reportingCurrency ?? 'EGP'}.`,
       [],
       snapshot.projectEvidenceReference ? [] : ['سجّل مرجع نطاق المشروع التجريبي.'])
     : section('DS02_PROJECT', 'PROJECT_SETUP', 'MANDATORY',
       snapshot.organizationName ? 'MISSING' : 'BLOCKED',
-      'أنشئ مشروعًا عقاريًا واحدًا على الأقل داخل المنظمة.',
+      'أنشئ مشروعًا واحدًا على الأقل داخل المنظمة.',
       [snapshot.organizationName ? 'المشروع غير مُنشأ.' : 'أنشئ المنظمة أولًا.']));
 
   sections.push(snapshot.freezeDate

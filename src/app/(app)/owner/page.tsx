@@ -3,6 +3,7 @@ import { EmptyState, PageHeader, Section, Stat, StatGrid } from '@/shared/ui';
 import { BarList } from '@/shared/ui/insight';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
+import { projectsInEdition, rowsInEdition } from '@/features/workspace/edition';
 import {
   getOwnerBankSuggestions,
   getOwnerCashPositions,
@@ -27,13 +28,18 @@ export default async function OwnerSummaryPage() {
     );
   }
   const today = new Date().toISOString().slice(0, 10);
-  const [weeklyCash, overdue, suggestions, cashPositions, projects] = await Promise.all([
+  const [weeklyCash, allOverdue, allSuggestions, allCashPositions, allProjects] = await Promise.all([
     getOwnerWeeklyCash(org.id),
     getOwnerOverdueObligations(org.id),
     getOwnerBankSuggestions(org.id),
     getOwnerCashPositions(org.id),
     getProjects(org.id),
   ]);
+  const projects = projectsInEdition(allProjects);
+  const overdue = rowsInEdition(allOverdue, allProjects);
+  const suggestions = rowsInEdition(allSuggestions, allProjects);
+  const cashPositions = rowsInEdition(allCashPositions, allProjects);
+  const hiddenSectorProjects = projects.length !== allProjects.length;
   const projectName = new Map(projects.map((p) => [p.id, p.name]));
   const summary = buildWeeklySummary(weeklyCash, today);
 
@@ -55,6 +61,11 @@ export default async function OwnerSummaryPage() {
           </>
         }
       />
+      {hiddenSectorProjects ? (
+        <p className="muted">
+          حركة الأسبوع تُحسب على مستوى المنظمة كلها وتشمل مشاريع خارج نسخة الماشية؛ باقي الأقسام تعرض مشاريع الماشية فقط.
+        </p>
+      ) : null}
 
       <StatGrid label="حركة الأسبوع">
         {summary.current.length === 0 ? (

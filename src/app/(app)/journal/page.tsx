@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { EmptyState, PageHeader, Section, Stat, StatGrid } from '@/shared/ui';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getOrganizationLedger } from '@/features/finance/queries';
+import { getProjects } from '@/features/projects/queries';
+import { rowsInEdition } from '@/features/workspace/edition';
 import { JournalTrace } from '@/features/finance/journal-trace';
 import { presentRollup, totalsByCurrency } from '@/shared/money/by-currency';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
@@ -22,7 +24,8 @@ export default async function JournalPage() {
       />
     );
   }
-  const lines = await getOrganizationLedger(org.id, LIMIT);
+  const [allLines, allProjects] = await Promise.all([getOrganizationLedger(org.id, LIMIT), getProjects(org.id)]);
+  const lines = rowsInEdition(allLines, allProjects);
   const batches = new Set(lines.map((l) => l.batch_id)).size;
   const debit = totalsByCurrency(lines, (l) => l.currency, (l) => l.debit_minor_units);
   return (

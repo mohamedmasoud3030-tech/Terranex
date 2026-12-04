@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { isSectorEnabled } from '@/features/workspace/edition';
+import { isLivestockEdition, isSectorEnabled } from '@/features/workspace/edition';
 import { EmptyState, PageHeader, SectorChip, Section } from '@/shared/ui';
 import { getActiveOrganization } from '@/features/organizations/context';
 import {
@@ -179,7 +179,7 @@ export default async function AssetsPage() {
         {assets.length === 0 ? (
           <EmptyState
             title="لا توجد أصول مُسجَّلة بعد"
-            description="تُسجَّل الأصول من داخل مساحة عمل كل قطاع: أصل عقاري، أرض زراعية، مزرعة، أو موقع ثروة حيوانية. لن نعرض هنا أرقامًا تقديرية أو بيانات تجريبية."
+            description={isLivestockEdition() ? "تُسجَّل مواقع التشغيل والقطعان من مساحة الثروة الحيوانية في المشروع. لن نعرض هنا أرقامًا تقديرية أو بيانات تجريبية." : "تُسجَّل الأصول من داخل مساحة عمل كل قطاع: أصل عقاري، أرض زراعية، مزرعة، أو موقع ثروة حيوانية. لن نعرض هنا أرقامًا تقديرية أو بيانات تجريبية."}
           />
         ) : (
           <div className="table-wrap">
