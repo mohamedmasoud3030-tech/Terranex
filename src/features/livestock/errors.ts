@@ -142,6 +142,26 @@ const ERROR_RULES: readonly ErrorRule[] = [
   { includes: 'livestock close reason is required', message: 'سبب الإقفال مطلوب.' },
   { includes: 'livestock close evidence is required', message: 'مرجع دليل الإقفال مطلوب.' },
   { includes: 'Livestock sale correction requires controlled S6 correction policy', message: 'تصحيح البيع يتطلب مسار تصحيح S6 المراقب، ولا يُعكس القيد وحده.' },
+  // GF-027 — health due register and reproduction cycle.
+  { includes: 'invalid livestock due kind', message: 'نوع الموعد غير صالح.' },
+  { includes: 'invalid livestock due date', message: 'تاريخ الاستحقاق مطلوب.' },
+  { includes: 'invalid livestock due basis reference', message: 'أساس الموعد مطلوب (حرفان على الأقل).' },
+  { includes: 'invalid livestock due closure kind', message: 'نوع إغلاق الموعد غير صالح.' },
+  { includes: 'invalid livestock due closure date', message: 'تاريخ إغلاق الموعد مطلوب.' },
+  { includes: 'invalid livestock due closure actor', message: 'اسم منفذ إغلاق الموعد مطلوب.' },
+  { includes: 'livestock due item not found', message: 'الموعد غير موجود في هذا المشروع.' },
+  { includes: 'requires a vaccine product', message: 'التطعيم أو إعادة الجرعة يتطلب منتج لقاح.' },
+  { includes: 'livestock_due_item_product_scope', message: 'التجفيف موعد إداري بلا منتج، والتطعيم يتطلب لقاحًا.' },
+  { includes: 'a due item source must be a vaccination of the same Cohort', message: 'مصدر الموعد يجب أن يكون تطعيمًا لنفس الدفعة.' },
+  { includes: 'a due closure date cannot be in the future', message: 'تاريخ إغلاق الموعد لا يمكن أن يكون في المستقبل.' },
+  { includes: 'completing a vaccination due item requires the vaccination event', message: 'إغلاق موعد التطعيم يتطلب تسجيل واقعة التطعيم أولًا.' },
+  { includes: 'a due closure must link a vaccination of the same Cohort', message: 'واقعة التطعيم المختارة لا تنتمي لنفس الدفعة.' },
+  { includes: 'livestock due item is already closed', message: 'الموعد مغلق بالفعل. حدّث الصفحة.' },
+  { includes: 'an offspring Cohort requires reference, herd and site together', message: 'دفعة المواليد تحتاج المرجع والقطيع والموقع معًا.' },
+  { includes: 'an offspring Cohort is only valid on a birth outcome', message: 'دفعة المواليد تُحدد في واقعة الولادة فقط.' },
+  { includes: 'offspring Cohort must be a BORN Cohort created for this birth', message: 'دفعة المواليد يجب أن تكون دفعة مولودة أُنشئت لهذه الولادة.' },
+  { includes: 'offspring birth outcome does not match the GF-022 BIRTH event', message: 'رابط المواليد لا يطابق واقعة الولادة المعتمدة.' },
+  { includes: 'invalid heat observation fields', message: 'واقعة الشبق لا تقبل حقول التلقيح أو الولادة.' },
 ];
 
 export function livestockErrorMessage(databaseMessage?: string): string {

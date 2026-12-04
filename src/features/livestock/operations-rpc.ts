@@ -1,6 +1,8 @@
 import type {
   FeedIssueInput,
   FeedItemInput,
+  HealthDueClosureInput,
+  HealthDueInput,
   HealthEventInput,
   IdentifyAnimalInput,
   MedicineProductInput,
@@ -69,11 +71,37 @@ export const reproductionEventRpcArguments = (input: ReproductionEventInput) => 
     : Number(input.observedLiveBirthCount),
   p_stillbirth_count: input.stillbirthCount == null ? null : Number(input.stillbirthCount),
   p_birth_quantity_effect: input.birthQuantityEffect ?? null,
+  p_offspring_cohort_reference: input.offspringCohortReference ?? null,
+  p_offspring_herd_id: input.offspringHerdId ?? null,
+  p_offspring_site_id: input.offspringSiteId ?? null,
   p_weaned_count: input.weanedCount == null ? null : Number(input.weanedCount),
   p_dam_animal_id: input.damAnimalId ?? null,
   p_sire_animal_id: input.sireAnimalId ?? null,
   p_effective_at: input.effectiveAt,
   p_performed_by_name: input.performedByName,
+  p_evidence_reference: input.evidenceReference ?? null,
+  p_notes: input.notes ?? null,
+});
+
+export const healthDueRpcArguments = (input: HealthDueInput) => ({
+  ...context(input),
+  p_cohort_id: input.cohortId,
+  p_animal_id: input.animalId ?? null,
+  p_due_kind: input.dueKind,
+  p_due_on: input.dueOn,
+  p_medicine_product_id: input.medicineProductId ?? null,
+  p_source_health_event_id: input.sourceHealthEventId ?? null,
+  p_basis_reference: input.basisReference,
+  p_notes: input.notes ?? null,
+});
+
+export const healthDueClosureRpcArguments = (input: HealthDueClosureInput) => ({
+  ...context(input),
+  p_due_item_id: input.dueItemId,
+  p_closure_kind: input.closureKind,
+  p_closed_on: input.closedOn,
+  p_closed_by_name: input.closedByName,
+  p_health_event_id: input.healthEventId ?? null,
   p_evidence_reference: input.evidenceReference ?? null,
   p_notes: input.notes ?? null,
 });

@@ -1,16 +1,18 @@
 import Link from 'next/link';
-import { Section } from '@/shared/ui';
+import { Banner, Section, StatusBadge } from '@/shared/ui';
 import { notFound } from 'next/navigation';
 import { getCurrentMembership } from '@/features/finance/queries';
 import { getProject } from '@/features/projects/queries';
 import { ForbiddenCard, WorkspaceChrome } from '@/features/workspace/chrome';
 import { newCommandNonce } from '@/features/livestock/idempotency';
-import { getLivestockCohorts, getLivestockQuantityRollforward } from '@/features/livestock/queries';
+import { dueAlertText, dueDaysLabel, dueStatusTone, isOpenDue, sortDueItems, summarizeDueItems } from '@/features/livestock/due';
+import { getLivestockCohorts, getLivestockHerds, getLivestockQuantityRollforward, getLivestockSites } from '@/features/livestock/queries';
 import {
   type HealthEventRead,
   getFcrMetrics,
   getFeedIssues,
   getFeedItems,
+  getHealthDueItems,
   getHealthEvents,
   getIdentifiedAnimals,
   getMedicineProducts,
@@ -24,6 +26,8 @@ import {
   FCR_STATUS_LABEL,
   FEED_CATEGORY_LABEL,
   FEED_UNIT_LABEL,
+  HEALTH_DUE_KIND_LABEL,
+  HEALTH_DUE_STATUS_LABEL,
   HEALTH_EVENT_LABEL,
   MEDICINE_PRODUCT_KIND_LABEL,
   PREGNANCY_STATUS_LABEL,
@@ -34,6 +38,8 @@ import {
   AnimalForm,
   FeedIssueForm,
   FeedItemForm,
+  HealthDueCloseForm,
+  HealthDueForm,
   HealthEventForm,
   MedicineProductForm,
   ReproductionForm,
@@ -41,6 +47,7 @@ import {
 
 export const dynamic = 'force-dynamic';
 const dateTime = (value: string) => new Date(value).toLocaleString('ar-EG');
+const dateOnly = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString('ar-EG');
 
 function HealthLog({ all, filtered }: Readonly<{
   all: readonly HealthEventRead[];
@@ -67,14 +74,17 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
   const filter = (await searchParams).healthType ?? '';
   const project = await getProject(projectId);
   if (project?.sector !== 'LIVESTOCK') notFound();
-  const [membership, cohorts, quantities, products, animals, health, reproduction, feedItems, feedIssues, fcr] = await Promise.all([
+  const [membership, cohorts, quantities, herds, sites, products, animals, health, reproduction, due, feedItems, feedIssues, fcr] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockCohorts(projectId),
     getLivestockQuantityRollforward(projectId),
+    getLivestockHerds(projectId),
+    getLivestockSites(projectId),
     getMedicineProducts(projectId),
     getIdentifiedAnimals(projectId),
     getHealthEvents(projectId),
     getReproductionEvents(projectId),
+    getHealthDueItems(projectId),
     getFeedItems(projectId),
     getFeedIssues(projectId),
     getFcrMetrics(projectId),
@@ -85,6 +95,10 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
   const operational = cohorts.filter((cohort) => cohort.lifecycle_state === 'ACTIVE' && cohort.is_operational_as_of_now);
   const positive = operational.filter((cohort) => (quantity.get(cohort.id) ?? 0) > 0);
   const filteredHealth = filter ? health.filter((event) => event.event_type === filter) : health;
+  const dueSummary = summarizeDueItems(due);
+  const dueAlert = dueAlertText(dueSummary);
+  const openDue = sortDueItems(due.filter((item) => isOpenDue(item.due_status)));
+  const closedDue = sortDueItems(due.filter((item) => !isOpenDue(item.due_status)));
   const context = { organizationId: project.organization_id, projectId };
 
   return <section className="stack">
@@ -93,6 +107,30 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
       internalReference={project.internal_reference}
       lifecycleState={project.lifecycle_state} />
     <p className="muted">وقائع التشغيل اليومية على الدفعة: الصحة والتغذية والتكاثر والهوية الاختيارية. البيع والتحصيل والتكلفة من مساحة المواقع والقطعان ومن المشتريات، وهذه الصفحة لا تنشئ قيودًا مالية. <Link href={`/projects/${projectId}/livestock`}>العودة إلى المواقع والقطعان والأعداد</Link></p>
+
+        <Section
+      id="health-due"
+      title="المواعيد القادمة والمتأخرات"
+      description="مواعيد مسجلة بتاريخ يحدده المنفذ: تطعيم مستحق، إعادة جرعة، وتجفيف."
+    >
+      {dueAlert
+        ? <Banner tone="warning" role="alert"><strong>{dueAlert}</strong> · راجع المواعيد المفتوحة أدناه وأغلقها بواقعة التطعيم المسجلة أو ألغها.</Banner>
+        : <p className="status">لا توجد مواعيد متأخرة أو مستحقة اليوم.</p>}
+      <details open><summary>جدولة موعد جديد</summary><HealthDueForm {...context} commandNonce={newCommandNonce()} cohorts={positive} animals={animals} products={products} /></details>
+      <h3>مواعيد مفتوحة ({openDue.length})</h3>
+      {openDue.length === 0 ? <p className="muted">لا توجد مواعيد مفتوحة.</p> : <ol className="stack">{openDue.map((item) => <li key={item.id}>
+        <strong>{HEALTH_DUE_KIND_LABEL[item.due_kind]} · {item.cohort_reference}{item.animal_identifier ? ` · ${item.animal_identifier}` : ''}</strong>
+        <p><StatusBadge tone={dueStatusTone(item.due_status)}>{HEALTH_DUE_STATUS_LABEL[item.due_status]}</StatusBadge>{' · '}{dateOnly(item.due_on)}
+          {item.days_until_due < 0 ? ` · متأخر ${dueDaysLabel(item.days_until_due)}` : item.days_until_due === 0 ? ' · اليوم' : ` · بعد ${dueDaysLabel(item.days_until_due)}`}
+        </p>
+        <p className="muted">{item.product_name ?? 'موعد إداري بلا منتج'}{item.basis_reference ? ` · الأساس: ${item.basis_reference}` : ''}</p>
+        <details><summary>إغلاق الموعد</summary><HealthDueCloseForm item={item} healthEvents={health} commandNonce={newCommandNonce()} {...context} /></details>
+      </li>)}</ol>}
+      {closedDue.length > 0 ? <details><summary>مواعيد مغلقة ({closedDue.length})</summary><ol className="stack">{closedDue.map((item) => <li key={item.id}>
+        <strong>{HEALTH_DUE_KIND_LABEL[item.due_kind]} · {item.cohort_reference}</strong>
+        <p><StatusBadge tone={dueStatusTone(item.due_status)}>{HEALTH_DUE_STATUS_LABEL[item.due_status]}</StatusBadge>{' · '}{item.closed_on ? dateOnly(item.closed_on) : ''}{item.closed_by_name ? ` · ${item.closed_by_name}` : ''}</p>
+      </li>)}</ol></details> : null}
+    </Section>
 
         <Section
       id="health"
@@ -130,11 +168,11 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
       id="reproduction"
       title="التكاثر"
     >
-      <ReproductionForm {...context} commandNonce={newCommandNonce()} cohorts={operational} animals={animals} />
+      <ReproductionForm {...context} commandNonce={newCommandNonce()} cohorts={operational} animals={animals} herds={herds} sites={sites} />
       {reproduction.length === 0 ? <p className="muted">لا توجد وقائع تكاثر بعد.</p> : <ol className="stack">{reproduction.map((event) => <li key={event.id}>
         <strong>{REPRODUCTION_EVENT_LABEL[event.event_type]} · {event.cohort_reference}{event.subject_animal_identifier ? ` · ${event.subject_animal_identifier}` : ''}</strong>
         <p>عدد الحالات: {event.subject_count}{event.pregnancy_status ? ` · النتيجة: ${PREGNANCY_STATUS_LABEL[event.pregnancy_status]}` : ''}</p>
-        {event.birth_quantity_effect ? <p className={event.affects_authoritative_quantity ? 'status' : 'muted'}>{BIRTH_QUANTITY_EFFECT_LABEL[event.birth_quantity_effect]}{event.observed_live_birth_count != null ? ` · حي: ${event.observed_live_birth_count}` : ''}{event.stillbirth_count != null ? ` · غير حي: ${event.stillbirth_count}` : ''}</p> : null}
+        {event.birth_quantity_effect ? <p className={event.affects_authoritative_quantity ? 'status status-wrap' : 'muted'}>{BIRTH_QUANTITY_EFFECT_LABEL[event.birth_quantity_effect]}{event.observed_live_birth_count != null ? ` · حي: ${event.observed_live_birth_count}` : ''}{event.stillbirth_count != null ? ` · غير حي: ${event.stillbirth_count}` : ''}</p> : null}
         <small>{dateTime(event.effective_at)} · المنفذ: {event.performed_by_name}</small>
       </li>)}</ol>}
     </Section>
@@ -145,6 +183,7 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
     >
       <details><summary>إضافة صنف علف</summary><FeedItemForm {...context} commandNonce={newCommandNonce()} /></details>
       <FeedIssueForm {...context} commandNonce={newCommandNonce()} cohorts={positive} items={feedItems} />
+      <p className="muted">العلف مشترى ويُسجل كتكلفة على الدفعة في مسار المشتريات؛ هذه الوقائع استهلاك تشغيلي فقط ولا تفترض مخزونًا ولا إنتاجًا ذاتيًا.</p>
       <h3>أصناف العلف</h3>
       {feedItems.length === 0 ? <p className="muted">لا توجد أصناف علف بعد.</p> : <div className="responsive-grid">{feedItems.map((item) => <article className="card" key={item.id}><h4>{item.name}</h4><p>{item.item_reference} · {FEED_CATEGORY_LABEL[item.feed_category]} · {FEED_UNIT_LABEL[item.issue_unit]}</p></article>)}</div>}
       <h3>وقائع الصرف والاستهلاك</h3>

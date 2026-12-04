@@ -9,6 +9,8 @@ import { commandFailureState, commandSuccessState } from './idempotency';
 import {
   feedIssueRpcArguments,
   feedItemRpcArguments,
+  healthDueClosureRpcArguments,
+  healthDueRpcArguments,
   healthEventRpcArguments,
   identifyAnimalRpcArguments,
   medicineProductRpcArguments,
@@ -17,6 +19,8 @@ import {
 import {
   feedIssueSchema,
   feedItemSchema,
+  healthDueClosureSchema,
+  healthDueSchema,
   healthEventSchema,
   identifyAnimalSchema,
   medicineProductSchema,
@@ -57,4 +61,10 @@ export async function createFeedItem(prev: ActionState, form: FormData) {
 }
 export async function recordFeedIssue(prev: ActionState, form: FormData) {
   return invoke(prev, feedIssueSchema, form, 'record_livestock_feed_issue', feedIssueRpcArguments);
+}
+export async function scheduleHealthDue(prev: ActionState, form: FormData) {
+  return invoke(prev, healthDueSchema, form, 'schedule_livestock_health_due', healthDueRpcArguments);
+}
+export async function closeHealthDue(prev: ActionState, form: FormData) {
+  return invoke(prev, healthDueClosureSchema, form, 'close_livestock_health_due', healthDueClosureRpcArguments);
 }
