@@ -105,7 +105,7 @@ function PeriodSummary({ report }: Readonly<{ report: FarmReport }>) {
         />
       </StatGrid>
       <p className="muted">
-        معدل النفوق = النفوق ÷ (العدد في بداية الفترة + الولادات + المشتريات + الوارد من تقسيم أو دمج).
+        معدل نفوق الدفعة = النفوق ÷ (العدد في بداية الفترة + الولادات + المشتريات + الوارد من تقسيم أو دمج). معدل المزرعة الكلي يستثني الوارد من تقسيم أو دمج لأنه نقل داخلي لا يضيف رأسًا جديدًا للمزرعة.
         يُعرض «{NO_VALUE}» إذا لم تتطابق أحداث إحدى الدفعات مع عددها الحالي، لأن الرقم حينها سيكون مضللًا.
       </p>
     </>
@@ -219,14 +219,15 @@ function CostTable({ report }: Readonly<{ report: FarmReport }>) {
     <div className="table-wrap">
       <table className="table-stackable">
         <caption className="muted">
-          التكاليف المحمَّلة على كل دفعة، مقسمة بفئات الصرف المسجلة. فئة الاقتناء تظهر منفصلة لأنها ليست تكلفة تشغيل.
+          التكاليف المحمَّلة على كل دفعة، مقسمة بفئات الصرف المسجلة. شراء الحيوانات (الاقتناء) عمود منفصل، لكنه داخل إجمالي تكلفة الدفعة وداخل نتيجتها.
         </caption>
         <thead>
           <tr>
             <th scope="col">الدفعة</th>
             <th scope="col" className="num">علف</th>
             <th scope="col" className="num">صحة وعلاج</th>
-            <th scope="col" className="num">اقتناء وعمالة ومرافق ونقل</th>
+            <th scope="col" className="num">اقتناء (شراء الحيوانات)</th>
+            <th scope="col" className="num">عمالة ومرافق ونقل وأخرى</th>
             <th scope="col" className="num">إجمالي تكلفة الفترة</th>
           </tr>
         </thead>
@@ -236,7 +237,8 @@ function CostTable({ report }: Readonly<{ report: FarmReport }>) {
               <th scope="row">{batch.reference}</th>
               <td className="num" data-label="علف">{money(batch.feedCost)}</td>
               <td className="num" data-label="صحة وعلاج">{money(batch.healthCost)}</td>
-              <td className="num" data-label="اقتناء وعمالة ومرافق ونقل">{money(batch.otherCost)}</td>
+              <td className="num" data-label="اقتناء (شراء الحيوانات)">{money(batch.acquisitionCost)}</td>
+              <td className="num" data-label="عمالة ومرافق ونقل وأخرى">{money(batch.otherCost)}</td>
               <td className="num" data-label="إجمالي تكلفة الفترة">{money(batch.costInPeriod)}</td>
             </tr>
           ))}

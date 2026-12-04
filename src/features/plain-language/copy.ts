@@ -13,6 +13,9 @@
  *   - friendly but professional Modern Standard Arabic, Egyptian-market tone
  */
 
+/** Build-time edition flag (inlined by Next). The livestock edition speaks only about livestock. */
+const LIVESTOCK_ONLY = process.env.NEXT_PUBLIC_EDITION === 'livestock';
+
 /** The first-run journey: organization → first project → record its data. */
 export const JOURNEY_STEPS = [
   {
@@ -23,7 +26,9 @@ export const JOURNEY_STEPS = [
   {
     id: 'project',
     title: 'أضف أول مشروع',
-    plain: 'المشروع هو الصفقة التي تريد متابعة أموالها: عقار، مزرعة، أو قطيع.',
+    plain: LIVESTOCK_ONLY
+      ? 'المشروع هو الصفقة التي تريد متابعة أموالها: قطيعك وعنابر التسمين والإكثار.'
+      : 'المشروع هو الصفقة التي تريد متابعة أموالها: عقار، مزرعة، أو قطيع.',
   },
   {
     id: 'record',
@@ -45,7 +50,9 @@ export const PAGE_INTROS = {
   'projects-new': 'أنشئ مشروعًا جديدًا بثلاث معلومات فقط: نوعه واسمه ووصف اختياري.',
   portfolios: 'المحافظ طريقة لتجميع مشاريعك تحت عناوين تسهّل المتابعة، ويمكنك العمل بدونها في البداية.',
   'portfolios-new': 'أنشئ محفظة باسم واضح ثم أضف مشاريعك إليها لاحقًا متى شئت.',
-  assets: 'كل ما تملكه مشاريعك من عقارات وأراضٍ وقطعان، وأداء كل منها.',
+  assets: LIVESTOCK_ONLY
+    ? 'قطعانك ومواقع التشغيل في مزرعتك، وأداء كل منها.'
+    : 'كل ما تملكه مشاريعك من عقارات وأراضٍ وقطعان، وأداء كل منها.',
   documents: 'ارفع عقودك وأوراقك المهمة هنا لتبقى محفوظة ومرتبطة بمشروعك.',
   inventory: 'ما لديك من مخزون، مثل المحاصيل المخزنة والمواد، وأين يوجد.',
   invoices: 'فواتير الموردين التي عليك دفعها، وحالة كل فاتورة بوضوح.',
@@ -96,7 +103,7 @@ export const PROJECT_FORM_COPY = {
 export const SECTOR_PLAIN: Record<string, string> = {
   REAL_ESTATE: 'شقق أو محلات أو أراضٍ تشتريها ثم تبيعها أو تؤجرها. بعد الإنشاء سنفتح لك مسار التسجيل الموجّه.',
   AGRICULTURE: 'أرض زراعية ومحاصيل تزرعها وتبيع حصادها. بعد الإنشاء سنفتح لك مساحة الزراعة مباشرة.',
-  LIVESTOCK: 'مواشي أو دواجن تربيها وتبيعها بعد التسمين أو الإنتاج. بعد الإنشاء سنفتح لك مساحة الثروة الحيوانية مباشرة.',
+  LIVESTOCK: 'أبقار أو جاموس أو أغنام أو ماعز تربيها للتسمين أو الإكثار وتبيعها. بعد الإنشاء سنفتح لك مساحة الثروة الحيوانية مباشرة.',
 };
 
 /** "What to do next" prompts, keyed by situation. */

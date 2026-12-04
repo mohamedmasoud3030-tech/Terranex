@@ -1,4 +1,5 @@
 'use client';
+import { isLivestockEdition } from '@/features/workspace/edition';
 
 import { useActionState, useState } from 'react';
 import { formatMinorUnits } from '@/shared/money';
@@ -141,7 +142,7 @@ export function SiteForm({ commandNonce, ...context }: CommandContext) {
       <label>
         <span>نوع الموقع</span>
         <select name="siteType">
-          {SITE_TYPES.map((type) => <option key={type} value={type}>{SITE_TYPE_LABEL[type]}</option>)}
+          {SITE_TYPES.filter((type) => !(isLivestockEdition() && type === 'PASTURE')).map((type) => <option key={type} value={type}>{SITE_TYPE_LABEL[type]}</option>)}
         </select>
       </label>
       <label>
@@ -153,7 +154,7 @@ export function SiteForm({ commandNonce, ...context }: CommandContext) {
         <textarea name="notes" maxLength={2000} />
       </label>
       <p className="muted full">
-        موقع تشغيل فقط؛ لا يثبت ملكية أرض أو أصل عقاري أو حقًا قانونيًا.
+        موقع تشغيل فقط (عنبر أو مزرعة)؛ لا يثبت ملكية أرض أو حقًا قانونيًا.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="إضافة موقع التشغيل" />
@@ -653,7 +654,7 @@ export function BirthForm({
         <textarea name="notes" maxLength={2000} />
       </label>
       <p className="muted full">
-        تُسجَّل واقعة العدد فقط. دورة التكاثر والحمل والفطام خارج نطاق هذه المرحلة.
+        تُضاف الولادات إلى عدد هذه الدفعة. وللمواليد دفعة مستقلة: سجّلها هنا ثم استخدم «تقسيم دفعة» لنقلها إلى دفعة جديدة. وقائع الحمل والفطام تُسجَّل من العمليات الحيوانية.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تسجيل ولادات" />

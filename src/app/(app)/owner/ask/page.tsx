@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { EmptyState, PageHeader, Section } from '@/shared/ui';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
+import { projectsInEdition, rowsInEdition } from '@/features/workspace/edition';
 import {
   getOwnerBankSuggestions,
   getOwnerCashPositions,
@@ -32,13 +33,18 @@ export default async function OwnerAskPage() {
     );
   }
   const today = new Date().toISOString().slice(0, 10);
-  const [weeklyCash, overdue, suggestions, cashPositions, projects] = await Promise.all([
+  const [weeklyCash, allOverdue, allSuggestions, allCashPositions, allProjects] = await Promise.all([
     getOwnerWeeklyCash(org.id),
     getOwnerOverdueObligations(org.id),
     getOwnerBankSuggestions(org.id),
     getOwnerCashPositions(org.id),
     getProjects(org.id),
   ]);
+  const projects = projectsInEdition(allProjects);
+  const overdue = rowsInEdition(allOverdue, allProjects);
+  const suggestions = rowsInEdition(allSuggestions, allProjects);
+  const cashPositions = rowsInEdition(allCashPositions, allProjects);
+  const hiddenSectorProjects = projects.length !== allProjects.length;
   const projectNames = new Map(projects.map((p) => [p.id, p.name]));
   const answers = buildAskAnswers({
     today,
@@ -57,6 +63,11 @@ export default async function OwnerAskPage() {
         description="أسئلة جاهزة بإجابات محسوبة من دفاترك في اللحظة دي. مفيش ذكاء اصطناعي خارجي، الأرقام كلها من قاعدة بياناتك."
         actions={<Link className="button secondary sm" href="/owner">الملخص الأسبوعي</Link>}
       />
+      {hiddenSectorProjects ? (
+        <p className="muted">
+          حركة الأسبوع تُحسب على مستوى المنظمة كلها وتشمل مشاريع خارج نسخة الماشية؛ باقي الأقسام تعرض مشاريع الماشية فقط.
+        </p>
+      ) : null}
       {answers.map((answer) => (
         <Section key={answer.id} title={answer.question} description={TONE_LABEL[answer.tone]}>
           <div className="stack">

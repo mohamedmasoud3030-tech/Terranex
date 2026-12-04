@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { isLivestockEdition } from '@/features/workspace/edition';
 import { getProject } from '@/features/projects/queries';
 import { getCurrentMembership } from '@/features/finance/queries';
 import { getParties } from '@/features/funding/queries';
@@ -35,6 +36,8 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
   const { projectId } = await params;
   const project = await getProject(projectId);
   if (!project) notFound();
+  // Livestock sales are recorded on the batch; this page is the real-estate disposal ledger.
+  if (isLivestockEdition() && project.sector === 'LIVESTOCK') redirect(`/projects/${projectId}/livestock`);
   const organizationId = project.organization_id;
   const currency = project.reporting_currency;
 

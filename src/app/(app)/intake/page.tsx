@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Section } from '@/shared/ui';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
+import { isLivestockEdition, projectsInEdition } from '@/features/workspace/edition';
 import { SECTOR_LABEL } from '@/features/agriculture/labels';
 import { JourneySteps } from '@/features/plain-language/journey-steps';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
@@ -17,14 +18,14 @@ export default async function IntakeStartPage() {
       <section className="card stack shell-form-lg">
         <JourneySteps current={1} />
         <h1>إدخال أول مشروع حقيقي</h1>
-        <p>ابدأ بالمنظمة. عملة المشاريع: جنيه مصري (EGP). القطاعات المدعومة: عقارات، زراعة، ثروة حيوانية.</p>
+        <p>ابدأ بالمنظمة. عملة المشاريع: جنيه مصري (EGP). {isLivestockEdition() ? 'القطاع المدعوم: الثروة الحيوانية.' : 'القطاعات المدعومة: عقارات، زراعة، ثروة حيوانية.'}</p>
         <p className="muted">لا نعرض بيانات تجريبية. المسار يستخدم أوامر المنتج الحالية فقط.</p>
         <Link className="button" href="/onboarding">إنشاء المنظمة</Link>
       </section>
     );
   }
 
-  const projects = await getProjects(organization.id);
+  const projects = projectsInEdition(await getProjects(organization.id));
 
   return (
     <section className="stack">
@@ -39,7 +40,7 @@ export default async function IntakeStartPage() {
         <Section
           title="لا يوجد مشروع بعد"
         >
-          <p>أنشئ مشروعًا بقطاعه المحدد (عقارات، زراعة، أو ثروة حيوانية) ضمن نطاق التشغيل التجريبي المتفق عليه.</p>
+          <p>{isLivestockEdition() ? 'أنشئ مشروع الثروة الحيوانية الخاص بمزرعتك ضمن نطاق التشغيل التجريبي المتفق عليه.' : 'أنشئ مشروعًا بقطاعه المحدد (عقارات، زراعة، أو ثروة حيوانية) ضمن نطاق التشغيل التجريبي المتفق عليه.'}</p>
           <NextStep
             title={NEXT_STEP_COPY.createFirstProject.title}
             description={NEXT_STEP_COPY.createFirstProject.description}

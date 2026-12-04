@@ -52,6 +52,7 @@ import { JourneySteps } from '@/features/plain-language/journey-steps';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
 import { NextStep } from '@/features/plain-language/next-step';
 import { MobileFold } from '@/features/mobile-focus/mobile-fold';
+import { isLivestockEdition } from '@/features/workspace/edition';
 import { NEXT_STEP_COPY } from '@/features/plain-language/copy';
 import { CreatePartyForm, AddParticipantForm, AgreementDraftForm } from '../terms/forms';
 import { CapitalCallForm, ContributionForm } from '../funding/forms';
@@ -439,7 +440,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
             <h2 id="setup-title">إعداد المشروع</h2>
             <p className="muted">
               المنظمة والمشروع وتاريخ التجميد. عملة المشروع: جنيه مصري (EGP). القطاع يُحدد عند
-              الإنشاء: عقارات أو زراعة أو ثروة حيوانية.
+              الإنشاء{isLivestockEdition() ? ': ثروة حيوانية.' : ': عقارات أو زراعة أو ثروة حيوانية.'}
             </p>
           </div>
         </div>
@@ -693,8 +694,8 @@ export default async function IntakePage({ params }: { params: Promise<{ project
       <section id="property" className="stack scroll-target" aria-labelledby="property-title">
         <div className="section-heading">
           <div>
-            <h2 id="property-title">العقار</h2>
-            <p className="muted">الاستراتيجية والأصل والقطعة منفصلة عن العقد والدفع.</p>
+            <h2 id="property-title">{isLivestockEdition() ? 'حقائق القطاع' : 'العقار'}</h2>
+            <p className="muted">{isLivestockEdition() ? 'المواقع والقطعان والدفعات تُسجَّل في مساحة الثروة الحيوانية.' : 'الاستراتيجية والأصل والقطعة منفصلة عن العقد والدفع.'}</p>
           </div>
         </div>
         {project.sector !== 'REAL_ESTATE' ? (

@@ -288,6 +288,17 @@ describe('farm report per batch', () => {
     expect(batch.resultInPeriod).toEqual([{ currency: 'EGP', minorUnits: 650000n, rowCount: 3, presentable: true }]);
   });
 
+  it('keeps animal purchase cost apart from labor and other cost, inside the batch total', () => {
+    const row = (category: string, amount: string) => ({ cohort_id: 'c1', attributed_amount_minor_units: amount, currency: 'EGP', cost_category: category, source_transaction_date: '2026-12-05', recorded_at: '2026-12-05T10:00:00+00:00', is_active: true });
+    const report = buildFarmReport(
+      input({ range, costAttributions: [row('ACQUISITION', '500000'), row('LABOR', '20000'), row('TRANSPORT', '10000'), row('FEED', '300000')] }),
+    );
+    const batch = report.batches[0];
+    expect(batch.acquisitionCost).toEqual([{ currency: 'EGP', minorUnits: 500000n, rowCount: 1, presentable: true }]);
+    expect(batch.otherCost).toEqual([{ currency: 'EGP', minorUnits: 30000n, rowCount: 2, presentable: true }]);
+    expect(batch.costInPeriod).toEqual([{ currency: 'EGP', minorUnits: 830000n, rowCount: 4, presentable: true }]);
+  });
+
   it('never adds two currencies into one number', () => {
     const report = buildFarmReport(
       input({
