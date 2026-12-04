@@ -47,6 +47,7 @@ describe('plain-language copy register', () => {
       'portfolios',
       'portfolios-new',
       'assets',
+      'parties',
       'documents',
       'inventory',
       'invoices',

@@ -27,6 +27,12 @@ export const DISPOSITION_STATUS_LABEL: Record<string, string> = {
   CONTROL_TRANSFERRED: 'انتقلت السيطرة',
 };
 
+/** Party kind. Shared by the invoices page and the party directory. */
+export const PARTY_TYPE_LABEL: Record<'PERSON' | 'ORGANIZATION', string> = {
+  PERSON: 'فرد',
+  ORGANIZATION: 'شركة / جهة',
+};
+
 /** Cost treatment, shared by the costs page and the budget forms. */
 export const COST_TREATMENT_LABEL: Record<string, string> = {
   EXPENSE: 'مصروف',

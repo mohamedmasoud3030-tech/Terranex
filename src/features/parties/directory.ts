@@ -6,9 +6,13 @@
 // are org-scoped master data with RLS read access, and usage facts come from
 // existing read models — never recomputed finance.
 //
-// A party is only ever *created* inside the flow that needs it (investor on
+// A party used to be creatable only inside the flow that needed it (investor on
 // the investors page, supplier on procurement, customer on invoices). The
-// directory is the read side of that rule, so it adds no second create path.
+// livestock edition needs the opposite: a vet or a transporter has no flow to
+// be born in, so the directory itself can record one — see create_party_with_roles.
+// Both paths write the same parties table; this module stays the read side.
+
+import { normalizePartyRoles, partyRoleLabel } from './roles';
 
 export interface PartyBase {
   readonly id: string;
@@ -35,10 +39,18 @@ export interface CustomerInvoiceUsage {
   readonly is_reversed: boolean;
 }
 
+/** One recorded classification of a party, from public.party_roles. */
+export interface PartyRoleRecord {
+  readonly party_id: string;
+  readonly role: string;
+}
+
 export interface PartyDirectoryRow {
   readonly id: string;
   readonly legalName: string;
   readonly partyType: 'PERSON' | 'ORGANIZATION';
+  /** The operator's own classification: مورد/عميل/طبيب بيطري/ناقل/أخرى. */
+  readonly roles: readonly string[];
   readonly investorProjectCount: number;
   readonly openObligationCount: number;
   readonly openCustomerInvoiceCount: number;
@@ -51,7 +63,14 @@ export function buildPartyDirectory(
   participants: readonly ParticipantUsage[],
   obligations: readonly ObligationUsage[],
   customerInvoices: readonly CustomerInvoiceUsage[] = [],
+  roles: readonly PartyRoleRecord[] = [],
 ): PartyDirectoryRow[] {
+  const rolesByParty = new Map<string, string[]>();
+  for (const record of roles) {
+    const list = rolesByParty.get(record.party_id) ?? [];
+    list.push(record.role);
+    rolesByParty.set(record.party_id, list);
+  }
   const investorProjects = new Map<string, Set<string>>();
   for (const participant of participants) {
     const set = investorProjects.get(participant.party_id) ?? new Set<string>();
@@ -83,6 +102,7 @@ export function buildPartyDirectory(
       id: party.id,
       legalName: party.legal_name,
       partyType: party.party_type,
+      roles: normalizePartyRoles(rolesByParty.get(party.id) ?? []),
       investorProjectCount: investorProjects.get(party.id)?.size ?? 0,
       openObligationCount: supplier?.count ?? 0,
       openCustomerInvoiceCount: customerOpen.get(party.id) ?? 0,
@@ -91,9 +111,9 @@ export function buildPartyDirectory(
   });
 }
 
-/** Plain-Arabic role summary, e.g. «مستثمر في مشروعين · مورد عليه التزامان». */
+/** Plain-Arabic role summary, e.g. «مورد · ناقل · مستثمر في مشروعين». */
 export function partyRolesAr(row: PartyDirectoryRow): string {
-  const roles: string[] = [];
+  const roles: string[] = row.roles.map(partyRoleLabel);
   if (row.investorProjectCount > 0) {
     roles.push(row.investorProjectCount === 1 ? 'مستثمر في مشروع واحد' : `مستثمر في ${row.investorProjectCount} مشاريع`);
   }

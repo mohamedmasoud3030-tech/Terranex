@@ -1,7 +1,4 @@
-export const PARTY_TYPE_LABEL: Record<'PERSON' | 'ORGANIZATION', string> = {
-  PERSON: 'فرد',
-  ORGANIZATION: 'شركة / جهة',
-};
+export { PARTY_TYPE_LABEL } from '@/shared/labels';
 
 export function customerInvoiceState(outstandingMinorUnits: string, isReversed: boolean): {
   key: 'SETTLED' | 'PARTIAL' | 'OPEN' | 'REVERSED';

@@ -15,6 +15,7 @@ export const PRIMARY_LINKS: ReadonlyArray<{ href: string; label: string; match: 
   { href: '/projects', label: 'المشاريع', match: (p) => p.startsWith('/projects') },
   { href: '/portfolios', label: 'المحافظ', match: (p) => p.startsWith('/portfolios') },
   { href: '/assets', label: 'الأصول', match: (p) => p.startsWith('/assets') },
+  { href: '/parties', label: 'الأطراف', match: (p) => p.startsWith('/parties') },
 ];
 
 export function AppNav({ tools }: { tools: ReactNode }) {

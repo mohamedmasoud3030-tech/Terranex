@@ -74,6 +74,18 @@ const populated = {
     { id: 'p2', organization_id: ORG, legal_name: 'م. أحمد عبد الرحمن', party_type: 'PERSON' },
     { id: 'p3', organization_id: ORG, legal_name: 'مستثمر خاص — محمد علي', party_type: 'PERSON' },
   ],
+  party_roles: [
+    { id: 'prol1', organization_id: ORG, party_id: 'p1', role: 'SUPPLIER', created_at: NOW },
+    { id: 'prol2', organization_id: ORG, party_id: 'p1', role: 'TRANSPORTER', created_at: NOW },
+    { id: 'prol3', organization_id: ORG, party_id: 'p2', role: 'VET', created_at: NOW },
+    { id: 'prol4', organization_id: ORG, party_id: 'p3', role: 'CUSTOMER', created_at: NOW },
+  ],
+  livestock_purchases_read: [
+    { purchase_id: 'lp1', organization_id: ORG, project_id: LS, supplier_party_id: 'p1', supplier_name: 'شركة البناء الحديث', purchase_reference: 'DEMO-UI-PUR-014', agreement_reference: 'اتفاق توريد', effective_at: '2026-09-12', evidence_reference: null, notes: null, prepared_by: USER, prepared_at: NOW, line_count: 2, total_quantity: 40, agreed_total_minor_units: '4800000' },
+  ],
+  livestock_sales_read: [
+    { sale_id: 'ls1', organization_id: ORG, project_id: LS, buyer_party_id: 'p3', buyer_name: 'مستثمر خاص — محمد علي', sale_reference: 'DEMO-UI-SAL-003', agreement_reference: null, sale_date: '2026-10-02', currency: 'EGP', terms: null, evidence_reference: null, state: 'APPROVED', control_state: 'APPROVED', prepared_by: USER, prepared_at: NOW, approved_by: USER, approved_at: NOW, control_transfer_date: null, control_transfer_evidence_reference: null, control_transferred_by: null, control_transferred_at: null, line_count: 1, total_quantity: 5, agreed_total_minor_units: '9000000', recognition_id: null, recognition_date: null, revenue_journal_batch_id: null, recognized_revenue_minor_units: null, collected_minor_units: null, outstanding_receivable_minor_units: null },
+  ],
   project_participants: [
     { id: 'pp1', organization_id: ORG, project_id: RE, party_id: 'p3', role: 'INVESTOR', created_at: NOW, parties: { legal_name: 'مستثمر خاص — محمد علي' } },
   ],
