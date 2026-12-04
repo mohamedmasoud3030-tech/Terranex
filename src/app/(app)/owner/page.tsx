@@ -2,14 +2,7 @@ import Link from 'next/link';
 import { EmptyState, PageHeader, Section, Stat, StatGrid } from '@/shared/ui';
 import { BarList } from '@/shared/ui/insight';
 import { getActiveOrganization } from '@/features/organizations/context';
-import { getProjects } from '@/features/projects/queries';
-import { scopeOwnerData } from '@/features/workspace/edition';
-import {
-  getOwnerBankSuggestions,
-  getOwnerCashPositions,
-  getOwnerOverdueObligations,
-  getOwnerWeeklyCash,
-} from '@/features/owner-insights/queries';
+import { loadOwnerScopedData } from '@/features/owner-insights/scoped';
 import { buildWeeklySummary, weekOverWeekDelta } from '@/features/owner-insights/weekly';
 import { formatMinorUnits } from '@/shared/money';
 
@@ -33,18 +26,7 @@ export default async function OwnerSummaryPage() {
     );
   }
   const today = new Date().toISOString().slice(0, 10);
-  const [weeklyCash, allOverdue, allSuggestions, allCashPositions, allProjects] = await Promise.all([
-    getOwnerWeeklyCash(org.id),
-    getOwnerOverdueObligations(org.id),
-    getOwnerBankSuggestions(org.id),
-    getOwnerCashPositions(org.id),
-    getProjects(org.id),
-  ]);
-  const { projects, overdue, suggestions, cashPositions, hiddenSectorProjects } = scopeOwnerData(allProjects, {
-    overdue: allOverdue,
-    suggestions: allSuggestions,
-    cashPositions: allCashPositions,
-  });
+  const { weeklyCash, projects, overdue, suggestions, cashPositions, hiddenSectorProjects } = await loadOwnerScopedData(org.id);
   const projectName = new Map(projects.map((p) => [p.id, p.name]));
   const summary = buildWeeklySummary(weeklyCash, today);
 
