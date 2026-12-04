@@ -1214,13 +1214,16 @@ export function SaleCollectionForm({
 }>) {
   const [state, action, pending] = useActionState(collectLivestockSaleReceivable, initialState);
   const idempotencyKey = useCommandIdempotencyKey('ls-collection', state, commandNonce);
+  const [recognitionId, setRecognitionId] = useState(sales[0]?.recognition_id ?? '');
   if (sales.length === 0) return <p className="muted">لا يوجد بيع معترف به بانتظار التحصيل.</p>;
+  const selectedSale = sales.find((sale) => sale.recognition_id === recognitionId) ?? sales[0];
   return (
     <form action={action} className="form-grid">
       <CommandFields {...context} idempotencyKey={idempotencyKey} />
+      <input type="hidden" name="currency" value={selectedSale.currency} />
       <label>
         <span>البيع المعترف به</span>
-        <select name="recognitionId">
+        <select name="recognitionId" value={recognitionId} onChange={(event) => setRecognitionId(event.target.value)}>
           {sales.map((sale) => (
             <option key={sale.recognition_id!} value={sale.recognition_id!}>
               {sale.sale_reference} · المتبقي {formatMinorUnits(sale.outstanding_receivable_minor_units, sale.currency)}
@@ -1268,10 +1271,13 @@ export function CostAttributionForm({
 }>) {
   const [state, action, pending] = useActionState(attributeLivestockCohortCost, initialState);
   const idempotencyKey = useCommandIdempotencyKey('ls-cost', state, commandNonce);
+  const [sourceId, setSourceId] = useState(sources[0]?.source_journal_line_id ?? '');
   if (sources.length === 0) return <p className="muted">لا يوجد مصدر مصروف تشغيلي مرحّل قابل للتحميل.</p>;
+  const selectedSource = sources.find((source) => source.source_journal_line_id === sourceId) ?? sources[0];
   return (
     <form action={action} className="form-grid">
       <CommandFields {...context} idempotencyKey={idempotencyKey} />
+      <input type="hidden" name="currency" value={selectedSource.currency} />
       <label>
         <span>الدفعة</span>
         <select name="cohortId">
@@ -1282,7 +1288,7 @@ export function CostAttributionForm({
       </label>
       <label>
         <span>مصدر المصروف المرحّل</span>
-        <select name="sourceJournalLineId">
+        <select name="sourceJournalLineId" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>
           {sources.map((source) => (
             <option key={source.source_journal_line_id} value={source.source_journal_line_id}>
               {source.description} · المتاح {formatMinorUnits(source.available_amount_minor_units, source.currency)}
