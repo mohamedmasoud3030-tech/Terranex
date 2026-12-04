@@ -1,3 +1,4 @@
+import { parseMajorUnitsToMinor } from '@/shared/money';
 import type {
   FeedIssueInput,
   FeedItemInput,
@@ -127,4 +128,9 @@ export const feedIssueRpcArguments = (input: FeedIssueInput) => ({
   p_issued_by_name: input.issuedByName,
   p_evidence_reference: input.evidenceReference ?? null,
   p_notes: input.notes ?? null,
+  p_unit_price_minor_units: input.unitPrice == null || input.currency == null
+    ? null
+    : parseMajorUnitsToMinor(input.unitPrice, input.currency),
+  p_currency: input.currency ?? null,
+  p_source_journal_line_id: input.sourceJournalLineId ?? null,
 });

@@ -14,6 +14,7 @@ import {
   formatGainStatus,
   formatMetricStatus,
 } from '@/features/livestock/labels';
+import { COST_PER_KG_STATUS_LABEL } from '@/features/livestock/operations-labels';
 import {
   getLivestockCohortIssues,
   getLivestockCohortResults,
@@ -23,7 +24,7 @@ import {
   getLivestockSales,
   getLivestockWeightEvents,
 } from '@/features/livestock/queries';
-import { getFcrMetrics, getFeedIssues } from '@/features/livestock/operations-queries';
+import { getFcrMetrics, getFeedCostMetrics, getFeedIssues } from '@/features/livestock/operations-queries';
 import {
   buildFarmReport,
   isRangeEmpty,
@@ -252,6 +253,73 @@ function CostTable({ report }: Readonly<{ report: FarmReport }>) {
   );
 }
 
+function FeedCostPerKgGain({ report }: Readonly<{ report: FarmReport }>) {
+  if (report.batches.length === 0) return <p className="muted">لا توجد دفعات لعرضها.</p>;
+  const farm = report.totals.costPerKgGain;
+  return (
+    <div className="stack">
+      <div className="responsive-grid">
+        <article className="card">
+          <h4>المزرعة كلها</h4>
+          {farm.minorUnitsPerKg !== null
+            ? <>
+              <p className="status">{formatMinorUnits(String(farm.minorUnitsPerKg), farm.currency)} لكل كجم زيادة وزن</p>
+              <p className="muted">
+                {formatMinorUnits(String(farm.feedCostMinorUnits ?? 0), farm.currency)} قيمة علف ÷ {farm.weightGainKg} كجم زيادة وزن،
+                من {report.totals.costPerKgGainBatchesWithValue} دفعة لديها الرقم.
+              </p>
+            </>
+            : <p className="muted">{COST_PER_KG_STATUS_LABEL[farm.status] ?? 'غير متاح: الأدلة غير كافية'}</p>}
+          {report.totals.costPerKgGainBatchesWithoutValue > 0
+            ? <p className="muted">{report.totals.costPerKgGainBatchesWithoutValue} دفعة خارج الإجمالي لأن أدلتها غير مكتملة، والسبب مذكور في الجدول.</p>
+            : null}
+        </article>
+      </div>
+      <div className="table-wrap">
+        <table className="table-stackable">
+          <caption className="muted">
+            تكلفة العلف لكل كجم زيادة وزن، من نفس نافذة الوزنين المستخدمة في معامل التحويل الغذائي. لو الصرف في النافذة بلا سعر أو بعملة مختلفة أو التحميل معكوس، تظهر الحالة بدل رقم.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">الدفعة</th>
+              <th scope="col">الحالة</th>
+              <th scope="col" className="num">قيمة علف الفترة</th>
+              <th scope="col" className="num">زيادة الوزن</th>
+              <th scope="col" className="num">تكلفة كجم الزيادة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.batches.map((batch) => (
+              <tr key={batch.cohortId}>
+                <th scope="row">{batch.reference}</th>
+                <td data-label="الحالة">
+                  {batch.costPerKgGain.minorUnitsPerKg !== null
+                    ? 'متاح من أدلة مكتملة'
+                    : (COST_PER_KG_STATUS_LABEL[batch.costPerKgGain.status] ?? 'غير متاح: الأدلة غير كافية')}
+                </td>
+                <td className="num" data-label="قيمة علف الفترة">
+                  {batch.costPerKgGain.feedCostMinorUnits === null
+                    ? NO_VALUE
+                    : formatMinorUnits(String(batch.costPerKgGain.feedCostMinorUnits), batch.costPerKgGain.currency)}
+                </td>
+                <td className="num" data-label="زيادة الوزن">
+                  {batch.costPerKgGain.weightGainKg === null ? NO_VALUE : `${batch.costPerKgGain.weightGainKg} كجم`}
+                </td>
+                <td className="num" data-label="تكلفة كجم الزيادة">
+                  {batch.costPerKgGain.minorUnitsPerKg === null
+                    ? NO_VALUE
+                    : formatMinorUnits(String(batch.costPerKgGain.minorUnitsPerKg), batch.costPerKgGain.currency)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function ResultTable({ report }: Readonly<{ report: FarmReport }>) {
   if (report.batches.length === 0) return <p className="muted">لا توجد دفعات لعرضها.</p>;
   return (
@@ -353,7 +421,7 @@ export default async function LivestockFarmReportPage({
   const project = await getProject(projectId);
   if (project?.sector !== 'LIVESTOCK') notFound();
 
-  const [membership, cohorts, quantityEvents, weightEvents, feedIssues, attributions, sales, saleLines, fcr, issues] =
+  const [membership, cohorts, quantityEvents, weightEvents, feedIssues, attributions, sales, saleLines, fcr, issues, feedCost] =
     await Promise.all([
       getCurrentMembership(project.organization_id),
       getLivestockCohortResults(projectId),
@@ -365,6 +433,7 @@ export default async function LivestockFarmReportPage({
       getLivestockSaleLines(projectId),
       getFcrMetrics(projectId),
       getLivestockCohortIssues(projectId),
+      getFeedCostMetrics(projectId),
     ]);
   if (!membership) {
     return (
@@ -399,6 +468,7 @@ export default async function LivestockFarmReportPage({
     costAttributions: attributions,
     recognizedSaleLines,
     fcrMetrics: fcr,
+    feedCostMetrics: feedCost,
     integrityIssues: issues,
   });
 
@@ -505,6 +575,14 @@ export default async function LivestockFarmReportPage({
             description="من التكاليف المحمَّلة على الدفعة، بفئات الصرف."
           >
             <CostTable report={report} />
+          </Section>
+
+          <Section
+            id="feed-cost-per-kg-gain"
+            title="تكلفة الكيلو المكتسب"
+            description="قيمة العلف المصروف في نافذة الوزنين ÷ كجم زيادة الوزن، والسبب مذكور لما لا يكفي الدليل."
+          >
+            <FeedCostPerKgGain report={report} />
           </Section>
 
           <Section

@@ -7,6 +7,15 @@ type ErrorRule = Readonly<{
 
 const ERROR_RULES: readonly ErrorRule[] = [
   { includes: 'idempotency key payload mismatch', message: 'مفتاح العملية استُخدم لبيانات مختلفة. حدّث الصفحة وأعد المحاولة.' },
+  { includes: 'does not match project currency', message: 'العملة لازم تكون عملة المشروع نفسها. غيّر العملة أو سجّل الصرف في مشروعه الصحيح.' },
+  { includes: 'posted feed cost source currency', message: 'سطر التكلفة المرحّل بعملة مختلفة عن عملة المشروع، فما ينفعش يتحمّل على الدفعة.' },
+  { includes: 'requires a unit price and a posted cost source together', message: 'تقييم صرف العلف محتاج سعر الكيلو ومصدر التكلفة المرحّل مع بعض.' },
+  { includes: 'already covers this batch', message: 'فيه تحميل علف يدوي على نفس السطر لنفس الدفعة بمبلغ مختلف. اعكسه أو سجّل الصرف بنفس المبلغ بدل ما يتضاعف.' },
+  { includes: 'exceeds authoritative source amount', message: 'قيمة الصرف أكبر من المتبقي على سطر التكلفة المرحّل. راجع الكمية أو السعر أو اختر سطرًا آخر.' },
+  { includes: 'requires an organization owner', message: 'تسجيل صرف علف بتكلفة يحتاج صلاحية مالك المنظمة.' },
+  { includes: 'feed issue unit price must be positive', message: 'سعر الكيلو لازم يكون أكبر من صفر.' },
+  { includes: 'feed issue currency is required', message: 'عملة الصرف مطلوبة.' },
+  { includes: 'posted feed cost source not found', message: 'سطر التكلفة المرحّل غير موجود أو لا ينتمي لهذه المنظمة.' },
   { includes: 'forbidden', message: 'لا تملك صلاحية تنفيذ هذا الإجراء.' },
   { includes: 'livestock project not found', message: 'مشروع الثروة الحيوانية غير موجود أو لا ينتمي إلى هذه المنظمة.' },
   { includes: 'livestock site not found', message: 'موقع التشغيل غير موجود في هذا المشروع.' },
