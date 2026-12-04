@@ -19,12 +19,14 @@ const ICONS: Record<string, string> = {
   vat: 'M3 13 13 3M4.5 5.5a1 1 0 1 0 0-.01M11.5 11.5a1 1 0 1 0 0-.01',
   reports: 'M2.5 13.5h11M4.5 13.5V8M8 13.5V3.5M11.5 13.5V6',
   settings: 'M8 5.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8zM8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7',
+  livestock: 'M2 12.2h12M3.4 12.2V6.6M8 12.2V6.6M12.6 12.2V6.6M2.6 8.9h10.8',
 };
 
 const LINKS: ReadonlyArray<{ href: string; label: string; icon: keyof typeof ICONS; match: (p: string) => boolean }> = [
   { href: '/', label: 'لوحة الإدارة', icon: 'home', match: (p) => p === '/' },
   { href: '/owner', label: 'للمالك', icon: 'owner', match: (p) => p.startsWith('/owner') },
   { href: '/projects', label: 'المشاريع', icon: 'projects', match: (p) => p.startsWith('/projects') },
+  { href: '/livestock', label: 'لوحة المزرعة', icon: 'livestock', match: (p) => p === '/livestock' || p.startsWith('/livestock/') },
   { href: '/portfolios', label: 'المحافظ', icon: 'portfolios', match: (p) => p.startsWith('/portfolios') },
   { href: '/assets', label: 'الأصول والأداء', icon: 'assets', match: (p) => p.startsWith('/assets') },
   { href: '/invoices', label: 'الفواتير', icon: 'invoices', match: (p) => p.startsWith('/invoices') },
@@ -42,7 +44,11 @@ export function SideNav() {
   const pathname = usePathname() ?? '/';
   return (
     <nav className="side-nav" aria-label="التنقل الرئيسي">
-      {LINKS.filter((link) => link.href !== '/inventory' || isSectorEnabled('AGRICULTURE')).map((link) => (
+      {LINKS.filter(
+        (link) =>
+          (link.href !== '/inventory' || isSectorEnabled('AGRICULTURE')) &&
+          (link.href !== '/livestock' || isSectorEnabled('LIVESTOCK')),
+      ).map((link) => (
         <Link key={link.href} href={link.href} aria-current={link.match(pathname) ? 'page' : undefined}>
           <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={ICONS[link.icon]} />

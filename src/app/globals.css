@@ -1466,15 +1466,34 @@ tr.row-actions-row:hover { background: transparent; }
   .status::before { background: CanvasText; }
 }
 
+/* Shown on paper, never on screen (e.g. the printed report header). */
+.print-only { display: none; }
+
 @media print {
+  .app-sidebar,
   .app-topbar,
   .skip-link,
   .page-actions,
   .form-actions,
   .app-more,
   .tab-strip { display: none !important; }
+  .app-frame { display: block; }
+  .app-content { padding: 0; }
+  .app-content > main { max-width: none; }
+  .print-only { display: block; margin-block-end: var(--sp-3); }
   body { background: var(--surface); }
   .card, .stat, .project { box-shadow: none; break-inside: avoid; }
+  /* A printed table may break between rows, but never mid-row, and the header
+     row repeats on every page. */
+  .table-wrap { overflow: visible; border: 0; box-shadow: none; }
+  /* On paper the date pickers are empty controls; the applied period is the
+     fact worth printing. */
+  .period-filter .form-grid,
+  .period-filter .badge-row a { display: none !important; }
+  thead { display: table-header-group; }
+  tr, li { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  @page { margin: 12mm; }
 }
 
 /* ------------------------------------------------ 19. RECOVERED SELECTORS
@@ -1884,6 +1903,16 @@ body { background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%)
 .stat { padding: var(--sp-3) var(--sp-4); padding-block-start: calc(var(--sp-3) + 3px); }
 .stat-value { font-size: var(--fs-700); }
 .stat-grid { gap: var(--sp-2); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+/* Money tiles carry a currency word beside the amount. A narrower minimum
+   clips the currency and the figure reads as a different number, so the
+   money row gets its own minimum width. */
+.stat-grid-wide { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+/* A money value carries a currency word as well as digits, so it wraps instead
+   of being clipped: a currency cut off at the tile edge reads as a different
+   amount. */
+.stat-grid-wide .stat-value { font-size: var(--fs-600); white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 720px) { .stat-grid-wide { grid-template-columns: 1fr; } }
 th, td { padding: 6px 10px; }
 table { font-size: 0.875rem; }
 .card.empty, .empty { text-align: start; padding: var(--sp-3) var(--sp-4); gap: var(--sp-1); }
