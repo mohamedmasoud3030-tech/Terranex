@@ -6,13 +6,13 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **51 route surfaces** (`page.tsx`) — the original brief assumed 25.
-- **95 data tables in page files, 95 with an accessible name**, plus
-  535 `scope="col"` header cells. Every table in `src` is named.
-- **249 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
+- **52 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **100 data tables in page files, 100 with an accessible name**, plus
+  563 `scope="col"` header cells. Every table in `src` is named.
+- **261 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **0 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **42 of 46 `force-dynamic` routes have a loading state.**
-- **47 of 48 workspace routes have a route-level `error.tsx`**; the one
+- **43 of 47 `force-dynamic` routes have a loading state.**
+- **48 of 49 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
 ## Per route
@@ -27,6 +27,7 @@ has drifted from the code is worse than no count at all.
 | `/invite/[token]` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/invoices` | 221 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/journal` | 51 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/livestock` | 590 | 5 | 5 | 1 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/missing-project` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
 | `/onboarding` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | — | ✓ |
 | `/owner/ask` | 77 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
@@ -104,14 +105,14 @@ Applied to every route, and verified rather than asserted:
 
 ## Where it is not done — the honest remainder
 
-1. **`<Section>` adoption is 170 against 6 hand-rolled
+1. **`<Section>` adoption is 177 against 6 hand-rolled
    `<section className="card stack">`.** Every titled card section in the workspace now
    composes the primitive. The six that remain are deliberate: three page shells
    (`shell-form*` — an h1 form surface, not a titled section) and three heading-less
    content cards carrying a table inside a logical section. The counter itself was also
    order-blind — `<section id="x" className="card stack">` escaped it entirely, hiding
    twelve sections in close and pilot — and now reads attributes in any order.
-2. **17 bare `<h2>`** rely on a global style rule rather than `<Section>`'s
+2. **18 bare `<h2>`** rely on a global style rule rather than `<Section>`'s
    `aria-labelledby` association. Correct today, weaker than it should be.
 3. **14 inline empty notes** remain, and they are the deliberate form:
    `<p className="empty">` centred one-liners inside sections that simply have no rows
@@ -121,7 +122,7 @@ Applied to every route, and verified rather than asserted:
 4. **No browser in the build sandbox.** Responsive behaviour, focus order and reduced-motion
    were checked by CSS inspection and tests, not by rendering. The 360px target is expressed
    in the breakpoints but has not been looked at on a phone.
-5. **`error.tsx` exists on 47 of the 48 workspace routes.** The one
+5. **`error.tsx` exists on 48 of the 49 workspace routes.** The one
    exception is `/statements`, which is a redirect to the participants page (statements
    wait on the R14 policy pack) and renders nothing of its own — a route-level boundary
    there would be dead weight, so the workspace boundary is the correct net.
