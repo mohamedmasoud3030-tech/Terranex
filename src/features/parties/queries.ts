@@ -1,6 +1,31 @@
 import { createClient } from '@/shared/supabase/server';
 import { throwOperatorQuery } from '@/shared/supabase/errors';
-import type { ObligationUsage, ParticipantUsage, PartyBase } from './directory';
+import type { ObligationUsage, ParticipantUsage, PartyBase, PartyRoleRecord } from './directory';
+
+/** One party of the organization, or null when it is not this tenant's. */
+export async function getParty(organizationId: string, partyId: string): Promise<PartyBase | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('parties')
+    .select('id,legal_name,party_type,created_at')
+    .eq('organization_id', organizationId)
+    .eq('id', partyId)
+    .maybeSingle();
+  if (error) throwOperatorQuery(error);
+  return (data as PartyBase | null) ?? null;
+}
+
+/** The operator's own classification of each party (مورد/عميل/طبيب/ناقل/أخرى). */
+export async function getPartyRoles(organizationId: string): Promise<PartyRoleRecord[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('party_roles')
+    .select('party_id,role')
+    .eq('organization_id', organizationId)
+    .order('role', { ascending: true });
+  if (error) throwOperatorQuery(error);
+  return (data ?? []) as PartyRoleRecord[];
+}
 
 /** All parties of the organization. RLS: parties_read (org members). */
 export async function getParties(organizationId: string): Promise<PartyBase[]> {
