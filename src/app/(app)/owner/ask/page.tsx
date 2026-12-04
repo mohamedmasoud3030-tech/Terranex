@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { EmptyState, PageHeader, Section } from '@/shared/ui';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
-import { projectsInEdition, rowsInEdition } from '@/features/workspace/edition';
+import { scopeOwnerData } from '@/features/workspace/edition';
 import {
   getOwnerBankSuggestions,
   getOwnerCashPositions,
@@ -40,11 +40,11 @@ export default async function OwnerAskPage() {
     getOwnerCashPositions(org.id),
     getProjects(org.id),
   ]);
-  const projects = projectsInEdition(allProjects);
-  const overdue = rowsInEdition(allOverdue, allProjects);
-  const suggestions = rowsInEdition(allSuggestions, allProjects);
-  const cashPositions = rowsInEdition(allCashPositions, allProjects);
-  const hiddenSectorProjects = projects.length !== allProjects.length;
+  const { projects, overdue, suggestions, cashPositions, hiddenSectorProjects } = scopeOwnerData(allProjects, {
+    overdue: allOverdue,
+    suggestions: allSuggestions,
+    cashPositions: allCashPositions,
+  });
   const projectNames = new Map(projects.map((p) => [p.id, p.name]));
   const answers = buildAskAnswers({
     today,

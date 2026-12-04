@@ -42,3 +42,26 @@ export function rowsInEdition<R extends { project_id?: string | null }>(
   const visible = new Set(projectsInEdition(allProjects, edition).map((project) => project.id));
   return rows.filter((row) => row.project_id == null || visible.has(row.project_id));
 }
+
+/**
+ * Narrows the owner pages' org-wide rows to the projects visible in the
+ * active edition, and reports whether anything was hidden.
+ */
+export function scopeOwnerData<
+  P extends { id: string; sector: string },
+  O extends { project_id?: string | null },
+  S extends { project_id?: string | null },
+  C extends { project_id?: string | null },
+>(
+  allProjects: ReadonlyArray<P>,
+  rows: { overdue: ReadonlyArray<O>; suggestions: ReadonlyArray<S>; cashPositions: ReadonlyArray<C> },
+) {
+  const projects = projectsInEdition(allProjects);
+  return {
+    projects,
+    overdue: rowsInEdition(rows.overdue, allProjects),
+    suggestions: rowsInEdition(rows.suggestions, allProjects),
+    cashPositions: rowsInEdition(rows.cashPositions, allProjects),
+    hiddenSectorProjects: projects.length !== allProjects.length,
+  };
+}
