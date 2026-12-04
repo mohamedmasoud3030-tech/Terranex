@@ -3,7 +3,7 @@ import { EmptyState, PageHeader, Section, Stat, StatGrid } from '@/shared/ui';
 import { BarList } from '@/shared/ui/insight';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
-import { projectsInEdition, rowsInEdition } from '@/features/workspace/edition';
+import { scopeOwnerData } from '@/features/workspace/edition';
 import {
   getOwnerBankSuggestions,
   getOwnerCashPositions,
@@ -14,6 +14,11 @@ import { buildWeeklySummary, weekOverWeekDelta } from '@/features/owner-insights
 import { formatMinorUnits } from '@/shared/money';
 
 export const dynamic = 'force-dynamic';
+
+function deltaHint(delta: number | null): string {
+  if (delta === null) return 'مفيش مقارنة بالأسبوع اللي فات';
+  return `${delta >= 0 ? 'أعلى' : 'أقل'} من الأسبوع اللي فات بحوالي ${Math.abs(Math.round(delta))}٪`;
+}
 
 /** الملخص الأسبوعي للمالك: الفلوس اللي دخلت وخرجت، وإيه اللي محتاج قرار. قراءة فقط. */
 export default async function OwnerSummaryPage() {
@@ -35,11 +40,11 @@ export default async function OwnerSummaryPage() {
     getOwnerCashPositions(org.id),
     getProjects(org.id),
   ]);
-  const projects = projectsInEdition(allProjects);
-  const overdue = rowsInEdition(allOverdue, allProjects);
-  const suggestions = rowsInEdition(allSuggestions, allProjects);
-  const cashPositions = rowsInEdition(allCashPositions, allProjects);
-  const hiddenSectorProjects = projects.length !== allProjects.length;
+  const { projects, overdue, suggestions, cashPositions, hiddenSectorProjects } = scopeOwnerData(allProjects, {
+    overdue: allOverdue,
+    suggestions: allSuggestions,
+    cashPositions: allCashPositions,
+  });
   const projectName = new Map(projects.map((p) => [p.id, p.name]));
   const summary = buildWeeklySummary(weeklyCash, today);
 
@@ -80,11 +85,7 @@ export default async function OwnerSummaryPage() {
                 key={t.currency}
                 label={`الوارد (${t.currency})`}
                 value={formatMinorUnits(t.inMinor.toString(), t.currency)}
-                hint={
-                  delta === null
-                    ? 'مفيش مقارنة بالأسبوع اللي فات'
-                    : `${delta >= 0 ? 'أعلى' : 'أقل'} من الأسبوع اللي فات بحوالي ${Math.abs(Math.round(delta))}٪`
-                }
+                hint={deltaHint(delta)}
                 tone="positive"
               />
             );
