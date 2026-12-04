@@ -245,7 +245,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
 
   sections.push(snapshot.projectName
     ? section('DS02_PROJECT', 'PROJECT_SETUP', 'MANDATORY', 'COMPLETE',
-      `المشروع «${snapshot.projectName}» · ${snapshot.sector === 'LIVESTOCK' ? 'قطاع ثروة حيوانية' : snapshot.sector === 'AGRICULTURE' ? 'قطاع زراعي' : 'قطاع عقاري'} · ${snapshot.reportingCurrency ?? 'EGP'}.`,
+      `المشروع «${snapshot.projectName}» · ${sectorLabel(snapshot.sector)} · ${snapshot.reportingCurrency ?? 'EGP'}.`,
       [],
       snapshot.projectEvidenceReference ? [] : ['سجّل مرجع نطاق المشروع التجريبي.'])
     : section('DS02_PROJECT', 'PROJECT_SETUP', 'MANDATORY',
@@ -782,4 +782,10 @@ export function emptyIntakeSnapshot(): IntakeSnapshot {
     openModellingGapCount: 0,
     applicability: {},
   };
+}
+
+function sectorLabel(sector: string | null | undefined): string {
+  if (sector === 'LIVESTOCK') return 'قطاع ثروة حيوانية';
+  if (sector === 'AGRICULTURE') return 'قطاع زراعي';
+  return 'قطاع عقاري';
 }
