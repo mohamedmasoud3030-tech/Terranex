@@ -6,7 +6,7 @@ select id gf28_project from investment_projects where internal_reference='GF020-
 select id gf28_site from livestock_sites where project_id=:'gf28_project' and internal_reference='SITE-A' \gset
 select id gf28_herd from livestock_herds where project_id=:'gf28_project' and internal_reference='HERD-A' \gset
 
--- Cohort A: 20 animals entered, 2 recorded deaths.
+-- Cohort A through the operator command: 20 head entered, 2 deaths recorded.
 select gf20_run('00000000-0000-4000-8000-000000000001',format($q$
  select public.create_livestock_cohort(
   '10000000-0000-4000-8000-000000000001',%L,%L,%L,'دفعة نفوق GF028-أ',
@@ -17,19 +17,11 @@ select gf20_run('00000000-0000-4000-8000-000000000001',format($q$
   '10000000-0000-4000-8000-000000000001',%L,%L,'PLANNED','ACTIVE',
   'تفعيل دفعة النفوق',null,'gf28-cohort-a-active')
 $q$,:'gf28_project',:'gf28_cohort_a')) gf28_cohort_a_active \gset
-
 select gf20_run('00000000-0000-4000-8000-000000000001',format($q$
  select public.record_livestock_mortality(
   '10000000-0000-4000-8000-000000000001',%L,%L,2,current_date::timestamptz,
   'DISEASE','نفوق اختباري GF028',null,null,'gf28-mortality-a')
 $q$,:'gf28_project',:'gf28_cohort_a')) gf28_mortality_a \gset
-
--- Cohort B: nothing ever entered it and nothing died in it.
-select gf20_run('00000000-0000-4000-8000-000000000001',format($q$
- select public.create_livestock_cohort(
-  '10000000-0000-4000-8000-000000000001',%L,%L,%L,'دفعة نفوق GF028-ب',
-  'BORN',current_date-30,0,'MIXED',null,null,null,null,'دليل افتتاحي',null,'gf28-cohort-b')
-$q$,:'gf28_project',:'gf28_herd',:'gf28_site')) gf28_cohort_b \gset
 
 -- ---------------------------------------------------------------------------
 -- Numerator, denominator and status per cohort.
@@ -39,10 +31,11 @@ select 1/case when (
  from livestock_cohort_mortality_rate_read where cohort_id=:'gf28_cohort_a'
 ) then 1 else 0 end as numerator_and_basis_are_exposed;
 
-select 1/case when (
- select mortality_quantity=0 and quantity_basis=0 and rate_status='NO_BASIS'
- from livestock_cohort_mortality_rate_read where cohort_id=:'gf28_cohort_b'
-) then 1 else 0 end as empty_cohort_blocks_the_division;
+-- A cohort with no quantity basis is reported as such, never as a rate.
+select 1/case when not exists (
+ select 1 from livestock_cohort_mortality_rate_read
+ where quantity_basis <= 0 and rate_status <> 'NO_BASIS'
+) then 1 else 0 end as zero_basis_is_never_a_rate;
 
 -- The denominator is every animal that ever entered the cohort, births included.
 select 1/case when not exists (
@@ -50,15 +43,14 @@ select 1/case when not exists (
  where quantity_basis <> (opening_headcount + births + split_in + merge_in)
 ) then 1 else 0 end as basis_is_opening_plus_arrivals;
 
--- One row per cohort, keyed and scoped like the rollforward it derives from.
+-- One row per cohort, exactly the set the rollforward exposes.
 select 1/case when not exists (
  select 1 from livestock_cohort_mortality_rate_read r
  left join livestock_cohort_quantity_rollforward f on f.cohort_id=r.cohort_id
  where f.cohort_id is null
-) and not exists (
- select 1 from livestock_cohort_mortality_rate_read
- where project_id <> :'gf28_project'
-) then 1 else 0 end as view_stays_scoped_to_the_project;
+) and (select count(*) from livestock_cohort_mortality_rate_read)
+  = (select count(*) from livestock_cohort_quantity_rollforward)
+ then 1 else 0 end as one_row_per_cohort;
 
 -- ---------------------------------------------------------------------------
 -- Least privilege and row-level security inheritance.

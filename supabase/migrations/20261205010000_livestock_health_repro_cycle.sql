@@ -313,7 +313,7 @@ begin
            and organization_id = new.organization_id
            and project_id = new.project_id;
         if not found or v_offspring.origin_type <> 'BORN'
-           or v_offspring.origin_date <> new.effective_at::date then
+           or v_offspring.origin_date <> (new.effective_at at time zone 'UTC')::date then
           raise exception 'offspring Cohort must be a BORN Cohort created for this birth';
         end if;
         select * into v_birth from public.livestock_quantity_events
@@ -515,6 +515,7 @@ declare
   v_birth uuid;
   v_offspring uuid;
   v_seed text;
+  v_offspring_origin timestamptz;
   v_offspring_reference text := upper(trim(coalesce(p_offspring_cohort_reference, '')));
   v_type text := upper(trim(coalesce(p_event_type, '')));
   v_effect text := nullif(upper(trim(coalesce(p_birth_quantity_effect, ''))), '');
@@ -578,9 +579,14 @@ begin
     end if;
     v_seed := substring(public.gf020_hash(p_organization_id::text || '|' || trim(p_idempotency_key)) from 1 for 40);
     if v_offspring_reference <> '' then
+      -- Cohort inception is UTC midnight of the origin date (GF-022). A birth
+      -- recorded just after local midnight east of UTC would otherwise land
+      -- before its own offspring Cohort's inception, so the origin date is
+      -- derived from the UTC date of the recorded moment.
+      v_offspring_origin := date_trunc('day', p_effective_at at time zone 'UTC') at time zone 'UTC';
       v_offspring := public.gf022_create_derived_cohort(
         p_organization_id, p_project_id, p_offspring_herd_id, p_offspring_site_id,
-        v_offspring_reference, 'BORN', p_effective_at, null, null,
+        v_offspring_reference, 'BORN', v_offspring_origin, null, null,
         p_evidence_reference, p_notes, v_actor, 'gf027-birth-' || v_seed
       );
       v_birth := public.record_livestock_birth(
@@ -644,7 +650,7 @@ select e.id, e.organization_id, e.project_id, e.cohort_id, c.cohort_reference,
        e.birth_quantity_effect, e.birth_quantity_event_id,
        e.offspring_cohort_id, oc.cohort_reference as offspring_cohort_reference,
        e.offspring_birth_event_id,
-       (e.birth_quantity_effect = 'GF022_BIRTH') as affects_authoritative_quantity,
+       coalesce(e.birth_quantity_effect = 'GF022_BIRTH', false) as affects_authoritative_quantity,
        e.weaned_count, e.dam_animal_id, da.identifier_value as dam_identifier,
        e.sire_animal_id, si.identifier_value as sire_identifier,
        e.effective_at, e.performed_by_name, e.evidence_reference, e.notes,
