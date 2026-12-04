@@ -343,6 +343,7 @@ const populated = {
   ],
   livestock_cohort_integrity_issues_read: [
     { organization_id: ORG, project_id: LS, cohort_id: COH2, code: 'OPEN_RECEIVABLE', severity: 'WARN', message_ar: 'الدفعة مغلقة وبها مبلغ غير محصَّل من المشتري.' },
+  ],
 
   // -------------------------------------------------------------------------
   // Livestock (GF-020…GF-024). Two projects, two reporting currencies.
