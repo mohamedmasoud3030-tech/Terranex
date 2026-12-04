@@ -52,7 +52,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/operations` | 161 | 0 | 0 | 0 | 4 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock` | 907 | 1 | 1 | 0 | 24 | 0 | 0 | 4 | 14 | ✓ | ✓ |
+| `/projects/[projectId]/livestock` | 944 | 1 | 1 | 0 | 24 | 0 | 0 | 4 | 14 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/report` | 524 | 4 | 4 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/operations` | 1478 | 7 | 7 | 9 | 9 | 2 | 0 | 10 | 9 | ✓ | ✓ |
 | `/projects/[projectId]/overview` | 213 | 1 | 1 | 0 | 4 | 0 | 0 | 1 | 0 | ✓ | ✓ |

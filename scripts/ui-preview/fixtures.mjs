@@ -66,6 +66,7 @@ const populated = {
     { line_id: 'sl2', organization_id: ORG, project_id: RE, cash_account_id: 'c1', transaction_date: '2026-11-26', amount_minor_units: '240000000', currency: 'EGP', description: 'إيداع وارد — تحصيل قسط', suggestion_kind: 'RECORD_INFLOW', suggested_obligation_id: null, suggested_obligation_description: null },
   ],
   project_cash_position_read: [
+    { cash_account_id: 'c-ls', organization_id: ORG, project_id: LS, name: 'خزينة المزرعة', currency: 'EGP', balance_minor_units: '250000000', last_posting_date: '2026-08-30' },
     { cash_account_id: 'c1', organization_id: ORG, project_id: RE, name: 'البنك الأهلي — حساب المشروع', currency: 'EGP', balance_minor_units: '1250000000', last_posting_date: '2026-08-28' },
     { cash_account_id: 'c2', organization_id: ORG, project_id: RE, name: 'صندوق الموقع', currency: 'EGP', balance_minor_units: '4500000', last_posting_date: '2026-08-30' },
   ],

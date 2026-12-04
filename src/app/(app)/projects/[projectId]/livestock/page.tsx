@@ -81,6 +81,7 @@ import {
   SaleCollectionForm,
   SaleForm,
   SaleRecognitionForm,
+  SellCohortForm,
   SiteForm,
   SplitForm,
   WeightEventForm,
@@ -154,18 +155,27 @@ function CohortTimeline({
   );
 }
 
+type SaleOptions = Readonly<{
+  quantityByCohort: ReadonlyMap<string, number>;
+  parties: ReadonlyArray<Readonly<{ id: string; legal_name: string }>>;
+  cashAccounts: ReadonlyArray<Readonly<{ cash_account_id: string; name: string; currency: string }>>;
+  currency: string;
+}>;
+
 function CohortCard({
   cohort,
   timeline,
   organizationId,
   projectId,
   commandNonce,
+  sale,
 }: Readonly<{
   cohort: CohortRead;
   timeline: readonly CohortTimelineRead[];
   organizationId: string;
   projectId: string;
   commandNonce: string;
+  sale?: SaleOptions;
 }>) {
   return (
     <article className="card stack">
@@ -196,6 +206,20 @@ function CohortCard({
           cohort={cohort}
         />
       ) : null}
+      {sale && (sale.quantityByCohort.get(cohort.id) ?? 0) > 0 && cohort.is_operational_as_of_now
+        && cohort.lifecycle_state === 'ACTIVE' ? (
+        <SellCohortForm
+          organizationId={organizationId}
+          projectId={projectId}
+          commandNonce={commandNonce}
+          cohortId={cohort.id}
+          cohortReference={cohort.cohort_reference}
+          currentQuantity={sale.quantityByCohort.get(cohort.id) ?? 0}
+          parties={sale.parties}
+          cashAccounts={sale.cashAccounts}
+          currency={sale.currency}
+        />
+      ) : null}
       <CohortTimeline cohortId={cohort.id} timeline={timeline} />
     </article>
   );
@@ -206,11 +230,13 @@ function Cohorts({
   timeline,
   organizationId,
   projectId,
+  sale,
 }: Readonly<{
   cohorts: readonly CohortRead[];
   timeline: readonly CohortTimelineRead[];
   organizationId: string;
   projectId: string;
+  sale?: SaleOptions;
 }>) {
   if (cohorts.length === 0) {
     return <p className="muted">لا توجد دفعات بعد. أنشئ دفعة لتسجيل حقيقة العدد الافتتاحي.</p>;
@@ -225,6 +251,7 @@ function Cohorts({
           organizationId={organizationId}
           projectId={projectId}
           commandNonce={newCommandNonce()}
+          sale={sale}
         />
       ))}
     </div>
@@ -786,7 +813,17 @@ export default async function LivestockPage({
       </Section>
       <Section id="batches" title="الدفعات الحيوانية القابلة للعد">
         <CohortForm {...context} herds={herds} sites={sites} commandNonce={newCommandNonce()} />
-        <Cohorts {...context} cohorts={cohorts} timeline={timeline} />
+        <Cohorts
+          {...context}
+          cohorts={cohorts}
+          timeline={timeline}
+          sale={{
+            quantityByCohort: currentQuantityByCohort,
+            parties: partyOptions,
+            cashAccounts: cashAccountOptions,
+            currency: project.reporting_currency,
+          }}
+        />
       </Section>
       <Section
         id="location"

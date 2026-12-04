@@ -16,6 +16,7 @@ import {
   createLivestockSite,
   mergeLivestockCohorts,
   recognizeLivestockSale,
+  sellLivestockCohort,
   recordLivestockBirth,
   recordLivestockMortality,
   recordLivestockMovement,
@@ -25,6 +26,14 @@ import {
   splitLivestockCohort,
   transitionLivestockCohort,
 } from '@/features/livestock/actions';
+import {
+  SALE_PAYMENT_MODE_LABEL,
+  SALE_PAYMENT_MODES,
+  averageWeightPerHeadKg,
+  computeSaleFlowAmounts,
+  type SalePaymentMode,
+} from '@/features/livestock/sale-flow';
+import { parseMajorUnitsToMinor } from '@/shared/money';
 import {
   COHORT_ORIGINS,
   DISPOSAL_METHODS,
@@ -1382,5 +1391,170 @@ export function CloseoutForm({
         <SubmitResult state={state} pending={pending} label="إقفال تقني للدفعة" />
       </div>
     </form>
+  );
+}
+
+/**
+ * One-step sale from the Cohort card: weight at sale, buyer receivable (the
+ * customer invoice, tied to the party), and cash or credit collection into a
+ * treasury account. The numbers shown here are a preview only; the database
+ * posts and re-derives them.
+ */
+export function SellCohortForm({
+  cohortId,
+  cohortReference,
+  currentQuantity,
+  parties,
+  cashAccounts,
+  currency,
+  commandNonce,
+  ...context
+}: CommandContext & Readonly<{
+  cohortId: string;
+  cohortReference: string;
+  currentQuantity: number;
+  parties: readonly PartyOption[];
+  cashAccounts: readonly CashAccountOption[];
+  currency: string;
+}>) {
+  const [state, action, pending] = useActionState(sellLivestockCohort, initialState);
+  const idempotencyKey = useCommandIdempotencyKey(`ls-sell-${cohortId}`, state, commandNonce);
+  const [quantity, setQuantity] = useState('');
+  const [unitPrice, setUnitPrice] = useState('');
+  const [weight, setWeight] = useState('');
+  const [mode, setMode] = useState<SalePaymentMode>('CASH');
+  const [collected, setCollected] = useState('');
+  const accounts = cashAccounts.filter((account) => account.currency === currency);
+  const qty = Number(quantity);
+
+  let preview: string | null = null;
+  try {
+    if (/^[1-9]\d*$/.test(quantity) && unitPrice.trim() !== '') {
+      const amounts = computeSaleFlowAmounts({
+        quantity: qty,
+        unitPriceMinor: BigInt(parseMajorUnitsToMinor(unitPrice.trim(), currency)),
+        mode,
+        collectedMinor: mode === 'PARTIAL' && collected.trim() !== ''
+          ? BigInt(parseMajorUnitsToMinor(collected.trim(), currency))
+          : undefined,
+      });
+      preview = `الإجمالي ${formatMinorUnits(amounts.totalMinor, currency)} · يُحصَّل الآن ${formatMinorUnits(amounts.collectedMinor, currency)} · يبقى آجلًا ${formatMinorUnits(amounts.outstandingMinor, currency)}`;
+    }
+  } catch {
+    preview = null;
+  }
+  const average = averageWeightPerHeadKg(weight, qty);
+
+  if (parties.length === 0) {
+    return <p className="muted">أضف طرفًا (عميلًا) من صفحة الأطراف قبل تسجيل بيع.</p>;
+  }
+  return (
+    <details className="sell-cohort">
+      <summary>بيع من هذه الدفعة</summary>
+      <form action={action} className="form-grid">
+        <CommandFields {...context} idempotencyKey={idempotencyKey} />
+        <input type="hidden" name="cohortId" value={cohortId} />
+        <input type="hidden" name="currency" value={currency} />
+        <p className="muted full">
+          المتاح للبيع من {cohortReference}: {currentQuantity} رأس.
+        </p>
+        <label>
+          <span>العميل (المشتري)</span>
+          <select name="buyerPartyId">
+            {parties.map((party) => (
+              <option key={party.id} value={party.id}>{party.legal_name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>مرجع البيع / الفاتورة</span>
+          <input name="saleReference" required maxLength={120} />
+        </label>
+        <label>
+          <span>تاريخ البيع والتسليم</span>
+          <input name="saleDate" type="date" required />
+        </label>
+        <label>
+          <span>عدد الرؤوس</span>
+          <input
+            name="quantity"
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
+            inputMode="numeric"
+            pattern="[1-9][0-9]*"
+            required
+          />
+        </label>
+        <label>
+          <span>سعر الرأس ({currency})</span>
+          <input
+            name="unitPrice"
+            value={unitPrice}
+            onChange={(event) => setUnitPrice(event.target.value)}
+            inputMode="decimal"
+            required
+          />
+        </label>
+        <label>
+          <span>الوزن الإجمالي للرؤوس المباعة (كجم)</span>
+          <input
+            name="totalWeightKg"
+            value={weight}
+            onChange={(event) => setWeight(event.target.value)}
+            inputMode="decimal"
+            required
+          />
+        </label>
+        <label>
+          <span>طريقة التحصيل</span>
+          <select
+            name="paymentMode"
+            value={mode}
+            onChange={(event) => setMode(event.target.value as SalePaymentMode)}
+          >
+            {SALE_PAYMENT_MODES.map((value) => (
+              <option key={value} value={value}>{SALE_PAYMENT_MODE_LABEL[value]}</option>
+            ))}
+          </select>
+        </label>
+        {mode === 'PARTIAL' ? (
+          <label>
+            <span>المبلغ المحصَّل الآن ({currency})</span>
+            <input
+              name="collectedAmount"
+              value={collected}
+              onChange={(event) => setCollected(event.target.value)}
+              inputMode="decimal"
+              required
+            />
+          </label>
+        ) : null}
+        {mode !== 'CREDIT' ? (
+          <label>
+            <span>حساب الخزينة المستلم</span>
+            <select name="cashAccountId" required>
+              {accounts.map((account) => (
+                <option key={account.cash_account_id} value={account.cash_account_id}>{account.name}</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        <label className="full">
+          <span>مرجع دليل البيع والتسليم</span>
+          <input name="evidenceReference" required minLength={3} maxLength={200} />
+        </label>
+        {average ? <p className="muted full">متوسط الوزن للرأس: {average} كجم</p> : null}
+        {preview ? <p className="full" aria-live="polite">{preview}</p> : null}
+        {mode !== 'CREDIT' && accounts.length === 0 ? (
+          <p className="error full">لا يوجد حساب خزينة بعملة {currency} في المشروع. أنشئ حسابًا أو اختر البيع الآجل.</p>
+        ) : null}
+        <p className="muted full">
+          يُسجَّل الوزن وقت البيع، ويُصرف العدد من الدفعة، ويُثبَّت الإيراد والذمة على العميل، ثم يُسجَّل التحصيل في الخزينة إن وُجد. كل ذلك معًا أو لا شيء.
+        </p>
+        <div className="full">
+          <SubmitResult state={state} pending={pending} label="تسجيل البيع" />
+        </div>
+      </form>
+    </details>
   );
 }
