@@ -14,7 +14,7 @@ import {
   type QualifiedResultView,
 } from '@/features/result/qualified-result';
 import { sectorLandingHref } from '@/features/workspace/nav';
-import { isSectorEnabled } from '@/features/workspace/edition';
+import { isLivestockEdition, isSectorEnabled } from '@/features/workspace/edition';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
 import { FocusHero } from '@/features/mobile-focus/focus-hero';
 import { MobileFold } from '@/features/mobile-focus/mobile-fold';
@@ -61,7 +61,7 @@ export default async function Home() {
       />
     );
   }
-  const [allProjects, portfolios, assets, allSectorPerformance, allSectorResultRows, consolidation, integritySignals] =
+  const [allProjects, portfolios, allAssets, allSectorPerformance, allSectorResultRows, consolidation, allIntegritySignals] =
     await Promise.all([
       getProjects(org.id),
       getPortfolios(org.id),
@@ -73,6 +73,7 @@ export default async function Home() {
     ]);
 
   const projects = allProjects.filter((p) => isSectorEnabled(p.sector));
+  const assets = allAssets.filter((a) => isSectorEnabled(a.project_sector));
   const sectorPerformance = allSectorPerformance.filter((r) => isSectorEnabled(r.sector));
   const sectorResultRows = allSectorResultRows.filter((r) => isSectorEnabled(r.sector));
 
@@ -89,7 +90,17 @@ export default async function Home() {
     }
   }
 
-  const consolidated = consolidation.find((row) => row.level === 'CONSOLIDATED') ?? null;
+  // The organization-wide consolidation is computed in the database across ALL
+  // sectors and cannot be split by sector. In a single-sector edition it would
+  // include money from sectors the user cannot see, so it is not shown; the
+  // per-sector rows below stay.
+  const consolidated = isLivestockEdition()
+    ? null
+    : (consolidation.find((row) => row.level === 'CONSOLIDATED') ?? null);
+  const visibleProjectIds = new Set(projects.map((p) => p.id));
+  const integritySignals = isLivestockEdition()
+    ? allIntegritySignals.filter((s) => s.project_id !== null && visibleProjectIds.has(s.project_id))
+    : allIntegritySignals;
   const canShowConsolidatedMoney =
     consolidated?.fx_status === 'CONSOLIDATED_AT_RATE' &&
     consolidated.org_reporting_currency !== null;

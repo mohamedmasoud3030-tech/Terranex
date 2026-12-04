@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { EmptyState, PageHeader, SectorChip, Section } from '@/shared/ui';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
+import { isSectorEnabled } from '@/features/workspace/edition';
 import { getSectorPerformance } from '@/features/assets/queries';
 import { SectorCard } from '@/features/assets/sector-card';
 import { SECTOR_LABEL } from '@/features/assets/labels';
@@ -32,7 +33,9 @@ export default async function ReportsPage() {
       />
     );
   }
-  const [projects, performance] = await Promise.all([getProjects(org.id), getSectorPerformance(org.id)]);
+  const [allProjects, allPerformance] = await Promise.all([getProjects(org.id), getSectorPerformance(org.id)]);
+  const projects = allProjects.filter((p) => isSectorEnabled(p.sector));
+  const performance = allPerformance.filter((r) => isSectorEnabled(r.sector));
   return (
     <section className="stack-lg">
       <PlainIntro page="reports" />
