@@ -62,3 +62,11 @@ export const FCR_STATUS_LABEL: Record<string, string> = {
   INCOMPARABLE_FEED_UNIT: 'غير متاح: تحتوي الفترة على علف بغير الكيلوجرام',
   NO_POSITIVE_WEIGHT_GAIN: 'غير متاح: لا توجد زيادة وزن موجبة',
 };
+
+export const COST_PER_KG_STATUS_LABEL: Record<string, string> = {
+  ...FCR_STATUS_LABEL,
+  NO_FEED_COST: 'غير متاح: لا توجد تكلفة علف محمّلة على الفترة',
+  INCOMPLETE_FEED_VALUATION: 'غير متاح: فيه صرف علف في الفترة بلا سعر كيلو',
+  CURRENCY_MISMATCH: 'غير متاح: عملة الصرف لا تطابق عملة المشروع',
+  FEED_COST_REVERSED: 'غير متاح: تحميل التكلفة اتعكس',
+};

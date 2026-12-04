@@ -163,6 +163,26 @@ export type FcrMetricRow = {
 };
 
 /** A control issue the database already raised for a cohort. */
+export type FeedCostMetricRow = {
+  cohort_id: string;
+  currency: string;
+  feed_cost_minor_units: string | null;
+  weight_gain_kg: string | null;
+  cost_per_kg_gain_minor_units: string | null;
+  cost_status: string;
+};
+
+export type CostPerKgGain = {
+  /** Feed cost per kg of gain, in the project currency. Null whenever the
+   * database refused a ratio; `status` then says why. */
+  readonly minorUnitsPerKg: number | null;
+  readonly currency: string;
+  readonly status: string;
+  readonly feedCostMinorUnits: number | null;
+  readonly weightGainKg: number | null;
+};
+
+/** A control issue the database already raised for a cohort. */
 export type IntegrityIssueRow = {
   cohort_id: string;
   code: string;
@@ -322,6 +342,8 @@ export type BatchReport = {
   unsoldLiveValueStatus: string;
   gainInPeriod: DailyGain;
   gainToDate: DailyGain;
+  /** Feed cost per kg of gain over the same window as FCR. */
+  costPerKgGain: CostPerKgGain;
 };
 
 export type FarmReport = {
@@ -342,6 +364,11 @@ export type FarmReport = {
     costInPeriod: readonly CurrencyRollup[];
     revenueInPeriod: readonly CurrencyRollup[];
     resultInPeriod: readonly CurrencyRollup[];
+    /** Farm-level ratio: summed cost over summed gain of the batches that have
+     * a ratio. Batches the database refused are counted, never guessed. */
+    costPerKgGain: CostPerKgGain;
+    costPerKgGainBatchesWithValue: number;
+    costPerKgGainBatchesWithoutValue: number;
   };
   /** Head count now, by species, with the purpose split inside each species. */
   bySpecies: readonly {
@@ -361,6 +388,7 @@ export type FarmReportInput = {
   costAttributions: readonly CostAttributionRow[];
   recognizedSaleLines: readonly RecognizedSaleLineRow[];
   fcrMetrics: readonly FcrMetricRow[];
+  feedCostMetrics?: readonly FeedCostMetricRow[];
   integrityIssues?: readonly IntegrityIssueRow[];
 };
 
@@ -418,6 +446,30 @@ function subtractRollups(
       presentable: (rev?.presentable ?? true) && (exp?.presentable ?? true),
     };
   });
+}
+
+/** A metric row becomes a ratio only when the database marked it AVAILABLE and
+ * both sides are present; every other case keeps the reason code. */
+function costPerKgGainOf(
+  row: FeedCostMetricRow | undefined,
+): CostPerKgGain {
+  if (!row) {
+    return { minorUnitsPerKg: null, currency: '', status: 'NO_FEED_COST', feedCostMinorUnits: null, weightGainKg: null };
+  }
+  const cost = row.feed_cost_minor_units === null ? null : Number(row.feed_cost_minor_units);
+  const gain = row.weight_gain_kg === null ? null : Number(row.weight_gain_kg);
+  const ratio = row.cost_per_kg_gain_minor_units === null ? null : Number(row.cost_per_kg_gain_minor_units);
+  const usable = row.cost_status === 'AVAILABLE'
+    && ratio !== null && Number.isFinite(ratio)
+    && cost !== null && Number.isFinite(cost)
+    && gain !== null && Number.isFinite(gain) && gain > 0;
+  return {
+    minorUnitsPerKg: usable ? ratio : null,
+    currency: row.currency,
+    status: usable ? 'AVAILABLE' : row.cost_status,
+    feedCostMinorUnits: usable ? cost : null,
+    weightGainKg: usable ? gain : null,
+  };
 }
 
 function rate(numerator: number, denominator: number): number | null {
@@ -531,6 +583,7 @@ export function buildFarmReport(input: FarmReportInput): FarmReport {
       unsoldLiveValueStatus: cohort.unsold_live_quantity_value_status,
       gainInPeriod: dailyGain(weights, cohortQuantityEvents, range),
       gainToDate: dailyGainToDate(input.fcrMetrics.find((row) => row.cohort_id === cohort.cohort_id)),
+      costPerKgGain: costPerKgGainOf(input.feedCostMetrics?.find((row) => row.cohort_id === cohort.cohort_id)),
     };
   });
 
@@ -554,6 +607,24 @@ export function buildFarmReport(input: FarmReportInput): FarmReport {
   });
 
   const feedCost = sumRollups(batches.map((batch) => batch.feedCost));
+  const costedBatches = batches.filter((batch) => batch.costPerKgGain.minorUnitsPerKg !== null);
+  const costedFeed = costedBatches.reduce((total, batch) => total + (batch.costPerKgGain.feedCostMinorUnits ?? 0), 0);
+  const costedGain = costedBatches.reduce((total, batch) => total + (batch.costPerKgGain.weightGainKg ?? 0), 0);
+  const farmCostPerKgGain: CostPerKgGain = costedBatches.length > 0 && costedGain > 0
+    ? {
+      minorUnitsPerKg: Math.round(costedFeed / costedGain),
+      currency: costedBatches[0]!.costPerKgGain.currency,
+      status: 'AVAILABLE',
+      feedCostMinorUnits: costedFeed,
+      weightGainKg: costedGain,
+    }
+    : {
+      minorUnitsPerKg: null,
+      currency: batches[0]?.costPerKgGain.currency ?? '',
+      status: batches.length === 0 ? 'NO_FEED_COST' : (batches[0]?.costPerKgGain.status ?? 'NO_FEED_COST'),
+      feedCostMinorUnits: null,
+      weightGainKg: null,
+    };
   const healthCost = sumRollups(batches.map((batch) => batch.healthCost));
   const costInPeriod = sumRollups(batches.map((batch) => batch.costInPeriod));
   const revenueInPeriod = sumRollups(batches.map((batch) => batch.revenueInPeriod));
@@ -586,6 +657,9 @@ export function buildFarmReport(input: FarmReportInput): FarmReport {
       costInPeriod,
       revenueInPeriod,
       resultInPeriod: subtractRollups(revenueInPeriod, costInPeriod),
+      costPerKgGain: farmCostPerKgGain,
+      costPerKgGainBatchesWithValue: costedBatches.length,
+      costPerKgGainBatchesWithoutValue: batches.length - costedBatches.length,
     },
     bySpecies,
     negativeBatches: batches.filter((batch) => {

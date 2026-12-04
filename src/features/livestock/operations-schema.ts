@@ -177,6 +177,15 @@ export const feedItemSchema = z.object({
   notes: optionalText(2000),
 });
 
+const optionalUnitPrice = z.preprocess(
+  (value) => typeof value === 'string' && value.trim() === '' ? null : value,
+  z.string().trim().regex(/^(?:[1-9]\d{0,12})(?:\.\d{1,4})?$/, 'سعر الكيلو يجب أن يكون موجبًا').nullable().optional(),
+);
+const optionalCurrency = z.preprocess(
+  (value) => typeof value === 'string' && value.trim() === '' ? null : value,
+  z.string().trim().regex(/^[A-Za-z]{3}$/, 'العملة يجب أن تكون ثلاثة أحرف').transform((value) => value.toUpperCase()).nullable().optional(),
+);
+
 export const feedIssueSchema = z.object({
   ...context,
   cohortId: uuid,
@@ -184,6 +193,9 @@ export const feedIssueSchema = z.object({
   quantity: z.string().trim().regex(/^(?:[1-9]\d{0,14})(?:\.\d{1,3})?$/, 'كمية العلف يجب أن تكون موجبة حتى 3 خانات عشرية'),
   unit: z.enum(FEED_UNITS),
   effectiveAt: z.string().min(1, 'تاريخ ووقت الصرف مطلوب'),
+  unitPrice: optionalUnitPrice,
+  currency: optionalCurrency,
+  sourceJournalLineId: optionalUuid,
   feedingPeriodStart: optionalDate,
   feedingPeriodEnd: optionalDate,
   issuedByName: z.string().trim().min(2, 'اسم منفذ الصرف مطلوب').max(160),
@@ -195,6 +207,18 @@ export const feedIssueSchema = z.object({
   }
   if (data.feedingPeriodStart && data.feedingPeriodEnd && data.feedingPeriodStart > data.feedingPeriodEnd) {
     ctx.addIssue({ code: 'custom', path: ['feedingPeriodEnd'], message: 'نهاية فترة التغذية تسبق بدايتها' });
+  }
+  const hasPrice = Boolean(data.unitPrice);
+  const hasSource = Boolean(data.sourceJournalLineId);
+  if (hasPrice !== hasSource) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['sourceJournalLineId'],
+      message: 'تقييم الصرف يحتاج سعر الكيلو ومصدر التكلفة المرحّل معًا',
+    });
+  }
+  if (hasPrice && !data.currency) {
+    ctx.addIssue({ code: 'custom', path: ['currency'], message: 'عملة الصرف مطلوبة مع السعر' });
   }
 });
 

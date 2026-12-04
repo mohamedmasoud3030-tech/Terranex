@@ -5,11 +5,19 @@ import { getCurrentMembership } from '@/features/finance/queries';
 import { getProject } from '@/features/projects/queries';
 import { ForbiddenCard, WorkspaceChrome } from '@/features/workspace/chrome';
 import { newCommandNonce } from '@/features/livestock/idempotency';
+import { formatMinorUnits } from '@/shared/money';
 import { dueAlertText, dueDaysLabel, dueStatusTone, isOpenDue, sortDueItems, summarizeDueItems } from '@/features/livestock/due';
-import { getLivestockCohorts, getLivestockHerds, getLivestockQuantityRollforward, getLivestockSites } from '@/features/livestock/queries';
+import {
+  getLivestockCohorts,
+  getLivestockCostSources,
+  getLivestockHerds,
+  getLivestockQuantityRollforward,
+  getLivestockSites,
+} from '@/features/livestock/queries';
 import {
   type HealthEventRead,
   getFcrMetrics,
+  getFeedCostMetrics,
   getFeedIssues,
   getFeedItems,
   getHealthDueItems,
@@ -23,6 +31,7 @@ import {
   ANIMAL_SEX_LABEL,
   BIRTH_QUANTITY_EFFECT_LABEL,
   CONDITION_LABEL,
+  COST_PER_KG_STATUS_LABEL,
   FCR_STATUS_LABEL,
   FEED_CATEGORY_LABEL,
   FEED_UNIT_LABEL,
@@ -74,7 +83,7 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
   const filter = (await searchParams).healthType ?? '';
   const project = await getProject(projectId);
   if (project?.sector !== 'LIVESTOCK') notFound();
-  const [membership, cohorts, quantities, herds, sites, products, animals, health, reproduction, due, feedItems, feedIssues, fcr] = await Promise.all([
+  const [membership, cohorts, quantities, herds, sites, products, animals, health, reproduction, due, feedItems, feedIssues, fcr, feedCost, costSources] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockCohorts(projectId),
     getLivestockQuantityRollforward(projectId),
@@ -88,6 +97,8 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
     getFeedItems(projectId),
     getFeedIssues(projectId),
     getFcrMetrics(projectId),
+    getFeedCostMetrics(projectId),
+    getLivestockCostSources(projectId),
   ]);
   if (!membership) return <ForbiddenCard projectId={projectId} message="لا تسمح عضويتك الحالية بقراءة تشغيل الثروة الحيوانية." />;
 
@@ -182,12 +193,25 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
       title="التغذية"
     >
       <details><summary>إضافة صنف علف</summary><FeedItemForm {...context} commandNonce={newCommandNonce()} /></details>
-      <FeedIssueForm {...context} commandNonce={newCommandNonce()} cohorts={positive} items={feedItems} />
-      <p className="muted">العلف مشترى ويُسجل كتكلفة على الدفعة في مسار المشتريات؛ هذه الوقائع استهلاك تشغيلي فقط ولا تفترض مخزونًا ولا إنتاجًا ذاتيًا.</p>
+      <FeedIssueForm {...context} commandNonce={newCommandNonce()} cohorts={positive} items={feedItems}
+        sources={costSources} currency={project.reporting_currency} />
       <h3>أصناف العلف</h3>
       {feedItems.length === 0 ? <p className="muted">لا توجد أصناف علف بعد.</p> : <div className="responsive-grid">{feedItems.map((item) => <article className="card" key={item.id}><h4>{item.name}</h4><p>{item.item_reference} · {FEED_CATEGORY_LABEL[item.feed_category]} · {FEED_UNIT_LABEL[item.issue_unit]}</p></article>)}</div>}
       <h3>وقائع الصرف والاستهلاك</h3>
-      {feedIssues.length === 0 ? <p className="muted">لا توجد وقائع صرف علف بعد.</p> : <ol className="stack">{feedIssues.map((issue) => <li key={issue.id}><strong>{issue.cohort_reference} · {issue.feed_item_name}</strong><p>{issue.quantity} {FEED_UNIT_LABEL[issue.unit]} · {dateTime(issue.effective_at)}</p><small>المنفذ: {issue.issued_by_name}{issue.evidence_reference ? ` · دليل: ${issue.evidence_reference}` : ' · بلا دليل مرفق'}</small></li>)}</ol>}
+      {feedIssues.length === 0 ? <p className="muted">لا توجد وقائع صرف علف بعد.</p> : <ol className="stack" style={{ overflowWrap: 'anywhere' }}>{feedIssues.map((issue) => <li key={issue.id} style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}><strong>{issue.cohort_reference} · {issue.feed_item_name}</strong><p>{issue.quantity} {FEED_UNIT_LABEL[issue.unit]} · {dateTime(issue.effective_at)}</p>
+        {issue.issued_value_minor_units != null && issue.currency
+          ? <p className={issue.cost_attribution_active ? 'status' : 'error'} style={{ overflowWrap: 'anywhere', whiteSpace: 'normal' }}>القيمة: {formatMinorUnits(String(issue.issued_value_minor_units), issue.currency)}{issue.cost_attribution_active ? ' · محمّلة على الدفعة كتكلفة علف' : ' · التحميل معكوس'}</p>
+          : <p className="muted">بلا تقييم: الصرف مسجّل بالكمية فقط، فلا تدخل قيمته في تكلفة الكيلو المكتسب.</p>}
+        <small>المنفذ: {issue.issued_by_name}{issue.evidence_reference ? ` · دليل: ${issue.evidence_reference}` : ' · بلا دليل مرفق'}</small></li>)}</ol>}
+      <h3>تكلفة الكيلو المكتسب</h3>
+      <p className="muted">تُحسب من نفس نافذة الوزنين المستخدمة في FCR: قيمة العلف المصروف داخل النافذة ÷ كجم زيادة الوزن. لو أي صرف في النافذة بلا سعر، أو العملة مختلفة، أو التحميل معكوس، تظهر الحالة والسبب بدل رقم.</p>
+      {feedCost.length === 0 ? <p className="muted">لا توجد دفعات لحساب التكلفة.</p> : <div className="stack">{feedCost.map((metric) => <article className="card" key={metric.cohort_id} style={{ minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
+        <h4>{metric.cohort_reference}</h4>
+        {metric.cost_status === 'AVAILABLE' && metric.cost_per_kg_gain_minor_units != null
+          ? <><p className="status" style={{ whiteSpace: 'normal' }}>{formatMinorUnits(metric.cost_per_kg_gain_minor_units, metric.currency)} / كجم زيادة</p>
+            <p>{formatMinorUnits(metric.feed_cost_minor_units ?? '0', metric.currency)} علف ÷ {metric.weight_gain_kg} كجم</p></>
+          : <p className="muted" style={{ overflowWrap: 'anywhere' }}>{COST_PER_KG_STATUS_LABEL[metric.cost_status] ?? 'غير متاح: الأدلة غير كافية'}</p>}
+      </article>)}</div>}
       <h3>معامل التحويل الغذائي (FCR)</h3>
       <p className="muted">يُحسب فقط بين وزنين موثقين لإجمالي الدفعة، مع علف كيلوجرام موثق وعدم تغير العدد. غير ذلك يظهر كبيانات غير كافية.</p>
       {fcr.length === 0 ? <p className="muted">لا توجد دفعات لحساب المؤشر.</p> : <div className="responsive-grid">{fcr.map((metric) => <article className="card" key={metric.cohort_id}>

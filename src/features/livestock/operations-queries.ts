@@ -69,6 +69,9 @@ export type FeedIssueRead = {
   effective_at: string; feeding_period_start: string | null; feeding_period_end: string | null;
   issued_by_name: string; evidence_reference: string | null; notes: string | null;
   recorded_at: string;
+  unit_price_minor_units: number | null; issued_value_minor_units: number | null;
+  currency: string | null; source_journal_line_id: string | null;
+  cost_attribution_id: string | null; cost_attribution_active: boolean | null;
 };
 export type FcrMetricRead = {
   cohort_id: string; organization_id: string; project_id: string; cohort_reference: string;
@@ -110,8 +113,24 @@ export const getFeedItems = (projectId: string) => many<FeedItemRead>(
 );
 export const getFeedIssues = (projectId: string) => many<FeedIssueRead>(
   'livestock_feed_issues_read',
-  'id,organization_id,project_id,cohort_id,cohort_reference,feed_item_id,item_reference,feed_item_name,feed_category,quantity,unit,effective_at,feeding_period_start,feeding_period_end,issued_by_name,evidence_reference,notes,recorded_at',
+  'id,organization_id,project_id,cohort_id,cohort_reference,feed_item_id,item_reference,feed_item_name,feed_category,quantity,unit,effective_at,feeding_period_start,feeding_period_end,issued_by_name,evidence_reference,notes,recorded_at,unit_price_minor_units,issued_value_minor_units,currency,source_journal_line_id,cost_attribution_id,cost_attribution_active',
   projectId, 'effective_at',
+);
+
+export type FeedCostMetricRead = {
+  cohort_id: string; organization_id: string; project_id: string; cohort_reference: string;
+  currency: string;
+  previous_weight_at: string | null; latest_weight_at: string | null;
+  feed_quantity_kg: string | null; weight_gain_kg: string | null;
+  feed_cost_minor_units: string | null; cost_per_kg_gain_minor_units: string | null;
+  unvalued_issue_count: number; mismatched_currency_count: number; reversed_cost_count: number;
+  cost_status: string;
+};
+
+export const getFeedCostMetrics = (projectId: string) => many<FeedCostMetricRead>(
+  'livestock_feed_cost_metrics',
+  'cohort_id,organization_id,project_id,cohort_reference,currency,previous_weight_at,latest_weight_at,feed_quantity_kg,weight_gain_kg,feed_cost_minor_units,cost_per_kg_gain_minor_units,unvalued_issue_count,mismatched_currency_count,reversed_cost_count,cost_status',
+  projectId, 'cohort_reference',
 );
 export const getFcrMetrics = (projectId: string) => many<FcrMetricRead>(
   'livestock_feed_conversion_metrics',

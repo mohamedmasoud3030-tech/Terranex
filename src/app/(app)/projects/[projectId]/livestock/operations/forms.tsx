@@ -54,7 +54,8 @@ import type {
   HealthEventRead,
   MedicineProductRead,
 } from '@/features/livestock/operations-queries';
-import type { CohortRead, HerdRead, SiteRead } from '@/features/livestock/queries';
+import { formatMinorUnits } from '@/shared/money';
+import type { CohortRead, HerdRead, LivestockCostSourceRead, SiteRead } from '@/features/livestock/queries';
 
 const initialState: ActionState = {};
 type Context = Readonly<{ organizationId: string; projectId: string; commandNonce: string }>;
@@ -214,8 +215,9 @@ export function FeedItemForm({ commandNonce, ...context }: Context) {
   </form>;
 }
 
-export function FeedIssueForm({ cohorts, items, commandNonce, ...context }: Context & Readonly<{
+export function FeedIssueForm({ cohorts, items, sources, currency, commandNonce, ...context }: Context & Readonly<{
   cohorts: readonly CohortRead[]; items: readonly FeedItemRead[];
+  sources: readonly LivestockCostSourceRead[]; currency: string;
 }>) {
   const [state, action, pending] = useActionState(recordFeedIssue, initialState);
   const [unit, setUnit] = useState<'KG' | 'LITER'>(items[0]?.issue_unit ?? 'KG');
@@ -227,13 +229,22 @@ export function FeedIssueForm({ cohorts, items, commandNonce, ...context }: Cont
     <label><span>صنف العلف</span><select name="feedItemId" onChange={(e) => setUnit(items.find((item) => item.id === e.target.value)?.issue_unit ?? 'KG')}>{items.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.item_reference}</option>)}</select></label>
     <label><span>الكمية</span><input name="quantity" inputMode="decimal" required /></label>
     <label><span>الوحدة المعرّفة للصنف</span><output>{FEED_UNIT_LABEL[unit]}</output><input type="hidden" name="unit" value={unit} /></label>
+    <label><span>سعر الوحدة</span><input name="unitPrice" inputMode="decimal" required style={{ maxWidth: '100%' }} /></label>
+    <label><span>العملة</span><output>{currency}</output><input type="hidden" name="currency" value={currency} /></label>
+    <label style={{ minWidth: 0 }}><span>مصدر تكلفة العلف المرحّل</span><select name="sourceJournalLineId" required style={{ width: '100%', minWidth: 0 }}>
+      {sources.length === 0
+        ? <option value="">لا يوجد سطر تكلفة مرحّل — رحّل مصروف العلف أولًا</option>
+        : sources.map((source) => <option key={source.source_journal_line_id} value={source.source_journal_line_id}>{source.description}</option>)}
+    </select>
+      <small className="muted" style={{ overflowWrap: 'anywhere' }}>{sources.length === 0 ? 'محتاج ترحيل مصروف العلف أولًا.' : `المتاح على السطر الأول: ${formatMinorUnits(sources[0]!.available_amount_minor_units, sources[0]!.currency)}`}</small>
+    </label>
     <label><span>وقت الصرف/الاستهلاك</span><input name="effectiveAt" type="datetime-local" required /></label>
     <label><span>منفذ الصرف</span><input name="issuedByName" required minLength={2} maxLength={160} /></label>
     <label><span>بداية فترة التغذية <span className="muted">(اختياري)</span></span><input name="feedingPeriodStart" type="date" /></label>
     <label><span>نهاية فترة التغذية <span className="muted">(اختياري)</span></span><input name="feedingPeriodEnd" type="date" /></label>
     <label><span>مرجع الدليل <span className="muted">(ضروري لحساب FCR)</span></span><input name="evidenceReference" maxLength={200} /></label>
     <label className="full"><span>ملاحظات <span className="muted">(اختياري)</span></span><textarea name="notes" maxLength={2000} /></label>
-    <p className="muted full">الصرف واقعة استهلاك تشغيلية فقط. لا يُفترض رصيد مخزون أو تكلفة أو مورد.</p>
+    <p className="muted full">قيمة الصرف = الكمية × سعر الوحدة، وتتحمّل على الدفعة كتكلفة علف في نفس العملية، بسقف المبلغ المتبقي على سطر التكلفة المرحّل. لو الصرف اتحمّل يدويًا قبل كده بنفس المبلغ يتم الربط بدل التكرار.</p>
     <SubmitResult state={state} pending={pending} label="تسجيل صرف العلف" />
   </form>;
 }
