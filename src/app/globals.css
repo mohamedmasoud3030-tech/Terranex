@@ -1008,6 +1008,14 @@ tr.row-actions-row:hover { background: transparent; }
   border-radius: var(--r-pill);
   white-space: nowrap;
 }
+/* Long status explanations (e.g. birth quantity effect) must wrap instead of
+   pushing the page into horizontal scroll on narrow screens. */
+.status-wrap {
+  white-space: normal;
+  border-radius: var(--r-md);
+  text-align: start;
+  max-width: 100%;
+}
 .status::before {
   content: "";
   width: 7px; height: 7px;

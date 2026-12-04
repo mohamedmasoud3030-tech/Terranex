@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formatMinorUnits } from '@/shared/money';
 import { getCurrentMembership, getCashAccountPositions } from '@/features/finance/queries';
@@ -61,7 +62,10 @@ import {
 } from '@/features/livestock/queries';
 import { getProject } from '@/features/projects/queries';
 import { ForbiddenCard, WorkspaceChrome } from '@/features/workspace/chrome';
-import { InPageTabs, Section, Stat, StatGrid } from '@/shared/ui';
+import { InPageTabs, Section, Stat, StatGrid, StatusBadge, Banner } from '@/shared/ui';
+import { dueAlertText, dueDaysLabel, overdueByCohort, summarizeDueItems } from '@/features/livestock/due';
+import { getHealthDueItems } from '@/features/livestock/operations-queries';
+import { HEALTH_DUE_KIND_LABEL } from '@/features/livestock/operations-labels';
 import { BarList } from '@/shared/ui/insight';
 import { newCommandNonce } from '@/features/livestock/idempotency';
 import {
@@ -168,20 +172,31 @@ function CohortCard({
   organizationId,
   projectId,
   commandNonce,
+<<<<<<< HEAD
   sale,
+=======
+  overdueDue,
+>>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
 }: Readonly<{
   cohort: CohortRead;
   timeline: readonly CohortTimelineRead[];
   organizationId: string;
   projectId: string;
   commandNonce: string;
+<<<<<<< HEAD
   sale?: SaleOptions;
+=======
+  overdueDue?: number;
+>>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
 }>) {
   return (
     <article className="card stack">
       <div>
         <h3>{cohort.cohort_reference}</h3>
         <span className="status">{COHORT_STATE_LABEL[cohort.lifecycle_state]}</span>
+        {overdueDue ? (
+          <StatusBadge tone="danger">{`${overdueDue} موعد صحي متأخر`}</StatusBadge>
+        ) : null}
       </div>
       <dl className="facts">
         <div><dt>القطيع الإداري</dt><dd>{cohort.herd_name}</dd></div>
@@ -230,13 +245,21 @@ function Cohorts({
   timeline,
   organizationId,
   projectId,
+<<<<<<< HEAD
   sale,
+=======
+  overdueByCohortId,
+>>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
 }: Readonly<{
   cohorts: readonly CohortRead[];
   timeline: readonly CohortTimelineRead[];
   organizationId: string;
   projectId: string;
+<<<<<<< HEAD
   sale?: SaleOptions;
+=======
+  overdueByCohortId?: ReadonlyMap<string, number>;
+>>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
 }>) {
   if (cohorts.length === 0) {
     return <p className="muted">لا توجد دفعات بعد. أنشئ دفعة لتسجيل حقيقة العدد الافتتاحي.</p>;
@@ -251,7 +274,11 @@ function Cohorts({
           organizationId={organizationId}
           projectId={projectId}
           commandNonce={newCommandNonce()}
+<<<<<<< HEAD
           sale={sale}
+=======
+          overdueDue={overdueByCohortId?.get(cohort.id)}
+>>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
         />
       ))}
     </div>
@@ -661,6 +688,7 @@ export default async function LivestockPage({
     costAttributions,
     results,
     issues,
+    due,
   ] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockSites(projectId),
@@ -684,7 +712,12 @@ export default async function LivestockPage({
     getLivestockCostAttributions(projectId),
     getLivestockCohortResults(projectId),
     getLivestockCohortIssues(projectId),
+    getHealthDueItems(projectId),
   ]);
+  const dueSummary = summarizeDueItems(due);
+  const dueAlert = dueAlertText(dueSummary);
+  const overdueMap = overdueByCohort(due);
+  const dueNow = due.filter((item) => item.due_status === 'OVERDUE' || item.due_status === 'DUE_TODAY');
   if (!membership) {
     return (
       <ForbiddenCard
@@ -748,6 +781,13 @@ export default async function LivestockPage({
           />
           <Stat label="القطعان" value={herds.length} href="#herds" />
           <Stat label="مواقع التشغيل" value={sites.length} href="#sites" />
+          <Stat
+            label="مواعيد صحية متأخرة"
+            value={dueSummary.overdue}
+            hint={`${dueSummary.overdue + dueSummary.dueToday + dueSummary.upcoming} موعد مفتوح`}
+            href="#health-due"
+            tone={dueSummary.overdue > 0 ? 'negative' : 'neutral'}
+          />
         </StatGrid>
         <div className="insight-panels">
           <article className="insight-panel">
@@ -778,9 +818,41 @@ export default async function LivestockPage({
           </article>
         </div>
       </Section>
+      <Section
+        id="health-due"
+        title="المواعيد الصحية القادمة"
+        description="مواعيد مسجلة بتاريخ يحدده المنفذ لكل دفعة؛ لا يحسبها النظام من بروتوكول."
+      >
+        {dueAlert ? (
+          <Banner tone="danger" role="alert">
+            {dueAlert} — راجع المواعيد وأغلقها من صفحة العمليات الحيوانية.
+          </Banner>
+        ) : (
+          <p className="status">لا توجد مواعيد متأخرة أو مستحقة اليوم.</p>
+        )}
+        {dueNow.length === 0 ? (
+          <p className="muted">لا توجد مواعيد صحية مستحقة الآن.</p>
+        ) : (
+          <ol className="stack">
+            {dueNow.slice(0, 8).map((item) => (
+              <li key={item.id}>
+                <strong>{HEALTH_DUE_KIND_LABEL[item.due_kind]} · {item.cohort_reference}</strong>
+                <p className={item.due_status === 'OVERDUE' ? 'error' : 'muted'}>
+                  {item.due_on}
+                  {item.days_until_due < 0 ? ` · متأخر ${dueDaysLabel(item.days_until_due)}` : ' · اليوم'}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
+        <Link href={`/projects/${projectId}/livestock/operations#health-due`}>
+          فتح المواعيد والعمليات الحيوانية
+        </Link>
+      </Section>
       <InPageTabs
         label="أقسام الثروة الحيوانية"
         items={[
+          { href: '#health-due', label: 'المواعيد الصحية' },
           { href: '#setup', label: 'التهيئة' },
           { href: '#sites', label: 'المواقع' },
           { href: '#herds', label: 'القطعان' },
@@ -813,6 +885,7 @@ export default async function LivestockPage({
       </Section>
       <Section id="batches" title="الدفعات الحيوانية القابلة للعد">
         <CohortForm {...context} herds={herds} sites={sites} commandNonce={newCommandNonce()} />
+<<<<<<< HEAD
         <Cohorts
           {...context}
           cohorts={cohorts}
@@ -824,6 +897,9 @@ export default async function LivestockPage({
             currency: project.reporting_currency,
           }}
         />
+=======
+        <Cohorts {...context} cohorts={cohorts} timeline={timeline} overdueByCohortId={overdueMap} />
+>>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
       </Section>
       <Section
         id="location"

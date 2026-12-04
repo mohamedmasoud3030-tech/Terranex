@@ -38,7 +38,7 @@ export const CONDITION_CLASSIFICATIONS = [
 ] as const;
 export const DOSE_UNITS = ['ML', 'MG', 'G', 'DOSE', 'TABLET'] as const;
 export const ADMINISTRATION_ROUTES = ['ORAL', 'INJECTION', 'TOPICAL', 'OTHER'] as const;
-export const REPRODUCTION_EVENT_TYPES = ['BREEDING_SERVICE', 'PREGNANCY_CHECK', 'BIRTH_OUTCOME', 'WEANING'] as const;
+export const REPRODUCTION_EVENT_TYPES = ['HEAT', 'BREEDING_SERVICE', 'PREGNANCY_CHECK', 'BIRTH_OUTCOME', 'WEANING'] as const;
 export const SERVICE_METHODS = ['NATURAL', 'ARTIFICIAL_INSEMINATION', 'OTHER'] as const;
 export const PREGNANCY_STATUSES = ['POSITIVE', 'NEGATIVE', 'INCONCLUSIVE'] as const;
 export const BIRTH_QUANTITY_EFFECTS = ['OBSERVATION_ONLY', 'GF022_BIRTH'] as const;
@@ -115,6 +115,10 @@ export const reproductionEventSchema = z.object({
   observedLiveBirthCount: optionalNonNegativeInteger,
   stillbirthCount: optionalNonNegativeInteger,
   birthQuantityEffect: z.preprocess((value) => value === '' ? null : value, z.enum(BIRTH_QUANTITY_EFFECTS).nullable().optional()),
+  /** Optional BORN Cohort that receives the live births of this outcome. */
+  offspringCohortReference: optionalText(100),
+  offspringHerdId: optionalUuid,
+  offspringSiteId: optionalUuid,
   weanedCount: optionalPositiveInteger,
   damAnimalId: optionalUuid,
   sireAnimalId: optionalUuid,
@@ -142,6 +146,25 @@ export const reproductionEventSchema = z.object({
   }
   if (data.eventType === 'WEANING' && !data.weanedCount) {
     ctx.addIssue({ code: 'custom', path: ['weanedCount'], message: 'عدد المفطوم مطلوب' });
+  }
+  const offspringParts = [
+    data.offspringCohortReference,
+    data.offspringHerdId,
+    data.offspringSiteId,
+  ].filter((value) => value != null).length;
+  if (offspringParts !== 0 && offspringParts !== 3) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['offspringCohortReference'],
+      message: 'دفعة المواليد تحتاج المرجع والقطيع والموقع معًا',
+    });
+  }
+  if (offspringParts > 0 && data.eventType !== 'BIRTH_OUTCOME') {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['offspringCohortReference'],
+      message: 'دفعة المواليد تُحدد في واقعة الولادة فقط',
+    });
   }
 });
 
@@ -175,6 +198,57 @@ export const feedIssueSchema = z.object({
   }
 });
 
+export const HEALTH_DUE_KINDS = ['VACCINATION', 'BOOSTER', 'DRY_OFF'] as const;
+export const HEALTH_DUE_CLOSURE_KINDS = ['COMPLETED', 'CANCELED'] as const;
+
+/**
+ * An upcoming due date is an operator fact, never a protocol calendar: the
+ * basis reference says where the date came from and nothing is derived.
+ */
+export const healthDueSchema = z.object({
+  ...context,
+  cohortId: uuid,
+  animalId: optionalUuid,
+  dueKind: z.enum(HEALTH_DUE_KINDS, { message: 'نوع الموعد غير صالح' }),
+  dueOn: z.string().min(1, 'تاريخ الاستحقاق مطلوب'),
+  medicineProductId: optionalUuid,
+  sourceHealthEventId: optionalUuid,
+  basisReference: z.string().trim().min(2, 'أساس الموعد مطلوب').max(200),
+  notes: optionalText(2000),
+}).superRefine((data, ctx) => {
+  const administration = data.dueKind === 'VACCINATION' || data.dueKind === 'BOOSTER';
+  if (administration && !data.medicineProductId) {
+    ctx.addIssue({ code: 'custom', path: ['medicineProductId'], message: 'التطعيم أو إعادة الجرعة يتطلب منتج لقاح' });
+  }
+  if (!administration && data.medicineProductId) {
+    ctx.addIssue({ code: 'custom', path: ['medicineProductId'], message: 'التجفيف موعد إداري ولا يقبل منتجًا' });
+  }
+  if (!administration && data.sourceHealthEventId) {
+    ctx.addIssue({ code: 'custom', path: ['sourceHealthEventId'], message: 'التجفيف لا يرتبط بواقعة صحية' });
+  }
+});
+
+/**
+ * A due item is closed once: done (with the vaccination that did it, when the
+ * item is a vaccination or booster) or explicitly canceled with a reason.
+ */
+export const healthDueClosureSchema = z.object({
+  ...context,
+  dueItemId: uuid,
+  closureKind: z.enum(HEALTH_DUE_CLOSURE_KINDS, { message: 'نوع الإغلاق غير صالح' }),
+  closedOn: z.string().min(1, 'تاريخ الإغلاق مطلوب'),
+  closedByName: z.string().trim().min(2, 'اسم المنفذ مطلوب').max(160),
+  healthEventId: optionalUuid,
+  evidenceReference: optionalText(200),
+  notes: optionalText(2000),
+}).superRefine((data, ctx) => {
+  if (data.closureKind === 'CANCELED' && data.healthEventId) {
+    ctx.addIssue({ code: 'custom', path: ['healthEventId'], message: 'الإلغاء لا يرتبط بواقعة صحية' });
+  }
+});
+
+export type HealthDueInput = z.infer<typeof healthDueSchema>;
+export type HealthDueClosureInput = z.infer<typeof healthDueClosureSchema>;
 export type MedicineProductInput = z.infer<typeof medicineProductSchema>;
 export type IdentifyAnimalInput = z.infer<typeof identifyAnimalSchema>;
 export type HealthEventInput = z.infer<typeof healthEventSchema>;

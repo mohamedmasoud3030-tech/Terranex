@@ -158,7 +158,7 @@ select (select current_quantity from livestock_cohort_quantity_rollforward where
 select gf20_run('00000000-0000-4000-8000-000000000001',format($q$
  select public.record_livestock_reproduction_event(
   '10000000-0000-4000-8000-000000000001',%L,%L,null,'BIRTH_OUTCOME',2,
-  null,null,null,2,1,'OBSERVATION_ONLY',null,%L,%L,current_date::timestamptz,
+  null,null,null,2,1,'OBSERVATION_ONLY',null,null,null,null,%L,%L,current_date::timestamptz,
   'مشرف الولادة','محضر ملاحظة',null,'gf23-repro-observed')
 $q$,:'gf23_project',:'gf23_ops',:'gf23_dam',:'gf23_sire')) gf23_observed_birth \gset
 select 1/case when (select current_quantity=:'gf23_qty_before_birth'::integer from livestock_cohort_quantity_rollforward where cohort_id=:'gf23_ops')
@@ -168,7 +168,7 @@ select 1/case when (select current_quantity=:'gf23_qty_before_birth'::integer fr
 select gf20_run('00000000-0000-4000-8000-000000000001',format($q$
  select public.record_livestock_reproduction_event(
   '10000000-0000-4000-8000-000000000001',%L,%L,null,'BIRTH_OUTCOME',2,
-  null,null,null,3,0,'GF022_BIRTH',null,%L,%L,current_date::timestamptz,
+  null,null,null,3,0,'GF022_BIRTH',null,null,null,null,%L,%L,current_date::timestamptz,
   'مشرف الولادة','محضر ولادة',null,'gf23-repro-authoritative')
 $q$,:'gf23_project',:'gf23_ops',:'gf23_dam',:'gf23_sire')) gf23_authoritative_birth \gset
 select 1/case when (
@@ -185,7 +185,7 @@ select 1/case when (
 select 1/case when gf20_run('00000000-0000-4000-8000-000000000001',format($q$
  select public.record_livestock_reproduction_event(
   '10000000-0000-4000-8000-000000000001',%L,%L,null,'BIRTH_OUTCOME',2,
-  null,null,null,3,0,'GF022_BIRTH',null,%L,%L,current_date::timestamptz,
+  null,null,null,3,0,'GF022_BIRTH',null,null,null,null,%L,%L,current_date::timestamptz,
   'مشرف الولادة','محضر ولادة',null,'gf23-repro-authoritative')
 $q$,:'gf23_project',:'gf23_ops',:'gf23_dam',:'gf23_sire'))=:'gf23_authoritative_birth'
  and (select count(*)=1 from livestock_reproduction_events where idempotency_key='gf23-repro-authoritative')
@@ -194,7 +194,7 @@ $q$,:'gf23_project',:'gf23_ops',:'gf23_dam',:'gf23_sire'))=:'gf23_authoritative_
 select gf20_run('00000000-0000-4000-8000-000000000001',format($q$
  select public.record_livestock_reproduction_event(
   '10000000-0000-4000-8000-000000000001',%L,%L,%L,'PREGNANCY_CHECK',1,
-  null,'POSITIVE',current_date+100,null,null,null,null,null,null,current_date::timestamptz,
+  null,'POSITIVE',current_date+100,null,null,null,null,null,null,null,null,null,current_date::timestamptz,
   'طبيب التكاثر','كشف حمل',null,'gf23-pregnancy')
 $q$,:'gf23_project',:'gf23_ops',:'gf23_dam')) gf23_pregnancy \gset
 select 1/case when (select pregnancy_status='POSITIVE' and expected_birth_date=current_date+100 from livestock_reproduction_events where id=:'gf23_pregnancy')

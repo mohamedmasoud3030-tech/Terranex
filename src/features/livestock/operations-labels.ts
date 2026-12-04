@@ -24,7 +24,7 @@ export const WITHDRAWAL_STATUS_LABEL: Record<string, string> = {
   NONE: 'لا توجد فترة سحب', ACTIVE: 'فترة السحب سارية', ENDED: 'فترة السحب منتهية',
 };
 export const REPRODUCTION_EVENT_LABEL: Record<string, string> = {
-  BREEDING_SERVICE: 'تلقيح/خدمة', PREGNANCY_CHECK: 'فحص حمل',
+  HEAT: 'شبق', BREEDING_SERVICE: 'تلقيح/خدمة', PREGNANCY_CHECK: 'فحص حمل',
   BIRTH_OUTCOME: 'نتيجة ولادة', WEANING: 'فطام',
 };
 export const SERVICE_METHOD_LABEL: Record<string, string> = {
@@ -42,6 +42,16 @@ export const FEED_CATEGORY_LABEL: Record<string, string> = {
   MINERAL: 'أملاح/معادن', OTHER: 'علف آخر',
 };
 export const FEED_UNIT_LABEL: Record<string, string> = { KG: 'كجم', LITER: 'لتر' };
+export const HEALTH_DUE_KIND_LABEL: Record<string, string> = {
+  VACCINATION: 'تطعيم مستحق', BOOSTER: 'إعادة جرعة', DRY_OFF: 'تجفيف',
+};
+export const HEALTH_DUE_STATUS_LABEL: Record<string, string> = {
+  OVERDUE: 'متأخر', DUE_TODAY: 'مستحق اليوم', UPCOMING: 'قادم',
+  COMPLETED: 'تم', CANCELED: 'ملغي',
+};
+export const HEALTH_DUE_CLOSURE_LABEL: Record<string, string> = {
+  COMPLETED: 'تم التنفيذ', CANCELED: 'إلغاء الموعد',
+};
 export const FCR_STATUS_LABEL: Record<string, string> = {
   AVAILABLE: 'متاح من أدلة مكتملة',
   INSUFFICIENT_WEIGHT_EVENTS: 'غير متاح: يلزم حدثا وزن متتاليان',

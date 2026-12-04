@@ -38,10 +38,24 @@ export type ReproductionEventRead = {
   pregnancy_status: string | null; expected_birth_date: string | null;
   observed_live_birth_count: number | null; stillbirth_count: number | null;
   birth_quantity_effect: string | null; birth_quantity_event_id: string | null;
+  offspring_cohort_id: string | null; offspring_cohort_reference: string | null;
+  offspring_birth_event_id: string | null;
   affects_authoritative_quantity: boolean; weaned_count: number | null;
   dam_identifier: string | null; sire_identifier: string | null; effective_at: string;
   performed_by_name: string; evidence_reference: string | null; notes: string | null;
   recorded_at: string;
+};
+export type HealthDueItemRead = {
+  id: string; organization_id: string; project_id: string; cohort_id: string;
+  cohort_reference: string; animal_id: string | null; animal_identifier: string | null;
+  due_kind: string; due_on: string; medicine_product_id: string | null;
+  product_reference: string | null; product_name: string | null;
+  source_health_event_id: string | null; basis_reference: string | null; notes: string | null;
+  closure_id: string | null; closure_kind: string | null; closed_on: string | null;
+  closed_by_name: string | null; closure_health_event_id: string | null;
+  closure_evidence_reference: string | null; closure_notes: string | null;
+  due_status: 'OVERDUE' | 'DUE_TODAY' | 'UPCOMING' | 'COMPLETED' | 'CANCELED';
+  days_until_due: number; recorded_at: string;
 };
 export type FeedItemRead = {
   id: string; organization_id: string; project_id: string; item_reference: string;
@@ -81,8 +95,13 @@ export const getHealthEvents = (projectId: string) => many<HealthEventRead>(
 );
 export const getReproductionEvents = (projectId: string) => many<ReproductionEventRead>(
   'livestock_reproduction_events_read',
-  'id,organization_id,project_id,cohort_id,cohort_reference,subject_animal_id,subject_animal_identifier,event_type,subject_count,service_method,pregnancy_status,expected_birth_date,observed_live_birth_count,stillbirth_count,birth_quantity_effect,birth_quantity_event_id,affects_authoritative_quantity,weaned_count,dam_identifier,sire_identifier,effective_at,performed_by_name,evidence_reference,notes,recorded_at',
+  'id,organization_id,project_id,cohort_id,cohort_reference,subject_animal_id,subject_animal_identifier,event_type,subject_count,service_method,pregnancy_status,expected_birth_date,observed_live_birth_count,stillbirth_count,birth_quantity_effect,birth_quantity_event_id,offspring_cohort_id,offspring_cohort_reference,offspring_birth_event_id,affects_authoritative_quantity,weaned_count,dam_identifier,sire_identifier,effective_at,performed_by_name,evidence_reference,notes,recorded_at',
   projectId, 'effective_at',
+);
+export const getHealthDueItems = (projectId: string) => many<HealthDueItemRead>(
+  'livestock_health_due_items_read',
+  'id,organization_id,project_id,cohort_id,cohort_reference,animal_id,animal_identifier,due_kind,due_on,medicine_product_id,product_reference,product_name,source_health_event_id,basis_reference,notes,closure_id,closure_kind,closed_on,closed_by_name,closure_health_event_id,closure_evidence_reference,closure_notes,due_status,days_until_due,recorded_at',
+  projectId, 'due_on',
 );
 export const getFeedItems = (projectId: string) => many<FeedItemRead>(
   'livestock_feed_items_read',
