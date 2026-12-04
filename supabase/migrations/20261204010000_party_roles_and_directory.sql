@@ -75,8 +75,8 @@ begin
      where r not in ('SUPPLIER','CUSTOMER','VET','TRANSPORTER','OTHER')
   ) then raise exception 'invalid party role'; end if;
 
-  v_hash := encode(digest(
-    trim(p_legal_name) || '|' || p_party_type || '|' || array_to_string(v_roles, ','), 'sha256'), 'hex');
+  v_hash := md5(
+    trim(p_legal_name) || '|' || p_party_type || '|' || array_to_string(v_roles, ','));
   perform pg_advisory_xact_lock(hashtextextended(
     p_organization_id::text || ':party-create:' || trim(p_idempotency_key), 0));
 
