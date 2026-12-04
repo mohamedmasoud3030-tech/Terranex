@@ -175,22 +175,16 @@ function CohortCard({
   organizationId,
   projectId,
   commandNonce,
-<<<<<<< HEAD
   sale,
-=======
   overdueDue,
->>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
 }: Readonly<{
   cohort: CohortRead;
   timeline: readonly CohortTimelineRead[];
   organizationId: string;
   projectId: string;
   commandNonce: string;
-<<<<<<< HEAD
   sale?: SaleOptions;
-=======
   overdueDue?: number;
->>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
 }>) {
   return (
     <article className="card stack">
@@ -248,21 +242,15 @@ function Cohorts({
   timeline,
   organizationId,
   projectId,
-<<<<<<< HEAD
   sale,
-=======
   overdueByCohortId,
->>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
 }: Readonly<{
   cohorts: readonly CohortRead[];
   timeline: readonly CohortTimelineRead[];
   organizationId: string;
   projectId: string;
-<<<<<<< HEAD
   sale?: SaleOptions;
-=======
   overdueByCohortId?: ReadonlyMap<string, number>;
->>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
 }>) {
   if (cohorts.length === 0) {
     return <p className="muted">لا توجد دفعات بعد. أنشئ دفعة لتسجيل حقيقة العدد الافتتاحي.</p>;
@@ -277,11 +265,8 @@ function Cohorts({
           organizationId={organizationId}
           projectId={projectId}
           commandNonce={newCommandNonce()}
-<<<<<<< HEAD
           sale={sale}
-=======
           overdueDue={overdueByCohortId?.get(cohort.id)}
->>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
         />
       ))}
     </div>
@@ -941,7 +926,6 @@ export default async function LivestockPage({
       </Section>
       <Section id="batches" title="الدفعات الحيوانية القابلة للعد">
         <CohortForm {...context} herds={herds} sites={sites} commandNonce={newCommandNonce()} />
-<<<<<<< HEAD
         <Cohorts
           {...context}
           cohorts={cohorts}
@@ -952,10 +936,8 @@ export default async function LivestockPage({
             cashAccounts: cashAccountOptions,
             currency: project.reporting_currency,
           }}
+          overdueByCohortId={overdueMap}
         />
-=======
-        <Cohorts {...context} cohorts={cohorts} timeline={timeline} overdueByCohortId={overdueMap} />
->>>>>>> 733b67e (Livestock: health due register, HEAT and birth-to-cohort reproduction cycle)
       </Section>
       <Section
         id="location"
