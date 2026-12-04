@@ -66,7 +66,7 @@ import { getProject } from '@/features/projects/queries';
 import { ForbiddenCard, WorkspaceChrome } from '@/features/workspace/chrome';
 import { InPageTabs, Section, Stat, StatGrid, StatusBadge, Banner } from '@/shared/ui';
 import { dueAlertText, dueDaysLabel, overdueByCohort, summarizeDueItems } from '@/features/livestock/due';
-import { formatMortalityRate, mortalityFractionText, mortalityRate } from '@/features/livestock/mortality';
+import { formatMortalityRate, mortalityBlockedShort, mortalityFractionText, mortalityRate, rollupMortalityStatus } from '@/features/livestock/mortality';
 import { getHealthDueItems } from '@/features/livestock/operations-queries';
 import { HEALTH_DUE_KIND_LABEL } from '@/features/livestock/operations-labels';
 import { BarList } from '@/shared/ui/insight';
@@ -404,7 +404,11 @@ function QuantityRollforward({
     if (!rate) return <span className="muted">—</span>;
     const result = mortalityRate(rate);
     if (result.ratePct === null) {
-      return <span className="muted" title={result.blockedReason}>— <small>{result.blockedReason}</small></span>;
+      return (
+        <span className="muted" title={result.blockedReason}>
+          — <small>{mortalityBlockedShort(rate)}</small>
+        </span>
+      );
     }
     return <span><strong>{formatMortalityRate(rate)}</strong> <small className="muted">({mortalityFractionText(rate)})</small></span>;
   };
@@ -438,7 +442,7 @@ function QuantityRollforward({
             <td>{row.split_in}</td>
             <td>{row.merge_in}</td>
             <td>{row.mortality}</td>
-            <td>{rateCell(row)}</td>
+            <td className="rate-cell">{rateCell(row)}</td>
             <td>{row.split_out}</td>
             <td>{row.merge_out}</td>
             <td><strong>{row.current_quantity}</strong></td>
@@ -760,7 +764,7 @@ export default async function LivestockPage({
     merge_in: 0,
     mortality_quantity: mortalityTotals.deaths,
     quantity_basis: mortalityTotals.basis,
-    rate_status: mortalityTotals.basis > 0 ? 'OK' : 'NO_BASIS',
+    rate_status: rollupMortalityStatus(mortalityTotals.deaths, mortalityTotals.basis),
   });
   if (!membership) {
     return (

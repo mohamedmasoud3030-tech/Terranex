@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMortalityRate, mortalityFractionText, mortalityRate, type MortalityRateRead } from '../src/features/livestock/mortality';
+import { formatMortalityRate, mortalityFractionText, mortalityRate, rollupMortalityStatus, type MortalityRateRead } from '../src/features/livestock/mortality';
 
 const row = (over: Partial<MortalityRateRead> = {}): MortalityRateRead => ({
   cohort_id: 'c1',
@@ -61,5 +61,17 @@ describe('formatting', () => {
 
   it('prints a dash, never a fake zero, when the rate is blocked', () => {
     expect(formatMortalityRate(row({ quantity_basis: 0, mortality_quantity: 0, rate_status: 'NO_BASIS' }))).toBe('—');
+  });
+});
+
+describe('rollupMortalityStatus', () => {
+  it('is a rate when the summed deaths fit the summed basis', () => {
+    expect(rollupMortalityStatus(13, 28)).toBe('OK');
+    expect(rollupMortalityStatus(0, 0)).toBe('NO_BASIS');
+  });
+
+  it('blocks the roll-up when deaths have no basis behind them', () => {
+    expect(rollupMortalityStatus(4, 0)).toBe('BASIS_MISSING');
+    expect(rollupMortalityStatus(25, 20)).toBe('BASIS_BELOW_MORTALITY');
   });
 });

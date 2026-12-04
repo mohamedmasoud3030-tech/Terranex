@@ -30,6 +30,17 @@ const RATE_STATUS_REASON: Record<string, string> = {
   BASIS_BELOW_MORTALITY: 'النفوق المسجل أكبر من أساس الكمية؛ راجع واقعات الكمية.',
 };
 
+/** Short label for tight spaces (table cells); the full sentence stays in `title`. */
+const RATE_STATUS_SHORT: Record<string, string> = {
+  NO_BASIS: 'لا قاعدة كمية',
+  BASIS_MISSING: 'نفوق بدون أساس',
+  BASIS_BELOW_MORTALITY: 'الأساس أقل من النفوق',
+};
+
+export function mortalityBlockedShort(row: MortalityRateRead): string {
+  return RATE_STATUS_SHORT[row.rate_status] ?? 'حالة غير معروفة';
+}
+
 /** One decimal place, never a fabricated value when the basis is unusable. */
 export function mortalityRate(row: MortalityRateRead): MortalityRateResult {
   const reason = RATE_STATUS_REASON[row.rate_status] ?? 'حالة معدل النفوق غير معروفة.';
@@ -37,6 +48,15 @@ export function mortalityRate(row: MortalityRateRead): MortalityRateResult {
     return { ratePct: null, blockedReason: reason };
   }
   return { ratePct: Math.round((row.mortality_quantity / row.quantity_basis) * 1000) / 10, blockedReason: null };
+}
+
+/**
+ * The same rule for a project-wide roll-up: the aggregate is only a rate when
+ * the deaths it sums can be carried by the basis it sums.
+ */
+export function rollupMortalityStatus(deaths: number, basis: number): string {
+  if (basis <= 0) return deaths > 0 ? 'BASIS_MISSING' : 'NO_BASIS';
+  return deaths > basis ? 'BASIS_BELOW_MORTALITY' : 'OK';
 }
 
 export function formatMortalityRate(row: MortalityRateRead): string {
