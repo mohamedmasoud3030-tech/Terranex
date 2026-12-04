@@ -144,6 +144,18 @@ describe('feed costing error messages', () => {
 /* Cost per kg of gain: a ratio only from a complete-evidence window          */
 /* ------------------------------------------------------------------------- */
 
+const NO_MOVEMENT = {
+  births: 0, purchase_in: 0, split_in: 0, merge_in: 0,
+  mortality: 0, sale_out: 0, split_out: 0, merge_out: 0,
+} as const;
+const ZERO_MONEY = {
+  recognized_revenue_minor_units: '0',
+  cash_collected_minor_units: '0',
+  attributed_operating_cost_minor_units: '0',
+  operating_result_to_date_minor_units: '0',
+} as const;
+const UNVALUED = 'UNAVAILABLE_NOT_RECOGNIZED_BY_CURRENT_POLICY';
+
 function cohort(overrides: Partial<CohortResultRow> = {}): CohortResultRow {
   return {
     cohort_id: 'c1',
@@ -153,24 +165,14 @@ function cohort(overrides: Partial<CohortResultRow> = {}): CohortResultRow {
     purpose: 'MEAT',
     lifecycle_state: 'ACTIVE',
     opening_headcount: 10,
-    births: 0,
-    purchase_in: 0,
-    split_in: 0,
-    merge_in: 0,
-    mortality: 0,
-    sale_out: 0,
-    split_out: 0,
-    merge_out: 0,
     unsold_live_quantity: 10,
-    recognized_revenue_minor_units: '0',
-    cash_collected_minor_units: '0',
-    attributed_operating_cost_minor_units: '0',
-    operating_result_to_date_minor_units: '0',
     currency: 'EGP',
     cogs_status: 'NOT_GUESSED',
-    biological_asset_value_status: 'UNAVAILABLE_NOT_RECOGNIZED_BY_CURRENT_POLICY',
-    unsold_live_quantity_value_status: 'UNAVAILABLE_NOT_RECOGNIZED_BY_CURRENT_POLICY',
+    biological_asset_value_status: UNVALUED,
+    unsold_live_quantity_value_status: UNVALUED,
     closed_at: null,
+    ...NO_MOVEMENT,
+    ...ZERO_MONEY,
     ...overrides,
   };
 }
