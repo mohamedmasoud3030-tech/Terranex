@@ -59,6 +59,7 @@ export const PAGE_INTROS = {
     'سجّل بيانات مشروعك الأساسية خطوة بخطوة، ويمكنك التوقف والعودة في أي وقت.',
   'project-agriculture': 'هذه مساحة مزرعتك: سجّل حقولك ومحاصيلك وحصادك ومبيعاتك من هنا.',
   'project-livestock': 'هذه مساحة قطيعك: سجّل مواقعك وقطعانك وعملياتها اليومية من هنا.',
+  'project-livestock-report': 'تقرير مزرعتك في فترة تختارها: أعداد كل دفعة ووزنها وما أنفقته عليها وما حققته.',
 } as const;
 
 export type PageIntroKey = keyof typeof PAGE_INTROS;

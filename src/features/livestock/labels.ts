@@ -177,3 +177,18 @@ export function formatLivestockCostCategory(category: string): string {
 export function formatMetricStatus(status: string): string {
   return METRIC_STATUS_LABEL[status] ?? status;
 }
+
+/** Farm report — why an average daily gain is not stated. */
+export const GAIN_STATUS_LABEL: Record<string, string> = {
+  AVAILABLE: 'محسوب',
+  INSUFFICIENT_WEIGHT_EVENTS: 'وزنان غير كافيين في الفترة',
+  INCOMPARABLE_WEIGHT_BASIS: 'الوزنان ليسا على نفس الأساس',
+  INSUFFICIENT_EVIDENCE: 'وزن بلا دليل موثق',
+  POPULATION_CHANGED: 'العدد تغيّر بين الوزنين',
+  NO_POSITIVE_WEIGHT_GAIN: 'لا زيادة موجبة في الوزن',
+  INSUFFICIENT_DAYS: 'المدة بين الوزنين أقل من يوم',
+};
+
+export function formatGainStatus(status: string): string {
+  return GAIN_STATUS_LABEL[status] ?? status;
+}

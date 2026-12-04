@@ -31,6 +31,7 @@ export type WorkspaceSection =
   | 'agriculture-results'
   | 'livestock'
   | 'livestock-operations'
+  | 'livestock-report'
   | 'procurement';
 
 type SectionDef = {
@@ -55,6 +56,7 @@ const REAL_ESTATE_SECTIONS: ReadonlyArray<SectionDef> = [
 const LIVESTOCK_SECTIONS: ReadonlyArray<SectionDef> = [
   { id: 'livestock', label: 'المواقع والقطعان', description: 'مواقعك وقطعانك والدفعات التي تتابع أعدادها', href: (p) => `/projects/${p}/livestock` },
   { id: 'livestock-operations', label: 'العمليات الحيوانية', description: 'العمليات اليومية على القطيع: الصحة والتغذية والتكاثر والأوزان', href: (p) => `/projects/${p}/livestock/operations` },
+  { id: 'livestock-report', label: 'تقرير المزرعة', description: 'أعداد القطيع ووزنه وتكلفته ونتيجته في فترة تختارها', href: (p) => `/projects/${p}/livestock/report` },
 ];
 
 const PROCUREMENT_SECTION: SectionDef = {
@@ -140,6 +142,7 @@ const GROUP_SPECS: ReadonlyArray<GroupSpec> = [
       'agriculture-results',
       'livestock',
       'livestock-operations',
+      'livestock-report',
     ],
   },
   {
