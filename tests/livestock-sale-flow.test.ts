@@ -100,7 +100,7 @@ describe('sellCohortRpcArguments', () => {
 });
 
 describe('wiring and database contract', () => {
-  const migration = readFileSync('supabase/migrations/20261204010000_livestock_one_step_sale.sql', 'utf8');
+  const migration = readFileSync('supabase/migrations/20261204020000_livestock_one_step_sale.sql', 'utf8');
   const page = readFileSync('src/app/(app)/projects/[projectId]/livestock/page.tsx', 'utf8');
   const actions = readFileSync('src/features/livestock/actions.ts', 'utf8');
   it('wrapper composes the existing commands, is owner-gated and not exposed to anon', () => {
