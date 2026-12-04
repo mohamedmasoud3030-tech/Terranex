@@ -405,7 +405,7 @@ function subtractRollups(
   cost: readonly CurrencyRollup[],
 ): readonly CurrencyRollup[] {
   const currencies = new Set([...revenue.map((r) => r.currency), ...cost.map((r) => r.currency)]);
-  return [...currencies].sort().map((currency) => {
+  return [...currencies].sort((a, b) => a.localeCompare(b)).map((currency) => {
     const rev = revenue.find((r) => r.currency === currency);
     const exp = cost.find((r) => r.currency === currency);
     return {
@@ -537,12 +537,12 @@ export function buildFarmReport(input: FarmReportInput): FarmReport {
 
   const headcountOf = (rows: readonly BatchReport[]) =>
     rows.reduce((total, batch) => total + batch.currentHeadcount, 0);
-  const bySpecies = [...new Set(batches.map((batch) => batch.species))].sort().map((species) => {
+  const bySpecies = [...new Set(batches.map((batch) => batch.species))].sort((a, b) => a.localeCompare(b)).map((species) => {
     const ofSpecies = batches.filter((batch) => batch.species === species);
     return {
       species,
       headcount: headcountOf(ofSpecies),
-      purposes: [...new Set(ofSpecies.map((batch) => batch.purpose))].sort().map((purpose) => ({
+      purposes: [...new Set(ofSpecies.map((batch) => batch.purpose))].sort((a, b) => a.localeCompare(b)).map((purpose) => ({
         purpose,
         headcount: headcountOf(ofSpecies.filter((batch) => batch.purpose === purpose)),
       })),
