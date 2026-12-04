@@ -15,8 +15,8 @@ returns date language sql stable security definer set search_path = pg_catalog, 
     coalesce((select o.timezone from public.organizations o where o.id = p_organization_id), 'Africa/Cairo'))
 $$;
 revoke all on function public.org_today(uuid) from public, anon;
-grant execute on function public.org_today(uuid) to authenticated, service_role;
-grant execute on function public.local_date_at(timestamptz, text) to authenticated, service_role;
+grant execute on function public.org_today(uuid) to authenticated;
+grant execute on function public.local_date_at(timestamptz, text) to authenticated;
 
 CREATE OR REPLACE FUNCTION public.collect_agriculture_sale_receivable(p_organization_id uuid, p_recognition_id uuid, p_cash_account_id uuid, p_amount_minor_units bigint, p_collection_date date, p_evidence_reference text, p_idempotency_key text)
  RETURNS uuid
