@@ -21,6 +21,17 @@ import type {
   LivestockWeightEventInput,
 } from './schema';
 
+/** Some GF-024 sale commands are keyed by organization and record id only: no project argument. */
+function organizationCommandContext(input: {
+  organizationId: string;
+  idempotencyKey: string;
+}) {
+  return {
+    p_organization_id: input.organizationId,
+    p_idempotency_key: input.idempotencyKey,
+  };
+}
+
 function commandContext(input: {
   organizationId: string;
   projectId: string;
@@ -195,19 +206,19 @@ export const saleRpcArguments = (input: LivestockSaleInput) => ({
 });
 
 export const saleApprovalRpcArguments = (input: LivestockSaleApprovalInput) => ({
-  ...commandContext(input),
+  ...organizationCommandContext(input),
   p_sale_id: input.saleId,
 });
 
 export const saleRecognitionRpcArguments = (input: LivestockSaleRecognitionInput) => ({
-  ...commandContext(input),
+  ...organizationCommandContext(input),
   p_sale_id: input.saleId,
   p_control_transfer_date: input.controlTransferDate,
   p_evidence_reference: input.evidenceReference,
 });
 
 export const saleCollectionRpcArguments = (input: LivestockSaleCollectionInput) => ({
-  ...commandContext(input),
+  ...organizationCommandContext(input),
   p_recognition_id: input.recognitionId,
   p_cash_account_id: input.cashAccountId,
   p_amount_minor_units: parseMajorUnitsToMinor(input.amount, input.currency),
@@ -228,7 +239,7 @@ export const costAttributionRpcArguments = (input: LivestockCostAttributionInput
 export const costAttributionReversalRpcArguments = (
   input: LivestockCostAttributionReversalInput,
 ) => ({
-  ...commandContext(input),
+  ...organizationCommandContext(input),
   p_attribution_id: input.attributionId,
   p_reason: input.reason,
   p_evidence_reference: input.evidenceReference,
