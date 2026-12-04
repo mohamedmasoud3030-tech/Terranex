@@ -106,7 +106,7 @@ select 1 / case when s103_catch('00000000-0000-4000-8000-000000000403', $f$
 -- 6. Editing replaces the classification and the name, and keeps the party id.
 select s103_act('00000000-0000-4000-8000-000000000401', format($f$
   select public.update_party(
-    '10000000-0000-4000-8000-000000000401', %s,
+    '10000000-0000-4000-8000-000000000401', %L,
     'شركة أعلاف النيل والدلتا', 'ORGANIZATION', array['SUPPLIER'])$f$, :'s103_party')) as s103_update;
 select 1 / case when (select legal_name from public.parties where id = :'s103_party')
   = 'شركة أعلاف النيل والدلتا' then 1 else 0 end as name_updated;
@@ -116,7 +116,7 @@ select 1 / case when (select array_agg(role order by role) from public.party_rol
 -- 7. Editing a party of another tenant fails rather than creating one.
 select 1 / case when s103_catch('00000000-0000-4000-8000-000000000403', format($f$
   select public.update_party(
-    '10000000-0000-4000-8000-000000000402', %s,
+    '10000000-0000-4000-8000-000000000402', %L,
     'اسم', 'PERSON', array['OTHER'])$f$, :'s103_party')) = 'party not found' then 1 else 0 end as cross_tenant_update_denied;
 
 -- 8. RLS: the outsider sees no classification rows, and the table is forced.
