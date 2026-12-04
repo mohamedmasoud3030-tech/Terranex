@@ -32,6 +32,8 @@ import {
   type BatchReport,
   type FarmReport,
 } from '@/features/livestock/report';
+import { CompactTabs } from '@/shared/ui/compact-tabs';
+import { RowLimit, ShowAllRows } from '@/shared/ui/show-all-rows';
 import { PrintButton } from './print-button';
 
 export const dynamic = 'force-dynamic';
@@ -84,31 +86,28 @@ function PeriodSummary({ report }: Readonly<{ report: FarmReport }>) {
   const { totals } = report;
   return (
     <>
-      <StatGrid label="ملخص الفترة">
-        <Stat label="العدد الحي الحالي" value={`${totals.headcount} رأس`} hint={`${report.batches.length} دفعة`} />
-        <Stat label="الولادات في الفترة" value={`${totals.births} رأس`} />
-        <Stat
-          label="النفوق في الفترة"
-          value={`${totals.deaths} رأس`}
-          hint={`معدل النفوق ${percent(totals.mortalityRatePct)}`}
-          tone={totals.deaths > 0 ? 'negative' : 'neutral'}
-        />
-        <Stat label="العلف المصروف" value={kg(totals.feedKg)} hint={totals.nonKgFeedIssueCount > 0 ? `${totals.nonKgFeedIssueCount} صرف بوحدة غير الكيلوجرام لم يُحوَّل` : undefined} />
-        <Stat label="تكلفة العلف في الفترة" value={money(totals.feedCost)} />
-        <Stat label="تكلفة الصحة والعلاج في الفترة" value={money(totals.healthCost)} />
-        <Stat label="الإيراد المعترف به في الفترة" value={money(totals.revenueInPeriod)} />
-        <Stat label="التكلفة المحمَّلة في الفترة" value={money(totals.costInPeriod)} />
-        <Stat
-          label="نتيجة الفترة"
-          value={money(totals.resultInPeriod)}
-          hint="إيراد الفترة ناقص تكلفة الفترة، بعملتها"
-          tone={totals.resultInPeriod.some((row) => row.minorUnits < 0n) ? 'negative' : 'positive'}
-        />
-      </StatGrid>
-      <p className="muted">
-        معدل نفوق الدفعة = النفوق ÷ (العدد في بداية الفترة + الولادات + المشتريات + الوارد من تقسيم أو دمج). معدل المزرعة الكلي يستثني الوارد من تقسيم أو دمج لأنه نقل داخلي لا يضيف رأسًا جديدًا للمزرعة.
-        يُعرض «{NO_VALUE}» إذا لم تتطابق أحداث إحدى الدفعات مع عددها الحالي، لأن الرقم حينها سيكون مضللًا.
-      </p>
+            <StatGrid label="ملخص الفترة" density="compact">
+              <Stat label="العدد الحي الحالي" value={`${totals.headcount} رأس`} hint={`${report.batches.length} دفعة`} />
+              <Stat label="الولادات في الفترة" value={`${totals.births} رأس`} />
+              <Stat
+                label="النفوق في الفترة"
+                value={`${totals.deaths} رأس`}
+                hint={`معدل النفوق ${percent(totals.mortalityRatePct)}`}
+                tone={totals.deaths > 0 ? 'negative' : 'neutral'}
+              />
+              <Stat label="العلف المصروف" value={kg(totals.feedKg)} hint={totals.nonKgFeedIssueCount > 0 ? `${totals.nonKgFeedIssueCount} صرف بوحدة غير الكيلوجرام لم يُحوَّل` : undefined} />
+              <Stat label="الإيراد المعترف به في الفترة" value={money(totals.revenueInPeriod)} />
+              <Stat
+                label="نتيجة الفترة"
+                value={money(totals.resultInPeriod)}
+                hint="إيراد الفترة ناقص تكلفة الفترة، بعملتها"
+                tone={totals.resultInPeriod.some((row) => row.minorUnits < 0n) ? 'negative' : 'positive'}
+              />
+            </StatGrid>
+            <p className="muted">
+              معدل نفوق الدفعة = النفوق ÷ (العدد في بداية الفترة + الولادات + المشتريات + الوارد من تقسيم أو دمج). معدل المزرعة الكلي يستثني الوارد من تقسيم أو دمج لأنه نقل داخلي لا يضيف رأسًا جديدًا للمزرعة.
+              يُعرض «{NO_VALUE}» إذا لم تتطابق أحداث إحدى الدفعات مع عددها الحالي، لأن الرقم حينها سيكون مضللًا.
+            </p>
     </>
   );
 }
@@ -136,6 +135,7 @@ function HeadcountByType({ report }: Readonly<{ report: FarmReport }>) {
 function BatchTable({ report }: Readonly<{ report: FarmReport }>) {
   if (report.batches.length === 0) return <p className="muted">لا توجد دفعات لعرضها.</p>;
   return (
+    <RowLimit limit={6}>
     <div className="table-wrap">
       <table className="table-stackable">
         <caption className="muted">
@@ -171,12 +171,15 @@ function BatchTable({ report }: Readonly<{ report: FarmReport }>) {
         </tbody>
       </table>
     </div>
+      <ShowAllRows count={report.batches.length} limit={6} />
+    </RowLimit>
   );
 }
 
 function WeightTable({ report }: Readonly<{ report: FarmReport }>) {
   if (report.batches.length === 0) return <p className="muted">لا توجد دفعات لعرضها.</p>;
   return (
+    <RowLimit limit={6}>
     <div className="table-wrap">
       <table className="table-stackable">
         <caption className="muted">
@@ -211,12 +214,15 @@ function WeightTable({ report }: Readonly<{ report: FarmReport }>) {
         </tbody>
       </table>
     </div>
+      <ShowAllRows count={report.batches.length} limit={6} />
+    </RowLimit>
   );
 }
 
 function CostTable({ report }: Readonly<{ report: FarmReport }>) {
   if (report.batches.length === 0) return <p className="muted">لا توجد دفعات لعرضها.</p>;
   return (
+    <RowLimit limit={6}>
     <div className="table-wrap">
       <table className="table-stackable">
         <caption className="muted">
@@ -250,6 +256,8 @@ function CostTable({ report }: Readonly<{ report: FarmReport }>) {
         النواة المالية، ولا يُنشئ هذا التقرير أي قيد.
       </p>
     </div>
+      <ShowAllRows count={report.batches.length} limit={6} />
+    </RowLimit>
   );
 }
 
@@ -323,6 +331,7 @@ function FeedCostPerKgGain({ report }: Readonly<{ report: FarmReport }>) {
 function ResultTable({ report }: Readonly<{ report: FarmReport }>) {
   if (report.batches.length === 0) return <p className="muted">لا توجد دفعات لعرضها.</p>;
   return (
+    <RowLimit limit={6}>
     <div className="table-wrap">
       <table className="table-stackable">
         <caption className="muted">
@@ -372,6 +381,8 @@ function ResultTable({ report }: Readonly<{ report: FarmReport }>) {
         </tbody>
       </table>
     </div>
+      <ShowAllRows count={report.batches.length} limit={6} />
+    </RowLimit>
   );
 }
 
@@ -491,37 +502,32 @@ export default async function LivestockFarmReportPage({
       />
       <PlainIntro page="project-livestock-report" />
 
-      <Section
-        id="range"
-        title="الفترة"
-        description="التاريخ يُقارن كيوم تقويمي مسجل على الواقعة، وشامل للطرفين."
+      <form
+        method="get"
+        className="card filter-bar period-filter"
+        aria-label="تحديد فترة التقرير"
       >
-        <form method="get" className="form-grid" aria-label="تحديد فترة التقرير">
-          <label>
-            <span>من تاريخ</span>
-            <input type="date" name="from" defaultValue={range.from} />
-          </label>
-          <label>
-            <span>إلى تاريخ</span>
-            <input type="date" name="to" defaultValue={range.to} />
-          </label>
-          <div className="form-actions">
-            <button type="submit">تطبيق الفترة</button>
-          </div>
-        </form>
-        <p className="muted">
-          فترات جاهزة:{' '}
-          <Link href={presetHref(projectId, '', '')}>كل الفترة</Link> ·{' '}
-          <Link href={presetHref(projectId, monthStart, todayDay)}>هذا الشهر</Link> ·{' '}
-          <Link href={presetHref(projectId, last30, todayDay)}>آخر ٣٠ يومًا</Link>
-        </p>
-        <p className="muted">
-          {isRangeEmpty(range)
-            ? 'تعرض الآن كل الفترة المسجلة.'
-            : `تعرض الآن من ${range.from || 'البداية'} إلى ${range.to || 'اليوم'}.`}{' '}
-          الأعداد الحالية والنتيجة حتى الآن لا تتأثر بالفترة؛ الذي يتغيّر هو حركة الفترة وتكاليفها وإيرادها.
-        </p>
-      </Section>
+        <label>
+          <span>من تاريخ</span>
+          <input type="date" name="from" defaultValue={range.from} />
+        </label>
+        <label>
+          <span>إلى تاريخ</span>
+          <input type="date" name="to" defaultValue={range.to} />
+        </label>
+        <button type="submit" className="button">تطبيق</button>
+        <div className="filter-chips">
+          <Link className="button secondary sm" href={presetHref(projectId, '', '')}>كل الفترة</Link>
+          <Link className="button secondary sm" href={presetHref(projectId, monthStart, todayDay)}>هذا الشهر</Link>
+          <Link className="button secondary sm" href={presetHref(projectId, last30, todayDay)}>آخر ٣٠ يومًا</Link>
+          <span className="muted">
+            {isRangeEmpty(range)
+              ? 'تعرض الآن كل الفترة المسجلة.'
+              : `تعرض الآن من ${range.from || 'البداية'} إلى ${range.to || 'اليوم'}.`}{' '}
+            الأعداد الحالية والنتيجة حتى الآن لا تتأثر بالفترة؛ الذي يتغيّر هو حركة الفترة وتكاليفها وإيرادها.
+          </span>
+        </div>
+      </form>
 
       {report.batches.length === 0 ? (
         <EmptyState
@@ -535,67 +541,109 @@ export default async function LivestockFarmReportPage({
         />
       ) : (
         <>
-          <Section id="summary" title="ملخص الفترة">
-            <PeriodSummary report={report} />
-            <h3>العدد حسب النوع</h3>
-            <HeadcountByType report={report} />
-            {report.negativeBatches > 0 ? (
-              <p className="error">
-                {report.negativeBatches} دفعة نتيجتها حتى الآن سالبة. راجع تكاليفها المحمَّلة وإيرادها في القسم الأخير.
-              </p>
-            ) : null}
-            {report.batches.some((batch) => batch.hardIssueCodes.length > 0) ? (
-              <p className="error">
-                {report.batches.filter((batch) => batch.hardIssueCodes.length > 0).length} دفعة عندها خلل مانع في
-                بياناتها ({[...new Set(report.batches.flatMap((batch) => batch.hardIssueCodes))].join(' · ')}). معدل
-                النفوق لا يُعرض لها حتى تتطابق أحداثها مع عددها؛ راجع سلامة البيانات في مساحة المشروع.
-              </p>
-            ) : null}
-          </Section>
+                <Section id="summary" title="ملخص الفترة">
+                  <PeriodSummary report={report} />
+                  {report.negativeBatches > 0 ? (
+                    <p className="error">
+                      {report.negativeBatches} دفعة نتيجتها حتى الآن سالبة. راجع تكاليفها المحمَّلة وإيرادها في القسم الأخير.
+                    </p>
+                  ) : null}
+                  {report.batches.some((batch) => batch.hardIssueCodes.length > 0) ? (
+                    <p className="error">
+                      {report.batches.filter((batch) => batch.hardIssueCodes.length > 0).length} دفعة عندها خلل مانع في
+                      بياناتها ({[...new Set(report.batches.flatMap((batch) => batch.hardIssueCodes))].join(' · ')}). معدل
+                      النفوق لا يُعرض لها حتى تتطابق أحداثها مع عددها؛ راجع سلامة البيانات في مساحة المشروع.
+                    </p>
+                  ) : null}
+                </Section>
 
-          <Section
-            id="batches"
-            title="العدد والحركة لكل دفعة"
-            description="العدد الحالي من النموذج، والحركة من الأحداث المسجلة داخل الفترة."
-          >
-            <BatchTable report={report} />
-          </Section>
+                <CompactTabs
+                  label="تفاصيل تقرير المزرعة"
+                  items={[
+                    { href: '#batches', label: 'العدد والحركة' },
+                    { href: '#weights', label: 'الوزن والزيادة' },
+                    { href: '#costs', label: 'التكاليف' },
+                    { href: '#feed-cost-per-kg-gain', label: 'الكيلو المكتسب' },
+                    { href: '#results', label: 'النتيجة' },
+                    { href: '#limits', label: 'حدود التقرير' },
+                  ]}
+                  panels={{
+                    '#batches': (
+                      <>
+      <Section
+                  id="batches"
+                  title="العدد والحركة لكل دفعة"
+                  description="العدد الحالي من النموذج، والحركة من الأحداث المسجلة داخل الفترة."
+                >
+                  <h3>العدد حسب النوع</h3>
+                  <HeadcountByType report={report} />
+                  <BatchTable report={report} />
+                </Section>
 
-          <Section
-            id="weights"
-            title="حركة الوزن والزيادة اليومية"
-            description="الزيادة اليومية للدفعة، بشرط قابلية الوزنين للمقارنة."
-          >
-            <WeightTable report={report} />
-          </Section>
+                </>
+              ),
+              '#weights': (
+                <>
+      <Section
+                  id="weights"
+                  title="حركة الوزن والزيادة اليومية"
+                  description="الزيادة اليومية للدفعة، بشرط قابلية الوزنين للمقارنة."
+                >
+                  <WeightTable report={report} />
+                </Section>
 
-          <Section
-            id="costs"
-            title="تكلفة العلف والصحة لكل دفعة"
-            description="من التكاليف المحمَّلة على الدفعة، بفئات الصرف."
-          >
-            <CostTable report={report} />
-          </Section>
+                </>
+              ),
+              '#costs': (
+                <>
+      <Section
+                  id="costs"
+                  title="تكلفة العلف والصحة لكل دفعة"
+                  description="من التكاليف المحمَّلة على الدفعة، بفئات الصرف."
+                >
+                  <StatGrid label="تكاليف الفترة" density="compact">
+                    <Stat label="تكلفة العلف في الفترة" value={money(report.totals.feedCost)} />
+                    <Stat label="تكلفة الصحة والعلاج في الفترة" value={money(report.totals.healthCost)} />
+                    <Stat label="التكلفة المحمَّلة في الفترة" value={money(report.totals.costInPeriod)} />
+                  </StatGrid>
+                  <CostTable report={report} />
+                </Section>
 
-          <Section
-            id="feed-cost-per-kg-gain"
-            title="تكلفة الكيلو المكتسب"
-            description="قيمة العلف المصروف في نافذة الوزنين ÷ كجم زيادة الوزن، والسبب مذكور لما لا يكفي الدليل."
-          >
-            <FeedCostPerKgGain report={report} />
-          </Section>
+                </>
+              ),
+              '#feed-cost-per-kg-gain': (
+                <>
+      <Section
+                  id="feed-cost-per-kg-gain"
+                  title="تكلفة الكيلو المكتسب"
+                  description="قيمة العلف المصروف في نافذة الوزنين ÷ كجم زيادة الوزن، والسبب مذكور لما لا يكفي الدليل."
+                >
+                  <FeedCostPerKgGain report={report} />
+                </Section>
 
-          <Section
-            id="results"
-            title="النتيجة لكل دفعة حتى الآن وفي الفترة"
-            description="حتى الآن من نموذج نتيجة الدفعة، والفترة من نفس الحقائق مقيّدة بالتاريخ."
-          >
-            <ResultTable report={report} />
-          </Section>
+                </>
+              ),
+              '#results': (
+                <>
+      <Section
+                  id="results"
+                  title="النتيجة لكل دفعة حتى الآن وفي الفترة"
+                  description="حتى الآن من نموذج نتيجة الدفعة، والفترة من نفس الحقائق مقيّدة بالتاريخ."
+                >
+                  <ResultTable report={report} />
+                </Section>
 
-          <Section id="limits" title="ما لا يقوله هذا التقرير">
-            <Limits report={report} />
-          </Section>
+                </>
+              ),
+              '#limits': (
+                <>
+                <Section id="limits" title="ما لا يقوله هذا التقرير">
+                  <Limits report={report} />
+                </Section>
+                </>
+              ),
+            }}
+          />
         </>
       )}
     </section>

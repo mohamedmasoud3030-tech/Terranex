@@ -113,9 +113,21 @@ export function Section({
 
 export type StatTone = 'neutral' | 'negative' | 'positive';
 
-export function StatGrid({ children, label }: { children: ReactNode; label?: string }) {
+export function StatGrid({
+  children,
+  label,
+  density = 'default',
+}: {
+  children: ReactNode;
+  label?: string;
+  density?: 'default' | 'compact';
+}) {
   return (
-    <div className="stat-grid" role={label ? 'group' : undefined} aria-label={label}>
+    <div
+      className={density === 'compact' ? 'stat-grid stat-grid-compact' : 'stat-grid'}
+      role={label ? 'group' : undefined}
+      aria-label={label}
+    >
       {children}
     </div>
   );

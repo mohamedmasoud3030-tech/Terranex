@@ -3,6 +3,8 @@ import { getActiveOrganization } from '@/features/organizations/context';
 import { EmptyState, PageHeader, Section, Stat, StatGrid, StatusBadge } from '@/shared/ui';
 import { formatMinorUnits } from '@/shared/money';
 import { presentRollup } from '@/shared/money/by-currency';
+import { CompactTabs } from '@/shared/ui/compact-tabs';
+import { RowLimit, ShowAllRows } from '@/shared/ui/show-all-rows';
 import { loadLivestockDashboardInput } from '@/features/livestock/dashboard-queries';
 import {
   buildLivestockDashboard,
@@ -64,28 +66,17 @@ function PeriodFilter({ dashboard, today }: Readonly<{ dashboard: LivestockDashb
     { label: 'كل الفترة', range: { from: null, to: null } },
   ];
   return (
-    <form className="card stack period-filter" method="get" aria-label="ترشيح فترة اللوحة">
-      <div className="section-heading">
-        <div>
-          <h2>الفترة</h2>
-          <p className="muted">
-            التكلفة والعلف والنفوق والحركات تتبع الفترة المختارة. الأعداد والنتيجة التشغيلية حالة
-            حالية «حتى الآن» ولا تتقيد بها.
-          </p>
-        </div>
-      </div>
-      <div className="form-grid">
-        <label>
-          <span>من تاريخ</span>
-          <input type="date" name="from" defaultValue={dashboard.range.from ?? ''} />
-        </label>
-        <label>
-          <span>إلى تاريخ</span>
-          <input type="date" name="to" defaultValue={dashboard.range.to ?? ''} />
-        </label>
-        <button type="submit" className="button">تطبيق الفترة</button>
-      </div>
-      <div className="badge-row">
+    <form className="card filter-bar period-filter" method="get" aria-label="ترشيح فترة اللوحة">
+      <label>
+        <span>من تاريخ</span>
+        <input type="date" name="from" defaultValue={dashboard.range.from ?? ''} />
+      </label>
+      <label>
+        <span>إلى تاريخ</span>
+        <input type="date" name="to" defaultValue={dashboard.range.to ?? ''} />
+      </label>
+      <button type="submit" className="button">تطبيق</button>
+      <div className="filter-chips">
         {presets.map((preset) => {
           const params = new URLSearchParams();
           if (preset.range.from) params.set('from', preset.range.from);
@@ -97,7 +88,10 @@ function PeriodFilter({ dashboard, today }: Readonly<{ dashboard: LivestockDashb
             </Link>
           );
         })}
-        <span className="muted">الفترة المطبقة الآن: {describeRange(dashboard.range)}</span>
+        <span className="muted">
+          الفترة المطبقة الآن: {describeRange(dashboard.range)} · التكلفة والعلف والنفوق والحركات تتبعها،
+          والأعداد والنتيجة حالة «حتى الآن».
+        </span>
       </div>
     </form>
   );
@@ -197,8 +191,8 @@ export default async function LivestockDashboardPage({
         description="الدفعات المفتوحة والرؤوس والتكلفة والعلف والنفوق والوزن والنتيجة التشغيلية حتى الآن، من قراءات النظام المعتمدة. كل عملة تُعرض منفصلة، ولا يُجمع بين عملتين."
         actions={
           <>
-            <PrintButton />
-            <a className="button secondary" href={exportHref(dashboard)}>تصدير CSV</a>
+                  <PrintButton />
+                  <a className="button secondary" href={exportHref(dashboard)}>تصدير CSV</a>
           </>
         }
       />
@@ -210,7 +204,7 @@ export default async function LivestockDashboardPage({
 
       <PeriodFilter dashboard={dashboard} today={today} />
 
-      <StatGrid label="ملخص المزرعة">
+      <StatGrid label="ملخص المزرعة" density="compact">
         <Stat
           label="الدفعات المفتوحة"
           value={dashboard.openCohortCount}
@@ -235,10 +229,9 @@ export default async function LivestockDashboardPage({
           tone={dashboard.periodBirthsHeads > 0 ? 'positive' : 'neutral'}
         />
         <Stat label="علف الفترة (كجم)" value={dashboard.periodFeedKg} hint={`${dashboard.periodFeedIssueCount} واقعة علف`} />
-        <Stat label="علف الفترة (لتر)" value={dashboard.periodFeedLiters} hint="كمية لا مبلغ" />
       </StatGrid>
 
-      <div className="stat-grid stat-grid-wide" role="group" aria-label="المال حسب العملة">
+      <div className="stat-grid stat-grid-compact stat-grid-wide" role="group" aria-label="المال حسب العملة">
         {dashboard.periodCost.length === 0 ? (
           <Stat label="التكلفة المنسوبة في الفترة" value="—" hint="لا توجد تكلفة منسوبة مسجلة" />
         ) : (
@@ -266,68 +259,84 @@ export default async function LivestockDashboardPage({
         )}
       </div>
 
+      <CompactTabs
+        label="تفاصيل لوحة المزرعة"
+        items={[
+          { href: '#batches', label: 'الدفعات والأعداد' },
+          { href: '#weight', label: 'الوزن والتغذية' },
+          { href: '#cost', label: 'التكلفة والنتيجة' },
+          { href: '#totals', label: 'الإجماليات بالعملة' },
+          { href: '#events', label: 'الولادات والنفوق' },
+          { href: '#activity', label: 'آخر الحركات' },
+          { href: '#limits', label: 'حدود التقرير' },
+        ]}
+        panels={{
+          '#batches': (
+            <>
       <Section
-        title="الدفعات والأعداد والنفوق"
-        description="الأعداد حالة حالية من حركة الكميات المعتمدة. معدل النفوق تراكمي من الافتتاحي وكل ما دخل الدفعة."
-      >
-        {dashboard.cohorts.length === 0 ? (
-          <EmptyState compact title="لا توجد دفعات بعد" description="سجّل قطيعًا ودفعة لتظهر الأعداد" headingLevel={3} />
-        ) : (
-          <div className="table-wrap">
-            <table className="table-stackable">
-              <caption className="sr-only">الدفعات المفتوحة وأعدادها ومعدل النفوق</caption>
-              <thead>
-                <tr>
-                  <th scope="col">الدفعة</th>
-                  <th scope="col">القطيع والنوع</th>
-                  <th scope="col">العدد الآن</th>
-                  <th scope="col">المواليد التراكمي</th>
-                  <th scope="col">النفوق التراكمي</th>
-                  <th scope="col">معدل النفوق</th>
-                  <th scope="col">نفوق الفترة</th>
-                  <th scope="col">مواليد الفترة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dashboard.cohorts.map((cohort) => (
-                  <tr key={cohort.cohortId}>
-                    <td data-label="الدفعة">
-                      <strong>{cohort.cohortReference}</strong>{' '}
-                      {cohort.isOpen ? <StatusBadge tone="success">مفتوحة</StatusBadge> : (
-                        <StatusBadge tone="neutral">
-                          {COHORT_STATE_LABEL[cohort.lifecycleState] ?? cohort.lifecycleState}
-                        </StatusBadge>
-                      )}
-                      <br />
-                      <small className="muted">{cohort.projectName}</small>
-                    </td>
-                    <td data-label="القطيع والنوع">
-                      {cohort.herdName}
-                      <br />
-                      <small className="muted">
-                        {SPECIES_LABEL[cohort.species] ?? cohort.species} · {PURPOSE_LABEL[cohort.purpose] ?? cohort.purpose}
-                      </small>
-                    </td>
-                    <td className="num" data-label="العدد الآن">{cohort.currentQuantity}</td>
-                    <td className="num" data-label="المواليد التراكمي">{cohort.births}</td>
-                    <td className="num" data-label="النفوق التراكمي">{cohort.mortalityHeads}</td>
-                    <td className="num" data-label="معدل النفوق">
-                      {formatRate(cohort.mortalityRate)}
-                      <br />
-                      <small className="muted">
-                        {cohort.mortalityRate ? `${cohort.mortalityRate.deaths} من ${cohort.mortalityRate.population}` : 'لا يوجد أساس'}
-                      </small>
-                    </td>
-                    <td className="num" data-label="نفوق الفترة">
-                      {cohort.periodMortalityHeads}
-                      {cohort.periodMortalityByCause.length > 0 ? (
-                        <>
-                          <br />
-                          <small className="muted">
-                            {cohort.periodMortalityByCause
-                              .map((row) => `${MORTALITY_CAUSE_LABEL[row.cause] ?? row.cause}: ${row.heads}`)
-                              .join(' · ')}
-                          </small>
+              id="batches"
+              title="الدفعات والأعداد والنفوق"
+              description="الأعداد حالة حالية من حركة الكميات المعتمدة. معدل النفوق تراكمي من الافتتاحي وكل ما دخل الدفعة."
+            >
+              {dashboard.cohorts.length === 0 ? (
+                <EmptyState compact title="لا توجد دفعات بعد" description="سجّل قطيعًا ودفعة لتظهر الأعداد" headingLevel={3} />
+              ) : (
+                <RowLimit limit={6}>
+                  <div className="table-wrap">
+                    <table className="table-stackable">
+                      <caption className="sr-only">الدفعات المفتوحة وأعدادها ومعدل النفوق</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">الدفعة</th>
+                        <th scope="col">القطيع والنوع</th>
+                        <th scope="col">العدد الآن</th>
+                        <th scope="col">المواليد التراكمي</th>
+                        <th scope="col">النفوق التراكمي</th>
+                        <th scope="col">معدل النفوق</th>
+                        <th scope="col">نفوق الفترة</th>
+                        <th scope="col">مواليد الفترة</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dashboard.cohorts.map((cohort) => (
+                        <tr key={cohort.cohortId}>
+                          <td data-label="الدفعة">
+                            <strong>{cohort.cohortReference}</strong>{' '}
+                            {cohort.isOpen ? <StatusBadge tone="success">مفتوحة</StatusBadge> : (
+                              <StatusBadge tone="neutral">
+                                {COHORT_STATE_LABEL[cohort.lifecycleState] ?? cohort.lifecycleState}
+                              </StatusBadge>
+                            )}
+                            <br />
+                            <small className="muted">{cohort.projectName}</small>
+                          </td>
+                          <td data-label="القطيع والنوع">
+                            {cohort.herdName}
+                            <br />
+                            <small className="muted">
+                              {SPECIES_LABEL[cohort.species] ?? cohort.species} · {PURPOSE_LABEL[cohort.purpose] ?? cohort.purpose}
+                            </small>
+                          </td>
+                          <td className="num" data-label="العدد الآن">{cohort.currentQuantity}</td>
+                          <td className="num" data-label="المواليد التراكمي">{cohort.births}</td>
+                          <td className="num" data-label="النفوق التراكمي">{cohort.mortalityHeads}</td>
+                          <td className="num" data-label="معدل النفوق">
+                            {formatRate(cohort.mortalityRate)}
+                            <br />
+                            <small className="muted">
+                              {cohort.mortalityRate ? `${cohort.mortalityRate.deaths} من ${cohort.mortalityRate.population}` : 'لا يوجد أساس'}
+                            </small>
+                          </td>
+                          <td className="num" data-label="نفوق الفترة">
+                            {cohort.periodMortalityHeads}
+                            {cohort.periodMortalityByCause.length > 0 ? (
+                              <>
+                                <br />
+                                <small className="muted">
+                                  {cohort.periodMortalityByCause
+                                    .map((row) => `${MORTALITY_CAUSE_LABEL[row.cause] ?? row.cause}: ${row.heads}`)
+                                    .join(' · ')}
+                                </small>
                         </>
                       ) : null}
                     </td>
@@ -336,41 +345,52 @@ export default async function LivestockDashboardPage({
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+            <ShowAllRows count={dashboard.cohorts.length} limit={6} />
+          </RowLimit>
         )}
       </Section>
 
+            </>
+          ),
+          '#weight': (
+            <>
       <Section
-        title="الوزن والتغذية لكل دفعة"
-        description="آخر وزن مسجل كما هو، بمعناه وطريقته. العلف مشترى ويُقيَّد تكلفة على الدفعة: الكمية من وقائع العلف، والمبلغ من التقييدات المنسوبة فقط — لا يوجد إنتاج علف ذاتي. الزيادة اليومية تُشتق فقط من زيادة وزن يقبلها معامل التحويل الغذائي، وإلا تبقى غير متاحة."
-      >
-        <div className="table-wrap">
-          <table className="table-stackable">
-            <caption className="sr-only">الوزن والزيادة اليومية والعلف لكل دفعة</caption>
-            <thead>
-              <tr>
-                <th scope="col">الدفعة</th>
-                <th scope="col">آخر وزن</th>
-                <th scope="col">الزيادة اليومية</th>
-                <th scope="col">معامل التحويل الغذائي</th>
-                <th scope="col">علف الفترة</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dashboard.cohorts.map((cohort) => (
-                <tr key={`feed-${cohort.cohortId}`}>
-                  <td data-label="الدفعة"><strong>{cohort.cohortReference}</strong></td>
-                  <td data-label="آخر وزن">
-                    {cohort.latestWeight ? (
-                      <>
-                        {cohort.latestWeight.value} {WEIGHT_UNIT_AR[cohort.latestWeight.unit] ?? cohort.latestWeight.unit}
-                        <br />
-                        <small className="muted">
-                          {WEIGHT_MEANING_LABEL[cohort.latestWeight.meaning] ?? cohort.latestWeight.meaning}
-                          {' · '}
-                          {WEIGHT_METHOD_LABEL[cohort.latestWeight.method] ?? cohort.latestWeight.method}
-                          {cohort.latestWeight.isEstimate ? ' · تقديري' : ''}
-                        </small>
+              id="weight"
+              title="الوزن والتغذية لكل دفعة"
+              description="آخر وزن مسجل كما هو، بمعناه وطريقته. العلف مشترى ويُقيَّد تكلفة على الدفعة: الكمية من وقائع العلف، والمبلغ من التقييدات المنسوبة فقط — لا يوجد إنتاج علف ذاتي. الزيادة اليومية تُشتق فقط من زيادة وزن يقبلها معامل التحويل الغذائي، وإلا تبقى غير متاحة."
+            >
+              <StatGrid label="العلف في الفترة" density="compact">
+                <Stat label="علف الفترة (كجم)" value={dashboard.periodFeedKg} hint={`${dashboard.periodFeedIssueCount} واقعة علف`} />
+                <Stat label="علف الفترة (لتر)" value={dashboard.periodFeedLiters} hint="كمية لا مبلغ" />
+              </StatGrid>
+              <div className="table-wrap">
+                <table className="table-stackable">
+                  <caption className="sr-only">الوزن والزيادة اليومية والعلف لكل دفعة</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">الدفعة</th>
+                      <th scope="col">آخر وزن</th>
+                      <th scope="col">الزيادة اليومية</th>
+                      <th scope="col">معامل التحويل الغذائي</th>
+                      <th scope="col">علف الفترة</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dashboard.cohorts.map((cohort) => (
+                      <tr key={`feed-${cohort.cohortId}`}>
+                        <td data-label="الدفعة"><strong>{cohort.cohortReference}</strong></td>
+                        <td data-label="آخر وزن">
+                          {cohort.latestWeight ? (
+                            <>
+                              {cohort.latestWeight.value} {WEIGHT_UNIT_AR[cohort.latestWeight.unit] ?? cohort.latestWeight.unit}
+                              <br />
+                              <small className="muted">
+                                {WEIGHT_MEANING_LABEL[cohort.latestWeight.meaning] ?? cohort.latestWeight.meaning}
+                                {' · '}
+                                {WEIGHT_METHOD_LABEL[cohort.latestWeight.method] ?? cohort.latestWeight.method}
+                                {cohort.latestWeight.isEstimate ? ' · تقديري' : ''}
+                              </small>
                       </>
                     ) : (
                       <span className="muted">{NO_WEIGHT}</span>
@@ -379,11 +399,11 @@ export default async function LivestockDashboardPage({
                   <td className="num" data-label="الزيادة اليومية">
                     {cohort.dailyGainKg !== null ? (
                       <>
-                        {cohort.dailyGainKg} كجم/يوم
-                        <br />
-                        <small className="muted">
-                          {cohort.gainKg} كجم على {cohort.gainDays} يومًا (إجمالي الدفعة)
-                        </small>
+                              {cohort.dailyGainKg} كجم/يوم
+                              <br />
+                              <small className="muted">
+                                {cohort.gainKg} كجم على {cohort.gainDays} يومًا (إجمالي الدفعة)
+                              </small>
                       </>
                     ) : (
                       <span className="muted">{NOT_AVAILABLE}</span>
@@ -407,47 +427,52 @@ export default async function LivestockDashboardPage({
         </div>
       </Section>
 
+            </>
+          ),
+          '#cost': (
+            <>
       <Section
-        title="التكلفة والنتيجة لكل دفعة"
-        description="النتيجة التشغيلية حتى الآن لكل دفعة بعملتها. لا تُضاف دفعتان بعملتين مختلفتين، ولا تُقدَّر قيمة الرؤوس الحية."
-      >
-        <div className="table-wrap">
-          <table className="table-stackable">
-            <caption className="sr-only">تكلفة الفترة والنتيجة التشغيلية لكل دفعة</caption>
-            <thead>
-              <tr>
-                <th scope="col">الدفعة</th>
-                <th scope="col">تكلفة الفترة</th>
-                <th scope="col">النتيجة حتى الآن</th>
-                <th scope="col">ما لا يُقدَّر</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dashboard.cohorts.map((cohort) => (
-                <tr key={`result-${cohort.cohortId}`}>
-                  <td data-label="الدفعة">
-                    <strong>{cohort.cohortReference}</strong>
-                    <br />
-                    <small className="muted">{cohort.projectName}</small>
-                  </td>
-                  <td className="num" data-label="تكلفة الفترة">
-                    {cohort.periodCost.length === 0 ? (
-                      <span className="muted">لا توجد تكلفة منسوبة في الفترة</span>
-                    ) : (
-                      cohort.periodCost.map((cost) => (
-                        <div key={cost.currency}>{formatMinorUnits(cost.minorUnits, cost.currency)}</div>
-                      ))
-                    )}
-                  </td>
-                  <td className="num" data-label="النتيجة حتى الآن">
-                    {cohort.result ? (
-                      <>
-                        <strong>{formatMinorUnits(cohort.result.operatingResultMinorUnits, cohort.result.currency)}</strong>
-                        <br />
-                        <small className="muted">
-                          إيراد {formatMinorUnits(cohort.result.recognizedRevenueMinorUnits, cohort.result.currency)} −
-                          تكلفة {formatMinorUnits(cohort.result.operatingCostMinorUnits, cohort.result.currency)}
-                        </small>
+              id="cost"
+              title="التكلفة والنتيجة لكل دفعة"
+              description="النتيجة التشغيلية حتى الآن لكل دفعة بعملتها. لا تُضاف دفعتان بعملتين مختلفتين، ولا تُقدَّر قيمة الرؤوس الحية."
+            >
+              <div className="table-wrap">
+                <table className="table-stackable">
+                  <caption className="sr-only">تكلفة الفترة والنتيجة التشغيلية لكل دفعة</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">الدفعة</th>
+                      <th scope="col">تكلفة الفترة</th>
+                      <th scope="col">النتيجة حتى الآن</th>
+                      <th scope="col">ما لا يُقدَّر</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dashboard.cohorts.map((cohort) => (
+                      <tr key={`result-${cohort.cohortId}`}>
+                        <td data-label="الدفعة">
+                          <strong>{cohort.cohortReference}</strong>
+                          <br />
+                          <small className="muted">{cohort.projectName}</small>
+                        </td>
+                        <td className="num" data-label="تكلفة الفترة">
+                          {cohort.periodCost.length === 0 ? (
+                            <span className="muted">لا توجد تكلفة منسوبة في الفترة</span>
+                          ) : (
+                            cohort.periodCost.map((cost) => (
+                              <div key={cost.currency}>{formatMinorUnits(cost.minorUnits, cost.currency)}</div>
+                            ))
+                          )}
+                        </td>
+                        <td className="num" data-label="النتيجة حتى الآن">
+                          {cohort.result ? (
+                            <>
+                              <strong>{formatMinorUnits(cohort.result.operatingResultMinorUnits, cohort.result.currency)}</strong>
+                              <br />
+                              <small className="muted">
+                                إيراد {formatMinorUnits(cohort.result.recognizedRevenueMinorUnits, cohort.result.currency)} −
+                                تكلفة {formatMinorUnits(cohort.result.operatingCostMinorUnits, cohort.result.currency)}
+                              </small>
                       </>
                     ) : (
                       <span className="muted">{NOT_AVAILABLE}</span>
@@ -473,62 +498,72 @@ export default async function LivestockDashboardPage({
         </div>
       </Section>
 
+            </>
+          ),
+          '#totals': (
+            <>
       <Section
-        title="الإجماليات حسب العملة"
-        description="كل صف بعملته. لا يوجد سعر صرف في المنتج، فلا يوجد إجمالي واحد عبر العملات."
-      >
-        <MoneyByCurrency rows={moneyRows} />
-      </Section>
+              id="totals"
+              title="الإجماليات حسب العملة"
+              description="كل صف بعملته. لا يوجد سعر صرف في المنتج، فلا يوجد إجمالي واحد عبر العملات."
+            >
+              <MoneyByCurrency rows={moneyRows} />
+            </Section>
 
+            </>
+          ),
+          '#events': (
+            <>
       <Section
-        title="الولادات والنفوق في الفترة"
-        description="كل واقعة ولادة وكل واقعة نفوق كما سُجلت على دفعة: التاريخ والعدد والسبب وطريقة التخلص والدليل. لا تُختصر في رقم واحد، لأنها العمل اليومي نفسه."
-      >
-        {(() => {
-          const rows = dashboard.quantityLog.filter(
-            (entry) => entry.eventType === 'BIRTH' || entry.eventType === 'MORTALITY',
-          );
-          if (rows.length === 0) {
-            return (
-              <EmptyState
-                compact
-                title="لا توجد ولادات أو نفوق في هذه الفترة"
-                description="وسّع الفترة لعرض الوقائع المسجلة"
-                headingLevel={3}
-              />
-            );
-          }
-          return (
-            <div className="table-wrap">
-              <table className="table-stackable">
-                <caption className="sr-only">وقائع الولادة والنفوق في الفترة المختارة</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">التاريخ</th>
-                    <th scope="col">الدفعة</th>
-                    <th scope="col">الواقعة</th>
-                    <th scope="col">العدد</th>
-                    <th scope="col">السبب</th>
-                    <th scope="col">طريقة التخلص</th>
-                    <th scope="col">الدليل</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((entry) => (
-                    <tr key={entry.id}>
-                      <td data-label="التاريخ">{dateTime(entry.at)}</td>
-                      <td data-label="الدفعة">
-                        <strong>{entry.cohortReference}</strong>
-                        <br />
-                        <small className="muted">{entry.projectName}</small>
-                      </td>
-                      <td data-label="الواقعة">{quantityEventLabel(entry.eventType, entry.eventLabel)}</td>
-                      <td className="num" data-label="العدد">{entry.quantity}</td>
-                      <td data-label="السبب">
-                        {entry.causeCategory ? (
-                          <>
-                            {MORTALITY_CAUSE_LABEL[entry.causeCategory] ?? entry.causeCategory}
-                            {entry.causeDetail ? <><br /><small className="muted">{entry.causeDetail}</small></> : null}
+              id="events"
+              title="الولادات والنفوق في الفترة"
+              description="كل واقعة ولادة وكل واقعة نفوق كما سُجلت على دفعة: التاريخ والعدد والسبب وطريقة التخلص والدليل. لا تُختصر في رقم واحد، لأنها العمل اليومي نفسه."
+            >
+              {(() => {
+                const rows = dashboard.quantityLog.filter(
+                  (entry) => entry.eventType === 'BIRTH' || entry.eventType === 'MORTALITY',
+                );
+                if (rows.length === 0) {
+                  return (
+                    <EmptyState
+                      compact
+                      title="لا توجد ولادات أو نفوق في هذه الفترة"
+                      description="وسّع الفترة لعرض الوقائع المسجلة"
+                      headingLevel={3}
+                    />
+                  );
+                }
+                return (
+                  <div className="table-wrap">
+                    <table className="table-stackable">
+                      <caption className="sr-only">وقائع الولادة والنفوق في الفترة المختارة</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">التاريخ</th>
+                          <th scope="col">الدفعة</th>
+                          <th scope="col">الواقعة</th>
+                          <th scope="col">العدد</th>
+                          <th scope="col">السبب</th>
+                          <th scope="col">طريقة التخلص</th>
+                          <th scope="col">الدليل</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((entry) => (
+                          <tr key={entry.id}>
+                            <td data-label="التاريخ">{dateTime(entry.at)}</td>
+                            <td data-label="الدفعة">
+                              <strong>{entry.cohortReference}</strong>
+                              <br />
+                              <small className="muted">{entry.projectName}</small>
+                            </td>
+                            <td data-label="الواقعة">{quantityEventLabel(entry.eventType, entry.eventLabel)}</td>
+                            <td className="num" data-label="العدد">{entry.quantity}</td>
+                            <td data-label="السبب">
+                              {entry.causeCategory ? (
+                                <>
+                                  {MORTALITY_CAUSE_LABEL[entry.causeCategory] ?? entry.causeCategory}
+                                  {entry.causeDetail ? <><br /><small className="muted">{entry.causeDetail}</small></> : null}
                           </>
                         ) : (
                           <span className="muted">—</span>
@@ -551,39 +586,51 @@ export default async function LivestockDashboardPage({
         })()}
       </Section>
 
-      <Section title="آخر الحركات" description={`${describeRange(dashboard.range)} · الأحدث أولًا`}>
-        {dashboard.activity.length === 0 ? (
-          <EmptyState compact title="لا توجد حركات في هذه الفترة" description="وسّع الفترة لعرض الحركات" headingLevel={3} />
-        ) : (
-          <ol className="stack">
-            {dashboard.activity.map((item, index) => (
-              <li key={`${item.kind}-${item.at}-${item.cohortReference}-${index}`}>
-                <strong>
-                  {ACTIVITY_KIND_LABEL[item.kind] ?? item.kind} · {item.cohortReference}
-                </strong>
-                <p>{item.label}</p>
-                <p className="muted">{item.detail}</p>
-                <small className="muted">
-                  {item.at} · {item.projectName}
-                </small>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Section>
+            </>
+          ),
+          '#activity': (
+            <>
+      <Section id="activity" title="آخر الحركات" description={`${describeRange(dashboard.range)} · الأحدث أولًا`}>
+              {dashboard.activity.length === 0 ? (
+                <EmptyState compact title="لا توجد حركات في هذه الفترة" description="وسّع الفترة لعرض الحركات" headingLevel={3} />
+              ) : (
+                <ol className="stack">
+                  {dashboard.activity.map((item, index) => (
+                    <li key={`${item.kind}-${item.at}-${item.cohortReference}-${index}`}>
+                      <strong>
+                        {ACTIVITY_KIND_LABEL[item.kind] ?? item.kind} · {item.cohortReference}
+                      </strong>
+                      <p>{item.label}</p>
+                      <p className="muted">{item.detail}</p>
+                      <small className="muted">
+                        {item.at} · {item.projectName}
+                      </small>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Section>
 
-      <Section title="ما لا يقوله هذا التقرير" description="حدود صريحة، لأن الرقم الذي لا يعلن أساسه يُقرأ كأنه أوسع مما هو.">
-        <ul className="stack">
-          {dashboard.disclosures.map((line) => (
-            <li key={line} className="muted">{line}</li>
-          ))}
-        </ul>
-        {dashboard.unparseableAmountRows > 0 ? (
-          <p className="error">
-            صفوف مالية غير مقروءة لم تُجمع: {dashboard.unparseableAmountRows}. راجعها قبل الاعتماد على الإجماليات.
-          </p>
-        ) : null}
-      </Section>
+            </>
+          ),
+          '#limits': (
+            <>
+      <Section id="limits" title="ما لا يقوله هذا التقرير" description="حدود صريحة، لأن الرقم الذي لا يعلن أساسه يُقرأ كأنه أوسع مما هو.">
+              <ul className="stack">
+                {dashboard.disclosures.map((line) => (
+                  <li key={line} className="muted">{line}</li>
+                ))}
+              </ul>
+              {dashboard.unparseableAmountRows > 0 ? (
+                <p className="error">
+                  صفوف مالية غير مقروءة لم تُجمع: {dashboard.unparseableAmountRows}. راجعها قبل الاعتماد على الإجماليات.
+                </p>
+              ) : null}
+            </Section>
+            </>
+          ),
+        }}
+      />
     </section>
   );
 }

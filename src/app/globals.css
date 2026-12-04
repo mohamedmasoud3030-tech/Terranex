@@ -2164,3 +2164,88 @@ table { font-size: 0.875rem; }
   gap: var(--sp-2);
   flex-wrap: wrap;
 }
+
+/* ------------------------------------------------------------------------ */
+/* 26. COMPACT WORKSPACE PAGES                                              */
+/* The operator's rule: no long pages. A summary that fits the first screen, */
+/* one detail panel at a time, a filter in one row, and a table that shows    */
+/* its first rows and offers the rest. Nothing is removed: every panel and    */
+/* every row is still rendered, printed and exported.                        */
+/* ------------------------------------------------------------------------ */
+
+/* Tab strip + panels --------------------------------------------------- */
+.compact-tabs { display: grid; gap: var(--sp-3); }
+.compact-tab-strip { scroll-snap-type: x proximity; }
+.compact-tab-strip .tab { scroll-snap-align: start; }
+.compact-panel { min-width: 0; }
+.compact-panel[hidden] { display: none !important; }
+
+/* Paper keeps the whole page: every panel, in source order. */
+@media print {
+  .compact-panel[hidden] { display: block !important; }
+  .compact-tab-strip { display: none !important; }
+}
+
+/* Dense summary grid: six numbers inside the first phone screen. ---------- */
+@media (max-width: 720px) {
+  .stat-grid-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  .stat-grid-compact .stat { padding: 10px 12px; gap: 2px; }
+  .stat-grid-compact .stat-label { font-size: 0.78rem; line-height: 1.3; }
+  .stat-grid-compact .stat-value { font-size: 1.4rem; }
+  .stat-grid-compact .stat-hint { font-size: 0.7rem; line-height: 1.3; }
+}
+@media (min-width: 721px) {
+  .stat-grid-compact { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--sp-2); }
+  .stat-grid-compact .stat { padding: 12px 14px; }
+  .stat-grid-compact .stat-value { font-size: 1.55rem; }
+}
+
+/* One-row filter: two dates and a button, chips underneath. -------------- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+}
+.filter-bar > label { flex: 1 1 130px; min-width: 0; display: grid; gap: 4px; }
+.filter-bar > label > span { font-size: var(--fs-300); color: var(--muted); }
+.filter-bar input,
+.filter-bar select {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: var(--fs-400);
+  border-radius: var(--r-md);
+}
+.filter-bar .filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  flex-basis: 100%;
+}
+.filter-bar .filter-chips .button { min-height: 36px; padding: 6px 12px; font-size: var(--fs-300); }
+@media (max-width: 720px) {
+  .filter-bar { padding: var(--sp-2) var(--sp-3); }
+  .filter-bar .filter-chips .button { min-height: 40px; }
+}
+
+/* Long tables: first rows on screen, all rows on paper. ------------------ */
+.row-limit-toggle { justify-self: start; margin-top: var(--sp-2); }
+@media screen {
+  .row-limit[data-limit="4"] tbody tr:nth-child(n + 5),
+  .row-limit[data-limit="4"] :is(ol, ul) > li:nth-child(n + 5) { display: none; }
+  .row-limit[data-limit="5"] tbody tr:nth-child(n + 6),
+  .row-limit[data-limit="5"] :is(ol, ul) > li:nth-child(n + 6) { display: none; }
+  .row-limit[data-limit="6"] tbody tr:nth-child(n + 7),
+  .row-limit[data-limit="6"] :is(ol, ul) > li:nth-child(n + 7) { display: none; }
+  .row-limit[data-limit="8"] tbody tr:nth-child(n + 9),
+  .row-limit[data-limit="8"] :is(ol, ul) > li:nth-child(n + 9) { display: none; }
+  .row-limit[data-limit="10"] tbody tr:nth-child(n + 11),
+  .row-limit[data-limit="10"] :is(ol, ul) > li:nth-child(n + 11) { display: none; }
+  .row-limit[data-limit="12"] tbody tr:nth-child(n + 13),
+  .row-limit[data-limit="12"] :is(ol, ul) > li:nth-child(n + 13) { display: none; }
+}

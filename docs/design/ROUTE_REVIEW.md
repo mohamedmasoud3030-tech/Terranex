@@ -27,7 +27,7 @@ has drifted from the code is worse than no count at all.
 | `/invite/[token]` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/invoices` | 225 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/journal` | 54 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/livestock` | 590 | 5 | 5 | 1 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/livestock` | 637 | 5 | 5 | 0 | 7 | 0 | 0 | 0 | 7 | ✓ | ✓ |
 | `/missing-project` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
 | `/onboarding` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | — | ✓ |
 | `/owner/ask` | 70 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
@@ -35,7 +35,7 @@ has drifted from the code is worse than no count at all.
 | `/owner` | 198 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/` (home) | 403 | 1 | 1 | 0 | 2 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/parties/[partyId]` | 196 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/parties` | 224 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/parties` | 247 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 2 | ✗ | ✓ |
 | `/portfolios/[portfolioId]` | 424 | 3 | 3 | 0 | 6 | 0 | 2 | 2 | 0 | ✓ | ✓ |
 | `/portfolios/new` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✓ | ✓ |
 | `/portfolios` | 73 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | ✓ | ✓ |
@@ -51,9 +51,9 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/intake` | 1062 | 3 | 3 | 7 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/operations` | 224 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock` | 1058 | 1 | 1 | 0 | 25 | 0 | 0 | 5 | 15 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/report` | 604 | 5 | 5 | 0 | 8 | 0 | 0 | 1 | 0 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/operations` | 265 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 5 | ✓ | ✓ |
+| `/projects/[projectId]/livestock` | 1111 | 1 | 1 | 0 | 25 | 0 | 0 | 5 | 11 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/report` | 652 | 5 | 5 | 0 | 7 | 0 | 0 | 1 | 6 | ✓ | ✓ |
 | `/projects/[projectId]/operations` | 1478 | 7 | 7 | 9 | 9 | 2 | 0 | 10 | 9 | ✓ | ✓ |
 | `/projects/[projectId]/overview` | 213 | 1 | 1 | 0 | 4 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]` | 161 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
@@ -105,14 +105,14 @@ Applied to every route, and verified rather than asserted:
 
 ## Where it is not done — the honest remainder
 
-1. **`<Section>` adoption is 180 against 6 hand-rolled
+1. **`<Section>` adoption is 179 against 6 hand-rolled
    `<section className="card stack">`.** Every titled card section in the workspace now
    composes the primitive. The six that remain are deliberate: three page shells
    (`shell-form*` — an h1 form surface, not a titled section) and three heading-less
    content cards carrying a table inside a logical section. The counter itself was also
    order-blind — `<section id="x" className="card stack">` escaped it entirely, hiding
    twelve sections in close and pilot — and now reads attributes in any order.
-2. **18 bare `<h2>`** rely on a global style rule rather than `<Section>`'s
+2. **17 bare `<h2>`** rely on a global style rule rather than `<Section>`'s
    `aria-labelledby` association. Correct today, weaker than it should be.
 3. **14 inline empty notes** remain, and they are the deliberate form:
    `<p className="empty">` centred one-liners inside sections that simply have no rows
