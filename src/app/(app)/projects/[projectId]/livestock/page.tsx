@@ -35,6 +35,7 @@ import {
   type LivestockSaleCollectionRead,
   type LivestockSaleLineRead,
   type LivestockSaleRead,
+  type MortalityRateRead,
   type MovementRead,
   type QuantityEventRead,
   type QuantityRollforwardRead,
@@ -49,6 +50,7 @@ import {
   getLivestockCostSources,
   getLivestockCurrentPlacements,
   getLivestockHerds,
+  getLivestockMortalityRates,
   getLivestockMovements,
   getLivestockPurchaseLines,
   getLivestockPurchases,
@@ -64,6 +66,7 @@ import { getProject } from '@/features/projects/queries';
 import { ForbiddenCard, WorkspaceChrome } from '@/features/workspace/chrome';
 import { InPageTabs, Section, Stat, StatGrid, StatusBadge, Banner } from '@/shared/ui';
 import { dueAlertText, dueDaysLabel, overdueByCohort, summarizeDueItems } from '@/features/livestock/due';
+import { formatMortalityRate, mortalityFractionText, mortalityRate } from '@/features/livestock/mortality';
 import { getHealthDueItems } from '@/features/livestock/operations-queries';
 import { HEALTH_DUE_KIND_LABEL } from '@/features/livestock/operations-labels';
 import { BarList } from '@/shared/ui/insight';
@@ -390,8 +393,21 @@ function Movements({ movements }: Readonly<{ movements: readonly MovementRead[] 
  */
 function QuantityRollforward({
   rows,
-}: Readonly<{ rows: readonly QuantityRollforwardRead[] }>) {
+  rates,
+}: Readonly<{
+  rows: readonly QuantityRollforwardRead[];
+  rates: ReadonlyMap<string, MortalityRateRead>;
+}>) {
   if (rows.length === 0) return <p className="muted">لا توجد دفعات لعرض عددها.</p>;
+  const rateCell = (row: QuantityRollforwardRead) => {
+    const rate = rates.get(row.cohort_id);
+    if (!rate) return <span className="muted">—</span>;
+    const result = mortalityRate(rate);
+    if (result.ratePct === null) {
+      return <span className="muted" title={result.blockedReason}>— <small>{result.blockedReason}</small></span>;
+    }
+    return <span><strong>{formatMortalityRate(rate)}</strong> <small className="muted">({mortalityFractionText(rate)})</small></span>;
+  };
   return (
     <div className="table-wrap">
     <table>
@@ -407,6 +423,7 @@ function QuantityRollforward({
           <th scope="col">+ وارد من تقسيم</th>
           <th scope="col">+ وارد من دمج</th>
           <th scope="col">− نفوق</th>
+          <th scope="col">معدل النفوق</th>
           <th scope="col">− صادر إلى تقسيم</th>
           <th scope="col">− صادر إلى دمج</th>
           <th scope="col">= العدد الحالي المشتق</th>
@@ -421,6 +438,7 @@ function QuantityRollforward({
             <td>{row.split_in}</td>
             <td>{row.merge_in}</td>
             <td>{row.mortality}</td>
+            <td>{rateCell(row)}</td>
             <td>{row.split_out}</td>
             <td>{row.merge_out}</td>
             <td><strong>{row.current_quantity}</strong></td>
@@ -689,6 +707,7 @@ export default async function LivestockPage({
     results,
     issues,
     due,
+    mortality,
   ] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockSites(projectId),
@@ -713,11 +732,36 @@ export default async function LivestockPage({
     getLivestockCohortResults(projectId),
     getLivestockCohortIssues(projectId),
     getHealthDueItems(projectId),
+    getLivestockMortalityRates(projectId),
   ]);
   const dueSummary = summarizeDueItems(due);
   const dueAlert = dueAlertText(dueSummary);
   const overdueMap = overdueByCohort(due);
   const dueNow = due.filter((item) => item.due_status === 'OVERDUE' || item.due_status === 'DUE_TODAY');
+  // GF-028 — mortality rate per cohort: numerator and basis stay visible, the
+  // division happens here, and a cohort whose basis cannot support a rate
+  // shows the reason instead of a number.
+  const mortalityByCohort = new Map(mortality.map((row) => [row.cohort_id, row]));
+  const mortalityTotals = mortality.reduce(
+    (acc, row) => ({
+      deaths: acc.deaths + row.mortality_quantity,
+      basis: acc.basis + row.quantity_basis,
+    }),
+    { deaths: 0, basis: 0 },
+  );
+  const projectMortalityRate = mortalityRate({
+    cohort_id: '',
+    organization_id: project.organization_id,
+    project_id: projectId,
+    cohort_reference: '',
+    opening_headcount: 0,
+    births: 0,
+    split_in: 0,
+    merge_in: 0,
+    mortality_quantity: mortalityTotals.deaths,
+    quantity_basis: mortalityTotals.basis,
+    rate_status: mortalityTotals.basis > 0 ? 'OK' : 'NO_BASIS',
+  });
   if (!membership) {
     return (
       <ForbiddenCard
@@ -781,6 +825,14 @@ export default async function LivestockPage({
           />
           <Stat label="القطعان" value={herds.length} href="#herds" />
           <Stat label="مواقع التشغيل" value={sites.length} href="#sites" />
+          <Stat
+            label="معدل النفوق (كل الدفعات)"
+            value={projectMortalityRate.ratePct === null ? '—' : `${projectMortalityRate.ratePct}%`}
+            hint={projectMortalityRate.ratePct === null
+              ? projectMortalityRate.blockedReason
+              : `${mortalityTotals.deaths} من ${mortalityTotals.basis} رأس دخلت الدفعات`}
+            href="#headcount"
+          />
           <Stat
             label="مواعيد صحية متأخرة"
             value={dueSummary.overdue}
@@ -919,7 +971,7 @@ export default async function LivestockPage({
         <Movements movements={movements} />
       </Section>
       <Section id="headcount" title="الرصيد العددي الحالي">
-        <QuantityRollforward rows={quantities} />
+        <QuantityRollforward rows={quantities} rates={mortalityByCohort} />
       </Section>
       <Section id="births" title="تسجيل ولادات">
         <BirthForm {...context} commandNonce={newCommandNonce()} cohorts={operationalActiveCohorts} />
