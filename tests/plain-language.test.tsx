@@ -59,6 +59,7 @@ describe('plain-language copy register', () => {
       'project-intake',
       'project-agriculture',
       'project-livestock',
+      'project-livestock-report',
     ];
     expect(Object.keys(PAGE_INTROS).sort()).toEqual(expected.sort());
   });
