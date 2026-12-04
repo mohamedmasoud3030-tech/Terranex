@@ -360,3 +360,21 @@ export async function closeLivestockCohort(
     closeoutRpcArguments,
   );
 }
+
+// One-step sale from the Cohort screen: weight, sale, buyer receivable and
+// optional collection post atomically in `sell_livestock_cohort`.
+import { livestockSellCohortSchema } from './schema';
+import { sellCohortRpcArguments } from './sale-flow';
+
+export async function sellLivestockCohort(
+  prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  return gf024Invoke(
+    prev,
+    livestockSellCohortSchema,
+    form,
+    'sell_livestock_cohort',
+    (input) => sellCohortRpcArguments(input, input.currency),
+  );
+}

@@ -494,3 +494,35 @@ export type LivestockSaleCollectionInput = z.infer<typeof livestockSaleCollectio
 export type LivestockCostAttributionInput = z.infer<typeof livestockCostAttributionSchema>;
 export type LivestockCostAttributionReversalInput = z.infer<typeof livestockCostAttributionReversalSchema>;
 export type LivestockCloseoutInput = z.infer<typeof livestockCloseoutSchema>;
+
+export const livestockSellCohortSchema = z.object({
+  ...context,
+  cohortId: uuid,
+  buyerPartyId: uuid,
+  saleReference: z.string().trim().min(1, 'مرجع البيع مطلوب').max(120),
+  saleDate: dateRequired,
+  quantity: positiveCount('عدد الرؤوس المباعة يجب أن يكون عددًا صحيحًا أكبر من صفر'),
+  unitPrice: majorMoney('سعر الرأس يجب أن يكون موجبًا بدقة العملة'),
+  totalWeightKg: z.string().trim().regex(
+    /^(?:[1-9]\d{0,14}|0)(?:\.\d{1,3})?$/,
+    'أدخل وزن الرؤوس المباعة بالكيلو (حتى 3 خانات عشرية)',
+  ).refine((value) => Number(value) > 0, 'وزن البيع مطلوب'),
+  paymentMode: z.enum(['CASH', 'CREDIT', 'PARTIAL'], { message: 'طريقة التحصيل غير صالحة' }),
+  cashAccountId: z.preprocess(
+    (value) => typeof value === 'string' && value.trim() === '' ? null : value,
+    uuid.nullable().optional(),
+  ),
+  collectedAmount: optionalText(40),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  evidenceReference: z.string().trim().min(3, 'مرجع دليل البيع والتسليم مطلوب').max(200),
+}).superRefine((data, ctx) => {
+  if (data.paymentMode !== 'CREDIT' && !data.cashAccountId) {
+    ctx.addIssue({ code: 'custom', path: ['cashAccountId'], message: 'اختر حساب الخزينة الذي يستلم التحصيل' });
+  }
+  if (data.paymentMode === 'PARTIAL') {
+    if (!data.collectedAmount || !isValidMajorMoney(data.collectedAmount, data.currency)) {
+      ctx.addIssue({ code: 'custom', path: ['collectedAmount'], message: 'أدخل المبلغ المحصَّل الآن بدقة العملة' });
+    }
+  }
+});
+export type LivestockSellCohortInput = z.infer<typeof livestockSellCohortSchema>;
