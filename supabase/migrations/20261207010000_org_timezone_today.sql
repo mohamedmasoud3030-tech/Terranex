@@ -18,12 +18,11 @@ revoke all on function public.org_today(uuid) from public, anon;
 grant execute on function public.org_today(uuid) to authenticated;
 grant execute on function public.local_date_at(timestamptz, text) to authenticated;
 
-CREATE OR REPLACE FUNCTION public.collect_agriculture_sale_receivable(p_organization_id uuid, p_recognition_id uuid, p_cash_account_id uuid, p_amount_minor_units bigint, p_collection_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.collect_agriculture_sale_receivable(
+  p_organization_id uuid,p_recognition_id uuid,p_cash_account_id uuid,
+  p_amount_minor_units bigint,p_collection_date date,p_evidence_reference text,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_rec public.agriculture_sale_recognitions%rowtype;
   v_sale public.agriculture_sales%rowtype; v_existing public.agriculture_sale_collections%rowtype;
@@ -37,7 +36,7 @@ begin
   if p_collection_date is null or p_collection_date>public.org_today(p_organization_id) then raise exception 'collection date must be effective'; end if;
   if p_evidence_reference is null or char_length(trim(p_evidence_reference)) not between 3 and 200 then raise exception 'collection evidence required'; end if;
   if p_idempotency_key is null or char_length(trim(p_idempotency_key)) not between 8 and 120 then raise exception 'invalid idempotency key'; end if;
-  select encode(extensions.digest(jsonb_build_object('recognition_id',p_recognition_id,
+  select encode(digest(jsonb_build_object('recognition_id',p_recognition_id,
     'cash_account_id',p_cash_account_id,'amount_minor_units',p_amount_minor_units,
     'collection_date',p_collection_date,'evidence_reference',trim(p_evidence_reference))::text,'sha256'),'hex') into v_hash;
   perform pg_advisory_xact_lock(hashtextextended(p_organization_id::text||':gf018-collection:'||trim(p_idempotency_key),0));
@@ -93,14 +92,13 @@ begin
       'journal_batch_id',v_batch_id,'amount_minor_units',p_amount_minor_units,
       'currency',v_rec.currency,'revenue_effect','NONE'));
   return v_collection_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.collect_customer_invoice(p_organization_id uuid, p_invoice_id uuid, p_cash_account_id uuid, p_amount_minor_units bigint, p_collection_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.collect_customer_invoice(
+  p_organization_id uuid, p_invoice_id uuid, p_cash_account_id uuid,
+  p_amount_minor_units bigint, p_collection_date date, p_evidence_reference text,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_invoice public.customer_invoices%rowtype;
   v_existing record; v_hash text; v_collection_id uuid:=gen_random_uuid(); v_batch_id uuid:=gen_random_uuid();
@@ -177,14 +175,18 @@ begin
       'cash_account_id',p_cash_account_id,'amount_minor_units',p_amount_minor_units,
       'currency',v_invoice.currency,'journal_batch_id',v_batch_id));
   return v_collection_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.collect_livestock_sale_receivable(p_organization_id uuid, p_recognition_id uuid, p_cash_account_id uuid, p_amount_minor_units bigint, p_collection_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.collect_livestock_sale_receivable(
+  p_organization_id uuid,
+  p_recognition_id uuid,
+  p_cash_account_id uuid,
+  p_amount_minor_units bigint,
+  p_collection_date date,
+  p_evidence_reference text,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer
+set search_path=pg_catalog,public as $$
 declare
   v_actor uuid := auth.uid();
   v_rec public.livestock_sale_recognitions%rowtype;
@@ -287,14 +289,13 @@ begin
       'journal_batch_id', v_batch_id, 'amount_minor_units', p_amount_minor_units,
       'currency', v_rec.currency, 'revenue_effect', 'NONE'));
   return v_collection_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.collect_property_rental_receivable(p_organization_id uuid, p_recognition_id uuid, p_cash_account_id uuid, p_amount_minor_units bigint, p_collection_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.collect_property_rental_receivable(
+  p_organization_id uuid,p_recognition_id uuid,p_cash_account_id uuid,
+  p_amount_minor_units bigint,p_collection_date date,p_evidence_reference text,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_rec public.property_rental_income_recognitions%rowtype;
   v_existing record; v_hash text; v_collection_id uuid:=gen_random_uuid(); v_batch_id uuid:=gen_random_uuid();
@@ -370,14 +371,13 @@ begin
       'recognition_id',p_recognition_id,'cash_account_id',p_cash_account_id,
       'amount_minor_units',p_amount_minor_units,'currency',v_rec.currency,'journal_batch_id',v_batch_id));
   return v_collection_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.collect_property_sale_receivable(p_organization_id uuid, p_recognition_id uuid, p_cash_account_id uuid, p_amount_minor_units bigint, p_collection_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.collect_property_sale_receivable(
+  p_organization_id uuid,p_recognition_id uuid,p_cash_account_id uuid,
+  p_amount_minor_units bigint,p_collection_date date,p_evidence_reference text,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_rec record; v_disp record; v_existing record; v_hash text;
   v_collection_id uuid:=gen_random_uuid(); v_batch_id uuid:=gen_random_uuid();
@@ -390,7 +390,7 @@ begin
   if p_amount_minor_units is null or p_amount_minor_units<=0 then raise exception 'collection amount must be positive'; end if;
   if p_collection_date is null or p_collection_date>public.org_today(p_organization_id) then raise exception 'collection date must be effective'; end if;
   if p_evidence_reference is null or char_length(trim(p_evidence_reference)) not between 3 and 200 then raise exception 'collection evidence required'; end if;
-  select encode(extensions.digest(jsonb_build_object(
+  select encode(digest(jsonb_build_object(
     'recognition_id',p_recognition_id,'cash_account_id',p_cash_account_id,
     'amount_minor_units',p_amount_minor_units,'collection_date',p_collection_date,
     'evidence_reference',trim(p_evidence_reference))::text,'sha256'),'hex') into v_hash;
@@ -437,14 +437,12 @@ begin
       'recognition_id',p_recognition_id,'cash_account_id',p_cash_account_id,'journal_batch_id',v_batch_id,
       'amount_minor_units',p_amount_minor_units,'currency',v_rec.currency));
   return v_collection_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.confirm_property_control_transfer(p_organization_id uuid, p_disposition_id uuid, p_control_transfer_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.confirm_property_control_transfer(
+  p_organization_id uuid,p_disposition_id uuid,p_control_transfer_date date,
+  p_evidence_reference text,p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare v_actor uuid:=auth.uid(); v_disp record; v_existing record; v_hash text;
 begin
   if v_actor is null then raise exception 'authentication required'; end if;
@@ -453,7 +451,7 @@ begin
   if p_idempotency_key is null or char_length(trim(p_idempotency_key)) not between 8 and 120 then raise exception 'invalid idempotency key'; end if;
   if p_control_transfer_date is null or p_control_transfer_date>public.org_today(p_organization_id) then raise exception 'control transfer date must be effective'; end if;
   if p_evidence_reference is null or char_length(trim(p_evidence_reference)) not between 3 and 200 then raise exception 'control transfer evidence required'; end if;
-  select encode(extensions.digest(jsonb_build_object('disposition_id',p_disposition_id,
+  select encode(digest(jsonb_build_object('disposition_id',p_disposition_id,
     'control_transfer_date',p_control_transfer_date,'evidence_reference',trim(p_evidence_reference))::text,'sha256'),'hex') into v_hash;
   perform pg_advisory_xact_lock(hashtextextended(p_organization_id::text||':s4-control-transfer:'||trim(p_idempotency_key),0));
   select * into v_existing from public.property_dispositions
@@ -490,14 +488,14 @@ begin
       'control_transfer_date',p_control_transfer_date,'evidence_reference',trim(p_evidence_reference),
       'accounting_effect','NONE'));
   return p_disposition_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.issue_customer_invoice(p_organization_id uuid, p_project_id uuid, p_customer_party_id uuid, p_invoice_reference text, p_description text, p_amount_minor_units bigint, p_invoice_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.issue_customer_invoice(
+  p_organization_id uuid, p_project_id uuid, p_customer_party_id uuid,
+  p_invoice_reference text, p_description text,
+  p_amount_minor_units bigint, p_invoice_date date,
+  p_evidence_reference text, p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_hash text; v_existing record;
   v_project_currency text; v_invoice_id uuid:=gen_random_uuid(); v_batch_id uuid:=gen_random_uuid();
@@ -573,14 +571,18 @@ begin
       'invoice_reference',trim(p_invoice_reference),'amount_minor_units',p_amount_minor_units,
       'currency',v_project_currency,'journal_batch_id',v_batch_id));
   return v_invoice_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.post_manual_adjustment(p_organization_id uuid, p_project_id uuid, p_entry_date date, p_currency text, p_memo text, p_evidence_reference text, p_lines jsonb, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.post_manual_adjustment(
+  p_organization_id uuid,
+  p_project_id uuid,
+  p_entry_date date,
+  p_currency text,
+  p_memo text,
+  p_evidence_reference text,
+  p_lines jsonb,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid := auth.uid();
   v_project_currency text;
@@ -673,14 +675,12 @@ begin
     jsonb_build_object('project_id', p_project_id, 'journal_batch_id', v_batch,
       'currency', p_currency, 'line_count', v_count, 'total_minor_units', v_debit));
   return v_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.recognize_agriculture_sale(p_organization_id uuid, p_sale_id uuid, p_control_transfer_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.recognize_agriculture_sale(
+  p_organization_id uuid,p_sale_id uuid,p_control_transfer_date date,
+  p_evidence_reference text,p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_sale public.agriculture_sales%rowtype;
   v_existing public.agriculture_sale_recognitions%rowtype; v_hash text;
@@ -693,7 +693,7 @@ begin
   if p_control_transfer_date is null or p_control_transfer_date>public.org_today(p_organization_id) then raise exception 'control transfer date must be effective'; end if;
   if p_evidence_reference is null or char_length(trim(p_evidence_reference)) not between 3 and 200 then raise exception 'control transfer evidence required'; end if;
   if p_idempotency_key is null or char_length(trim(p_idempotency_key)) not between 8 and 120 then raise exception 'invalid idempotency key'; end if;
-  select encode(extensions.digest(jsonb_build_object('sale_id',p_sale_id,
+  select encode(digest(jsonb_build_object('sale_id',p_sale_id,
     'control_transfer_date',p_control_transfer_date,'evidence_reference',trim(p_evidence_reference))::text,'sha256'),'hex') into v_hash;
   perform pg_advisory_xact_lock(hashtextextended(p_organization_id::text||':gf018-sale-recognize:'||trim(p_idempotency_key),0));
   select * into v_existing from public.agriculture_sale_recognitions
@@ -736,7 +736,7 @@ begin
       p_control_transfer_date,v_line.quantity,v_line.unit,v_line.source_storage_id,null,
       'بيع وتسليم '||v_sale.sale_reference,trim(p_evidence_reference),v_actor,
       'gf018-sale-issue-'||v_line.id::text,
-      encode(extensions.digest(jsonb_build_object('sale_line_id',v_line.id,
+      encode(digest(jsonb_build_object('sale_line_id',v_line.id,
         'control_transfer_date',p_control_transfer_date)::text,'sha256'),'hex'),v_line.id
     );
   end loop;
@@ -774,14 +774,16 @@ begin
       'journal_batch_id',v_batch_id,'recognized_revenue_minor_units',v_total::bigint,
       'currency',v_sale.currency,'physical_issue','SALE_ISSUE','cogs_effect','NONE'));
   return v_recognition_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.recognize_livestock_sale(p_organization_id uuid, p_sale_id uuid, p_control_transfer_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.recognize_livestock_sale(
+  p_organization_id uuid,
+  p_sale_id uuid,
+  p_control_transfer_date date,
+  p_evidence_reference text,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer
+set search_path=pg_catalog,public as $$
 declare
   v_actor uuid := auth.uid();
   v_sale public.livestock_sales%rowtype;
@@ -925,14 +927,14 @@ begin
       'journal_batch_id', v_batch_id, 'recognized_revenue_minor_units', v_total,
       'currency', v_sale.currency, 'physical_issue', 'SALE_OUT', 'cogs_effect', 'NONE'));
   return v_recognition_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.recognize_property_rental_income(p_organization_id uuid, p_project_id uuid, p_property_asset_id uuid, p_tenant_party_id uuid, p_contract_reference text, p_rental_period_start date, p_rental_period_end date, p_amount_minor_units bigint, p_currency text, p_recognition_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.recognize_property_rental_income(
+  p_organization_id uuid,p_project_id uuid,p_property_asset_id uuid,p_tenant_party_id uuid,
+  p_contract_reference text,p_rental_period_start date,p_rental_period_end date,
+  p_amount_minor_units bigint,p_currency text,p_recognition_date date,
+  p_evidence_reference text,p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_hash text; v_business_key text; v_existing record; v_latest record;
   v_project_currency text; v_recognition_id uuid:=gen_random_uuid(); v_batch_id uuid:=gen_random_uuid();
@@ -1029,14 +1031,11 @@ begin
       'rental_period_end',p_rental_period_end,'amount_minor_units',p_amount_minor_units,
       'currency',p_currency,'journal_batch_id',v_batch_id,'revision_no',v_revision));
   return v_recognition_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.recognize_property_sale(p_organization_id uuid, p_disposition_id uuid, p_recognition_date date, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.recognize_property_sale(
+  p_organization_id uuid,p_disposition_id uuid,p_recognition_date date,p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_disp record; v_existing record; v_hash text;
   v_recognition_id uuid:=gen_random_uuid(); v_batch_id uuid:=gen_random_uuid();
@@ -1048,7 +1047,7 @@ begin
   perform public.s2_require_owner(p_organization_id);
   if p_idempotency_key is null or char_length(trim(p_idempotency_key)) not between 8 and 120 then raise exception 'invalid idempotency key'; end if;
   if p_recognition_date is null or p_recognition_date>public.org_today(p_organization_id) then raise exception 'recognition date must be effective'; end if;
-  select encode(extensions.digest(jsonb_build_object('disposition_id',p_disposition_id,'recognition_date',p_recognition_date)::text,'sha256'),'hex') into v_hash;
+  select encode(digest(jsonb_build_object('disposition_id',p_disposition_id,'recognition_date',p_recognition_date)::text,'sha256'),'hex') into v_hash;
   perform pg_advisory_xact_lock(hashtextextended(p_organization_id::text||':s4-sale-recognize:'||trim(p_idempotency_key),0));
   select * into v_existing from public.property_sale_recognitions
   where organization_id=p_organization_id and idempotency_key=trim(p_idempotency_key);
@@ -1140,14 +1139,12 @@ begin
       'recognized_proceeds_minor_units',v_disp.agreed_proceeds_minor_units,
       'carrying_cost_minor_units',v_carrying,'currency',v_disp.currency));
   return v_recognition_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.record_project_decision(p_organization_id uuid, p_project_id uuid, p_title text, p_decision_text text, p_rationale text, p_decision_date date, p_evidence_reference text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.record_project_decision(
+  p_organization_id uuid,p_project_id uuid,p_title text,p_decision_text text,p_rationale text,
+  p_decision_date date,p_evidence_reference text,p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid:=auth.uid(); v_id uuid:=gen_random_uuid(); v_hash text; v_existing record;
 begin
@@ -1164,7 +1161,7 @@ begin
   if p_evidence_reference is null or char_length(trim(p_evidence_reference)) not between 3 and 200 then raise exception 'decision evidence reference required'; end if;
   if p_idempotency_key is null or char_length(trim(p_idempotency_key)) not between 8 and 120 then raise exception 'invalid idempotency key'; end if;
 
-  v_hash:=encode(extensions.digest(
+  v_hash:=encode(digest(
     p_project_id::text||'|'||trim(p_title)||'|'||trim(p_decision_text)||'|'||coalesce(trim(p_rationale),'')||'|'||
     p_decision_date::text||'|'||trim(p_evidence_reference),'sha256'),'hex');
   perform pg_advisory_xact_lock(hashtextextended(p_organization_id::text||':r2-decision:'||trim(p_idempotency_key),0));
@@ -1186,14 +1183,14 @@ begin
   values(p_organization_id,v_actor,'PROJECT_DECISION_RECORDED','project_decision_record',v_id,
     jsonb_build_object('project_id',p_project_id,'decision_date',p_decision_date,'evidence_reference',trim(p_evidence_reference)));
   return v_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.reverse_journal_batch(p_organization_id uuid, p_batch_id uuid, p_reason text, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.reverse_journal_batch(
+  p_organization_id uuid,
+  p_batch_id uuid,
+  p_reason text,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid := auth.uid();
   v_batch record; v_reversal_id uuid; v_hash text; v_existing record;
@@ -1210,7 +1207,7 @@ begin
     raise exception 'reversal reason must be 3-500 characters';
   end if;
 
-  select encode(extensions.digest(
+  select encode(digest(
     p_batch_id::text || '|' || v_reason, 'sha256'), 'hex') into v_hash;
 
   perform pg_advisory_xact_lock(hashtextextended(
@@ -1290,14 +1287,21 @@ begin
                              'source_type', v_batch.source_type,
                              'reason', v_reason));
   return v_reversal_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.create_purchase_order(p_organization_id uuid, p_project_id uuid, p_internal_reference text, p_supplier_id uuid, p_source_purchase_request_id uuid, p_description text, p_expected_delivery_date date, p_currency text, p_commercial_reference text, p_lines jsonb, p_idempotency_key text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.create_purchase_order(
+  p_organization_id uuid,
+  p_project_id uuid,
+  p_internal_reference text,
+  p_supplier_id uuid,
+  p_source_purchase_request_id uuid,
+  p_description text,
+  p_expected_delivery_date date,
+  p_currency text,
+  p_commercial_reference text,
+  p_lines jsonb,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
   v_actor uuid := auth.uid();
   v_id uuid;
@@ -1355,7 +1359,7 @@ begin
     if (v_line->>'unit') is null or char_length(trim(v_line->>'unit')) not between 1 and 20 then raise exception 'invalid order line unit'; end if;
   end loop;
 
-  v_hash := encode(extensions.digest(
+  v_hash := encode(digest(
     p_project_id::text || '|' || trim(p_internal_reference) || '|' || p_supplier_id::text || '|'
     || coalesce(p_source_purchase_request_id::text, '') || '|' || coalesce(trim(p_description), '') || '|'
     || coalesce(p_expected_delivery_date::text, '') || '|' || p_currency || '|'
@@ -1398,14 +1402,10 @@ begin
       'supplier_id', p_supplier_id, 'currency', p_currency,
       'commercial_total_minor_units', (select sum(line_amount_minor_units) from public.purchase_order_lines where purchase_order_id = v_id)));
   return v_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.gf027_validate_due_closure()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
+create or replace function public.gf027_validate_due_closure() returns trigger
+language plpgsql security definer set search_path=pg_catalog,public as $$
 declare v_item record; v_event record;
 begin
   select * into v_item from public.livestock_health_due_items
@@ -1434,4 +1434,4 @@ begin
     end if;
   end if;
   return new;
-end $function$;
+end $$;
