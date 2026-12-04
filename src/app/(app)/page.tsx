@@ -109,8 +109,17 @@ export default async function Home() {
   const criticalSignals = integritySignals.filter((signal) => signal.severity === 'CRITICAL');
 
   const firstProject = projects.at(0);
+  // Livestock edition: cash is the sum of the visible (livestock) sector rows,
+  // one line per currency. Never added across currencies.
+  const cashLines = isLivestockEdition()
+    ? sectorPerformance.map((r) => ({ key: `${r.sector}-${r.currency}`, currency: r.currency, value: formatMinorUnits(r.cash_balance_minor_units, r.currency) }))
+    : [];
   const focusCash =
-    consolidated &&
+    cashLines.length === 1
+      ? cashLines[0].value
+      : cashLines.length > 1
+        ? cashLines.map((l) => l.value).join(' · ')
+        : consolidated &&
     canShowConsolidatedMoney &&
     reportingCurrency &&
     consolidated.converted_cash_balance_minor_units !== null
@@ -187,6 +196,16 @@ export default async function Home() {
               <Link href="/projects">افتح المشروع المعني لعرض كل الإشارات</Link>.
             </p>
           ) : null}
+        </Section>
+      ) : null}
+
+      {cashLines.length ? (
+        <Section title="نقدية المزرعة" description="من حركات النقدية المسجلة لمشاريع الثروة الحيوانية فقط. كل عملة في سطر مستقل.">
+          <StatGrid>
+            {cashLines.map((l) => (
+              <Stat key={l.key} label={`النقدية (${l.currency})`} value={l.value} />
+            ))}
+          </StatGrid>
         </Section>
       ) : null}
 
