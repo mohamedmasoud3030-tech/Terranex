@@ -20,6 +20,8 @@ import { newCommandNonce } from '@/shared/idempotency';
 import { PARTY_TYPE_LABEL } from '@/shared/labels';
 import { formatMinorUnits } from '@/shared/money';
 import { EmptyState, PageHeader, Section, Stat, StatGrid, StatusBadge } from '@/shared/ui';
+import { CompactTabs } from '@/shared/ui/compact-tabs';
+import { RowLimit, ShowAllRows } from '@/shared/ui/show-all-rows';
 import { Field, FormActions } from '@/shared/ui/form';
 
 export const dynamic = 'force-dynamic';
@@ -125,7 +127,7 @@ export default async function PartiesPage({
         description="كل شخص أو جهة تتعامل معها: من يبيع لك الأعلاف والأدوية، الطبيب البيطري، الناقل، ومن يشتري منك. صنّف كل طرف مرة واحدة، وسترى معاملاته معك من صفحته."
       />
 
-      <StatGrid label="ملخص الأطراف">
+      <StatGrid label="ملخص الأطراف" density="compact">
         <Stat
           label="إجمالي الأطراف"
           value={rows.length}
@@ -141,83 +143,104 @@ export default async function PartiesPage({
         ))}
       </StatGrid>
 
+      <CompactTabs
+        label="أقسام الأطراف"
+        items={[
+          { href: '#directory', label: 'دليل الأطراف' },
+          { href: '#add-party', label: 'إضافة طرف' },
+        ]}
+        panels={{
+          '#directory': (
+            <>
       <Section
-        title={`الأطراف المسجلون (${rows.length})`}
-        description="اضغط اسم أي طرف لتفتح صفحته: تصنيفه ومعاملاته ومراكزه المفتوحة."
-      >
-        {rows.length === 0 ? (
-          <EmptyState
-            title="لا أطراف بعد"
-            description="أضف أول طرف من النموذج بالأسفل: مورد أعلاف، طبيب بيطري، ناقل، أو عميل."
-            action={<a className="button" href="#add-party">إضافة طرف</a>}
-          />
-        ) : (
-          <>
-            <nav className="tab-strip tab-strip-secondary" aria-label="تصفية حسب التصنيف">
-              <Link href={roleFilterHref(null)} aria-current={activeRole === null ? 'page' : undefined} className="tab">
-                كل التصنيفات ({searched.length})
-              </Link>
-              {PARTY_ROLES.map((role) => (
-                <Link
-                  key={role}
-                  href={roleFilterHref(role)}
-                  aria-current={activeRole === role ? 'page' : undefined}
-                  className="tab"
-                >
-                  {PARTY_ROLE_LABEL[role]} ({searched.filter((row) => row.roles.includes(role)).length})
-                </Link>
-              ))}
-            </nav>
+              id="directory"
+              title={`الأطراف المسجلون (${rows.length})`}
+              description="اضغط اسم أي طرف لتفتح صفحته: تصنيفه ومعاملاته ومراكزه المفتوحة."
+            >
+              {rows.length === 0 ? (
+                <EmptyState
+                  title="لا أطراف بعد"
+                  description="أضف أول طرف من النموذج بالأسفل: مورد أعلاف، طبيب بيطري، ناقل، أو عميل."
+                  action={<a className="button" href="#add-party">إضافة طرف</a>}
+                />
+              ) : (
+                <>
+                  <nav className="tab-strip tab-strip-secondary" aria-label="تصفية حسب التصنيف">
+                    <Link href={roleFilterHref(null)} aria-current={activeRole === null ? 'page' : undefined} className="tab">
+                      كل التصنيفات ({searched.length})
+                    </Link>
+                    {PARTY_ROLES.map((role) => (
+                      <Link
+                        key={role}
+                        href={roleFilterHref(role)}
+                        aria-current={activeRole === role ? 'page' : undefined}
+                        className="tab"
+                      >
+                        {PARTY_ROLE_LABEL[role]} ({searched.filter((row) => row.roles.includes(role)).length})
+                      </Link>
+                    ))}
+                  </nav>
 
-            <form className="stack" method="get" role="search">
-              {activeRole ? <input type="hidden" name="role" value={activeRole} /> : null}
-              <Field label="ابحث بالاسم أو التصنيف">
-                <input name="q" defaultValue={query} maxLength={160} placeholder="مثال: أعلاف، أو د. أحمد" />
-              </Field>
-              <FormActions>
-                <button type="submit">بحث</button>
-                {query ? <a className="button secondary" href={roleFilterHref(activeRole)}>مسح البحث</a> : null}
-              </FormActions>
-            </form>
+                  <form className="card filter-bar" method="get" role="search" aria-label="بحث الأطراف">
+                    {activeRole ? <input type="hidden" name="role" value={activeRole} /> : null}
+                    <Field label="ابحث بالاسم أو التصنيف">
+                      <input name="q" defaultValue={query} maxLength={160} placeholder="مثال: أعلاف، أو د. أحمد" />
+                    </Field>
+                    <FormActions>
+                      <button type="submit">بحث</button>
+                      {query ? <a className="button secondary" href={roleFilterHref(activeRole)}>مسح البحث</a> : null}
+                    </FormActions>
+                  </form>
 
-            {visible.length === 0 ? (
-              <EmptyState
-                headingLevel={3}
-                title="لا نتائج مطابقة"
-                description={query ? `لا طرف في «${query}». جرّب اسمًا أقصر أو امسح البحث.` : 'لا طرف بهذا التصنيف بعد.'}
-                action={<a className="button secondary" href={roleFilterHref(null)}>عرض كل الأطراف</a>}
-              />
-            ) : (
-              <div className="table-wrap">
-                <table className="table-stackable">
-                  <caption className="sr-only">
-                    الأطراف: الاسم والنوع والتصنيف وأدواره المالية والتزاماته المفتوحة
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">الطرف</th>
-                      <th scope="col">تصنيفه</th>
-                      <th scope="col">أدواره في المال</th>
-                      <th scope="col" className="num">التزامات مفتوحة عليه</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((row) => <PartyRow key={row.id} row={row} />)}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        )}
-      </Section>
+                  {visible.length === 0 ? (
+                    <EmptyState
+                      headingLevel={3}
+                      title="لا نتائج مطابقة"
+                      description={query ? `لا طرف في «${query}». جرّب اسمًا أقصر أو امسح البحث.` : 'لا طرف بهذا التصنيف بعد.'}
+                      action={<a className="button secondary" href={roleFilterHref(null)}>عرض كل الأطراف</a>}
+                    />
+                  ) : (
+                    <RowLimit limit={8}>
+                      <div className="table-wrap">
+                      <table className="table-stackable">
+                        <caption className="sr-only">
+                          الأطراف: الاسم والنوع والتصنيف وأدواره المالية والتزاماته المفتوحة
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">الطرف</th>
+                            <th scope="col">تصنيفه</th>
+                            <th scope="col">أدواره في المال</th>
+                            <th scope="col" className="num">التزامات مفتوحة عليه</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {visible.map((row) => <PartyRow key={row.id} row={row} />)}
+                        </tbody>
+                      </table>
+                      </div>
+                      <ShowAllRows count={visible.length} limit={8} />
+                    </RowLimit>
+                  )}
+                </>
+              )}
+            </Section>
 
+            </>
+          ),
+          '#add-party': (
+            <>
       <Section
-        id="add-party"
-        title="إضافة طرف"
-        description="الاسم والدور يكفيان للبدء. لا يُنشئ هذا النموذج أي معاملة أو رصيد."
-      >
-        <PartyCreateForm organizationId={org.id} commandNonce={newCommandNonce()} />
-      </Section>
+              id="add-party"
+              title="إضافة طرف"
+              description="الاسم والدور يكفيان للبدء. لا يُنشئ هذا النموذج أي معاملة أو رصيد."
+            >
+              <PartyCreateForm organizationId={org.id} commandNonce={newCommandNonce()} />
+            </Section>
+            </>
+          ),
+        }}
+      />
     </section>
   );
 }

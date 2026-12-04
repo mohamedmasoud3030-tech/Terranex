@@ -64,7 +64,9 @@ import {
 } from '@/features/livestock/queries';
 import { getProject } from '@/features/projects/queries';
 import { ForbiddenCard, WorkspaceChrome } from '@/features/workspace/chrome';
-import { InPageTabs, Section, Stat, StatGrid, StatusBadge, Banner } from '@/shared/ui';
+import { Section, Stat, StatGrid, StatusBadge, Banner } from '@/shared/ui';
+import { CompactTabs } from '@/shared/ui/compact-tabs';
+import { RowLimit, ShowAllRows } from '@/shared/ui/show-all-rows';
 import { dueAlertText, dueDaysLabel, overdueByCohort, summarizeDueItems } from '@/features/livestock/due';
 import { formatMortalityRate, mortalityBlockedShort, mortalityFractionText, mortalityRate, rollupMortalityStatus } from '@/features/livestock/mortality';
 import { getHealthDueItems } from '@/features/livestock/operations-queries';
@@ -137,8 +139,8 @@ function OpeningWeight({ cohort }: Readonly<{ cohort: CohortRead }>) {
   if (!cohort.opening_weight_value) return <>غير مسجل</>;
   return (
     <>
-      {cohort.opening_weight_value} كجم ·{' '}
-      {WEIGHT_BASIS_LABEL[cohort.opening_weight_basis ?? '']}
+            {cohort.opening_weight_value} كجم ·{' '}
+            {WEIGHT_BASIS_LABEL[cohort.opening_weight_basis ?? '']}
     </>
   );
 }
@@ -350,6 +352,7 @@ function Movements({ movements }: Readonly<{ movements: readonly MovementRead[] 
     return <p className="muted">لا توجد حركات مسجلة بعد. الموقع الحالي لكل دفعة هو وضعها الافتتاحي.</p>;
   }
   return (
+    <RowLimit limit={6}>
     <ol className="stack">
       {movements.map((movement) => (
         <li key={movement.id}>
@@ -364,6 +367,8 @@ function Movements({ movements }: Readonly<{ movements: readonly MovementRead[] 
         </li>
       ))}
     </ol>
+      <ShowAllRows count={movements.length} limit={6} />
+    </RowLimit>
   );
 }
 
@@ -500,6 +505,7 @@ function Lineage({ lineage }: Readonly<{ lineage: readonly CohortLineageRead[] }
 function WeightLog({ events }: Readonly<{ events: readonly WeightEventRead[] }>) {
   if (events.length === 0) return <p className="muted">لا توجد أوزان مسجلة بعد.</p>;
   return (
+    <RowLimit limit={6}>
     <ol className="stack">
       {events.map((event) => (
         <li key={event.id}>
@@ -524,6 +530,8 @@ function WeightLog({ events }: Readonly<{ events: readonly WeightEventRead[] }>)
         </li>
       ))}
     </ol>
+      <ShowAllRows count={events.length} limit={6} />
+    </RowLimit>
   );
 }
 
@@ -625,26 +633,26 @@ function CohortResults({ results }: Readonly<{ results: readonly LivestockCohort
   if (results.length === 0) return <p className="muted">لا توجد نتائج لعرضها.</p>;
   return (
     <>
-      <p className="muted">
-        نتيجة تشغيلية قابلة لإعادة الحساب من حقائق ثابتة. الإيراد المعترف به والمحصَّل والتكلفة المُحمَّلة منفصلة؛
-        لا توجد تكلفة بضاعة مباعة ولا تقييم أصل حيوي ولا ربح قابل للتحرير.
-      </p>
-      <div className="responsive-grid">
-        {results.map((row) => (
-          <article className="card" key={row.cohort_id}>
-            <h3>{row.cohort_reference}</h3>
-            <dl className="facts">
-              <div><dt>العدد الحي غير المباع</dt><dd>{row.unsold_live_quantity} رأس</dd></div>
-              <div><dt>الكمية المباعة</dt><dd>{row.sale_out} رأس</dd></div>
-              <div><dt>الإيراد المعترف به</dt><dd>{formatMinorUnits(row.recognized_revenue_minor_units, row.currency)}</dd></div>
-              <div><dt>النقد المحصَّل</dt><dd>{formatMinorUnits(row.cash_collected_minor_units, row.currency)}</dd></div>
-              <div><dt>التكلفة التشغيلية المُحمَّلة</dt><dd>{formatMinorUnits(row.attributed_operating_cost_minor_units, row.currency)}</dd></div>
-              <div><dt>النتيجة التشغيلية حتى الآن</dt><dd><strong>{formatMinorUnits(row.operating_result_to_date_minor_units, row.currency)}</strong></dd></div>
-              <div><dt>حالة تكلفة البضاعة</dt><dd className="muted">{formatMetricStatus(row.cogs_status)}</dd></div>
-            </dl>
-          </article>
-        ))}
-      </div>
+            <p className="muted">
+              نتيجة تشغيلية قابلة لإعادة الحساب من حقائق ثابتة. الإيراد المعترف به والمحصَّل والتكلفة المُحمَّلة منفصلة؛
+              لا توجد تكلفة بضاعة مباعة ولا تقييم أصل حيوي ولا ربح قابل للتحرير.
+            </p>
+            <div className="responsive-grid">
+              {results.map((row) => (
+                <article className="card" key={row.cohort_id}>
+                  <h3>{row.cohort_reference}</h3>
+                  <dl className="facts">
+                    <div><dt>العدد الحي غير المباع</dt><dd>{row.unsold_live_quantity} رأس</dd></div>
+                    <div><dt>الكمية المباعة</dt><dd>{row.sale_out} رأس</dd></div>
+                    <div><dt>الإيراد المعترف به</dt><dd>{formatMinorUnits(row.recognized_revenue_minor_units, row.currency)}</dd></div>
+                    <div><dt>النقد المحصَّل</dt><dd>{formatMinorUnits(row.cash_collected_minor_units, row.currency)}</dd></div>
+                    <div><dt>التكلفة التشغيلية المُحمَّلة</dt><dd>{formatMinorUnits(row.attributed_operating_cost_minor_units, row.currency)}</dd></div>
+                    <div><dt>النتيجة التشغيلية حتى الآن</dt><dd><strong>{formatMinorUnits(row.operating_result_to_date_minor_units, row.currency)}</strong></dd></div>
+                    <div><dt>حالة تكلفة البضاعة</dt><dd className="muted">{formatMetricStatus(row.cogs_status)}</dd></div>
+                  </dl>
+                </article>
+              ))}
+            </div>
     </>
   );
 }
@@ -652,6 +660,7 @@ function CohortResults({ results }: Readonly<{ results: readonly LivestockCohort
 function CohortIssues({ issues }: Readonly<{ issues: readonly LivestockCohortIssueRead[] }>) {
   if (issues.length === 0) return <p className="muted">لا توجد استثناءات سلامة مفتوحة.</p>;
   return (
+    <RowLimit limit={6}>
     <ul className="stack">
       {issues.map((issue) => (
         <li key={`${issue.cohort_id}-${issue.code}`}>
@@ -662,6 +671,8 @@ function CohortIssues({ issues }: Readonly<{ issues: readonly LivestockCohortIss
         </li>
       ))}
     </ul>
+      <ShowAllRows count={issues.length} limit={6} />
+    </RowLimit>
   );
 }
 
@@ -804,7 +815,7 @@ export default async function LivestockPage({
       />
       <PlainIntro page="project-livestock" />
       <Section title="الموقف في لمحة" description="أعداد من السجلات المسجلة فقط، بلا تقدير.">
-        <StatGrid label="ملخص الثروة الحيوانية">
+        <StatGrid label="ملخص الثروة الحيوانية" density="compact">
           <Stat label="الدفعات النشطة" value={operationalActiveCohorts.length} hint={`${cohorts.length} دفعة إجمالًا`} href="#batches" />
           <Stat
             label="العدد الحالي (الدفعات النشطة)"
@@ -830,225 +841,267 @@ export default async function LivestockPage({
             tone={dueSummary.overdue > 0 ? 'negative' : 'neutral'}
           />
         </StatGrid>
-        <div className="insight-panels">
-          <article className="insight-panel">
-            <h3>العدد الحالي لكل دفعة</h3>
-            <BarList
-              items={operationalActiveCohorts.map((c) => ({
-                key: c.id,
-                label: c.cohort_reference,
-                value: currentQuantityByCohort.get(c.id) ?? 0,
-                display: `${currentQuantityByCohort.get(c.id) ?? 0} رأس`,
-                tone: 'rev' as const,
-              }))}
-            />
-            {operationalActiveCohorts.length === 0 ? <p className="muted">لا توجد دفعات نشطة بعد.</p> : null}
-          </article>
-          <article className="insight-panel">
-            <h3>الدفعات حسب الحالة</h3>
-            <BarList
-              items={Object.entries(COHORT_STATE_LABEL)
-                .map(([state, label]) => ({
-                  key: state,
-                  label,
-                  value: cohorts.filter((c) => c.lifecycle_state === state).length,
-                }))
-                .filter((i) => i.value > 0)}
-            />
-            {cohorts.length === 0 ? <p className="muted">لا توجد دفعات مسجلة.</p> : null}
-          </article>
-        </div>
       </Section>
-      <Section
-        id="health-due"
-        title="المواعيد الصحية القادمة"
-        description="مواعيد مسجلة بتاريخ يحدده المنفذ لكل دفعة؛ لا يحسبها النظام من بروتوكول."
-      >
-        {dueAlert ? (
-          <Banner tone="danger" role="alert">
-            {dueAlert} — راجع المواعيد وأغلقها من صفحة العمليات الحيوانية.
-          </Banner>
-        ) : (
-          <p className="status">لا توجد مواعيد متأخرة أو مستحقة اليوم.</p>
-        )}
-        {dueNow.length === 0 ? (
-          <p className="muted">لا توجد مواعيد صحية مستحقة الآن.</p>
-        ) : (
-          <ol className="stack">
-            {dueNow.slice(0, 8).map((item) => (
-              <li key={item.id}>
-                <strong>{HEALTH_DUE_KIND_LABEL[item.due_kind]} · {item.cohort_reference}</strong>
-                <p className={item.due_status === 'OVERDUE' ? 'error' : 'muted'}>
-                  {item.due_on}
-                  {item.days_until_due < 0 ? ` · متأخر ${dueDaysLabel(item.days_until_due)}` : ' · اليوم'}
-                </p>
-              </li>
-            ))}
-          </ol>
-        )}
-        <Link href={`/projects/${projectId}/livestock/operations#health-due`}>
-          فتح المواعيد والعمليات الحيوانية
-        </Link>
-      </Section>
-      <InPageTabs
-        label="أقسام الثروة الحيوانية"
-        items={[
-          { href: '#health-due', label: 'المواعيد الصحية' },
-          { href: '#setup', label: 'التهيئة' },
-          { href: '#sites', label: 'المواقع' },
-          { href: '#herds', label: 'القطعان' },
-          { href: '#batches', label: 'الدفعات' },
-          { href: '#location', label: 'الموقع الحالي' },
-          { href: '#movements', label: 'الحركات' },
-          { href: '#headcount', label: 'الأعداد' },
-          { href: '#births', label: 'الولادات' },
-          { href: '#deaths', label: 'النفوق' },
-          { href: '#split', label: 'التقسيم' },
-          { href: '#merge', label: 'الدمج' },
-          { href: '#count-flow', label: 'حركة العدد' },
-          { href: '#lineage', label: 'سلسلة التقسيم' },
-          { href: '#weights', label: 'الأوزان' },
-        ]}
-      />
       <p className="muted">
         المواقع والقطعان والدفعات · تتبع جماعي قابل للعد دون افتراض سجل فردي لكل حيوان.
       </p>
+      <CompactTabs
+        label="أقسام الثروة الحيوانية"
+        items={[
+          { href: '#health-due', label: 'المواعيد الصحية' },
+          { href: '#setup', label: 'التهيئة والمواقع' },
+          { href: '#batches', label: 'الدفعات' },
+          { href: '#location', label: 'الموقع والحركات' },
+          { href: '#headcount', label: 'الأعداد والنفوق' },
+          { href: '#count-flow', label: 'حركة العدد' },
+          { href: '#lineage', label: 'سلسلة التقسيم' },
+          { href: '#weights', label: 'الأوزان' },
+          { href: '#trade', label: 'الشراء والبيع' },
+          { href: '#profit', label: 'الربحية' },
+          { href: '#close', label: 'الإقفال' },
+        ]}
+        panels={{
+          '#health-due': (
+            <>
+            <Section
+              id="health-due"
+              title="المواعيد الصحية القادمة"
+              description="مواعيد مسجلة بتاريخ يحدده المنفذ لكل دفعة؛ لا يحسبها النظام من بروتوكول."
+            >
+              {dueAlert ? (
+                <Banner tone="danger" role="alert">
+                  {dueAlert} — راجع المواعيد وأغلقها من صفحة العمليات الحيوانية.
+                </Banner>
+              ) : (
+                <p className="status">لا توجد مواعيد متأخرة أو مستحقة اليوم.</p>
+              )}
+              {dueNow.length === 0 ? (
+                <p className="muted">لا توجد مواعيد صحية مستحقة الآن.</p>
+              ) : (
+                <ol className="stack">
+                  {dueNow.slice(0, 8).map((item) => (
+                    <li key={item.id}>
+                      <strong>{HEALTH_DUE_KIND_LABEL[item.due_kind]} · {item.cohort_reference}</strong>
+                      <p className={item.due_status === 'OVERDUE' ? 'error' : 'muted'}>
+                        {item.due_on}
+                        {item.days_until_due < 0 ? ` · متأخر ${dueDaysLabel(item.days_until_due)}` : ' · اليوم'}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <Link href={`/projects/${projectId}/livestock/operations#health-due`}>
+                فتح المواعيد والعمليات الحيوانية
+              </Link>
+            </Section>
+            </>
+          ),
+          '#setup': (
+            <>
       <Section id="setup" title="تهيئة القطاع">
-        <ProfileForm {...context} commandNonce={newCommandNonce()} />
-      </Section>
+              <ProfileForm {...context} commandNonce={newCommandNonce()} />
+            </Section>
       <Section id="sites" title="مواقع التشغيل">
-        <SiteForm {...context} commandNonce={newCommandNonce()} />
-        <Sites sites={sites} />
-      </Section>
+              <SiteForm {...context} commandNonce={newCommandNonce()} />
+              <Sites sites={sites} />
+            </Section>
       <Section id="herds" title="القطعان (المجموعات الإدارية)">
-        <HerdForm {...context} commandNonce={newCommandNonce()} />
-        <Herds herds={herds} />
-      </Section>
+              <HerdForm {...context} commandNonce={newCommandNonce()} />
+              <Herds herds={herds} />
+            </Section>
+            </>
+          ),
+          '#batches': (
+            <>
+              <div className="insight-panels">
+                <article className="insight-panel">
+                  <h3>العدد الحالي لكل دفعة</h3>
+                  <BarList
+                    items={operationalActiveCohorts.map((c) => ({
+                      key: c.id,
+                      label: c.cohort_reference,
+                      value: currentQuantityByCohort.get(c.id) ?? 0,
+                      display: `${currentQuantityByCohort.get(c.id) ?? 0} رأس`,
+                      tone: 'rev' as const,
+                    }))}
+                  />
+                  {operationalActiveCohorts.length === 0 ? <p className="muted">لا توجد دفعات نشطة بعد.</p> : null}
+                </article>
+                <article className="insight-panel">
+                  <h3>الدفعات حسب الحالة</h3>
+                  <BarList
+                    items={Object.entries(COHORT_STATE_LABEL)
+                      .map(([state, label]) => ({
+                        key: state,
+                        label,
+                        value: cohorts.filter((c) => c.lifecycle_state === state).length,
+                      }))
+                      .filter((i) => i.value > 0)}
+                  />
+                  {cohorts.length === 0 ? <p className="muted">لا توجد دفعات مسجلة.</p> : null}
+                </article>
+              </div>
       <Section id="batches" title="الدفعات الحيوانية القابلة للعد">
-        <CohortForm {...context} herds={herds} sites={sites} commandNonce={newCommandNonce()} />
-        <Cohorts
-          {...context}
-          cohorts={cohorts}
-          timeline={timeline}
-          sale={{
-            quantityByCohort: currentQuantityByCohort,
-            parties: partyOptions,
-            cashAccounts: cashAccountOptions,
-            currency: project.reporting_currency,
-          }}
-          overdueByCohortId={overdueMap}
-        />
-      </Section>
+              <CohortForm {...context} herds={herds} sites={sites} commandNonce={newCommandNonce()} />
+              <Cohorts
+                {...context}
+                cohorts={cohorts}
+                timeline={timeline}
+                sale={{
+                  quantityByCohort: currentQuantityByCohort,
+                  parties: partyOptions,
+                  cashAccounts: cashAccountOptions,
+                  currency: project.reporting_currency,
+                }}
+                overdueByCohortId={overdueMap}
+              />
+            </Section>
+            </>
+          ),
+          '#location': (
+            <>
       <Section
-        id="location"
-        title="الموقع الحالي"
-        description="الموقع الحالي المشتق لكل دفعة، ومنه تُسجَّل حركة النقل. الوضع الافتتاحي يظل ثابتًا في بطاقة الدفعة."
-      >
-        <CurrentPlacements
-          placements={placements}
-          sites={sites}
-          herds={herds}
-          organizationId={project.organization_id}
-          projectId={projectId}
-          operationalCohortIds={operationalCohortIds}
-        />
-      </Section>
+              id="location"
+              title="الموقع الحالي"
+              description="الموقع الحالي المشتق لكل دفعة، ومنه تُسجَّل حركة النقل. الوضع الافتتاحي يظل ثابتًا في بطاقة الدفعة."
+            >
+              <CurrentPlacements
+                placements={placements}
+                sites={sites}
+                herds={herds}
+                organizationId={project.organization_id}
+                projectId={projectId}
+                operationalCohortIds={operationalCohortIds}
+              />
+            </Section>
       <Section id="movements" title="سجل الحركات">
-        <Movements movements={movements} />
-      </Section>
+              <Movements movements={movements} />
+            </Section>
+            </>
+          ),
+          '#headcount': (
+            <>
       <Section id="headcount" title="الرصيد العددي الحالي">
-        <QuantityRollforward rows={quantities} rates={mortalityByCohort} />
-      </Section>
+              <QuantityRollforward rows={quantities} rates={mortalityByCohort} />
+            </Section>
       <Section id="births" title="تسجيل ولادات">
-        <BirthForm {...context} commandNonce={newCommandNonce()} cohorts={operationalActiveCohorts} />
-      </Section>
+              <BirthForm {...context} commandNonce={newCommandNonce()} cohorts={operationalActiveCohorts} />
+            </Section>
       <Section id="deaths" title="تسجيل نفوق">
-        <MortalityForm {...context} commandNonce={newCommandNonce()} cohorts={positiveQuantityCohorts} />
-      </Section>
+              <MortalityForm {...context} commandNonce={newCommandNonce()} cohorts={positiveQuantityCohorts} />
+            </Section>
       <Section id="split" title="تقسيم دفعة">
-        <SplitForm
-          {...context}
-          commandNonce={newCommandNonce()}
-          cohorts={positiveQuantityCohorts}
-          herds={herds}
-          sites={sites}
-        />
-      </Section>
+              <SplitForm
+                {...context}
+                commandNonce={newCommandNonce()}
+                cohorts={positiveQuantityCohorts}
+                herds={herds}
+                sites={sites}
+              />
+            </Section>
       <Section id="merge" title="دمج دفعات">
-        <MergeForm
-          {...context}
-          commandNonce={newCommandNonce()}
-          cohorts={positiveQuantityCohorts}
-          herds={herds}
-          sites={sites}
-        />
-      </Section>
+              <MergeForm
+                {...context}
+                commandNonce={newCommandNonce()}
+                cohorts={positiveQuantityCohorts}
+                herds={herds}
+                sites={sites}
+              />
+            </Section>
+            </>
+          ),
+          '#count-flow': (
+            <>
       <Section id="count-flow" title="حركة العدد">
-        <QuantityEvents events={quantityEvents} />
-      </Section>
+              <QuantityEvents events={quantityEvents} />
+            </Section>
+            </>
+          ),
+          '#lineage': (
+            <>
       <Section id="lineage" title="سلسلة التقسيم والدمج">
-        <Lineage lineage={lineage} />
-      </Section>
+              <Lineage lineage={lineage} />
+            </Section>
+            </>
+          ),
+          '#weights': (
+            <>
       <Section id="weights" title="تسجيل وزن">
-        <WeightEventForm {...context} commandNonce={newCommandNonce()} cohorts={positiveQuantityCohorts} />
-      </Section>
+              <WeightEventForm {...context} commandNonce={newCommandNonce()} cohorts={positiveQuantityCohorts} />
+            </Section>
       <Section title="سجل الأوزان">
-        <WeightLog events={weightEvents} />
-      </Section>
-      <Section title="المشتريات والإضافات">
-        <PurchaseForm
-          {...context}
-          commandNonce={newCommandNonce()}
-          cohorts={operationalActiveCohorts}
-          parties={partyOptions}
-        />
-        <Purchases purchases={purchases} lines={purchaseLines} currency={project.reporting_currency} />
-      </Section>
+              <WeightLog events={weightEvents} />
+            </Section>
+            </>
+          ),
+          '#trade': (
+            <>
+      <Section id="trade" title="المشتريات والإضافات">
+              <PurchaseForm
+                {...context}
+                commandNonce={newCommandNonce()}
+                cohorts={operationalActiveCohorts}
+                parties={partyOptions}
+              />
+              <Purchases purchases={purchases} lines={purchaseLines} currency={project.reporting_currency} />
+            </Section>
       <Section title="المبيعات">
-        <SaleForm
-          {...context}
-          commandNonce={newCommandNonce()}
-          cohorts={positiveQuantityCohorts}
-          parties={partyOptions}
-          currency={project.reporting_currency}
-        />
-        <Sales sales={sales} lines={saleLines} collections={collections} />
-      </Section>
+              <SaleForm
+                {...context}
+                commandNonce={newCommandNonce()}
+                cohorts={positiveQuantityCohorts}
+                parties={partyOptions}
+                currency={project.reporting_currency}
+              />
+              <Sales sales={sales} lines={saleLines} collections={collections} />
+            </Section>
       <Section title="اعتماد البيع">
-        <SaleApprovalForm {...context} commandNonce={newCommandNonce()} sales={draftSales} />
-      </Section>
+              <SaleApprovalForm {...context} commandNonce={newCommandNonce()} sales={draftSales} />
+            </Section>
       <Section title="نقل السيطرة والاعتراف بالإيراد">
-        <SaleRecognitionForm {...context} commandNonce={newCommandNonce()} sales={approvedSales} />
-      </Section>
+              <SaleRecognitionForm {...context} commandNonce={newCommandNonce()} sales={approvedSales} />
+            </Section>
       <Section title="التحصيل">
-        <SaleCollectionForm
-          {...context}
-          commandNonce={newCommandNonce()}
-          sales={collectableSales}
-          cashAccounts={cashAccountOptions}
-        />
-      </Section>
-      <Section title="الربحية — تحميل التكلفة التشغيلية">
-        <CostAttributionForm
-          {...context}
-          commandNonce={newCommandNonce()}
-          cohorts={operationalActiveCohorts}
-          sources={costSources}
-        />
-        <CostAttributionReversalForm
-          {...context}
-          commandNonce={newCommandNonce()}
-          attributions={activeAttributions}
-        />
-      </Section>
+              <SaleCollectionForm
+                {...context}
+                commandNonce={newCommandNonce()}
+                sales={collectableSales}
+                cashAccounts={cashAccountOptions}
+              />
+            </Section>
+            </>
+          ),
+          '#profit': (
+            <>
+      <Section id="profit" title="الربحية — تحميل التكلفة التشغيلية">
+              <CostAttributionForm
+                {...context}
+                commandNonce={newCommandNonce()}
+                cohorts={operationalActiveCohorts}
+                sources={costSources}
+              />
+              <CostAttributionReversalForm
+                {...context}
+                commandNonce={newCommandNonce()}
+                attributions={activeAttributions}
+              />
+            </Section>
       <Section title="الربحية — نتيجة الدفعة">
-        <CohortResults results={results} />
-      </Section>
-      <Section title="الإقفال">
-        <CloseoutForm {...context} commandNonce={newCommandNonce()} cohorts={cohorts} />
-        <h3>استثناءات السلامة المفتوحة</h3>
-        <CohortIssues issues={issues} />
-      </Section>
+              <CohortResults results={results} />
+            </Section>
+            </>
+          ),
+          '#close': (
+            <>
+      <Section id="close" title="الإقفال">
+              <CloseoutForm {...context} commandNonce={newCommandNonce()} cohorts={cohorts} />
+              <h3>استثناءات السلامة المفتوحة</h3>
+              <CohortIssues issues={issues} />
+            </Section>
+            </>
+          ),
+        }}
+      />
       <aside className="banner">
         <strong>حدود هذه المرحلة:</strong> الدفعة هي وحدة التتبع الأساسية؛ الهوية الفردية للحيوان (قرط أذن أو RFID) اختيارية وتُسجَّل من العمليات الحيوانية، مع الصحة والتغذية والتكاثر. الدورة التجارية (شراء، بيع، تحصيل، ربحية، إقفال تقني) تعمل على الدفعة باستخدام النواة المالية المشتركة. لا تكلفة بضاعة مباعة ولا تقييم أصل حيوي ولا قيد IAS 41؛ الأعداد أرصدة تشغيلية مشتقة من أحداث ثابتة، وليست تقييمًا للمخزون ولا أثرًا محاسبيًا.
       </aside>
