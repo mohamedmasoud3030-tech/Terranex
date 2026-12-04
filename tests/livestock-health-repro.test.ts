@@ -31,7 +31,7 @@ const sql = migration
   .split('\n')
   .filter((line) => !line.trim().startsWith('--'))
   .join('\n');
-const gate = readFileSync('supabase/tests/103_livestock_health_repro_cycle.sql', 'utf8');
+const gate = readFileSync('supabase/tests/74a_livestock_health_repro_cycle.sql', 'utf8');
 const page = readFileSync(
   'src/app/(app)/projects/[projectId]/livestock/operations/page.tsx',
   'utf8',
