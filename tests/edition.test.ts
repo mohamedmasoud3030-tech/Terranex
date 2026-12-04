@@ -17,3 +17,12 @@ describe('product edition', () => {
     expect(enabledSectors('anything')).toHaveLength(3);
   });
 });
+
+describe('livestock edition leak guards (source contract)', () => {
+  it('pages that list cross-sector data filter by edition', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['src/app/(app)/page.tsx', 'src/app/(app)/reports/page.tsx', 'src/app/(app)/assets/page.tsx', 'src/app/(app)/inventory/page.tsx']) {
+      expect(readFileSync(f, 'utf8'), f).toContain('isSectorEnabled');
+    }
+  });
+});

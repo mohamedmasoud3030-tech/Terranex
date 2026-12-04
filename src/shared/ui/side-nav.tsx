@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { isSectorEnabled } from '@/features/workspace/edition';
 
 const ICONS: Record<string, string> = {
   home: 'M2.5 7.5 8 2.5l5.5 5v6h-3.8V9.6H6.3v3.9H2.5z',
@@ -41,7 +42,7 @@ export function SideNav() {
   const pathname = usePathname() ?? '/';
   return (
     <nav className="side-nav" aria-label="التنقل الرئيسي">
-      {LINKS.map((link) => (
+      {LINKS.filter((link) => link.href !== '/inventory' || isSectorEnabled('AGRICULTURE')).map((link) => (
         <Link key={link.href} href={link.href} aria-current={link.match(pathname) ? 'page' : undefined}>
           <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={ICONS[link.icon]} />

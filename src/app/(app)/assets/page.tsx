@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isSectorEnabled } from '@/features/workspace/edition';
 import { EmptyState, PageHeader, SectorChip, Section } from '@/shared/ui';
 import { getActiveOrganization } from '@/features/organizations/context';
 import {
@@ -141,10 +142,13 @@ export default async function AssetsPage() {
     );
   }
 
-  const [assets, performance] = await Promise.all([
+  const [allAssets, allPerformance] = await Promise.all([
     getRegisteredAssets(org.id),
     getSectorPerformance(org.id),
   ]);
+
+  const assets = allAssets.filter((a) => isSectorEnabled(a.project_sector));
+  const performance = allPerformance.filter((r) => isSectorEnabled(r.sector));
 
   return (
     <section className="stack-lg">

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { isSectorEnabled } from '@/features/workspace/edition';
 import { EmptyState, PageHeader, Section, Stat, StatGrid } from '@/shared/ui';
 import { EntryLinks } from '@/features/workspace/entry-links';
 import { getActiveOrganization } from '@/features/organizations/context';
@@ -14,6 +16,8 @@ export const dynamic = 'force-dynamic';
  * هذا هو المخزون الوحيد المسجَّل في النظام؛ لا يوجد مخزون عام للمواد. لا تُجمع كميات بوحدات مختلفة.
  */
 export default async function InventoryPage() {
+  // The inventory is crop-harvest stock; it does not exist in the livestock edition.
+  if (!isSectorEnabled('AGRICULTURE')) notFound();
   const { organization: org } = await getActiveOrganization();
   if (!org) {
     return (
