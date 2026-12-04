@@ -152,6 +152,10 @@ export type MovementRead = {
   recorded_at: string;
 };
 
+import type { MortalityRateRead } from './mortality';
+
+export type { MortalityRateRead };
+
 /**
  * Exact integer quantity rollforward. Never a stored counter.
  *
@@ -254,6 +258,14 @@ export const getLivestockMovements = (projectId: string) => many<MovementRead>(
   projectId,
   'effective_at',
 );
+
+export const getLivestockMortalityRates = (projectId: string) =>
+  many<MortalityRateRead>(
+    'livestock_cohort_mortality_rate_read',
+    'cohort_id,organization_id,project_id,cohort_reference,opening_headcount,births,split_in,merge_in,mortality_quantity,quantity_basis,rate_status',
+    projectId,
+    'cohort_reference',
+  );
 
 export const getLivestockQuantityRollforward = (projectId: string) =>
   many<QuantityRollforwardRead>(

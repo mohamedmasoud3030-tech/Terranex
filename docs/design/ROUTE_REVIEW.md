@@ -8,7 +8,7 @@ has drifted from the code is worse than no count at all.
 
 - **52 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **100 data tables in page files, 100 with an accessible name**, plus
-  564 `scope="col"` header cells. Every table in `src` is named.
+  565 `scope="col"` header cells. Every table in `src` is named.
 - **263 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **0 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
 - **43 of 47 `force-dynamic` routes have a loading state.**
@@ -52,7 +52,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/operations` | 200 | 0 | 0 | 0 | 5 | 0 | 0 | 2 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock` | 1020 | 1 | 1 | 0 | 25 | 0 | 0 | 5 | 15 | ✓ | ✓ |
+| `/projects/[projectId]/livestock` | 1072 | 1 | 1 | 0 | 25 | 0 | 0 | 5 | 15 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/report` | 526 | 4 | 4 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/operations` | 1478 | 7 | 7 | 9 | 9 | 2 | 0 | 10 | 9 | ✓ | ✓ |
 | `/projects/[projectId]/overview` | 213 | 1 | 1 | 0 | 4 | 0 | 0 | 1 | 0 | ✓ | ✓ |
