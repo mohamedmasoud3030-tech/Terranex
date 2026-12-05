@@ -378,3 +378,84 @@ export async function sellLivestockCohort(
     (input) => sellCohortRpcArguments(input, input.currency),
   );
 }
+
+// One-screen sale: the owner gives heads, price, weight and what was received.
+// Reference, date (Cairo), buyer and cash box are filled here, then the same
+// atomic `sell_livestock_cohort` command runs.
+import { livestockQuickSaleSchema } from './schema';
+import { QUICK_DEFAULT_BUYER_NAME, QUICK_RECEIVED_TO_MODE } from './sale-flow';
+import { guidedSaleEvidence, guidedSaleReference, guidedToday } from './guided-setup';
+
+export async function sellLivestockQuick(
+  prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const parsed = livestockQuickSaleSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    return commandFailureState(prev, parsed.error.issues[0]?.message ?? 'البيانات غير صحيحة');
+  }
+  const input = parsed.data;
+  const db = await createClient();
+  const mode = QUICK_RECEIVED_TO_MODE[input.received];
+  const saleDate = input.saleDate ?? guidedToday();
+
+  let buyerPartyId = input.buyerPartyId;
+  if (!buyerPartyId) {
+    const { data: existing } = await db
+      .from('parties')
+      .select('id')
+      .eq('organization_id', input.organizationId)
+      .limit(1);
+    buyerPartyId = existing?.[0]?.id ? String(existing[0].id) : undefined;
+  }
+  if (!buyerPartyId) {
+    const { data, error } = await db.rpc('create_party_with_roles', {
+      p_organization_id: input.organizationId,
+      p_legal_name: QUICK_DEFAULT_BUYER_NAME,
+      p_party_type: 'PERSON',
+      p_roles: ['CUSTOMER'],
+      p_idempotency_key: `quick-buyer-${input.idempotencyKey}`,
+    });
+    if (error || typeof data !== 'string') {
+      return commandFailureState(prev, livestockErrorMessage(error?.message ?? 'failed'));
+    }
+    buyerPartyId = data;
+  }
+
+  let cashAccountId = input.cashAccountId ?? null;
+  if (mode !== 'CREDIT' && !cashAccountId) {
+    const { data, error } = await db
+      .from('project_cash_position_read')
+      .select('cash_account_id')
+      .eq('project_id', input.projectId)
+      .eq('currency', input.currency)
+      .order('name')
+      .limit(1);
+    if (error || !data?.[0]?.cash_account_id) {
+      return commandFailureState(prev, 'مفيش خزينة للمزرعة. اختر "لسه ما استلمتش" أو أضف خزينة.');
+    }
+    cashAccountId = String(data[0].cash_account_id);
+  }
+
+  const { error } = await db.rpc('sell_livestock_cohort', sellCohortRpcArguments({
+    organizationId: input.organizationId,
+    projectId: input.projectId,
+    idempotencyKey: input.idempotencyKey,
+    cohortId: input.cohortId,
+    buyerPartyId,
+    saleReference: input.saleReference ?? guidedSaleReference(saleDate, input.idempotencyKey),
+    saleDate,
+    quantity: input.quantity,
+    unitPrice: input.unitPrice,
+    totalWeightKg: input.totalWeightKg,
+    paymentMode: mode,
+    cashAccountId,
+    collectedAmount: mode === 'PARTIAL' ? input.collectedAmount : null,
+    evidenceReference: input.evidenceReference ?? guidedSaleEvidence(saleDate),
+  }, input.currency));
+  if (error) return commandFailureState(prev, livestockErrorMessage(error.message));
+  revalidatePath('/');
+  revalidatePath(`/projects/${input.projectId}`);
+  revalidatePath(`/projects/${input.projectId}/livestock`);
+  return commandSuccessState(prev);
+}

@@ -7,7 +7,8 @@ import { FARM_ACTIONS, farmActionHref, farmToday } from './farm-today';
 
 /**
  * Farm home (livestock edition): today's numbers and the three buttons a
- * farm records every day. Everything else lives one tap away under "المزيد".
+ * farm records every day. It sits at the top of the farm screen; the farm
+ * summary renders directly below it, on the same page.
  */
 export async function FarmHome() {
   const { organization: org } = await getActiveOrganization();
@@ -50,7 +51,7 @@ export async function FarmHome() {
         <Stat label="ولادات اليوم" value={numbers.birthsToday} tone={numbers.birthsToday > 0 ? 'positive' : 'neutral'} />
         <Stat label="نفوق اليوم" value={numbers.deathsToday} tone={numbers.deathsToday > 0 ? 'negative' : 'neutral'} />
       </StatGrid>
-      <Section title="سجّل الآن" description="اضغط على ما حدث اليوم.">
+      <Section title="سجّل الآن" description="اضغط على ما حدث اليوم." className="farm-actions-block">
         <div className="farm-actions" role="group" aria-label="التسجيل اليومي">
           {FARM_ACTIONS.map((action) => (
             <Link key={action.id} className={`farm-action farm-action-${action.id}`} href={farmActionHref(project.id, action)}>
@@ -60,9 +61,6 @@ export async function FarmHome() {
           ))}
         </div>
       </Section>
-      <p className="muted">
-        <Link href="/livestock">لوحة المزرعة بالتفصيل</Link>
-      </p>
     </section>
   );
 }

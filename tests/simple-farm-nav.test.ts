@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { APP_LINKS, FULL_DASHBOARD_LINK, visibleAppLinks } from '@/shared/ui/nav-config';
 import { sectionGroupsFor, sidebarGroupsFor } from '@/features/workspace/nav';
@@ -6,22 +6,45 @@ import { FARM_ACTIONS, farmActionHref, farmToday } from '@/features/livestock/fa
 
 const ALL = { agriculture: true, livestock: true };
 
+const HIDDEN_FROM_FARM_MENU = ['/portfolios', '/assets', '/journal', '/transactions', '/documents', '/vat'];
+
 describe('livestock edition: app navigation', () => {
   it('shows three links in the open and folds the rest under المزيد', () => {
     const { main, more } = visibleAppLinks({ agriculture: false, livestock: true }, true);
     expect(main.map((l) => l.href)).toEqual(['/', '/livestock', '/projects']);
     expect(main[0].label).toBe('الرئيسية');
-    expect(more.map((l) => l.href)).toContain('/vat');
-    expect(more.map((l) => l.href)).toContain('/journal');
-    expect(more.map((l) => l.href)).toContain('/assets');
+    expect(more.map((l) => l.href)).toContain('/invoices');
+    expect(more.map((l) => l.href)).toContain('/reports');
+    expect(more.map((l) => l.href)).toContain('/settings');
     expect(more[0]).toBe(FULL_DASHBOARD_LINK);
   });
 
-  it('never drops a destination: main + more cover every visible link', () => {
+  it('removes the six accounting pages from the menu and keeps the pages', () => {
+    const { main, more } = visibleAppLinks({ agriculture: false, livestock: true }, true);
+    const shown = [...main, ...more].map((l) => l.href);
+    for (const hidden of HIDDEN_FROM_FARM_MENU) {
+      expect(shown, hidden).not.toContain(hidden);
+      expect(APP_LINKS.find((l) => l.href === hidden)?.livestockHidden, hidden).toBe(true);
+      // The route and its page stay exactly where they were.
+      expect(existsSync(`src/app/(app)${hidden}/page.tsx`), hidden).toBe(true);
+    }
+  });
+
+  it('keeps الأطراف in the farm menu on every width', () => {
+    const { more } = visibleAppLinks({ agriculture: false, livestock: true }, true);
+    expect(more.map((l) => l.href)).toContain('/parties');
+    // The phone menu renders exactly this list; only the full-product strip
+    // declares the link itself, so it cannot appear twice in the fold.
+    const nav = readFileSync('src/shared/ui/app-nav.tsx', 'utf8');
+    expect(nav.match(/label: 'الأطراف'/g) ?? []).toHaveLength(1);
+  });
+
+  it('never drops a destination it means to show', () => {
     const { main, more } = visibleAppLinks({ agriculture: false, livestock: true }, true);
     const reached = new Set([...main, ...more].map((l) => l.href));
     for (const link of APP_LINKS) {
       if (link.href === '/inventory') continue; // agriculture-only, hidden by the edition as before
+      if (link.livestockHidden) continue; // hidden by decision; the page and route stay
       expect(reached.has(link.href)).toBe(true);
     }
   });
@@ -31,6 +54,28 @@ describe('livestock edition: app navigation', () => {
     expect(more).toEqual([]);
     expect(main).toHaveLength(APP_LINKS.length);
     expect(main[0].label).toBe('لوحة الإدارة');
+    // The full product still lists every page, hidden ones included.
+    expect(main.map((l) => l.href)).toEqual(expect.arrayContaining(HIDDEN_FROM_FARM_MENU));
+  });
+});
+
+describe('livestock edition: home and the farm dashboard are one screen', () => {
+  const farm = readFileSync('src/app/(app)/livestock/page.tsx', 'utf8');
+  const home = readFileSync('src/app/(app)/page.tsx', 'utf8');
+
+  it('renders the farm home above the farm summary', () => {
+    expect(farm).toContain('<FarmHome />');
+    expect(farm.indexOf('<FarmHome />')).toBeLessThan(farm.indexOf('farm-summary-title'));
+  });
+
+  it('sends «الرئيسية» to the same screen in the livestock edition', () => {
+    expect(home).toMatch(/isLivestockEdition\(\)[\s\S]*redirect\('\/livestock'\)/);
+  });
+
+  it('keeps print and the CSV export on the merged screen', () => {
+    expect(farm).toContain('<PrintButton />');
+    expect(farm).toContain('exportHref(dashboard)');
+    expect(farm).toContain('تصدير CSV');
   });
 });
 

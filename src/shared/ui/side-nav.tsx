@@ -21,6 +21,7 @@ const ICONS: Record<string, string> = {
   reports: 'M2.5 13.5h11M4.5 13.5V8M8 13.5V3.5M11.5 13.5V6',
   settings: 'M8 5.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8zM8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7',
   livestock: 'M2 12.2h12M3.4 12.2V6.6M8 12.2V6.6M12.6 12.2V6.6M2.6 8.9h10.8',
+  parties: 'M5.6 7.4a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM1.8 13.2c0-2 1.7-3.6 3.8-3.6s3.8 1.6 3.8 3.6M10.6 3.9a1.7 1.7 0 1 1 0 3.4M11.4 9.7c1.7.3 2.8 1.7 2.8 3.5',
 };
 
 function NavLink({ link, pathname }: { link: AppLink; pathname: string }) {

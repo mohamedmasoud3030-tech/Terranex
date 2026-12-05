@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   averageWeightPerHeadKg,
   computeSaleFlowAmounts,
+  pickDefaultCohortId,
+  QUICK_RECEIVED_TO_MODE,
   sellCohortRpcArguments,
 } from '../src/features/livestock/sale-flow';
-import { livestockSellCohortSchema } from '../src/features/livestock/schema';
+import { livestockQuickSaleSchema, livestockSellCohortSchema } from '../src/features/livestock/schema';
 import { livestockErrorMessage } from '../src/features/livestock/errors';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -111,12 +113,49 @@ describe('wiring and database contract', () => {
     expect(migration).toMatch(/revoke all on function public\.sell_livestock_cohort[\s\S]*from public, anon/);
     expect(migration).not.toMatch(/create table|alter table|insert into public\.journal/i);
   });
-  it('page offers the sale on the cohort card and action calls the wrapper', () => {
-    expect(page).toContain('SellCohortForm');
+  it('page offers the one-screen sale and action calls the wrapper', () => {
+    expect(page).toContain('QuickSaleForm');
     expect(actions).toContain("'sell_livestock_cohort'");
+    expect(actions).toContain('sellLivestockQuick');
   });
   it('maps new database errors to Arabic messages', () => {
     expect(livestockErrorMessage('sale weight is required')).toContain('وزن');
     expect(livestockErrorMessage('collection cash account required')).toContain('الخزينة');
+  });
+});
+
+describe('one-screen sale', () => {
+  const quick = {
+    organizationId: id(1), projectId: id(2), idempotencyKey: 'ls-quick-key-0001', cohortId: id(3),
+    quantity: '5', unitPrice: '12000', totalWeightKg: '250', received: 'ALL', currency: 'EGP',
+    buyerPartyId: '', cashAccountId: '', saleDate: '', saleReference: '', evidenceReference: '',
+  };
+  it('needs only heads, price, weight and what was received', () => {
+    const r = livestockQuickSaleSchema.parse(quick);
+    expect(r.saleDate).toBeUndefined();
+    expect(r.saleReference).toBeNull();
+    expect(r.buyerPartyId).toBeUndefined();
+  });
+  it('partial needs the received amount; none and all do not', () => {
+    expect(livestockQuickSaleSchema.safeParse({ ...quick, received: 'PART' }).success).toBe(false);
+    expect(livestockQuickSaleSchema.safeParse({ ...quick, received: 'PART', collectedAmount: '1000' }).success).toBe(true);
+    expect(livestockQuickSaleSchema.safeParse({ ...quick, received: 'NONE' }).success).toBe(true);
+    expect(QUICK_RECEIVED_TO_MODE).toEqual({ ALL: 'CASH', PART: 'PARTIAL', NONE: 'CREDIT' });
+  });
+  it('rejects zero weight and bad quantity', () => {
+    expect(livestockQuickSaleSchema.safeParse({ ...quick, totalWeightKg: '0' }).success).toBe(false);
+    expect(livestockQuickSaleSchema.safeParse({ ...quick, quantity: '0' }).success).toBe(false);
+  });
+  it('defaults to the latest open batch', () => {
+    expect(pickDefaultCohortId([{ id: 'a', created_at: '2026-12-01' }, { id: 'b', created_at: '2026-12-04' }, { id: 'c', created_at: '2026-12-02' }])).toBe('b');
+    expect(pickDefaultCohortId([])).toBe('');
+  });
+  it('sale form has no revenue-recognition wording and folds extras', () => {
+    const forms = readFileSync('src/app/(app)/projects/[projectId]/livestock/forms.tsx', 'utf8');
+    const start = forms.indexOf('export function QuickSaleForm');
+    const body = forms.slice(start);
+    expect(body).not.toMatch(/إيراد|اعتراف|الاعتراف/);
+    expect(body).toContain('تفاصيل إضافية');
+    expect(readFileSync('src/features/livestock/actions.ts', 'utf8')).toContain('guidedToday()');
   });
 });

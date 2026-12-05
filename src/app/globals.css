@@ -2289,4 +2289,22 @@ table { font-size: 0.875rem; }
   .farm-home .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .farm-home .page-description { display: none; }
 }
-@media print { .farm-actions { display: none; } }
+/* The daily buttons are a screen control: on paper the block is an empty
+   heading, so the whole block goes, leaving today's numbers on the sheet. */
+@media print { .farm-actions, .farm-actions-block { display: none; } }
+
+/* ------------------------------------------------ PRINT: THE SHELL
+   Section 12 (density) re-declares `.app-frame` as a grid *after* the first
+   @media print block, so on paper the shell kept its two columns and every
+   page printed squeezed into the sidebar's 232px. Same specificity, so these
+   declarations sit last in the file and win: on paper the content is the page. */
+@media print {
+  .app-frame { display: block; grid-template-columns: none; }
+  .app-content { width: auto; padding: 0; }
+  .app-content > main { max-width: none; }
+  /* Date pickers and preset buttons are controls; on paper the applied period
+     (the sentence underneath them) is the fact worth keeping. */
+  .period-filter > label,
+  .period-filter > button,
+  .period-filter .filter-chips a { display: none !important; }
+}
