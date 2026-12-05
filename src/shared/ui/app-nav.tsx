@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { isLivestockEdition, isSectorEnabled } from '@/features/workspace/edition';
+import { visibleAppLinks } from './nav-config';
 
 /**
  * Primary navigation with current-route awareness. The desktop strip shows
@@ -18,13 +20,34 @@ export const PRIMARY_LINKS: ReadonlyArray<{ href: string; label: string; match: 
   { href: '/parties', label: 'الأطراف', match: (p) => p.startsWith('/parties') },
 ];
 
+type PhoneLink = { href: string; label: string; match: (path: string) => boolean };
+
+/** Livestock edition: three links in the open, the rest folded under "المزيد". */
+function phoneLinks(): { main: ReadonlyArray<PhoneLink>; more: ReadonlyArray<PhoneLink> } {
+  if (!isLivestockEdition()) return { main: PRIMARY_LINKS, more: [] };
+  const { main, more } = visibleAppLinks({
+    agriculture: isSectorEnabled('AGRICULTURE'),
+    livestock: isSectorEnabled('LIVESTOCK'),
+  });
+  return {
+    main: main.map(({ href, label, match }) => ({ href, label, match })),
+    more: [
+      { href: '/parties', label: 'الأطراف', match: (p: string) => p.startsWith('/parties') },
+      ...more.map(({ href, label, match }) => ({ href, label, match })),
+    ],
+  };
+}
+
 export function AppNav({ tools }: { tools: ReactNode }) {
   const pathname = usePathname() ?? '/';
-  const links = PRIMARY_LINKS.map((link) => (
-    <Link key={link.href} href={link.href} aria-current={link.match(pathname) ? 'page' : undefined}>
-      {link.label}
-    </Link>
-  ));
+  const { main, more } = phoneLinks();
+  const render = (list: ReadonlyArray<PhoneLink>) =>
+    list.map((link) => (
+      <Link key={link.href} href={link.href} aria-current={link.match(pathname) ? 'page' : undefined}>
+        {link.label}
+      </Link>
+    ));
+  const links = render(main);
   return (
     <>
       <nav className="app-nav app-nav-desktop" aria-label="التنقل الرئيسي">
@@ -37,6 +60,14 @@ export function AppNav({ tools }: { tools: ReactNode }) {
           <nav className="app-nav app-nav-stack" aria-label="التنقل الرئيسي (جوال)">
             {links}
           </nav>
+          {more.length ? (
+            <details className="side-more">
+              <summary>المزيد</summary>
+              <nav className="app-nav app-nav-stack" aria-label="المزيد">
+                {render(more)}
+              </nav>
+            </details>
+          ) : null}
           {tools}
         </div>
       </details>

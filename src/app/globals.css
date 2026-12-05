@@ -2249,3 +2249,44 @@ table { font-size: 0.875rem; }
   .row-limit[data-limit="12"] tbody tr:nth-child(n + 13),
   .row-limit[data-limit="12"] :is(ol, ul) > li:nth-child(n + 13) { display: none; }
 }
+
+/* ----------------------------------------------------------------------- */
+/* Simple navigation + farm home (livestock edition)                        */
+/* ----------------------------------------------------------------------- */
+.side-more { display: grid; gap: 4px; }
+.side-more > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border-radius: var(--r-lg); font-weight: 700; color: var(--muted);
+  min-height: 40px;
+}
+.side-more > summary::-webkit-details-marker { display: none; }
+.side-more > summary::before { content: none; }
+.side-more > summary::after { content: '+'; font-size: 1.1rem; }
+.side-more[open] > summary::after { content: '\2212'; }
+.side-more > summary:hover { background: var(--paper-2); color: var(--ink); }
+.side-more[open] { border-top: 1px solid var(--line); padding-top: 4px; }
+
+.farm-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+.farm-action {
+  display: grid; align-content: center; justify-items: center; gap: var(--sp-2); text-align: center;
+  min-height: 140px; padding: var(--sp-5) var(--sp-3); border-radius: var(--r-xl); text-decoration: none;
+  background: var(--brand); color: var(--on-brand-strong); border: 1px solid var(--brand);
+}
+.farm-action strong { font-size: var(--fs-700, 1.75rem); line-height: 1.2; }
+.farm-action span { font-size: var(--fs-300); opacity: 0.9; }
+.farm-action:hover { filter: brightness(1.06); }
+.farm-action:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 3px; }
+.farm-action-death { background: var(--surface); color: var(--ink); border: 2px solid var(--line); }
+.farm-action-birth { background: var(--brand-soft); color: var(--brand-ink); border: 1px solid var(--brand); }
+:root[data-theme="dark"] .farm-action-sale { color: var(--paper); background: var(--brand-strong); border-color: var(--brand-strong); }
+:root[data-theme="dark"] .farm-action-birth,
+:root[data-theme="dark"] .farm-action-death { background: var(--surface); color: var(--ink); }
+:root[data-theme="dark"] .farm-action-birth { border-color: var(--brand); }
+@media (max-width: 720px) {
+  .farm-actions { grid-template-columns: 1fr; gap: var(--sp-3); }
+  .farm-action { min-height: 84px; padding-block: var(--sp-3); }
+  .farm-home { gap: var(--sp-3); }
+  .farm-home .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .farm-home .page-description { display: none; }
+}
+@media print { .farm-actions { display: none; } }
