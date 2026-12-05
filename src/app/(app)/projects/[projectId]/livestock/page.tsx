@@ -1026,23 +1026,28 @@ export default async function LivestockPage({
                 cashAccounts={cashAccountOptions}
                 currency={project.reporting_currency}
               />
-              <details>
-                <summary>بيع بمسودة واعتماد (تفاصيل إضافية)</summary>
-                <SaleForm
-                  {...context}
-                  commandNonce={newCommandNonce()}
-                  cohorts={positiveQuantityCohorts}
-                  parties={partyOptions}
-                  currency={project.reporting_currency}
-                />
-              </details>
               <Sales sales={sales} lines={saleLines} collections={collections} />
             </Section>
-      <Section title="اعتماد البيع">
+      <Section
+              title="للمحاسب"
+              description="بيع بمسودة، اعتماد البيع، نقل السيطرة وتسجيل الإيراد — خطوات المحاسب، مش محتاجة في البيع اليومي."
+              collapsible
+            >
+      <Section title="بيع بمسودة" headingLevel={3}>
+              <SaleForm
+                {...context}
+                commandNonce={newCommandNonce()}
+                cohorts={positiveQuantityCohorts}
+                parties={partyOptions}
+                currency={project.reporting_currency}
+              />
+            </Section>
+      <Section title="اعتماد البيع" headingLevel={3}>
               <SaleApprovalForm {...context} commandNonce={newCommandNonce()} sales={draftSales} />
             </Section>
-      <Section title="نقل السيطرة وتسجيل الإيراد">
+      <Section title="نقل السيطرة وتسجيل الإيراد" headingLevel={3}>
               <SaleRecognitionForm {...context} commandNonce={newCommandNonce()} sales={approvedSales} />
+            </Section>
             </Section>
       <Section title="التحصيل">
               <SaleCollectionForm
