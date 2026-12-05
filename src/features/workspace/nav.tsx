@@ -302,7 +302,9 @@ export function WorkspaceNavGrouped({
     <div className="workspace-nav-grouped">
       {groups.map((group) => (
         <nav key={group.id} className="workspace-nav-group" aria-label={group.label}>
-          <span className="workspace-nav-group-label">{group.label}</span>
+          {group.sections.length > 1 ? (
+            <span className="workspace-nav-group-label">{group.label}</span>
+          ) : null}
           <div className="workspace-nav tab-strip">
             {group.sections.map((section) => {
               const current = section.id === active;
