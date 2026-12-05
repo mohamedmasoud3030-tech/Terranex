@@ -6,12 +6,12 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **56 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **57 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **101 data tables in page files, 101 with an accessible name**, plus
   572 `scope="col"` header cells. Every table in `src` is named.
 - **271 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **7 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **44 of 49 `force-dynamic` routes have a loading state.**
+- **44 of 50 `force-dynamic` routes have a loading state.**
 - **52 of 53 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
@@ -51,7 +51,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/intake` | 1062 | 3 | 3 | 7 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/animals` | 262 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/animals` | 269 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/bookings` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/money` | 84 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/operations` | 265 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 5 | ✓ | ✓ |
@@ -74,6 +74,7 @@ has drifted from the code is worse than no count at all.
 | `/vat` | 45 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
+| `/print/booking/[bookingId]` | 80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
 | `/reset-password` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 
 `loading` is `—` for routes that are not `force-dynamic` and so render synchronously.
