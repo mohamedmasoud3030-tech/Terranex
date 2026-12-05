@@ -31,32 +31,43 @@ export async function GET(request: Request, { params }: { params: Promise<{ book
 
   const cookie = request.headers.get('cookie') ?? '';
   const target = `${url.origin}/print/booking/${bookingId}?type=${type}&pdf=1`;
-  const [{ default: puppeteer }, { default: chromium }] = await Promise.all([
-    import('puppeteer-core'),
-    import('@sparticuz/chromium'),
-  ]);
-  const executablePath = process.env.CHROME_PATH || (await chromium.executablePath());
-  const browser = await puppeteer.launch({
-    executablePath,
-    args: process.env.CHROME_PATH ? ['--no-sandbox', '--disable-gpu'] : chromium.args,
-    headless: true,
+  // Printing is the path that always works. If the server browser cannot start
+  // (no binary on this host, a cold function, a timeout) the owner lands on the
+  // same sheet with the print button instead of a wall of text.
+  const fallback = new Response(null, {
+    status: 303,
+    headers: { location: `/print/booking/${bookingId}?type=${type}&pdf=unavailable` },
   });
   try {
-    const page = await browser.newPage();
-    await page.setExtraHTTPHeaders({ cookie });
-    const response = await page.goto(target, { waitUntil: 'networkidle0', timeout: 30_000 });
-    if (!response || !response.ok()) return text(502, 'تعذّر تجهيز الـ PDF.');
-    await page.evaluate(() => document.fonts.ready);
-    const pdf = await page.pdf({ format: 'A5', printBackground: true, preferCSSPageSize: true });
-    const filename = `${bookingReference(type, row)}.pdf`;
-    return new Response(Buffer.from(pdf), {
-      headers: {
-        'content-type': 'application/pdf',
-        'content-disposition': `attachment; filename="${filename}"`,
-        'cache-control': 'private, no-store',
-      },
+    const [{ default: puppeteer }, { default: chromium }] = await Promise.all([
+      import('puppeteer-core'),
+      import('@sparticuz/chromium'),
+    ]);
+    const executablePath = process.env.CHROME_PATH || (await chromium.executablePath());
+    const browser = await puppeteer.launch({
+      executablePath,
+      args: process.env.CHROME_PATH ? ['--no-sandbox', '--disable-gpu'] : chromium.args,
+      headless: true,
     });
-  } finally {
-    await browser.close();
+    try {
+      const page = await browser.newPage();
+      await page.setExtraHTTPHeaders({ cookie });
+      const response = await page.goto(target, { waitUntil: 'networkidle0', timeout: 30_000 });
+      if (!response || !response.ok()) return fallback;
+      await page.evaluate(() => document.fonts.ready);
+      const pdf = await page.pdf({ format: 'A5', printBackground: true, preferCSSPageSize: true });
+      const filename = `${bookingReference(type, row)}.pdf`;
+      return new Response(Buffer.from(pdf), {
+        headers: {
+          'content-type': 'application/pdf',
+          'content-disposition': `attachment; filename="${filename}"`,
+          'cache-control': 'private, no-store',
+        },
+      });
+    } finally {
+      await browser.close();
+    }
+  } catch {
+    return fallback;
   }
 }

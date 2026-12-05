@@ -41,6 +41,7 @@ export default async function BookingDocumentPage({ params, searchParams }: Read
   const backHref = `/projects/${row.project_id}/livestock/animals#bookings`;
   return <main className="doc-page">
     {query.pdf === '1' ? null : <DocumentActions
+      pdfUnavailable={query.pdf === 'unavailable'}
       pdfHref={`/api/booking-documents/${bookingId}/pdf?type=${type}`}
       whatsappHref={whatsappShareUrl(doc.whatsappText)}
       whatsappText={doc.whatsappText}
