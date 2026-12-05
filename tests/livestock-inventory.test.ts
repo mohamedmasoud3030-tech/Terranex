@@ -262,7 +262,10 @@ describe('forward-upgrade fixtures', () => {
       'supabase/tests/45_gf015_input_application_forward_upgrade.sh',
       'supabase/tests/49_gf016_harvest_inventory_forward_upgrade.sh',
     ]) {
-      expect(readFileSync(file, 'utf8')).toContain('|20261210*.sql) continue ;;');
+      // The boundary lists end on the 2026121* family prefix, which covers both
+      // GF-030 (20261210000000) and the GF-031 inventory migration
+      // (20261210010000), plus every later 2026121x migration.
+      expect(readFileSync(file, 'utf8')).toContain('|2026121*.sql) continue ;;');
     }
   });
 });
