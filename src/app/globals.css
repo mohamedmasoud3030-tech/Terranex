@@ -2341,3 +2341,117 @@ table { font-size: 0.875rem; }
   .animals-booking-list, .animals-register { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print { .animals-form, .animals-search, .animals-new, .animals-cancel { display: none; } }
+
+/* ----------------------------------------------------------------------- */
+/* First run: the three steps that produce the first animal, booking and    */
+/* slaughter. One card, one row per step, full-width button on a phone so    */
+/* the target is a thumb, not a fingertip.                                  */
+/* ----------------------------------------------------------------------- */
+.first-run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.first-run-progress {
+  font-weight: 700;
+  color: var(--brand-ink);
+  background: var(--brand-softer);
+  border-radius: var(--r-pill);
+  padding: var(--sp-1) var(--sp-3);
+  white-space: nowrap;
+}
+
+.first-run-prereq {
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--paper-2);
+  color: var(--muted);
+}
+
+.first-run-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.first-run-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  min-width: 0;
+}
+
+.first-run-step.is-next {
+  border-color: var(--brand);
+  background: var(--brand-softer);
+}
+
+.first-run-step.is-done {
+  border-color: var(--success-edge);
+}
+
+.first-run-step .button {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 44px;
+}
+
+.first-run-num {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--paper-2);
+  color: var(--brand-ink);
+}
+
+.first-run-step.is-done .first-run-num {
+  background: var(--success-wash);
+  color: var(--success-ink);
+}
+
+.first-run-body {
+  min-width: 0;
+}
+
+.first-run-body strong {
+  display: block;
+}
+
+.first-run-body p {
+  margin: var(--sp-1) 0 0;
+}
+
+@media (min-width: 560px) {
+  .first-run-step {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .first-run-step .button {
+    grid-column: auto;
+    width: auto;
+  }
+}
+
+/* Demo showcase: a sample farm for a client, clearly not the owner's books. */
+.demo-card {
+  border-style: dashed;
+  background: var(--paper-2);
+}
+
+.demo-card h2 {
+  font-size: var(--fs-400);
+}

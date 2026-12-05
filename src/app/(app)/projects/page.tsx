@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { isSectorEnabled } from '@/features/workspace/edition';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
+import { getHiddenDemoProjectId } from '@/features/livestock/demo-visibility';
+import { withoutHiddenDemo } from '@/features/livestock/demo-showcase';
 import { PROJECT_LIFECYCLE_LABEL, SECTOR_LABEL, projectLifecycleTone } from '@/features/projects/labels';
 import { EmptyState, PageHeader, SectorChip, StatusBadge } from '@/shared/ui';
 import { SECTOR_THEME_CLASS } from '@/features/workspace/sectors';
@@ -45,7 +47,8 @@ export default async function ProjectsPage({
 
   const params = (await searchParams) ?? {};
   const activeSector = isSector(params.sector) ? params.sector : null;
-  const projects = (await getProjects(organization.id)).filter((project) => isSectorEnabled(project.sector));
+  const projects = withoutHiddenDemo(await getProjects(organization.id), await getHiddenDemoProjectId())
+    .filter((project) => isSectorEnabled(project.sector));
 
   const countBySector = new Map<ProjectSector, number>();
   for (const project of projects) {
