@@ -167,7 +167,14 @@ function handleRpc(req, res, name) {
           });
         }
         const cohort = (written.get('livestock_cohorts_read') ?? []).find((row) => row.id === args.p_cohort_id);
-        if (cohort) cohort.lifecycle_state = args.p_new_state ?? 'ACTIVE';
+        if (cohort) {
+          cohort.lifecycle_state = args.p_new_state ?? 'ACTIVE';
+          // Activation is what makes a batch operational in the read models.
+          if (cohort.lifecycle_state === 'ACTIVE') {
+            cohort.operational_inception_at = now;
+            cohort.is_operational_as_of_now = true;
+          }
+        }
         return reply(null);
       }
       case 'register_livestock_animal':

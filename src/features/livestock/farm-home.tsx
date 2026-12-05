@@ -53,7 +53,8 @@ export async function FarmHome() {
   } catch {
     stockUnreadable = true;
   }
-  const firstRun = await getFirstRunCounts(project.id).catch(() => ({ animals: 0, bookings: 0, slaughter: 0 }));
+  const firstRun = await getFirstRunCounts(project.id)
+    .catch(() => ({ animals: 0, bookings: 0, slaughter: 0, delivered: 0 }));
   const isDemo = isDemoProjectReference(project.internal_reference);
   return (
     <section className="stack-lg farm-home">

@@ -171,19 +171,24 @@ export async function getFirstRunCounts(projectId: string): Promise<{
   animals: number;
   bookings: number;
   slaughter: number;
+  delivered: number;
 }> {
   const client = await createClient();
-  const [animals, bookings, slaughter] = await Promise.all([
+  const [animals, bookings, slaughter, delivered] = await Promise.all([
     client.from('livestock_animal_register_read').select('animal_id', { count: 'exact', head: true }).eq('project_id', projectId),
     client.from('livestock_slaughter_bookings_read').select('id', { count: 'exact', head: true }).eq('project_id', projectId),
     client.from('livestock_slaughter_events_read').select('id', { count: 'exact', head: true }).eq('project_id', projectId),
+    client.from('livestock_slaughter_bookings_read').select('id', { count: 'exact', head: true })
+      .eq('project_id', projectId).eq('status', 'DELIVERED'),
   ]);
   if (animals.error) throwOperatorQuery(animals.error);
   if (bookings.error) throwOperatorQuery(bookings.error);
   if (slaughter.error) throwOperatorQuery(slaughter.error);
+  if (delivered.error) throwOperatorQuery(delivered.error);
   return {
     animals: animals.count ?? 0,
     bookings: bookings.count ?? 0,
     slaughter: slaughter.count ?? 0,
+    delivered: delivered.count ?? 0,
   };
 }
