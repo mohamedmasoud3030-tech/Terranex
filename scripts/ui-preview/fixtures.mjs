@@ -40,7 +40,16 @@ const projects = [
 
 const populated = {
   organizations: [{ id: ORG, name: 'شركة تيرانكس للاستثمار (معاينة)', reporting_currency: 'EGP', created_at: NOW }],
-  memberships: [{ id: 'm1', organization_id: ORG, user_id: USER, role: 'OWNER', status: 'ACTIVE', created_at: NOW }],
+  memberships: [
+    { id: 'm1', organization_id: ORG, user_id: USER, role: process.env.MOCK_MEMBERSHIP_ROLE ?? 'OWNER', status: 'ACTIVE', created_at: NOW },
+    // A farm worker and a vet already on the team, so the owner's people screen
+    // shows every role it can hand out.
+    { id: 'm2', organization_id: ORG, user_id: '22222222-2222-4222-8222-222222222223', role: 'FARM_WORKER', status: 'ACTIVE', created_at: '2026-07-01T09:00:00.000Z' },
+    { id: 'm3', organization_id: ORG, user_id: '22222222-2222-4222-8222-222222222224', role: 'VET', status: 'ACTIVE', created_at: '2026-07-02T09:00:00.000Z' },
+  ],
+  organization_invites_read: [
+    { id: 'inv1', organization_id: ORG, role: 'FARM_WORKER', note: 'عامل الحظيرة الشمالية', created_by: USER, created_at: NOW, expires_at: '2026-12-12T09:00:00.000Z', accepted_by: null, accepted_at: null, revoked_at: null, status: 'PENDING' },
+  ],
   investment_projects: projects,
   investment_portfolios_read: [
     { id: PF, organization_id: ORG, name: 'محفظة الدلتا', description: 'مشاريع الوجه البحري تحت إدارة واحدة', status: 'ACTIVE', responsible_manager_id: USER, created_by: USER, created_at: NOW, updated_at: NOW },

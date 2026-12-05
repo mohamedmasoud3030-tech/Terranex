@@ -35,12 +35,16 @@ function NavLink({ link, pathname }: { link: AppLink; pathname: string }) {
   );
 }
 
-export function SideNav() {
+export function SideNav({ role }: { role?: string | null } = {}) {
   const pathname = usePathname() ?? '/';
-  const { main, more } = visibleAppLinks({
-    agriculture: isSectorEnabled('AGRICULTURE'),
-    livestock: isSectorEnabled('LIVESTOCK'),
-  });
+  const { main, more } = visibleAppLinks(
+    {
+      agriculture: isSectorEnabled('AGRICULTURE'),
+      livestock: isSectorEnabled('LIVESTOCK'),
+    },
+    undefined,
+    role ?? null,
+  );
   return (
     <nav className="side-nav" aria-label="التنقل الرئيسي">
       {main.map((link) => (

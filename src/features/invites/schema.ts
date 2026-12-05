@@ -9,13 +9,24 @@ export const inviteToken = z
   .trim()
   .regex(/^[0-9a-f]{64}$/, 'رابط الدعوة غير صالح');
 
+export const inviteRole = z.enum(['MEMBER', 'FARM_WORKER', 'VET'], {
+  message: 'اختر دورًا صحيحًا',
+});
+
 export const createInviteSchema = z.object({
   organizationId: uuid,
+  role: inviteRole.default('MEMBER'),
   note: z.preprocess(
     (value) => (value === '' ? null : value),
     z.string().trim().max(200, 'الملاحظة طويلة جدًا').nullable(),
   ),
   idempotencyKey,
+});
+
+export const setMemberRoleSchema = z.object({
+  organizationId: uuid,
+  userId: uuid,
+  role: inviteRole,
 });
 
 export const revokeInviteSchema = z.object({

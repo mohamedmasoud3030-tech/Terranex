@@ -1,10 +1,11 @@
 import { createClient } from '@/shared/supabase/server';
 import { throwOperatorQuery } from '@/shared/supabase/errors';
+import type { OrgRole } from '@/features/roles';
 
 export type OrganizationInvite = {
   id: string;
   organization_id: string;
-  role: 'MEMBER';
+  role: Exclude<OrgRole, 'OWNER'>;
   note: string | null;
   created_by: string;
   created_at: string;
@@ -17,7 +18,7 @@ export type OrganizationInvite = {
 
 export type OrganizationMember = {
   user_id: string;
-  role: 'OWNER' | 'MEMBER';
+  role: OrgRole;
   status: 'ACTIVE' | 'INACTIVE';
   created_at: string;
 };

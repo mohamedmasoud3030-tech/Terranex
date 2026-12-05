@@ -7,7 +7,7 @@ import type { ActionState } from '@/features/auth/actions';
 import { commandFailureState } from '@/shared/idempotency';
 import { createClient } from '@/shared/supabase/server';
 import { ACTIVE_ORG_COOKIE, ACTIVE_ORG_COOKIE_MAX_AGE } from '@/features/organizations/active-org';
-import { acceptInviteSchema, createInviteSchema, revokeInviteSchema } from './schema';
+import { acceptInviteSchema, createInviteSchema, revokeInviteSchema, setMemberRoleSchema } from './schema';
 
 /** Successful creation carries the one-time raw token for the copyable link. */
 export type InviteActionState = ActionState & { token?: string };
@@ -20,6 +20,10 @@ function domainError(prev: ActionState, message: string | undefined, fallback: s
   const text = message ?? '';
   if (text.includes('authentication required')) return fail(prev, 'انتهت جلسة الدخول. سجّل الدخول ثم أعد المحاولة.');
   if (text.includes('organization owner required')) return fail(prev, 'هذا الإجراء يتطلب صلاحية مالك المنظمة.');
+  if (text.includes('invalid organization role')) return fail(prev, 'الدور المختار غير صالح.');
+  if (text.includes('cannot change their own role')) return fail(prev, 'لا يمكن للمالك تغيير دوره هو.');
+  if (text.includes('organization member not found')) return fail(prev, 'هذا العضو غير موجود في المنظمة.');
+  if (text.includes('an owner role is not changed here')) return fail(prev, 'دور المالك لا يتغير من هنا.');
   if (text.includes('forbidden')) return fail(prev, 'لا تملك صلاحية تنفيذ هذا الإجراء على هذه المنظمة.');
   if (text.includes('idempotency key payload mismatch')) return fail(prev, 'مفتاح العملية استُخدم لبيانات مختلفة. حدّث الصفحة وأعد المحاولة.');
   if (text.includes('invite not found')) return fail(prev, 'رابط الدعوة غير صحيح أو لم تعد الدعوة موجودة.');
@@ -34,8 +38,9 @@ export async function createInvite(prev: InviteActionState, form: FormData): Pro
   const parsed = createInviteSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return fail(prev, parsed.error.issues[0]?.message ?? 'البيانات غير صحيحة');
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('create_organization_invite', {
+  const { data, error } = await supabase.rpc('create_organization_role_invite', {
     p_organization_id: parsed.data.organizationId,
+    p_role: parsed.data.role,
     p_note: parsed.data.note,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
@@ -56,6 +61,20 @@ export async function revokeInvite(prev: ActionState, form: FormData): Promise<A
     p_invite_id: parsed.data.inviteId,
   });
   if (error) return domainError(prev, error.message, 'تعذر إلغاء الدعوة. حاول مرة أخرى.');
+  revalidatePath('/settings');
+  return { successCount: (prev.successCount ?? 0) + 1 };
+}
+
+export async function changeMemberRole(prev: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = setMemberRoleSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return fail(prev, parsed.error.issues[0]?.message ?? 'البيانات غير صحيحة');
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('set_organization_member_role', {
+    p_organization_id: parsed.data.organizationId,
+    p_user_id: parsed.data.userId,
+    p_role: parsed.data.role,
+  });
+  if (error) return domainError(prev, error.message, 'تعذر تغيير الدور. حاول مرة أخرى.');
   revalidatePath('/settings');
   return { successCount: (prev.successCount ?? 0) + 1 };
 }

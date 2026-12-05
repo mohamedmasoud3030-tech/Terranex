@@ -1,11 +1,12 @@
 'use client';
 
 import { useActionState, useMemo, useState } from 'react';
-import { createInvite, revokeInvite, type InviteActionState } from './actions';
+import { changeMemberRole, createInvite, revokeInvite, type InviteActionState } from './actions';
 import type { OrganizationInvite, OrganizationMember } from './queries';
 import { inviteStatusLabel } from './labels';
 import { commandIdempotencyKey } from '@/shared/idempotency';
 import { formatDate } from '@/features/procurement/labels';
+import { INVITABLE_ROLES, roleDescription, roleLabel } from '@/features/roles';
 
 function CopyInviteLink({ token }: { token: string }) {
   const [copied, setCopied] = useState(false);
@@ -49,6 +50,11 @@ type InviteManagerProps = Readonly<{
   commandNonce: string;
 }>;
 
+/**
+ * People and roles. An owner adds a user by picking the role first, then
+ * sending the one-time invite link; the same screen changes an existing
+ * member's role. A farm worker or a vet never sees this management form.
+ */
 export function InviteManager({
   organizationId,
   canManage,
@@ -61,6 +67,7 @@ export function InviteManager({
     successCount: 0,
   });
   const [revokeState, revokeAction, revokePending] = useActionState(revokeInvite, { successCount: 0 });
+  const [roleState, roleAction, rolePending] = useActionState(changeMemberRole, { successCount: 0 });
   const idempotencyKey = useMemo(
     () => commandIdempotencyKey('org-invite-create', commandNonce, createState.successCount ?? 0),
     [commandNonce, createState.successCount],
@@ -69,17 +76,41 @@ export function InviteManager({
   return (
     <div className="stack">
       <div>
-        <h3>الأعضاء</h3>
+        <h3>الأعضاء وأدوارهم</h3>
         <ul className="stack-sm">
           {members.map((m) => (
-            <li key={m.user_id}>
-              {m.role === 'OWNER' ? 'مالك' : 'عضو'}
-              {m.status === 'ACTIVE' ? '' : ' (موقوف)'}
-              {m.user_id === currentUserId ? ' — أنت' : ''}
-              {' '}<small className="muted">منذ {formatDate(m.created_at)}</small>
+            <li key={m.user_id} className="stack-sm">
+              <span>
+                <strong>{roleLabel(m.role)}</strong>
+                {m.status === 'ACTIVE' ? '' : ' (موقوف)'}
+                {m.user_id === currentUserId ? ' — أنت' : ''}
+              </span>
+              <small className="muted">{roleDescription(m.role)}</small>
+              {canManage && m.role !== 'OWNER' && m.user_id !== currentUserId ? (
+                <form action={roleAction} className="stack-sm">
+                  <input type="hidden" name="organizationId" value={organizationId} />
+                  <input type="hidden" name="userId" value={m.user_id} />
+                  <label>
+                    الدور
+                    <select name="role" defaultValue={m.role}>
+                      {INVITABLE_ROLES.map((role) => (
+                        <option key={role} value={role}>
+                          {roleLabel(role)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div>
+                    <button type="submit" className="button secondary sm" disabled={rolePending}>
+                      {rolePending ? 'جارٍ التغيير…' : 'تغيير الدور'}
+                    </button>
+                  </div>
+                </form>
+              ) : null}
             </li>
           ))}
         </ul>
+        {roleState.error && <p className="error" role="alert">{roleState.error}</p>}
       </div>
 
       {canManage ? (
@@ -87,8 +118,21 @@ export function InviteManager({
           <input type="hidden" name="organizationId" value={organizationId} />
           <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
           <label>
+            دور المستخدم الجديد
+            <select name="role" defaultValue="FARM_WORKER">
+              {INVITABLE_ROLES.map((role) => (
+                <option key={role} value={role}>
+                  {roleLabel(role)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small className="muted">
+            عامل المزرعة يسجل الوزن والعلف والتحصين ولا يرى الفلوس. الطبيب البيطري يسجل التحصين والعلاج وفترة السحب فقط.
+          </small>
+          <label>
             ملاحظة الدعوة <span className="muted">(اختياري، لتمييزها لك فقط)</span>
-            <input name="note" maxLength={200} placeholder="مثال: محاسب الشركة" />
+            <input name="note" maxLength={200} placeholder="مثال: عامل الحظيرة الشمالية" />
           </label>
           {createState.error && <p className="error" role="alert">{createState.error}</p>}
           <div>
@@ -97,7 +141,7 @@ export function InviteManager({
           {createState.token ? <CopyInviteLink token={createState.token} /> : null}
         </form>
       ) : (
-        <p className="muted">إنشاء الدعوات وإلغاؤها متاح لمالك المنظمة فقط.</p>
+        <p className="muted">إضافة المستخدمين وتغيير أدوارهم متاح لمالك المنظمة فقط.</p>
       )}
 
       <div>
@@ -110,12 +154,11 @@ export function InviteManager({
             {invites.map((invite) => (
               <li key={invite.id} className="stack-sm">
                 <span>
-                  <strong>{invite.note ?? 'دعوة عضو'}</strong>{' '}
+                  <strong>{invite.note ?? `دعوة ${roleLabel(invite.role)}`}</strong>{' '}
                   <span className="muted">{inviteStatusLabel(invite.status)}</span>
                 </span>
-                <br />
                 <small className="muted">
-                  أُنشئت {formatDate(invite.created_at)} · تنتهي {formatDate(invite.expires_at)}
+                  {roleLabel(invite.role)} · أُنشئت {formatDate(invite.created_at)} · تنتهي {formatDate(invite.expires_at)}
                 </small>
                 {canManage && invite.status === 'PENDING' ? (
                   <form action={revokeAction}>
