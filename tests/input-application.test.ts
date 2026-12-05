@@ -376,7 +376,7 @@ describe('GF-015 database verification coverage', () => {
       'supabase/tests/40_gf013_agriculture_forward_upgrade.sh',
       'supabase/tests/43_gf014_field_activity_forward_upgrade.sh',
     ]) {
-      expect(readFileSync(file, 'utf8')).toContain('20260814*.sql');
+      expect(readFileSync(file, 'utf8')).toContain('20260814001600*.sql');
     }
   });
 });
