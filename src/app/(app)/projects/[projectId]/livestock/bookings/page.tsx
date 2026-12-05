@@ -6,7 +6,7 @@ import { LivestockAnimalsScreen } from '../animals/page';
  */
 export default function LivestockBookingsPage(props: Readonly<{
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>) {
   return <LivestockAnimalsScreen {...props} active="livestock-bookings" />;
 }

@@ -60,6 +60,15 @@ function parseFilter(value) {
   return { op, raw };
 }
 
+/** PostgREST `or=(a.ilike.%x%,b.eq.y)`: any clause matching keeps the row. */
+function parseOr(value) {
+  return value.replace(/^\(|\)$/g, '').split(',').filter(Boolean).map((part) => {
+    const first = part.indexOf('.');
+    const second = part.indexOf('.', first + 1);
+    return { col: part.slice(0, first), op: part.slice(first + 1, second), raw: part.slice(second + 1) };
+  });
+}
+
 function matches(row, key, { op, raw }) {
   const v = row[key];
   switch (op) {
@@ -69,6 +78,10 @@ function matches(row, key, { op, raw }) {
     case 'in': {
       const list = raw.replace(/^\(|\)$/g, '').split(',').map((s) => s.replace(/^"|"$/g, ''));
       return list.includes(String(v));
+    }
+    case 'ilike': {
+      const needle = raw.replace(/%/g, '').toLowerCase();
+      return String(v ?? '').toLowerCase().includes(needle);
     }
     case 'gte': return v >= raw;
     case 'lte': return v <= raw;
@@ -101,6 +114,12 @@ function handleRest(req, res, url) {
     if (key === 'order') { order = value; continue; }
     if (key === 'limit') { limit = Number(value); continue; }
     if (key === 'offset') continue;
+    if (key === 'or') {
+      const clauses = parseOr(value);
+      rows = rows.filter((row) => clauses.some((clause) =>
+        matches(row, clause.col, { op: clause.op, raw: clause.raw })));
+      continue;
+    }
     const f = parseFilter(value);
     rows = rows.filter((row) => matches(row, key, f));
   }
