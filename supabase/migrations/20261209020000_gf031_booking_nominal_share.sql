@@ -12,6 +12,14 @@
 -- head, so the promise is the portion fraction of the farm's nominal net head
 -- weight and never a number that moves with the order of slaughters.
 --
+-- The promise is fixed once and stays fixed. The head that actually arrives is
+-- weighed as it is, and every kilogram it hands over is written row by row in
+-- livestock_booking_allocations. The difference between the nominal promise and
+-- the real head is a variance recorded in that ledger, not a change to the
+-- customer's promise: a booking promised 100 kg stays promised 100 kg whether
+-- the head that serves it weighs 40, 60 or 120 kg. A quarter is a quarter of the
+-- nominal weight, never a quarter of whichever head landed first.
+--
 -- What changes here, additive on top of GF-030:
 --   * The farm states its nominal net head weight per project
 --     (livestock_project_profiles.nominal_head_weight_kg) through
