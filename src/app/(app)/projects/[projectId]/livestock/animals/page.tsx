@@ -17,6 +17,8 @@ import {
   type AnimalRegisterRow,
   type BookingRow,
 } from '@/features/livestock/animals-queries';
+import { getHeadInventoryCosts } from '@/features/livestock/inventory-queries';
+import { headCostParts, type HeadInventoryCostRow } from '@/features/livestock/inventory';
 import { bookingActions, formatKg } from '@/features/livestock/booking-workflow';
 import { bookingAmountMinor, bucketBookings, neededWeightKg } from '@/features/livestock/slaughter-bookings';
 import {
@@ -111,7 +113,19 @@ function BookingList({ title, rows, empty, mode, context }: Readonly<{
   </section>;
 }
 
-function RegisterTable({ rows }: Readonly<{ rows: readonly AnimalRegisterRow[] }>) {
+function HeadCost({ cost }: Readonly<{ cost: HeadInventoryCostRow | undefined }>) {
+  if (!cost?.currency) return null;
+  const { direct, share, total } = headCostParts(cost);
+  if (total === null) return <p className="muted">تكلفة العلف والدواء: مش محسوبة (مفيش رؤوس في الدفعة).</p>;
+  if (total === 0n) return <p className="muted">تكلفة العلف والدواء: لسه مفيش صرف على الرأس.</p>;
+  return <p className="muted">
+    تكلفة العلف والدواء <b>{formatMinorUnits(total, cost.currency)}</b>
+    {' '}(صرف على الرأس {formatMinorUnits(direct, cost.currency)}
+    {share !== null && share > 0n ? <> + نصيبه من صرف الدفعة {formatMinorUnits(share, cost.currency)} <span className="status-estimate">تقدير</span></> : null})
+  </p>;
+}
+
+function RegisterTable({ rows, costs }: Readonly<{ rows: readonly AnimalRegisterRow[]; costs: ReadonlyMap<string, HeadInventoryCostRow> }>) {
   if (rows.length === 0) return <p className="muted">مفيش حيوانات مطابقة.</p>;
   return <ul className="animals-register">
     {rows.map((row) => <li key={row.animal_id} className="animals-booking">
@@ -127,6 +141,7 @@ function RegisterTable({ rows }: Readonly<{ rows: readonly AnimalRegisterRow[] }
         {row.entry_weight_kg ? ` بوزن ${row.entry_weight_kg} كجم` : ''}
         {row.exit_on ? ` · خرج ${dateOnly(row.exit_on)}` : ''}
       </p>
+      <HeadCost cost={costs.get(row.animal_id)} />
     </li>)}
   </ul>;
 }
@@ -139,7 +154,7 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
   const search = ((await searchParams).q ?? '').slice(0, 100);
   const project = await getProject(projectId);
   if (project?.sector !== 'LIVESTOCK') notFound();
-  const [membership, cohorts, rollforward, bookings, slaughters, register, stock] = await Promise.all([
+  const [membership, cohorts, rollforward, bookings, slaughters, register, stock, headCosts] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockCohorts(projectId),
     getLivestockQuantityRollforward(projectId),
@@ -147,6 +162,7 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
     getSlaughterEvents(projectId),
     getAnimalRegister(projectId, search),
     getMeatStock(projectId),
+    getHeadInventoryCosts(projectId),
   ]);
   if (!membership) {
     return <ForbiddenCard projectId={projectId} message="لا تسمح عضويتك الحالية بقراءة الحيوانات والحجوزات." />;
@@ -182,6 +198,11 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
       الذبح بيوزّع اللحوم على الحجوزات بالترتيب: كل حجز ياخد نصيبه، واللي ميكملش يفضل مستني الذبح اللي بعده.
       اللي ميتوزّعش يفضل متاح للبيع. التسليم مش بيعمل قيد محاسبي لوحده.
     </Banner>
+    <p className="farm-more-link">
+      <Link className="button secondary" href={`/projects/${projectId}/livestock/inventory`}>مخزون الأعلاف والأدوية</Link>
+      {' '}
+      <Link className="button secondary" href={`/projects/${projectId}/livestock/inventory/issue`}>صرف سريع</Link>
+    </p>
     <CompactTabs
       label="أقسام الحيوانات والذبح"
       items={[
@@ -236,7 +257,7 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
               <button type="submit" className="animals-big-button">بحث</button>
               {search ? <Link className="button secondary" href={`/projects/${projectId}/livestock/animals#register`}>مسح</Link> : null}
             </form>
-            <RegisterTable rows={register} />
+            <RegisterTable rows={register} costs={headCosts} />
             <details className="animals-new">
               <summary>حيوان جديد</summary>
               <RegisterAnimalForm {...context} commandNonce={newCommandNonce()} cohorts={options} />

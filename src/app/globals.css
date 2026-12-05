@@ -2332,6 +2332,11 @@ table { font-size: 0.875rem; }
 .animals-booking p { margin: 0; }
 .animals-booking-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .animals-need { border-inline-start: 4px solid var(--warning); padding-inline-start: var(--sp-3); }
+.inventory-balance { font-size: 1.25rem; }
+.inventory-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-block: var(--sp-1); }
+.inventory-actions .button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+.inventory-page a.animals-big-button { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.status-estimate { display: inline-block; padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-xl); font-size: 0.8rem; }
 .animals-search { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
 .animals-new > summary, .animals-cancel > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

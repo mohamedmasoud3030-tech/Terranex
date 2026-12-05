@@ -6,13 +6,13 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **54 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **56 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **101 data tables in page files, 101 with an accessible name**, plus
   572 `scope="col"` header cells. Every table in `src` is named.
 - **271 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **6 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **44 of 49 `force-dynamic` routes have a loading state.**
-- **50 of 51 workspace routes have a route-level `error.tsx`**; the one
+- **46 of 51 `force-dynamic` routes have a loading state.**
+- **52 of 53 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
 ## Per route
@@ -51,7 +51,9 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/intake` | 1062 | 3 | 3 | 7 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/animals` | 252 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/animals` | 273 | 0 | 0 | 0 | 3 | 0 | 0 | 1 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/inventory/issue` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/inventory` | 130 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/operations` | 265 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 5 | ✓ | ✓ |
 | `/projects/[projectId]/livestock` | 1099 | 1 | 1 | 0 | 27 | 0 | 0 | 5 | 11 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/report` | 652 | 5 | 5 | 0 | 7 | 0 | 0 | 1 | 6 | ✓ | ✓ |
@@ -107,7 +109,7 @@ Applied to every route, and verified rather than asserted:
 
 ## Where it is not done — the honest remainder
 
-1. **`<Section>` adoption is 184 against 7 hand-rolled
+1. **`<Section>` adoption is 187 against 7 hand-rolled
    `<section className="card stack">`.** Every titled card section in the workspace now
    composes the primitive. The six that remain are deliberate: three page shells
    (`shell-form*` — an h1 form surface, not a titled section) and three heading-less
@@ -124,7 +126,7 @@ Applied to every route, and verified rather than asserted:
 4. **No browser in the build sandbox.** Responsive behaviour, focus order and reduced-motion
    were checked by CSS inspection and tests, not by rendering. The 360px target is expressed
    in the breakpoints but has not been looked at on a phone.
-5. **`error.tsx` exists on 50 of the 51 workspace routes.** The one
+5. **`error.tsx` exists on 52 of the 53 workspace routes.** The one
    exception is `/statements`, which is a redirect to the participants page (statements
    wait on the R14 policy pack) and renders nothing of its own — a route-level boundary
    there would be dead weight, so the workspace boundary is the correct net.

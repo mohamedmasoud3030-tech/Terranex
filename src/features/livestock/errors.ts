@@ -7,6 +7,20 @@ type ErrorRule = Readonly<{
 
 const ERROR_RULES: readonly ErrorRule[] = [
   { includes: 'idempotency key payload mismatch', message: 'مفتاح العملية استُخدم لبيانات مختلفة. حدّث الصفحة وأعد المحاولة.' },
+  // GF-031 — feed and medicine inventory.
+  { includes: 'inventory balance is not enough', message: 'الكمية المطلوبة أكبر من الرصيد المتاح. راجع الرصيد وقلّل الكمية أو سجّل وارد جديد.' },
+  { includes: 'inventory item not found', message: 'الصنف غير موجود في هذا المشروع.' },
+  { includes: 'inventory item name already exists', message: 'فيه صنف بنفس الاسم. اختاره من القائمة أو غيّر الاسم.' },
+  { includes: 'does not fit its kind', message: 'الوحدة لا تناسب نوع الصنف: العلف بالشيكارة أو الكيلو، والدواء بالزجاجة.' },
+  { includes: 'inventory unit price must be positive', message: 'سعر الوحدة لازم يكون أكبر من صفر.' },
+  { includes: 'invalid inventory quantity', message: 'الكمية لازم تكون أكبر من صفر.' },
+  { includes: 'inventory reorder level cannot be negative', message: 'حد إعادة الطلب لا يكون أقل من صفر.' },
+  { includes: 'inventory issue needs a Cohort or an Animal', message: 'اختار الدفعة اللي هيتصرف عليها.' },
+  { includes: 'inventory cannot be issued to an Animal that already left', message: 'الحيوان ده خرج من المزرعة، ما ينفعش يتصرف له.' },
+  { includes: 'inventory movement date cannot be in the future', message: 'تاريخ الحركة لا يكون في المستقبل.' },
+  { includes: 'inventory adjustment needs a reason', message: 'اكتب سبب التسوية.' },
+  { includes: 'inventory movements are immutable', message: 'حركة المخزون لا تتعدّل. سجّل حركة جديدة للتصحيح.' },
+  { includes: 'is not a member of the Cohort', message: 'الحيوان ده مش من الدفعة المختارة.' },
   { includes: 'does not match project currency', message: 'العملة لازم تكون عملة المشروع نفسها. غيّر العملة أو سجّل الصرف في مشروعه الصحيح.' },
   { includes: 'posted feed cost source currency', message: 'سطر التكلفة المرحّل بعملة مختلفة عن عملة المشروع، فما ينفعش يتحمّل على الدفعة.' },
   { includes: 'requires a unit price and a posted cost source together', message: 'تقييم صرف العلف محتاج سعر الكيلو ومصدر التكلفة المرحّل مع بعض.' },
