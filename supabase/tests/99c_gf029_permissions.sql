@@ -227,3 +227,15 @@ select 1/case when perm_txt(:'perm_tenant_b','authenticated',format($q$
   where project_id=%L
 $q$, :'perm_project_a'))='0'
 then 1 else 0 end as perm_tenant_b_cannot_read_org_a_register;
+
+-- ---------------------------------------------------------------------------
+-- 5. Cleanup. This file proves grants, not workflow state: it cancels the two
+--    bookings it created so the workflow tests that reuse the same seed project
+--    do not inherit an open booking that later slaughters would feed.
+-- ---------------------------------------------------------------------------
+select perm_run(:'perm_member', format($q$
+  select public.cancel_livestock_slaughter_booking(%L, %L, %L, 'تنضيف بعد فحص الصلاحيات', 'UNDECIDED', null)$q$,
+  :'perm_org_a', :'perm_project_a', :'perm_booking_a')) as perm_cleanup_a;
+select perm_run(:'perm_tenant_b', format($q$
+  select public.cancel_livestock_slaughter_booking(%L, %L, %L, 'تنضيف بعد فحص الصلاحيات', 'UNDECIDED', null)$q$,
+  :'perm_org_b', :'perm_project_b', :'perm_booking_b')) as perm_cleanup_b;
