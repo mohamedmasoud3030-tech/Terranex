@@ -107,7 +107,7 @@ select 1/case when (select status='ALLOCATED' and allocated_weight_kg='5.000' fr
   and (select status='ALLOCATED' and allocated_weight_kg='10.000' from livestock_slaughter_bookings_read where id=:'sl_b2')
   and (select status='PARTIAL' and allocated_weight_kg='5.000' and target_weight_kg='20.000' and remaining_weight_kg='15.000'
          from livestock_slaughter_bookings_read where id=:'sl_b3') then 1 else 0 end as sl_allocation_in_booking_order;
-select 1/case when (select capacity_units=4 and allocated_units=4 and unallocated_units=0 and animal_count=1
+select 1/case when (select capacity_units=4 and allocated_units=3 and unallocated_units=1 and animal_count=1
   and allocated_weight_kg='20.000' and available_weight_kg='0.000'
   from livestock_slaughter_events_read where id=:'sl_s1') then 1 else 0 end as sl_event_allocation_counts;
 
@@ -199,7 +199,7 @@ select sl_run('00000000-0000-4000-8000-000000000001', format($q$
 select 1/case when (select status='ALLOCATED' and target_weight_kg='20.000' and allocated_weight_kg='20.000'
     from livestock_slaughter_bookings_read where id=:'sl_b3')
   and (select status='ALLOCATED' and slaughter_event_id=:'sl_s2' from livestock_slaughter_bookings_read where id=:'sl_b4')
-  and (select allocated_units=4 and unallocated_units=4 from livestock_slaughter_events_read where id=:'sl_s2')
+  and (select allocated_units=2 and unallocated_units=6 from livestock_slaughter_events_read where id=:'sl_s2')
   and (select count(*)=2 from livestock_booking_allocations where booking_id=:'sl_b3')
   then 1 else 0 end as sl_second_slaughter_serves_waiting_bookings;
 

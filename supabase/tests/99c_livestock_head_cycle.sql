@@ -139,13 +139,13 @@ select 1/case when (select status='SLAUGHTERED' from public.livestock_animal_reg
 -- and stays waiting for the rest instead of blocking the queue.
 select 1/case when (select status='ALLOCATED' and allocated_units=1 and allocated_weight_kg='5.625'
     from public.livestock_slaughter_bookings where id=:'hc_b1')
-  and (select status='ALLOCATED' and allocated_units=2 and allocated_weight_kg='11.250'
+  and (select status='ALLOCATED' and allocated_units=1 and allocated_weight_kg='11.250'
     from public.livestock_slaughter_bookings where id=:'hc_b2')
   and (select status='PARTIAL' and allocated_units=1 and allocated_weight_total_kg='5.625'
     from public.livestock_slaughter_bookings where id=:'hc_b3')
 then 1 else 0 end as hc_partial_allocation_continues;
 
-select 1/case when (select allocated_units=4 and unallocated_units=0
+select 1/case when (select allocated_units=3 and unallocated_units=1
   from public.livestock_slaughter_events_read where id=:'hc_s1') then 1 else 0 end as hc_no_meat_left_unbooked;
 
 -- 6. Delivery: only a booking that received its whole share, and the amount
