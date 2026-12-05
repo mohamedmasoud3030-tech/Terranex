@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>احجز | TerraNex</title>
+<meta name="description" content="نموذج حجز: ربع أو نصف أو كامل.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0e0b">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="preload" as="font" type="font/woff" href="assets/fonts/tajawal-regular.woff" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطي إلى المحتوى</a>
+<header class="wrap head">
+  <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="TerraNex" width="44" height="44"><span>TerraNex</span></a>
+  <nav class="nav" aria-label="القائمة"><a href="index.html">الرئيسية</a><a href="book.html" aria-current="page">احجز</a><a href="about.html">عن المزرعة</a><a href="contact.html">تواصل</a></nav>
+  <details class="menu"><summary aria-label="القائمة">القائمة</summary><nav aria-label="القائمة"><a href="index.html">الرئيسية</a><a href="book.html" aria-current="page">احجز</a><a href="about.html">عن المزرعة</a><a href="contact.html">تواصل</a></nav></details>
+</header>
+<main id="main">
+<section class="wrap page">
+  <h1>احجز</h1>
+  <p>اختار الجزء والتاريخ. السعر هنأكده معاك على واتساب، ومفيش دفع على الموقع.</p>
+  <form id="book" class="form" novalidate>
+    <div class="field"><label for="name">الاسم</label><input id="name" name="name" autocomplete="name" required><p class="err" data-err="name"></p></div>
+    <div class="field"><label for="phone">رقم الموبايل</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678" required><p class="err" data-err="phone"></p></div>
+    <fieldset><legend>الجزء</legend>
+      <div class="picks">
+        <label class="pick"><input type="radio" name="portion" value="ربع"><span>ربع</span></label>
+        <label class="pick"><input type="radio" name="portion" value="نصف"><span>نصف</span></label>
+        <label class="pick"><input type="radio" name="portion" value="كامل"><span>كامل</span></label>
+      </div><p class="err" data-err="portion"></p>
+    </fieldset>
+    <div class="field"><label for="date">تاريخ التسليم</label><input id="date" name="date" type="date" required><p class="err" data-err="date"></p></div>
+    <div class="field"><label for="note">ملاحظة (اختياري)</label><textarea id="note" name="note" maxlength="300"></textarea></div>
+    <div class="hp" aria-hidden="true"><label>لا تملأ هذا الحقل<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="err" data-err="form"></p>
+    <button class="btn btn-main" type="submit">ابعت الحجز</button>
+    <noscript><p class="hint">الموقع محتاج جافاسكربت للإرسال. كلمنا على <a href="https://wa.me/201010154221?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%86%20TerraNex">واتساب</a>.</p></noscript>
+  </form>
+  <div id="done" class="done" hidden>
+    <h2>وصلنا طلبك</h2>
+    <p>هنكلمك على رقمك نأكد السعر والتسليم.</p>
+    <div class="actions"><a class="btn btn-line" href="https://wa.me/201010154221?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%86%20TerraNex" rel="noopener">واتساب</a></div>
+  </div>
+</section>
+</main>
+<footer class="wrap foot">TerraNex</footer>
+<script src="site.js" defer></script>
+</body>
+</html>

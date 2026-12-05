@@ -1,0 +1,31 @@
+// POST /api/book. Validates a booking and saves it as a pending row.
+// Needs env: SUPABASE_URL, SUPABASE_SERVICE_KEY (server only, never sent to the browser).
+const PORTIONS = ["ربع", "نصف", "كامل"];
+const toEn = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+
+module.exports = async (req, res) => {
+  res.setHeader("cache-control", "no-store");
+  if (req.method !== "POST") return res.status(405).json({ ok: false });
+  const b = typeof req.body === "string" ? safeJson(req.body) : req.body || {};
+  if (b.website) return res.status(200).json({ ok: true }); // honeypot: pretend success, save nothing
+  const name = String(b.name || "").trim().slice(0, 80);
+  const phone = toEn(b.phone || "").replace(/[\s-]/g, "");
+  const portion = String(b.portion || "");
+  const date = String(b.date || "");
+  const note = String(b.note || "").trim().slice(0, 300);
+  const today = new Date().toISOString().slice(0, 10);
+  if (name.length < 2 || !/^(\+?20|0)?1[0125]\d{8}$/.test(phone) || !PORTIONS.includes(portion) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) || date <= today) {
+    return res.status(400).json({ ok: false, error: "invalid" });
+  }
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_KEY;
+  if (!url || !key) return res.status(503).json({ ok: false, error: "storage_not_configured" });
+  const r = await fetch(`${url}/rest/v1/landing_bookings`, {
+    method: "POST",
+    headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" },
+    body: JSON.stringify({ name, phone, portion, delivery_date: date, note: note || null, status: "pending", source: "landing" }),
+  });
+  if (!r.ok) return res.status(502).json({ ok: false, error: "save_failed" });
+  return res.status(200).json({ ok: true });
+};
+function safeJson(s) { try { return JSON.parse(s); } catch { return {}; } }
