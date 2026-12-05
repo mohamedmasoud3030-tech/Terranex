@@ -92,13 +92,13 @@ select 1/case when not exists (
 select 1/case when has_function_privilege('authenticated',
   'public.register_livestock_animal(uuid,uuid,uuid,text,text,date,numeric,text,text)','EXECUTE')
   and has_function_privilege('authenticated',
-  'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text)','EXECUTE')
+  'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text,numeric)','EXECUTE')
   and has_function_privilege('authenticated',
   'public.mark_livestock_animals_exit(uuid,uuid,uuid,text[],text,date,text,text)','EXECUTE')
   and has_function_privilege('authenticated',
   'public.create_livestock_slaughter_booking(uuid,uuid,text,text,date,text,bigint,bigint,text,text)','EXECUTE')
   and has_function_privilege('authenticated',
-  'public.cancel_livestock_slaughter_booking(uuid,uuid,uuid,text)','EXECUTE')
+  'public.cancel_livestock_slaughter_booking(uuid,uuid,uuid,text,text,text)','EXECUTE')
   and has_function_privilege('authenticated',
   'public.deliver_livestock_slaughter_booking(uuid,uuid,uuid,date,numeric,text)','EXECUTE')
 then 1 else 0 end as perm_commands_authenticated;
@@ -115,10 +115,10 @@ select 1/case when (
   from pg_proc p
   where p.oid in (
     'public.register_livestock_animal(uuid,uuid,uuid,text,text,date,numeric,text,text)'::regprocedure,
-    'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text)'::regprocedure,
+    'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text,numeric)'::regprocedure,
     'public.mark_livestock_animals_exit(uuid,uuid,uuid,text[],text,date,text,text)'::regprocedure,
     'public.create_livestock_slaughter_booking(uuid,uuid,text,text,date,text,bigint,bigint,text,text)'::regprocedure,
-    'public.cancel_livestock_slaughter_booking(uuid,uuid,uuid,text)'::regprocedure,
+    'public.cancel_livestock_slaughter_booking(uuid,uuid,uuid,text,text,text)'::regprocedure,
     'public.deliver_livestock_slaughter_booking(uuid,uuid,uuid,date,numeric,text)'::regprocedure
   )
 ) then 1 else 0 end as perm_commands_definer_with_pinned_search_path;
