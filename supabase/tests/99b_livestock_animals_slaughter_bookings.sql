@@ -109,11 +109,12 @@ select 1/case when (select status='ALLOCATED' and allocated_weight_kg='5.000' fr
          from livestock_slaughter_bookings_read where id=:'sl_b3') then 1 else 0 end as sl_allocation_in_booking_order;
 select 1/case when (select capacity_units=4 and allocated_units=4 and unallocated_units=0 and animal_count=1
   and allocated_weight_kg='20.000' and available_weight_kg='0.000'
+  from livestock_slaughter_events_read where id=:'sl_s1') then 1 else 0 end as sl_event_allocation_counts;
+
 -- Topped up from the second head: promise still 20 kg, allocation 4 units and
 -- the real 20.375 kg that left. The 0.375 kg over the promise is real weight.
 select 1/case when (select status='ALLOCATED' and allocated_units=4 and allocated_weight_total_kg='20.375'
     from livestock_slaughter_bookings_read where id=:'sl_b3') then 1 else 0 end as sl_topped_up_units_recorded;
-  from livestock_slaughter_events_read where id=:'sl_s1') then 1 else 0 end as sl_event_allocation_counts;
 
 -- Replay posts nothing new.
 select (select count(*) from livestock_quantity_events where event_type='SLAUGHTER') sl_events_before \gset
