@@ -30,6 +30,8 @@ import {
 } from '@/features/livestock/labels';
 import { FCR_STATUS_LABEL } from '@/features/livestock/operations-labels';
 import { FarmHome } from '@/features/livestock/farm-home';
+import { DemoShowcaseCard } from '@/features/livestock/demo-showcase-card';
+import { newCommandNonce } from '@/features/livestock/idempotency';
 import { PrintButton } from './print-button';
 
 export const dynamic = 'force-dynamic';
@@ -160,6 +162,7 @@ export default async function LivestockDashboardPage({
           description="اللوحة تقرأ من مشاريع الثروة الحيوانية. أنشئ مشروعًا أولًا لتظهر الدفعات والأعداد والنتيجة."
           action={<Link className="button" href="/intake">إدخال مشروع</Link>}
         />
+        <DemoShowcaseCard mode="fill" organizationId={org.id} nonce={newCommandNonce()} />
       </section>
     );
   }

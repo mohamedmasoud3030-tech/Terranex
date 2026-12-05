@@ -95,3 +95,29 @@ export async function getSlaughterBookings(projectId: string): Promise<BookingRo
   if (error) throwOperatorQuery(error);
   return (data ?? []) as unknown as BookingRow[];
 }
+
+/**
+ * What the first-run card needs: does this farm have its first animal, its
+ * first booking and its first slaughter yet. Counted in the database, not by
+ * reading every row.
+ */
+export async function getFirstRunCounts(projectId: string): Promise<{
+  animals: number;
+  bookings: number;
+  slaughter: number;
+}> {
+  const client = await createClient();
+  const [animals, bookings, slaughter] = await Promise.all([
+    client.from('livestock_animal_register_read').select('animal_id', { count: 'exact', head: true }).eq('project_id', projectId),
+    client.from('livestock_slaughter_bookings_read').select('id', { count: 'exact', head: true }).eq('project_id', projectId),
+    client.from('livestock_slaughter_events_read').select('id', { count: 'exact', head: true }).eq('project_id', projectId),
+  ]);
+  if (animals.error) throwOperatorQuery(animals.error);
+  if (bookings.error) throwOperatorQuery(bookings.error);
+  if (slaughter.error) throwOperatorQuery(slaughter.error);
+  return {
+    animals: animals.count ?? 0,
+    bookings: bookings.count ?? 0,
+    slaughter: slaughter.count ?? 0,
+  };
+}

@@ -7,6 +7,8 @@
 // here, and no figure is computed here — see `./dashboard`.
 
 import { getProjects } from '@/features/projects/queries';
+import { getHiddenDemoProjectId } from './demo-visibility';
+import { withoutHiddenDemo } from './demo-showcase';
 import { isSectorEnabled } from '@/features/workspace/edition';
 import {
   getLivestockCohortResults,
@@ -69,7 +71,10 @@ async function loadProject(projectId: string): Promise<PerProject> {
  * projects in this product, not separate farms.
  */
 export async function loadLivestockDashboardInput(organizationId: string): Promise<DashboardInput> {
-  const allProjects = await getProjects(organizationId);
+  // A demo farm the owner cleared is off the screens, so it must not feed a
+  // single number here either: the totals are the real farm's.
+  const hiddenDemoProjectId = await getHiddenDemoProjectId();
+  const allProjects = withoutHiddenDemo(await getProjects(organizationId), hiddenDemoProjectId);
   const projects = allProjects.filter(
     (project) => project.sector === 'LIVESTOCK' && isSectorEnabled(project.sector),
   );
