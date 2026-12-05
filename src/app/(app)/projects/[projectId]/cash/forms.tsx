@@ -166,7 +166,7 @@ export function ReconcileForm({
         <input type="hidden" name="statementLineId" value={line.line_id} />
         <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
         <label>
-          الدفعة المراجعة ({accountName})
+          الدفعة المطابقة ({accountName})
           <select name="paymentId" required value={selected} onChange={(event) => setSelected(event.target.value)}>
             <option value="" disabled>اختر الدفعة</option>
             {candidates.map((payment) => (
