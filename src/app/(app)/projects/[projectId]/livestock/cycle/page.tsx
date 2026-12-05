@@ -49,7 +49,7 @@ const VALUE_LABEL: Record<string, string> = {
   ...HEAD_PURPOSE_LABEL, ...HEAD_SEX_LABEL, ...HEAD_REPRO_LABEL,
   BALADI: 'بلدي', ROUMI: 'رومي', BARQI: 'برقي',
 };
-const shown = (v: string | null) => (v === null ? '-' : VALUE_LABEL[v] ?? v);
+const shown = (v: string | null) => (v === null ? 'فاضي' : VALUE_LABEL[v] ?? v);
 
 function HeadRow({ row, card, health, changes, breeds, context }: Readonly<{
   row: HeadReadinessRow; card: HeadCardRow | undefined; health: HeadHealthRow[]; changes: HeadChangeRow[];
