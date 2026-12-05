@@ -45,7 +45,7 @@ export function bucketBookings<T extends BookingLike>(rows: readonly T[], today:
     waiting: sorted.filter((row) => row.status === 'OPEN'),
     partial: sorted.filter((row) => row.status === 'PARTIAL'),
     ready: sorted.filter((row) => row.status === 'ALLOCATED'),
-    waiting: sorted.filter((row) => row.status === 'OPEN' || row.status === 'PARTIAL' || row.status === 'ALLOCATED'),    delivered: sorted.filter((row) => row.status === 'DELIVERED').reverse(),
+    delivered: sorted.filter((row) => row.status === 'DELIVERED').reverse(),
     canceled: sorted.filter((row) => row.status === 'CANCELED').reverse(),
   };
 }
@@ -63,6 +63,8 @@ export function neededWeightKg(rows: readonly Pick<BookingLike, 'status' | 'rema
     .filter((row) => row.status === 'PARTIAL')
     .reduce((sum, row) => sum + Number(row.remaining_weight_kg ?? 0), 0);
   return Math.round(total * 1000) / 1000;
+}
+
 /** Shares still waiting for a slaughter, so the owner knows how many heads cover them. */
 export function waitingUnits(rows: readonly Pick<BookingLike, 'status' | 'portion'>[]): number {
   return rows
@@ -71,7 +73,8 @@ export function waitingUnits(rows: readonly Pick<BookingLike, 'status' | 'portio
 }
 
 export function headsToCover(units: number): number {
-  return Math.ceil(units / UNITS_PER_HEAD);}
+  return Math.ceil(units / UNITS_PER_HEAD);
+}
 
 /**
  * Preview of the amount at delivery, display only: the database fixes the
