@@ -19,7 +19,7 @@ declare
   v_take integer;
   v_weight numeric;
   v_amount bigint;
-  v_currency text,
+  v_currency text;
   v_target_weight numeric(14,3);
 begin
   if p_capacity_units is null or p_capacity_units <= 0 then
