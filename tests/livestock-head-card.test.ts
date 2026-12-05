@@ -1,3 +1,4 @@
+import { livestockErrorMessage } from '@/features/livestock/errors';
 import { describe, expect, it } from 'vitest';
 import { breedCodeFor, headBreedRpcArguments, headDetailsRpcArguments } from '@/features/livestock/head-cycle-rpc';
 import { HEAD_BUILTIN_BREEDS, headDetailsSchema, marketPriceSchema } from '@/features/livestock/head-cycle-schema';
@@ -47,5 +48,20 @@ describe('breeds and market price', () => {
   it('requires a numeric market price', () => {
     expect(marketPriceSchema.safeParse({ ...base, pricePerKg: '280' }).success).toBe(true);
     expect(marketPriceSchema.safeParse({ ...base, pricePerKg: 'abc' }).success).toBe(false);
+  });
+});
+
+describe('head card error messages', () => {
+  it('shows Arabic for each database refusal', () => {
+    for (const msg of ['age in months must be between 0 and 300', 'head not found', 'breed not in this project list',
+      'breeding state and birth date belong to a female head']) {
+      expect(livestockErrorMessage(msg)).toMatch(/[\u0600-\u06FF]/);
+      expect(livestockErrorMessage(msg)).not.toBe(livestockErrorMessage('something unknown'));
+    }
+  });
+  it('form rejects a negative age with an Arabic message before reaching the database', () => {
+    const r = headDetailsSchema.safeParse({ ...base, ageMonths: '-5' });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0]?.message).toBe('اكتب العمر بالشهور كرقم');
   });
 });

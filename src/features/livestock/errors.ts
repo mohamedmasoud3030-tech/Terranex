@@ -6,6 +6,10 @@ type ErrorRule = Readonly<{
 }>;
 
 const ERROR_RULES: readonly ErrorRule[] = [
+  { includes: 'age in months must be between', message: 'العمر لازم يكون بين ٠ و٣٠٠ شهر.' },
+  { includes: 'head not found', message: 'رقم الرأس مش موجود في المشروع ده. حدّث الصفحة واختار الرأس تاني.' },
+  { includes: 'breed not in this project list', message: 'السلالة دي مش في قايمة المزرعة. أضفها الأول من «سلالات المزرعة».' },
+  { includes: 'belong to a female head', message: 'الحالة التناسلية وآخر ولادة للإناث بس.' },
   { includes: 'idempotency key payload mismatch', message: 'مفتاح العملية استُخدم لبيانات مختلفة. حدّث الصفحة وأعد المحاولة.' },
   { includes: 'does not match project currency', message: 'العملة لازم تكون عملة المشروع نفسها. غيّر العملة أو سجّل الصرف في مشروعه الصحيح.' },
   { includes: 'posted feed cost source currency', message: 'سطر التكلفة المرحّل بعملة مختلفة عن عملة المشروع، فما ينفعش يتحمّل على الدفعة.' },
