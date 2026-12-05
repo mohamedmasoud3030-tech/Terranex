@@ -77,7 +77,7 @@ describe('booking search', () => {
   it('reads the late rule from one place', () => {
     expect(LATE_AFTER_DAYS).toBe(7);
     // The database and the screen must print the same number.
-    expect(migration).toContain('public.org_today(b.organization_id) - 7');
+    expect(migration).toContain('b.booked_on <= t.today - 7');
   });
 });
 
