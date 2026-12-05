@@ -41,6 +41,7 @@ export const slaughterRpcArguments = (input: SlaughterInput, todayCairo: string)
   p_effective_at: slaughterEffectiveAt(input.slaughterDate, input.openedAt, todayCairo),
   p_total_weight_kg: input.totalWeightKg,
   p_weight_basis: input.weightBasis,
+  p_live_weight_kg: input.liveWeightKg ?? null,
   p_animal_numbers: parseAnimalNumbers(input.animalNumbers ?? ''),
   p_notes: input.notes ?? null,
 });
@@ -70,6 +71,8 @@ export const cancelBookingRpcArguments = (input: CancelBookingInput) => ({
   p_project_id: input.projectId,
   p_booking_id: input.bookingId,
   p_reason: input.reason,
+  p_deposit_disposition: input.depositDisposition ?? 'UNDECIDED',
+  p_deposit_disposition_note: input.depositNote ?? null,
 });
 
 export const animalExitRpcArguments = (input: AnimalExitInput) => ({

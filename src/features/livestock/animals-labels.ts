@@ -13,10 +13,16 @@ export const ANIMAL_SEX_LABEL: Record<string, string> = { MALE: 'ذكر', FEMALE
 export const PORTION_LABEL: Record<BookingPortion, string> = { QUARTER: 'ربع', HALF: 'نصف', WHOLE: 'كامل' };
 export const PRICING_LABEL: Record<BookingPricing, string> = { PER_PORTION: 'بالجزء', PER_KG: 'بالكيلو' };
 export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
-  OPEN: 'مستني الذبح', ALLOCATED: 'جاهز للتسليم', DELIVERED: 'اتسلّم', CANCELED: 'ملغي',
+  OPEN: 'مستني الذبح', PARTIAL: 'اتوزّع جزء', ALLOCATED: 'جاهز للتسليم',
+  DELIVERED: 'اتسلّم', CANCELED: 'ملغي',
 };
 export const BOOKING_STATUS_TONE: Record<BookingStatus, 'success' | 'neutral' | 'danger' | 'warning'> = {
-  OPEN: 'warning', ALLOCATED: 'success', DELIVERED: 'neutral', CANCELED: 'danger',
+  OPEN: 'warning', PARTIAL: 'warning', ALLOCATED: 'success', DELIVERED: 'neutral', CANCELED: 'danger',
+};
+export const DEPOSIT_DISPOSITION_LABEL: Record<string, string> = {
+  RETURN_TO_CUSTOMER: 'العربون يرجع للعميل',
+  KEPT_BY_FARM: 'العربون يتحجز للمزرعة',
+  UNDECIDED: 'العربون لسه مش متقرر',
 };
 export const WEIGHT_BASIS_LABEL: Record<'LIVE' | 'CARCASS', string> = { LIVE: 'وزن حي', CARCASS: 'وزن بعد الذبح' };
 export const DEATH_CAUSE_LABEL: Record<string, string> = {

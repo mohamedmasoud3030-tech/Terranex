@@ -12,12 +12,9 @@ import {
   slaughterRpcArguments,
 } from '../src/features/livestock/animals-rpc';
 import {
-  PORTION_UNITS,
-  UNITS_PER_HEAD,
   bookingAmountMinor,
   bucketBookings,
-  headsToCover,
-  waitingUnits,
+  neededWeightKg,
   type BookingLike,
 } from '../src/features/livestock/slaughter-bookings';
 import { buildLivestockDashboard, ALL_TIME, type DashboardInput } from '../src/features/livestock/dashboard';
@@ -200,22 +197,20 @@ function booking(partial: Partial<BookingLike> & Pick<BookingLike, 'id'>): Booki
   };
 }
 
-describe('portion units', () => {
-  it('counts a quarter as one share and a whole animal as four', () => {
-    expect(PORTION_UNITS).toEqual({ QUARTER: 1, HALF: 2, WHOLE: 4 });
-    expect(UNITS_PER_HEAD).toBe(4);
-    expect(headsToCover(5)).toBe(2);
-    expect(headsToCover(4)).toBe(1);
+describe('neededWeightKg', () => {
+  it('adds up what the partly served bookings still need', () => {
+    const rows = [
+      booking({ id: 'a', status: 'PARTIAL', remaining_weight_kg: '7.5' }),
+      booking({ id: 'b', status: 'PARTIAL', remaining_weight_kg: '2.5' }),
+      booking({ id: 'c', status: 'OPEN' }),
+      booking({ id: 'd', status: 'ALLOCATED', remaining_weight_kg: '0' }),
+      booking({ id: 'e', status: 'DELIVERED', remaining_weight_kg: '0' }),
+    ];
+    expect(neededWeightKg(rows)).toBe(10);
   });
 
-  it('counts only open bookings toward the waiting shares', () => {
-    const rows = [
-      booking({ id: 'a', portion: 'WHOLE' }),
-      booking({ id: 'b', portion: 'HALF' }),
-      booking({ id: 'c', portion: 'QUARTER', status: 'ALLOCATED' }),
-      booking({ id: 'd', portion: 'QUARTER', status: 'DELIVERED' }),
-    ];
-    expect(waitingUnits(rows)).toBe(6);
+  it('reads a booking with no share yet as zero, not as missing meat', () => {
+    expect(neededWeightKg([booking({ id: 'a', status: 'OPEN' })])).toBe(0);
   });
 });
 
@@ -242,8 +237,13 @@ describe('bucketBookings', () => {
     expect(ids(buckets.waiting)).not.toContain('canceled');
   });
 
-  it('lists open and allocated bookings as waiting, in booking order', () => {
-    expect(ids(buckets.waiting)).toEqual(['open-today', 'allocated-today', 'open-later']);
+  it('keeps only the bookings with no meat yet in the waiting list', () => {
+    expect(ids(buckets.waiting)).toEqual(['open-today', 'open-later']);
+  });
+
+  it('separates the partly served bookings from the ready ones', () => {
+    expect(ids(buckets.partial)).toEqual([]);
+    expect(ids(buckets.ready)).toEqual(['allocated-today']);
   });
 
   it('lists delivered bookings newest first', () => {
