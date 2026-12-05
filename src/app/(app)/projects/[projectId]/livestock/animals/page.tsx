@@ -11,10 +11,12 @@ import { formatMinorUnits } from '@/shared/money';
 import { getLivestockCohorts, getLivestockQuantityRollforward } from '@/features/livestock/queries';
 import {
   getAnimalRegister,
+  getLandingBookings,
   getSlaughterBookings,
   getSlaughterEvents,
   type AnimalRegisterRow,
   type BookingRow,
+  type LandingBookingRow,
 } from '@/features/livestock/animals-queries';
 import {
   bookingAmountMinor,
@@ -90,6 +92,20 @@ function BookingCard({ row, mode, context }: Readonly<{
   </li>;
 }
 
+function LandingBookingCard({ row }: Readonly<{ row: LandingBookingRow }>) {
+  return <li className="animals-booking">
+    <div className="animals-booking-head">
+      <strong>{row.name}</strong>
+      <StatusBadge tone="info">من الموقع</StatusBadge>
+    </div>
+    <p><b>{row.portion}</b> · التسليم {dateOnly(row.delivery_date)}</p>
+    <p className="muted">
+      موبايل <a href={`tel:${row.phone}`} dir="ltr">{row.phone}</a>
+    </p>
+    {row.note ? <p className="muted">{row.note}</p> : null}
+  </li>;
+}
+
 function BookingList({ title, rows, empty, mode, context }: Readonly<{
   title: string; rows: readonly BookingRow[]; empty: string; mode: 'action' | 'read';
   context: { organizationId: string; projectId: string; today: string };
@@ -129,13 +145,14 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
   const search = ((await searchParams).q ?? '').slice(0, 100);
   const project = await getProject(projectId);
   if (project?.sector !== 'LIVESTOCK') notFound();
-  const [membership, cohorts, rollforward, bookings, slaughters, register] = await Promise.all([
+  const [membership, cohorts, rollforward, bookings, slaughters, register, landing] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockCohorts(projectId),
     getLivestockQuantityRollforward(projectId),
     getSlaughterBookings(projectId),
     getSlaughterEvents(projectId),
     getAnimalRegister(projectId, search),
+    getLandingBookings(project.organization_id, projectId),
   ]);
   if (!membership) {
     return <ForbiddenCard projectId={projectId} message="لا تسمح عضويتك الحالية بقراءة الحيوانات والحجوزات." />;
@@ -154,6 +171,10 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
   const waitingShares = waitingUnits(bookings);
   const slaughterToday = slaughters.filter((event) => event.effective_at.slice(0, 10) === today || new Date(event.effective_at).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) === today);
   const slaughterHeadsToday = slaughterToday.reduce((total, event) => total + event.heads, 0);
+  const waitingHint = [
+    waitingShares > 0 ? `محتاجة ${headsToCover(waitingShares)} رأس تقريبًا` : null,
+    landing.length > 0 ? `منهم ${landing.length} من الموقع` : null,
+  ].filter(Boolean).join(' · ') || undefined;
 
   return <section className="stack animals-page">
     <WorkspaceChrome projectId={projectId} active="livestock-animals" sector="LIVESTOCK"
@@ -161,8 +182,8 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
       internalReference={project.internal_reference} lifecycleState={project.lifecycle_state} />
     <StatGrid label="ملخص اليوم" density="compact">
       <Stat label="ذبح النهاردة (رأس)" value={slaughterHeadsToday} href="#slaughter" />
-      <Stat label="حجوزات مستنية" value={buckets.waiting.length}
-        hint={waitingShares > 0 ? `محتاجة ${headsToCover(waitingShares)} رأس تقريبًا` : undefined} href="#bookings" />
+      <Stat label="حجوزات مستنية" value={buckets.waiting.length + landing.length}
+        hint={waitingHint} href="#bookings" />
       <Stat label="جاهزة للتسليم" value={buckets.waiting.filter((row) => row.status === 'ALLOCATED').length} href="#bookings" />
       <Stat label="اتسلّمت" value={buckets.delivered.length} href="#bookings" />
     </StatGrid>
@@ -183,6 +204,11 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
               <summary>حجز جديد</summary>
               <BookingForm {...context} commandNonce={newCommandNonce()} />
             </details>
+            {landing.length > 0 ? <section className="stack">
+              <h3>طلبات من الموقع <span className="muted">({landing.length})</span></h3>
+              <p className="muted">دول حجزوا من اللاندينج بادج. كلم العميل، وبعدين سجّل الحجز من «حجز جديد».</p>
+              <ul className="animals-booking-list">{landing.map((row) => <LandingBookingCard key={row.id} row={row} />)}</ul>
+            </section> : null}
             <BookingList title="النهاردة" rows={buckets.today} empty="مفيش حجوزات النهاردة." mode="action" context={context} />
             <BookingList title="مستني" rows={buckets.waiting} empty="مفيش حجوزات مستنية." mode="action" context={context} />
             <BookingList title="اتسلّم" rows={buckets.delivered.slice(0, 50)} empty="لسه مفيش حجز اتسلّم." mode="read" context={context} />
