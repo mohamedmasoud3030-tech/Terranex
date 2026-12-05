@@ -2360,5 +2360,9 @@ table { font-size: 0.875rem; }
 @media (min-width: 721px) {
   .hc-head-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* The global checkbox-label rule (`label:has(> input[type="checkbox"])`) is one
+   step more specific than a single class and would shrink the row to 40px, so
+   the 52px touch target is restated here with a selector that wins. */
+.hc-heads label.hc-head-pick { min-height: 52px; }
 @media print { .hc-heads, .hc-head-pick { display: none; } }
 
