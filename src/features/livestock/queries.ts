@@ -1,5 +1,6 @@
 import { createClient } from '@/shared/supabase/server';
 import { throwOperatorQuery } from '@/shared/supabase/errors';
+import { manyRead as many } from './read-scope';
 
 export type SiteRead = {
   id: string;
@@ -69,22 +70,6 @@ export type CohortTimelineRead = {
   changed_at: string;
 };
 
-async function many<T>(
-  view: string,
-  columns: string,
-  projectId: string,
-  order = 'created_at',
-): Promise<T[]> {
-  const client = await createClient();
-  const { data, error } = await client
-    .from(view)
-    .select(columns)
-    .eq('project_id', projectId)
-    .order(order, { ascending: false });
-  if (error) throwOperatorQuery(error);
-  return (data ?? []) as unknown as T[];
-}
-
 export const getLivestockSites = (projectId: string) => many<SiteRead>(
   'livestock_sites_read',
   'id,organization_id,project_id,name,internal_reference,site_type,location_description,notes,created_by,created_at',
@@ -102,6 +87,14 @@ export const getLivestockCohorts = (projectId: string) => many<CohortRead>(
   'id,organization_id,project_id,herd_id,herd_name,herd_reference,species,purpose,initial_site_id,initial_site_name,cohort_reference,origin_type,origin_date,opening_headcount,sex_composition,breed_descriptor,opening_weight_value,opening_weight_unit,opening_weight_basis,origin_evidence_reference,notes,created_by,created_at,lifecycle_state,operational_inception_at,is_operational_as_of_now',
   projectId,
 );
+
+export const getLivestockCohortsForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<CohortRead>(
+    'livestock_cohorts_read',
+    'id,organization_id,project_id,herd_id,herd_name,herd_reference,species,purpose,initial_site_id,initial_site_name,cohort_reference,origin_type,origin_date,opening_headcount,sex_composition,breed_descriptor,opening_weight_value,opening_weight_unit,opening_weight_basis,origin_evidence_reference,notes,created_by,created_at,lifecycle_state,operational_inception_at,is_operational_as_of_now',
+    { organizationId, projectIds },
+    'created_at',
+  );
 
 export const getLivestockCohortTimeline = (projectId: string) => many<CohortTimelineRead>(
   'livestock_cohort_timeline_read',
@@ -259,6 +252,14 @@ export const getLivestockMovements = (projectId: string) => many<MovementRead>(
   'effective_at',
 );
 
+export const getLivestockMovementsForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<MovementRead>(
+    'livestock_cohort_movements_read',
+    'id,organization_id,project_id,cohort_id,cohort_reference,previous_movement_id,effective_at,source_site_id,source_site_name,source_herd_id,source_herd_name,destination_site_id,destination_site_name,destination_herd_id,destination_herd_name,site_changed,herd_changed,reason,evidence_reference,notes,moved_by,recorded_at',
+    { organizationId, projectIds },
+    'effective_at',
+  );
+
 export const getLivestockMortalityRates = (projectId: string) =>
   many<MortalityRateRead>(
     'livestock_cohort_mortality_rate_read',
@@ -275,6 +276,14 @@ export const getLivestockQuantityRollforward = (projectId: string) =>
     'cohort_reference',
   );
 
+export const getLivestockQuantityRollforwardForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<QuantityRollforwardRead>(
+    'livestock_cohort_quantity_rollforward',
+    'cohort_id,organization_id,project_id,cohort_reference,opening_headcount,births,mortality,split_in,split_out,merge_in,merge_out,quantity_increase,quantity_decrease,current_quantity',
+    { organizationId, projectIds },
+    'cohort_reference',
+  );
+
 export const getLivestockWeightEvents = (projectId: string) =>
   many<WeightEventRead>(
     'livestock_weight_events_read',
@@ -283,11 +292,27 @@ export const getLivestockWeightEvents = (projectId: string) =>
     'effective_at',
   );
 
+export const getLivestockWeightEventsForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<WeightEventRead>(
+    'livestock_weight_events_read',
+    'id,organization_id,project_id,cohort_id,cohort_reference,effective_at,method,weight_value,weight_unit,value_meaning,is_estimate,measured_animal_count,sample_size,confidence_level,evidence_reference,notes,recorded_by,recorded_at',
+    { organizationId, projectIds },
+    'effective_at',
+  );
+
 export const getLivestockQuantityEvents = (projectId: string) =>
   many<QuantityEventRead>(
     'livestock_quantity_events_read',
     'id,organization_id,project_id,cohort_id,cohort_reference,event_type,event_label,direction,quantity,signed_quantity,effective_at,is_effective_as_of_now,operation_id,cause_category,cause_detail,disposal_method,evidence_reference,notes,recorded_by,recorded_at',
     projectId,
+    'effective_at',
+  );
+
+export const getLivestockQuantityEventsForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<QuantityEventRead>(
+    'livestock_quantity_events_read',
+    'id,organization_id,project_id,cohort_id,cohort_reference,event_type,event_label,direction,quantity,signed_quantity,effective_at,is_effective_as_of_now,operation_id,cause_category,cause_detail,disposal_method,evidence_reference,notes,recorded_by,recorded_at',
+    { organizationId, projectIds },
     'effective_at',
   );
 
@@ -513,6 +538,14 @@ export const getLivestockSales = (projectId: string) =>
     'sale_date',
   );
 
+export const getLivestockSalesForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<LivestockSaleRead>(
+    'livestock_sales_read',
+    'sale_id,organization_id,project_id,buyer_party_id,buyer_name,sale_reference,agreement_reference,sale_date,currency,terms,evidence_reference,state,control_state,prepared_by,prepared_at,approved_by,approved_at,control_transfer_date,control_transfer_evidence_reference,control_transferred_by,control_transferred_at,line_count,total_quantity,agreed_total_minor_units,recognition_id,recognition_date,revenue_journal_batch_id,recognized_revenue_minor_units,collected_minor_units,outstanding_receivable_minor_units',
+    { organizationId, projectIds },
+    'sale_date',
+  );
+
 export const getLivestockSaleLines = (projectId: string) =>
   many<LivestockSaleLineRead>(
     'livestock_sale_lines_read',
@@ -545,11 +578,27 @@ export const getLivestockCostAttributions = (projectId: string) =>
     'recorded_at',
   );
 
+export const getLivestockCostAttributionsForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<LivestockCostAttributionRead>(
+    'livestock_cohort_cost_attributions_read',
+    'id,organization_id,project_id,cohort_id,source_journal_line_id,source_journal_batch_id,obligation_id,source_description,source_transaction_date,attributed_amount_minor_units,currency,cost_category,policy_reference,evidence_reference,reversal_of_attribution_id,is_active,recorded_by,recorded_at,authoritative_source',
+    { organizationId, projectIds },
+    'recorded_at',
+  );
+
 export const getLivestockCohortResults = (projectId: string) =>
   many<LivestockCohortResultRead>(
     'livestock_cohort_results_read',
     'cohort_id,organization_id,project_id,cohort_reference,herd_name,species,purpose,lifecycle_state,opening_headcount,births,purchase_in,split_in,merge_in,mortality,sale_out,split_out,merge_out,unsold_live_quantity,sale_count,recognized_revenue_minor_units,cash_collected_minor_units,receivable_outstanding_minor_units,attributed_operating_cost_minor_units,acquisition_attributed_cost_minor_units,operating_result_to_date_minor_units,currency,realized_average_selling_price_minor_units,unsold_live_quantity_value_status,biological_asset_value_status,cogs_status,closed_by,closed_at,close_reason',
     projectId,
+    'cohort_reference',
+  );
+
+export const getLivestockCohortResultsForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<LivestockCohortResultRead>(
+    'livestock_cohort_results_read',
+    'cohort_id,organization_id,project_id,cohort_reference,herd_name,species,purpose,lifecycle_state,opening_headcount,births,purchase_in,split_in,merge_in,mortality,sale_out,split_out,merge_out,unsold_live_quantity,sale_count,recognized_revenue_minor_units,cash_collected_minor_units,receivable_outstanding_minor_units,attributed_operating_cost_minor_units,acquisition_attributed_cost_minor_units,operating_result_to_date_minor_units,currency,realized_average_selling_price_minor_units,unsold_live_quantity_value_status,biological_asset_value_status,cogs_status,closed_by,closed_at,close_reason',
+    { organizationId, projectIds },
     'cohort_reference',
   );
 

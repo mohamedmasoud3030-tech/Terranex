@@ -1,13 +1,7 @@
 import { createClient } from '@/shared/supabase/server';
 import { throwOperatorQuery } from '@/shared/supabase/errors';
+import { manyRead as many } from './read-scope';
 
-async function many<T>(view: string, columns: string, projectId: string, order = 'created_at'): Promise<T[]> {
-  const client = await createClient();
-  const { data, error } = await client.from(view).select(columns)
-    .eq('project_id', projectId).order(order, { ascending: false });
-  if (error) throwOperatorQuery(error);
-  return (data ?? []) as unknown as T[];
-}
 
 export type MedicineProductRead = {
   id: string; organization_id: string; project_id: string; product_reference: string;
@@ -117,6 +111,14 @@ export const getFeedIssues = (projectId: string) => many<FeedIssueRead>(
   projectId, 'effective_at',
 );
 
+export const getFeedIssuesForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<FeedIssueRead>(
+    'livestock_feed_issues_read',
+    'id,organization_id,project_id,cohort_id,cohort_reference,feed_item_id,item_reference,feed_item_name,feed_category,quantity,unit,effective_at,feeding_period_start,feeding_period_end,issued_by_name,evidence_reference,notes,recorded_at,unit_price_minor_units,issued_value_minor_units,currency,source_journal_line_id,cost_attribution_id,cost_attribution_active',
+    { organizationId, projectIds },
+    'effective_at',
+  );
+
 export type FeedCostMetricRead = {
   cohort_id: string; organization_id: string; project_id: string; cohort_reference: string;
   currency: string;
@@ -137,3 +139,11 @@ export const getFcrMetrics = (projectId: string) => many<FcrMetricRead>(
   'cohort_id,organization_id,project_id,cohort_reference,previous_weight_event_id,previous_weight_at,latest_weight_event_id,latest_weight_at,feed_quantity_kg,weight_gain_kg,fcr,metric_status',
   projectId, 'cohort_reference',
 );
+
+export const getFcrMetricsForProjects = (organizationId: string, projectIds: readonly string[]) =>
+  many<FcrMetricRead>(
+    'livestock_feed_conversion_metrics',
+    'cohort_id,organization_id,project_id,cohort_reference,previous_weight_event_id,previous_weight_at,latest_weight_event_id,latest_weight_at,feed_quantity_kg,weight_gain_kg,fcr,metric_status',
+    { organizationId, projectIds },
+    'cohort_reference',
+  );
