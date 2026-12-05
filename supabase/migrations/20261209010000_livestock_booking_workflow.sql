@@ -17,8 +17,13 @@
 --     went to, and back when a booking is canceled.
 --   * Meat that no booking took stays on the books as available stock
 --     (livestock_meat_stock_read) instead of disappearing with the event.
---   * The booking's share (target_weight_kg) is fixed the first time meat is
---     allocated to it, and stays fixed until it is complete.
+--   * The booking's share is a fraction of the head that actually served it:
+--     a half is half the net weight of the head being slaughtered, not a fixed
+--     number of kilograms. The share of the head that first served the booking
+--     is stored as target_weight_kg and is what a split booking is topped up
+--     to, so a customer is never promised more than one animal's share.
+--     The actual kilograms handed over are recorded per booking and per
+--     slaughter in livestock_booking_allocations.
 --   * A canceled booking records what happens to the deposit as a decision,
 --     with no money movement of any kind.
 --   * Slaughter keeps the weight after slaughter as the distribution weight and
@@ -28,6 +33,10 @@
 --     by the database and not only by the screen.
 --
 -- No journal entry, no revenue recognition and no cash movement is added here.
+-- Mohamed decided (Dec 5) that a slaughter sale collection is revenue. That
+-- recognition belongs to the accounting command that owns the money path; this
+-- workflow only fixes the delivery amount and the remaining balance, so the two
+-- can never post twice for the same delivery.
 
 -- ---------------------------------------------------------------------------
 -- 1. Booking lifecycle: PARTIAL, the share target, and the deposit decision.
@@ -40,7 +49,7 @@ alter table public.livestock_slaughter_bookings
 alter table public.livestock_slaughter_bookings
   add column if not exists target_weight_kg numeric(12,3)
     check (target_weight_kg is null or target_weight_kg > 0),
-  add column if not exists deposit_disposition text
+  add column if not exists deposit_disposition text default 'KEPT_BY_FARM'
     check (deposit_disposition is null or deposit_disposition in ('RETURN_TO_CUSTOMER', 'KEPT_BY_FARM', 'UNDECIDED')),
   add column if not exists deposit_disposition_note text
     check (deposit_disposition_note is null or char_length(trim(deposit_disposition_note)) between 2 and 500);
@@ -313,10 +322,11 @@ begin
 
   -- Distribution. The weight of this slaughter is the meat on the table. One
   -- share is a quarter of a head, so a share of this event weighs
-  -- total_weight / capacity. Every booking that still needs meat takes its
-  -- need in booking order; a booking that only gets part of it becomes
-  -- PARTIAL and keeps waiting for the next slaughter. What no booking took
-  -- stays available (livestock_meat_stock_read).
+  -- total_weight / capacity: a booking's share is a fraction of the head that
+  -- actually served it, never a fixed number of kilograms. Every booking that
+  -- still needs meat takes its need in booking order; a booking that only gets
+  -- part of it becomes PARTIAL and keeps waiting for the next slaughter. What
+  -- no booking took stays available (livestock_meat_stock_read).
   v_available := p_total_weight_kg;
   v_unit := p_total_weight_kg / v_capacity;
   for v_booking in
@@ -369,14 +379,14 @@ drop function if exists public.cancel_livestock_slaughter_booking(uuid, uuid, uu
 
 create function public.cancel_livestock_slaughter_booking(
   p_organization_id uuid, p_project_id uuid, p_booking_id uuid, p_reason text,
-  p_deposit_disposition text default 'UNDECIDED',
+  p_deposit_disposition text default 'KEPT_BY_FARM',
   p_deposit_disposition_note text default null
 ) returns uuid language plpgsql security definer
 set search_path=pg_catalog,public as $$
 declare
   v_actor uuid := auth.uid();
   v_row record;
-  v_disposition text := coalesce(nullif(upper(trim(coalesce(p_deposit_disposition, ''))), ''), 'UNDECIDED');
+  v_disposition text := coalesce(nullif(upper(trim(coalesce(p_deposit_disposition, ''))), ''), 'KEPT_BY_FARM');
   v_released numeric(14,3);
 begin
   if v_actor is null then raise exception 'authentication required'; end if;
@@ -393,11 +403,8 @@ begin
   if v_disposition not in ('RETURN_TO_CUSTOMER', 'KEPT_BY_FARM', 'UNDECIDED') then
     raise exception 'invalid deposit disposition';
   end if;
-  if v_row.deposit_minor_units > 0 and v_disposition = 'UNDECIDED'
-     and char_length(trim(coalesce(p_deposit_disposition_note, ''))) = 0 then
-    -- Still allowed: the farm can decide later. The screen shows it as open.
-    null;
-  end if;
+  -- The default is the farm keeps the deposit; the owner can pick another
+  -- outcome for this booking, and either way nothing moves but the record.
 
   -- Meat that was handed to this booking returns to the available stock.
   with released as (
@@ -515,8 +522,8 @@ to authenticated;
 comment on table public.livestock_booking_allocations is
   'GF-030: each slaughter allocation to each booking, in kg. Released rows stay readable; the stock view ignores them.';
 comment on column public.livestock_slaughter_bookings.target_weight_kg is
-  'GF-030: the booking share in kg, fixed the first time meat is allocated to it.';
+  'GF-030: the booking share, taken from the net weight of the head that first served it (portion fraction of that head).';
 comment on column public.livestock_slaughter_bookings.deposit_disposition is
-  'GF-030: what the farm decided about the deposit on cancel. A record only; no money moves.';
+  'GF-030: what the farm decided about the deposit on cancel. Default is the farm keeps it; a record only, no money moves.';
 comment on view public.livestock_meat_stock_read is
   'GF-030: meat that no booking holds stays available to sell instead of disappearing with the slaughter.';

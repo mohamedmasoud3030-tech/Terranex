@@ -75,7 +75,7 @@ function BookingCard({ row, mode, context }: Readonly<{
       <span className="muted"> · خد {formatKg(row.allocated_weight_kg)} من {formatKg(row.target_weight_kg)} كجم</span>
     </p> : null}
     {row.status === 'ALLOCATED' ? <p>
-      نصيبه <b>{formatKg(row.target_weight_kg)} كجم</b> كامل وجاهز للتسليم
+      نصيبه من الرأس <b>{formatKg(row.target_weight_kg)} كجم</b>، جاهز للتسليم
     </p> : null}
     {row.status === 'DELIVERED' && row.delivered_weight_kg ? <p className="muted">
       اتسلّم {formatKg(row.delivered_weight_kg)} كجم

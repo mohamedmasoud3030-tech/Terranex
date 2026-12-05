@@ -97,7 +97,7 @@ export const cancelBookingSchema = z.object({
   ...context,
   bookingId: uuid,
   reason: z.string().trim().min(2, 'اكتب سبب الإلغاء').max(500),
-  depositDisposition: z.enum(DEPOSIT_DISPOSITIONS).default('UNDECIDED'),
+  depositDisposition: z.enum(DEPOSIT_DISPOSITIONS).default('KEPT_BY_FARM'),
   depositNote: optionalText(500),
 });
 

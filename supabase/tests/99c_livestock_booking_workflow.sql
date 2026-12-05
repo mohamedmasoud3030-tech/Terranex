@@ -227,7 +227,36 @@ select 1/case when wf_catch('00000000-0000-4000-8000-000000000001', format($q$
     'محاولة', 'UNDECIDED', null)$q$, :'wf_project', :'wf_bc'))
   like '%delivered booking cannot be canceled%' then 1 else 0 end as wf_delivered_booking_cannot_be_canceled;
 
+-- Mohamed's decision (Dec 5): a booking's share is a fraction of the head that
+-- is actually slaughtered, never a fixed weight. A half of a 30 kg head is 15 kg,
+-- not the 10 kg the earlier head would have given.
+select wf_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.register_livestock_animal('10000000-0000-4000-8000-000000000001', %L, %L,
+    'W-4', 'MALE', date '2026-09-03', 52, null, 'wf-animal-4')$q$, :'wf_project', :'wf_cohort')) as wf_a4 \gset
+select wf_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_livestock_slaughter_booking('10000000-0000-4000-8000-000000000001', %L,
+    'ليلى', 'HALF', date '2026-12-15', 'PER_PORTION', 200000, 0, null, 'wf-book-f')$q$, :'wf_project')) as wf_bf \gset
+select wf_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.record_livestock_slaughter('10000000-0000-4000-8000-000000000001', %L, %L,
+    1, %L::timestamptz, 30, 'CARCASS', array['W-4'], null, 'wf-slaughter-4', 62)$q$,
+  :'wf_project', :'wf_cohort', :'wf_at')) as wf_s4 \gset
+select 1/case when (select status='ALLOCATED' and target_weight_kg='15.000' and allocated_weight_kg='15.000'
+  from livestock_slaughter_bookings_read where id=:'wf_bf') then 1 else 0 end as wf_share_is_half_the_served_head;
+select 1/case when (select allocated_weight_kg='22.500' and live_weight_kg='62.000' and total_weight_kg='30.000'
+  from livestock_slaughter_events_read where id=:'wf_s4') then 1 else 0 end as wf_served_head_weight_recorded;
+
+-- Mohamed's decision (Dec 5): the deposit stays with the farm unless the owner
+-- picks another outcome for that booking.
+select wf_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_livestock_slaughter_booking('10000000-0000-4000-8000-000000000001', %L,
+    'سلمى', 'HALF', date '2026-12-16', 'PER_PORTION', 200000, 50000, null, 'wf-book-g')$q$, :'wf_project')) as wf_bg \gset
+select wf_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.cancel_livestock_slaughter_booking('10000000-0000-4000-8000-000000000001', %L, %L,
+    'العميل لغى')$q$, :'wf_project', :'wf_bg')) as wf_cg \gset
+select 1/case when (select status='CANCELED' and deposit_disposition='KEPT_BY_FARM' and deposit_minor_units='50000'
+  from livestock_slaughter_bookings_read where id=:'wf_bg') then 1 else 0 end as wf_deposit_default_is_kept_by_farm;
+
 -- The slaughter count stays separate from mortality.
-select 1/case when (select slaughtered_quantity=3 from livestock_cohort_slaughter_read where cohort_id=:'wf_cohort')
+select 1/case when (select slaughtered_quantity=4 from livestock_cohort_slaughter_read where cohort_id=:'wf_cohort')
   and (select mortality_quantity=0 from livestock_cohort_mortality_rate_read where cohort_id=:'wf_cohort')
   then 1 else 0 end as wf_slaughter_not_mortality;

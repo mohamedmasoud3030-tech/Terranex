@@ -71,7 +71,7 @@ export const cancelBookingRpcArguments = (input: CancelBookingInput) => ({
   p_project_id: input.projectId,
   p_booking_id: input.bookingId,
   p_reason: input.reason,
-  p_deposit_disposition: input.depositDisposition ?? 'UNDECIDED',
+  p_deposit_disposition: input.depositDisposition ?? 'KEPT_BY_FARM',
   p_deposit_disposition_note: input.depositNote ?? null,
 });
 

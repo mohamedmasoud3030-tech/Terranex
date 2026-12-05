@@ -172,9 +172,9 @@ describe('slaughter weight', () => {
 describe('canceling a booking', () => {
   const base = { ...CTX, bookingId: UUID, reason: 'العميل اعتذر' };
 
-  it('records an open deposit decision by default', () => {
+  it('keeps the deposit for the farm by default', () => {
     const parsed = cancelBookingSchema.safeParse(base);
-    expect(parsed.success && parsed.data.depositDisposition).toBe('UNDECIDED');
+    expect(parsed.success && parsed.data.depositDisposition).toBe('KEPT_BY_FARM');
   });
 
   it('takes one of the three deposit decisions', () => {
@@ -196,6 +196,11 @@ describe('canceling a booking', () => {
   it('defaults the note to nothing, never to an empty string', () => {
     const args = cancelBookingRpcArguments({ ...base, depositDisposition: 'UNDECIDED' });
     expect(args.p_deposit_disposition_note).toBeNull();
+  });
+
+  it('sends the farm default when the screen sends nothing', () => {
+    const args = cancelBookingRpcArguments(base as never);
+    expect(args.p_deposit_disposition).toBe('KEPT_BY_FARM');
   });
 });
 
@@ -235,6 +240,15 @@ describe('GF-030 migration contract', () => {
     expect(migrationSql).toContain("(old.status = 'PARTIAL' and new.status in ('ALLOCATED', 'CANCELED'))");
     expect(migrationSql).toContain("(old.status = 'ALLOCATED' and new.status in ('DELIVERED', 'CANCELED'))");
     expect(migrationSql).toContain('a livestock booking cannot be allocated without a slaughter');
+  });
+
+  it('takes the booking share from the head that served it, not from a fixed weight', () => {
+    // One share is a quarter of this slaughter's net weight, so a booking's
+    // share is a fraction of the head that actually reached it.
+    expect(migrationSql).toContain('v_unit := p_total_weight_kg / v_capacity');
+    expect(migrationSql).toContain('v_target := coalesce(v_booking.target_weight_kg, round(v_unit * v_units, 3))');
+    expect(migrationSql).toContain("case v_booking.portion when 'QUARTER' then 1 when 'HALF' then 2 else 4 end");
+    expect(migrationSql).toContain('when v_total >= v_target then');
   });
 
   it('stores the live weight apart from the weight used for distribution', () => {

@@ -132,7 +132,7 @@ export function CancelBookingForm({ commandNonce, bookingId, hasDeposit, ...cont
       <Hidden {...context} idempotencyKey={key} />
       <input type="hidden" name="bookingId" value={bookingId} />
       <label><span>السبب</span><input name="reason" required minLength={2} maxLength={500} /></label>
-      {hasDeposit ? <label><span>مصير العربون</span><select name="depositDisposition" defaultValue="UNDECIDED">
+      {hasDeposit ? <label><span>مصير العربون</span><select name="depositDisposition" defaultValue="KEPT_BY_FARM">
         {DEPOSIT_DISPOSITIONS.map((v) => <option key={v} value={v}>{DEPOSIT_DISPOSITION_LABEL[v]}</option>)}
       </select></label> : null}
       {hasDeposit ? <label><span>ملاحظة على العربون <span className="muted">(اختياري)</span></span>
