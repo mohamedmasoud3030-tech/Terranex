@@ -6,6 +6,8 @@ type ErrorRule = Readonly<{
 }>;
 
 const ERROR_RULES: readonly ErrorRule[] = [
+  { includes: 'seller phone is not valid', message: 'رقم التليفون مش صحيح. اكتب أرقام بس (ممكن + في الأول).' },
+  { includes: 'note is too long', message: 'الملاحظة أطول من ١٠٠٠ حرف. اختصرها.' },
   { includes: 'age in months must be between', message: 'العمر لازم يكون بين ٠ و٣٠٠ شهر.' },
   { includes: 'head not found', message: 'رقم الرأس مش موجود في المشروع ده. حدّث الصفحة واختار الرأس تاني.' },
   { includes: 'breed not in this project list', message: 'السلالة دي مش في قايمة المزرعة. أضفها الأول من «سلالات المزرعة».' },

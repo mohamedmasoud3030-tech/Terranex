@@ -2374,3 +2374,5 @@ table { font-size: 0.875rem; }
 .hc-facts dt { color: var(--muted); }
 .hc-facts dd { margin: 0; font-weight: 600; text-align: end; }
 .hc-log { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.25rem; }
+
+.hc-note { margin: 0; padding-inline-start: 0.6rem; border-inline-start: 3px solid var(--warning-edge); color: var(--ink); }

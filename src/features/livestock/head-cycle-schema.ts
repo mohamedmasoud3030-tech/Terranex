@@ -32,6 +32,7 @@ export const headEntrySchema = z.object({
   purchasedOn: z.preprocess(emptyToNull, date('اكتب تاريخ الشراء').nullable().optional()),
   purchaseWeightKg: optionalPositive,
   pricePerKg: optionalMoney,
+  totalPrice: optionalMoney,
   transportCost: optionalMoney,
   arrivedOn: z.preprocess(emptyToNull, date('اكتب تاريخ الوصول').nullable().optional()),
   arrivalWeightKg: optionalPositive,
@@ -40,7 +41,9 @@ export const headEntrySchema = z.object({
   if (data.sourceKind === 'FARM_BIRTH') return;
   if (!data.purchasedOn) ctx.addIssue({ code: 'custom', path: ['purchasedOn'], message: 'اكتب تاريخ الشراء' });
   if (!data.purchaseWeightKg) ctx.addIssue({ code: 'custom', path: ['purchaseWeightKg'], message: 'اكتب وزن الشراء' });
-  if (!data.pricePerKg) ctx.addIssue({ code: 'custom', path: ['pricePerKg'], message: 'اكتب سعر الكيلو' });
+  if (!data.pricePerKg && !data.totalPrice) {
+    ctx.addIssue({ code: 'custom', path: ['pricePerKg'], message: 'اكتب سعر الكيلو أو السعر الإجمالي للرأس' });
+  }
 });
 
 export const headWeightSchema = z.object({
@@ -122,6 +125,13 @@ export const marketPriceSchema = z.object({
   pricePerKg: money('اكتب سعر الكيلو'),
 });
 
+export const headContactSchema = z.object({
+  ...context,
+  animalId: uuid,
+  sellerPhone: z.preprocess(emptyToNull, z.string().trim().regex(/^[+0-9][0-9 -]{5,24}$/, 'اكتب رقم تليفون صحيح (أرقام فقط)').nullable().optional()),
+  note: z.preprocess(emptyToNull, z.string().trim().max(1000, 'الملاحظة أطول من ١٠٠٠ حرف').nullable().optional()),
+});
+export type HeadContactInput = z.infer<typeof headContactSchema>;
 export type HeadDetailsInput = z.infer<typeof headDetailsSchema>;
 export type HeadBreedInput = z.infer<typeof headBreedSchema>;
 export type MarketPriceInput = z.infer<typeof marketPriceSchema>;

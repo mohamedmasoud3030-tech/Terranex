@@ -1,7 +1,7 @@
 import { livestockErrorMessage } from '@/features/livestock/errors';
 import { describe, expect, it } from 'vitest';
-import { breedCodeFor, headBreedRpcArguments, headDetailsRpcArguments } from '@/features/livestock/head-cycle-rpc';
-import { HEAD_BUILTIN_BREEDS, headDetailsSchema, marketPriceSchema } from '@/features/livestock/head-cycle-schema';
+import { entryPricePerKgMinor, headContactRpcArguments, breedCodeFor, headBreedRpcArguments, headDetailsRpcArguments } from '@/features/livestock/head-cycle-rpc';
+import { headContactSchema, headEntrySchema, HEAD_BUILTIN_BREEDS, headDetailsSchema, marketPriceSchema } from '@/features/livestock/head-cycle-schema';
 
 const base = {
   organizationId: '11111111-1111-4111-8111-111111111111',
@@ -63,5 +63,39 @@ describe('head card error messages', () => {
     const r = headDetailsSchema.safeParse({ ...base, ageMonths: '-5' });
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.issues[0]?.message).toBe('اكتب العمر بالشهور كرقم');
+  });
+});
+
+describe('round 5: price per head or per kilo, seller phone, note', () => {
+  it('uses the per-kilo price when typed', () => {
+    expect(entryPricePerKgMinor({ pricePerKg: '200', totalPrice: '9999', purchaseWeightKg: '35' }, 'EGP')).toBe('20000');
+  });
+  it('derives the per-kilo price from the head total and purchase weight', () => {
+    expect(entryPricePerKgMinor({ totalPrice: '7000', purchaseWeightKg: '35' }, 'EGP')).toBe('20000');
+    expect(entryPricePerKgMinor({ totalPrice: '7000', purchaseWeightKg: '33.5' }, 'EGP')).toBe('20896');
+  });
+  it('gives nothing when neither price nor weight is there', () => {
+    expect(entryPricePerKgMinor({ purchaseWeightKg: '35' }, 'EGP')).toBeNull();
+    expect(entryPricePerKgMinor({ totalPrice: '7000' }, 'EGP')).toBeNull();
+  });
+  it('the entry form accepts either price and refuses neither', () => {
+    const entry = { ...base, cohortId: base.animalId, ownerNumber: '1', sourceKind: 'MARKET', purchasedOn: '2026-09-01', purchaseWeightKg: '35' };
+    expect(headEntrySchema.safeParse({ ...entry, totalPrice: '7000' }).success).toBe(true);
+    expect(headEntrySchema.safeParse({ ...entry, pricePerKg: '200' }).success).toBe(true);
+    const neither = headEntrySchema.safeParse(entry);
+    expect(neither.success).toBe(false);
+    if (!neither.success) expect(neither.error.issues[0]?.message).toBe('اكتب سعر الكيلو أو السعر الإجمالي للرأس');
+  });
+  it('validates the seller phone and keeps blanks as null', () => {
+    expect(headContactSchema.safeParse({ ...base, sellerPhone: '+20 100 123 4567' }).success).toBe(true);
+    expect(headContactSchema.safeParse({ ...base, sellerPhone: 'abc' }).success).toBe(false);
+    const args = headContactRpcArguments(headContactSchema.parse({ ...base, sellerPhone: '', note: '' }));
+    expect(args.p_seller_phone).toBeNull();
+    expect(args.p_note).toBeNull();
+  });
+  it('shows Arabic for the new database refusals', () => {
+    for (const msg of ['seller phone is not valid', 'note is too long']) {
+      expect(livestockErrorMessage(msg)).not.toBe(livestockErrorMessage('something unknown'));
+    }
   });
 });

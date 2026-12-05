@@ -17,7 +17,7 @@ import {
   HEAD_SOURCE_KINDS,
   HEAD_SOURCE_LABEL,
 } from '@/features/livestock/head-cycle-schema';
-import { addHeadBreed, saveHeadDetails, saveMarketPrice } from '@/features/livestock/head-cycle-actions';
+import { addHeadBreed, saveHeadContact, saveHeadDetails, saveMarketPrice } from '@/features/livestock/head-cycle-actions';
 import { HEAD_PURPOSE_LABEL, HEAD_REPRO_LABEL, HEAD_SEX_LABEL } from '@/features/livestock/head-cycle-schema';
 import { ANIMAL_SEX_LABEL } from '@/features/livestock/animals-labels';
 
@@ -78,12 +78,14 @@ export function HeadEntryForm({ cohorts, ...context }: Context & Readonly<{ coho
     {bought ? <>
       <label><span>تاريخ الشراء</span><input name="purchasedOn" type="date" defaultValue={context.today} max={context.today} required /></label>
       <label><span>وزن الشراء (كجم)</span><input name="purchaseWeightKg" inputMode="decimal" required /></label>
-      <label><span>سعر الكيلو</span><input name="pricePerKg" inputMode="decimal" required /></label>
+      <label><span>سعر الكيلو <span className="muted">(أو السعر الإجمالي)</span></span><input name="pricePerKg" inputMode="decimal" /></label>
+      <label><span>السعر الإجمالي للرأس <span className="muted">(أو سعر الكيلو)</span></span><input name="totalPrice" inputMode="decimal" /></label>
       <label><span>مصاريف النقل</span><input name="transportCost" inputMode="decimal" placeholder="0" /></label>
       <label><span>تاريخ الوصول</span><input name="arrivedOn" type="date" defaultValue={context.today} max={context.today} /></label>
       <label><span>وزن الوصول (كجم)</span><input name="arrivalWeightKg" inputMode="decimal" /></label>
     </> : null}
     <Submit state={state} pending={pending} label="سجّل الرأس" />
+    {bought ? <p className="muted full">اكتب واحد من السعرين والتاني بيتحسب من وزن الشراء.</p> : null}
     <p className="muted full">وزن الوصول أقل من وزن الشراء في العادة، والفرق هو اللي بيتخصم من الرأس.</p>
   </form>;
 }
@@ -241,5 +243,20 @@ export function MarketPriceForm({ current, ...context }: Context & Readonly<{ cu
     <label><span>سعر كيلو اللحم في السوق <span className="muted">(للتقدير بس)</span></span>
       <input name="pricePerKg" inputMode="decimal" defaultValue={current} required /></label>
     <Submit state={state} pending={pending} label="حفظ سعر السوق" />
+  </form>;
+}
+
+export function HeadContactForm({ animalId, sellerName, sellerPhone, note, ...context }: Context & Readonly<{
+  animalId: string; sellerName: string | null; sellerPhone: string | null; note: string | null;
+}>) {
+  const [state, action, pending] = useActionState(saveHeadContact, initialState);
+  const key = useCommandIdempotencyKey(`hc-contact-${animalId}`, state, context.commandNonce);
+  return <form action={action} className="form-grid animals-form">
+    <Hidden {...context} idempotencyKey={key} />
+    <input type="hidden" name="animalId" value={animalId} />
+    <p className="muted full">البائع: {sellerName ?? 'مش مسجل'}</p>
+    <label><span>تليفون البائع</span><input name="sellerPhone" inputMode="tel" dir="ltr" defaultValue={sellerPhone ?? ''} maxLength={25} /></label>
+    <label className="full"><span>ملاحظة على الرأس</span><textarea name="note" rows={3} maxLength={1000} defaultValue={note ?? ''} /></label>
+    <Submit state={state} pending={pending} label="حفظ التليفون والملاحظة" />
   </form>;
 }

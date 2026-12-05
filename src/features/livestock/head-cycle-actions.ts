@@ -8,6 +8,7 @@ import { createClient } from '@/shared/supabase/server';
 import {
   cycleSettingsRpcArguments,
   headBreedRpcArguments,
+  headContactRpcArguments,
   headCostRpcArguments,
   headDetailsRpcArguments,
   marketPriceRpcArguments,
@@ -19,6 +20,7 @@ import {
 import {
   cycleSettingsSchema,
   headBreedSchema,
+  headContactSchema,
   headCostSchema,
   headDetailsSchema,
   marketPriceSchema,
@@ -108,4 +110,9 @@ export async function addHeadBreed(prev: ActionState, form: FormData) {
 export async function saveMarketPrice(prev: ActionState, form: FormData) {
   return invoke(prev, marketPriceSchema, form, 'set_livestock_head_market_price',
     async (input) => marketPriceRpcArguments(input, await projectCurrency(input.projectId)));
+}
+
+export async function saveHeadContact(prev: ActionState, form: FormData) {
+  return invoke(prev, headContactSchema, form, 'set_livestock_head_contact_note',
+    async (input) => headContactRpcArguments(input));
 }

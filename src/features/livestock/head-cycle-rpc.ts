@@ -4,6 +4,7 @@ import { slaughterEffectiveAt } from './animals-rpc';
 import type {
   CycleSettingsInput,
   HeadBreedInput,
+  HeadContactInput,
   HeadDetailsInput,
   MarketPriceInput,
   HeadCostInput,
@@ -22,6 +23,20 @@ const context = (input: { organizationId: string; projectId: string; idempotency
 const minor = (value: string | null | undefined, currency: string) =>
   value ? parseMajorUnitsToMinor(value.replace(/[,٫]/, '.'), currency) : null;
 
+/** The price per kilo the database stores: typed directly, or the head's total divided by its purchase weight (rounded to the smallest unit). */
+export function entryPricePerKgMinor(
+  input: { pricePerKg?: string | null; totalPrice?: string | null; purchaseWeightKg?: string | null },
+  currency: string,
+): string | null {
+  if (input.pricePerKg) return minor(input.pricePerKg, currency);
+  if (!input.totalPrice || !input.purchaseWeightKg) return null;
+  const total = BigInt(minor(input.totalPrice, currency) ?? '0');
+  const [whole, frac = ''] = input.purchaseWeightKg.split('.');
+  const weightThousandths = BigInt(whole + frac.padEnd(3, '0').slice(0, 3));
+  if (weightThousandths <= 0n) return null;
+  return ((total * 1000n * 2n + weightThousandths) / (weightThousandths * 2n)).toString();
+}
+
 export const headEntryRpcArguments = (input: HeadEntryInput, currency: string) => ({
   ...context(input),
   p_cohort_id: input.cohortId,
@@ -31,7 +46,7 @@ export const headEntryRpcArguments = (input: HeadEntryInput, currency: string) =
   p_source_name: input.sourceName ?? null,
   p_purchased_on: input.purchasedOn ?? null,
   p_purchase_weight_kg: input.purchaseWeightKg ?? null,
-  p_price_per_kg_minor_units: minor(input.pricePerKg, currency),
+  p_price_per_kg_minor_units: entryPricePerKgMinor(input, currency),
   p_transport_cost_minor_units: minor(input.transportCost, currency) ?? '0',
   p_arrived_on: input.arrivedOn ?? null,
   p_arrival_weight_kg: input.arrivalWeightKg ?? null,
@@ -111,4 +126,11 @@ export const headBreedRpcArguments = (input: HeadBreedInput) => ({
 export const marketPriceRpcArguments = (input: MarketPriceInput, currency: string) => ({
   ...context(input),
   p_price_per_kg_minor_units: minor(input.pricePerKg, currency),
+});
+
+export const headContactRpcArguments = (input: HeadContactInput) => ({
+  ...context(input),
+  p_animal_id: input.animalId,
+  p_seller_phone: input.sellerPhone ?? null,
+  p_note: input.note ?? null,
 });

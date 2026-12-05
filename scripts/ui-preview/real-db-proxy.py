@@ -5,7 +5,7 @@ USER='00000000-0000-4000-8000-000000000001'
 PAIRS=[('33333333-3333-4333-8333-333333333333','5527c4c3-4dfc-490c-bb5c-45b583388406'),
        ('11111111-1111-4111-8111-111111111111','10000000-0000-4000-8000-000000000001'),
        ('55555555-5555-4555-8555-555555555501','6247adc9-694e-4065-a9a4-dffb87011cad')]
-REAL={'livestock_head_card_read','livestock_head_details_history','livestock_head_breeds','livestock_health_events_read'}
+REAL={'livestock_head_extra_read','livestock_head_card_read','livestock_head_details_history','livestock_head_breeds','livestock_health_events_read'}
 def to_real(s):
     for m,r in PAIRS: s=s.replace(m,r)
     return s

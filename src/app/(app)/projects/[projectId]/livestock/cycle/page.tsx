@@ -9,7 +9,7 @@ import { newCommandNonce } from '@/features/livestock/idempotency';
 import { guidedToday } from '@/features/livestock/guided-setup';
 import { formatMinorUnits } from '@/shared/money';
 import { getLivestockCohorts, getLivestockQuantityRollforward } from '@/features/livestock/queries';
-import { getHeadCards, getHeadCycle, type HeadCardRow, type HeadChangeRow, type HeadHealthRow, type HeadProfitRow, type HeadReadinessRow, type CycleBookingRow } from '@/features/livestock/head-cycle-queries';
+import { getHeadCards, getHeadCycle, type HeadCardRow, type HeadExtraRow, type HeadChangeRow, type HeadHealthRow, type HeadProfitRow, type HeadReadinessRow, type CycleBookingRow } from '@/features/livestock/head-cycle-queries';
 import {
   BOOKING_CYCLE_LABEL,
   BOOKING_CYCLE_TONE,
@@ -24,6 +24,7 @@ import { CancelBookingForm, DeliverForm } from '../animals/forms';
 import {
   AddBreedForm,
   CycleSettingsForm,
+  HeadContactForm,
   HeadDetailsForm,
   MarketPriceForm,
   HeadCostForm,
@@ -42,7 +43,7 @@ const EST = <span className="hc-est">تقدير</span>;
 const money = (v: string | null, currency: string) => (v === null ? '-' : formatMinorUnits(BigInt(v), currency));
 const FIELD_LABEL: Record<string, string> = {
   breed_code: 'السلالة', sex: 'الجنس', purpose: 'الغرض', age_months_estimate: 'العمر',
-  reproductive_status: 'الحالة', last_birth_on: 'آخر ولادة', age_as_of: 'تاريخ العمر',
+  reproductive_status: 'الحالة', last_birth_on: 'آخر ولادة', seller_phone: 'تليفون البائع', note: 'الملاحظة', age_as_of: 'تاريخ العمر',
 };
 
 const VALUE_LABEL: Record<string, string> = {
@@ -51,8 +52,8 @@ const VALUE_LABEL: Record<string, string> = {
 };
 const shown = (v: string | null) => (v === null ? 'فاضي' : VALUE_LABEL[v] ?? v);
 
-function HeadRow({ row, card, health, changes, breeds, context }: Readonly<{
-  row: HeadReadinessRow; card: HeadCardRow | undefined; health: HeadHealthRow[]; changes: HeadChangeRow[];
+function HeadRow({ row, card, extra, health, changes, breeds, context }: Readonly<{
+  row: HeadReadinessRow; card: HeadCardRow | undefined; extra: HeadExtraRow | undefined; health: HeadHealthRow[]; changes: HeadChangeRow[];
   breeds: { code: string; label: string }[];
   context: { organizationId: string; projectId: string; today: string };
 }>) {
@@ -70,6 +71,7 @@ function HeadRow({ row, card, health, changes, breeds, context }: Readonly<{
     {card?.booking_customer_name
       ? <p className="muted">محجوز لـ {card.booking_customer_name}{card.booking_count > 1 ? ` و${card.booking_count - 1} كمان` : ''}</p>
       : <p className="muted">مفيش حجز مربوط</p>}
+    {extra?.note ? <p className="hc-note">{extra.note}</p> : null}
     {row.withdrawal_until ? <p className="muted">ممنوع يتذبح قبل {dateOnly(row.withdrawal_until)}</p> : null}
     {card ? <details className="hc-card-more">
       <summary>تفاصيل الرأس</summary>
@@ -86,7 +88,8 @@ function HeadRow({ row, card, health, changes, breeds, context }: Readonly<{
         <details className="hc-card-more">
           <summary>تفصيل التكلفة</summary>
           <dl className="hc-facts">
-            <dt>شراء</dt><dd>{money(card.purchase_minor_units, cur)}</dd>
+            <dt>شراء (الإجمالي)</dt><dd>{money(card.purchase_minor_units, cur)}</dd>
+            {extra?.purchase_price_per_kg_minor_units ? <><dt>سعر كيلو الشراء</dt><dd>{money(extra.purchase_price_per_kg_minor_units, cur)}</dd></> : null}
             <dt>علف</dt><dd>{money(card.feed_minor_units, cur)}</dd>
             <dt>تحصين وعلاج</dt><dd>{money(card.health_minor_units, cur)}</dd>
             <dt>نقل</dt><dd>{money(card.transport_minor_units, cur)}</dd>
@@ -117,6 +120,8 @@ function HeadRow({ row, card, health, changes, breeds, context }: Readonly<{
             {card.reproductive_status ? ` · ${HEAD_REPRO_LABEL[card.reproductive_status as keyof typeof HEAD_REPRO_LABEL] ?? ''}` : ''}
             {card.last_birth_on ? ` · آخر ولادة ${dateOnly(card.last_birth_on)}` : ''}
           </p>
+          <HeadContactForm {...context} commandNonce={newCommandNonce()} animalId={row.animal_id}
+            sellerName={extra?.seller_name ?? null} sellerPhone={extra?.seller_phone ?? null} note={extra?.note ?? null} />
           <HeadDetailsForm {...context} commandNonce={newCommandNonce()} animalId={row.animal_id} breeds={breeds}
             current={{ breed: card.breed_code, sex: card.sex, purpose: card.purpose, ageMonths: card.age_months,
               repro: card.reproductive_status, lastBirthOn: card.last_birth_on }} />
@@ -227,6 +232,7 @@ export default async function HeadCyclePage({ params }: Readonly<{ params: Promi
   const headOptions = heads.map((row) => ({ id: row.animal_id, number: row.owner_number, weightKg: row.current_weight_kg, readiness: row.readiness }));
   const readyHeads = headOptions.filter((row) => row.readiness === 'READY');
   const summary = cycle.summary;
+  const extraById = new Map(cards.extras.map((c) => [c.animal_id, c]));
   const cardById = new Map(cards.cards.map((c) => [c.animal_id, c]));
   const breedOptions = [...HEAD_BUILTIN_BREEDS, ...cards.breeds.filter((b) => !HEAD_BUILTIN_BREEDS.some((x) => x.code === b.code))];
   const marketPrice = cards.cards.find((c) => c.market_price_per_kg_minor_units !== null);
@@ -303,7 +309,7 @@ export default async function HeadCyclePage({ params }: Readonly<{ params: Promi
             </details>
             <h3 id="heads">الرؤوس <span className="muted">({heads.length})</span></h3>
             {heads.length === 0 ? <EmptyState compact title="لسه مفيش رؤوس" description="ابدأ بتسجيل رأس بالشراء." />
-              : <ul className="animals-booking-list">{heads.map((row) => <HeadRow key={row.animal_id} row={row} card={cardById.get(row.animal_id)}
+              : <ul className="animals-booking-list">{heads.map((row) => <HeadRow key={row.animal_id} row={row} card={cardById.get(row.animal_id)} extra={extraById.get(row.animal_id)}
                 health={cards.health.filter((h) => h.animal_id === row.animal_id)}
                 changes={cards.changes.filter((c) => c.animal_id === row.animal_id)}
                 breeds={breedOptions} context={context} />)}</ul>}
