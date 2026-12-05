@@ -20,7 +20,7 @@ export default async function IntakeStartPage() {
         <h1>إدخال أول مشروع حقيقي</h1>
         <p>ابدأ بالمنظمة. عملة المشاريع: جنيه مصري (EGP). {isLivestockEdition() ? 'القطاع المدعوم: الثروة الحيوانية.' : 'القطاعات المدعومة: عقارات، زراعة، ثروة حيوانية.'}</p>
         <p className="muted">لا نعرض بيانات تجريبية. المسار يستخدم أوامر المنتج الحالية فقط.</p>
-        <Link className="button" href="/onboarding">إنشاء المنظمة</Link>
+        <Link className="button" href={isLivestockEdition() ? '/setup' : '/onboarding'}>{isLivestockEdition() ? 'ابدأ' : 'إنشاء المنظمة'}</Link>
       </section>
     );
   }
@@ -44,7 +44,7 @@ export default async function IntakeStartPage() {
           <NextStep
             title={NEXT_STEP_COPY.createFirstProject.title}
             description={NEXT_STEP_COPY.createFirstProject.description}
-            href="/projects/new"
+            href={isLivestockEdition() ? '/setup' : '/projects/new'}
             actionLabel={NEXT_STEP_COPY.createFirstProject.actionLabel}
           />
         </Section>
