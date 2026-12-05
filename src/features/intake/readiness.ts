@@ -153,10 +153,10 @@ const GROUP_TITLE: Record<IntakeGroupId, string> = {
   PROJECT_SETUP: 'إعداد المشروع',
   INVESTORS_AND_TERMS: 'المستثمرون والشروط',
   CAPITAL_HISTORY: 'تاريخ رأس المال',
-  BANK_AND_CASH: 'البنك والنقدية',
+  BANK_AND_CASH: 'البنك والخزنة',
   PROPERTY: 'العقار',
   OPENING_POSITION: 'المركز الافتتاحي',
-  VALIDATION_AND_RECONCILIATION: 'التحقق والمطابقة',
+  VALIDATION_AND_RECONCILIATION: 'التحقق والمراجعة',
 };
 
 const TITLE: Record<IntakeSectionCode, string> = {
@@ -165,24 +165,24 @@ const TITLE: Record<IntakeSectionCode, string> = {
   FREEZE_DATE: 'تاريخ التجميد',
   DS03_PARTIES: 'الأطراف والمستثمرون',
   DS04_AGREEMENT: 'الاتفاقية الحاكمة',
-  DS05_COMMITMENTS: 'الالتزامات الرأسمالية',
+  DS05_COMMITMENTS: 'التعهدات الرأسمالية',
   DS06_HISTORICAL_CALLS: 'طلبات رأس المال التاريخية',
   DS07_HISTORICAL_CONTRIBUTIONS: 'المساهمات التاريخية',
-  DS08_CASH_ACCOUNTS: 'حسابات المشروع النقدية',
+  DS08_CASH_ACCOUNTS: 'حسابات المشروع الخزنة',
   DS16_BANK_STATEMENTS: 'كشوف الحساب البنكي',
-  ACCOUNTING_PERIOD: 'الفترة المحاسبية المفتوحة',
+  ACCOUNTING_PERIOD: 'الفترة المالية المفتوحة',
   DS11_PROPERTY: 'الأصول والقطع',
   DS12_ACQUISITION: 'أساس الاستحواذ',
   DS13_DEVELOPMENT: 'ميزانية التطوير المعتمدة',
   CONTROL_TOTALS: 'المجاميع الرقابية الموقعة',
   DS09_OPENING_BALANCES: 'الأرصدة الافتتاحية',
-  DS10_UNPAID_SUPPLIERS: 'التزامات الموردين غير المسددة',
+  DS10_UNPAID_SUPPLIERS: 'مستحقات الموردين غير المسددة',
   DS14_SALES: 'مبيعات وتصرفات ما قبل التجميد',
   DS15_DISTRIBUTIONS: 'توزيعات معتمدة غير مدفوعة',
   OPENING_VALIDATION: 'التحقق من الاستيراد',
   OPENING_APPROVAL: 'اعتماد الاستيراد',
-  OPENING_POSTING: 'ترحيل القيد الافتتاحي',
-  OPENING_RECONCILIATION: 'المطابقة الصفرية',
+  OPENING_POSTING: 'تثبيت الأرصدة الافتتاحية',
+  OPENING_RECONCILIATION: 'المراجعة الصفرية',
   DS17_EVIDENCE: 'سجل الأدلة',
   READINESS_RESULT: 'نتيجة الجاهزية',
 };
@@ -267,7 +267,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
   // WITHOUT fabricating investors, and must never instruct the operator to
   // "add an investor first" unless an approved policy actually requires one.
   const fundingPolicyNotEstablished =
-    'آلية التمويل والمشاركة لم تُحدد بسياسة معتمدة بعد — لا يُشترط مستثمر أو اتفاقية أو التزام قبل تأكيدها.';
+    'آلية التمويل والمشاركة لم تُحدد بسياسة معتمدة بعد — لا يُشترط مستثمر أو اتفاقية أو تعهد قبل تأكيدها.';
 
   sections.push(snapshot.investorCount > 0
     ? section('DS03_PARTIES', 'INVESTORS_AND_TERMS', 'CONDITIONAL', 'COMPLETE',
@@ -301,16 +301,16 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
 
   if (!snapshot.activeAgreement) {
     sections.push(section('DS05_COMMITMENTS', 'INVESTORS_AND_TERMS', 'CONDITIONAL', 'NOT_APPLICABLE',
-      'الالتزام مبلغ متفق عليه، وليس نقدًا مستلمًا. لا التزامات قبل وجود اتفاقية.',
+      'التعهد مبلغ متفق عليه، وليس نقدًا مستلمًا. لا تعهدات قبل وجود اتفاقية.',
       [],
       [fundingPolicyNotEstablished]));
   } else if (snapshot.commitmentCount < snapshot.investorCount || snapshot.commitmentCount === 0) {
     sections.push(section('DS05_COMMITMENTS', 'INVESTORS_AND_TERMS', 'CONDITIONAL', 'MISSING',
-      'أدخل التزامًا موجبًا لكل مشارك بالوحدات الصغرى للجنيه.',
-      ['عدد الالتزامات لا يغطي كل المشاركين المسجلين.']));
+      'أدخل تعهدًا موجبًا لكل مشارك بالوحدات الصغرى للجنيه.',
+      ['عدد التعهدات لا يغطي كل المشاركين المسجلين.']));
   } else {
     sections.push(section('DS05_COMMITMENTS', 'INVESTORS_AND_TERMS', 'CONDITIONAL', 'COMPLETE',
-      `${snapshot.commitmentCount} التزامًا. الالتزام ≠ المطلوب ≠ المساهمة.`));
+      `${snapshot.commitmentCount} تعهدًا. التعهد ≠ المطلوب ≠ المساهمة.`));
   }
 
   const callsApplicable = applicabilityOf(snapshot, 'DS06_HISTORICAL_CALLS');
@@ -335,7 +335,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
     && snapshot.openingMappingCodes.includes('OPENING_CONTRIBUTED_CAPITAL');
   if (!snapshot.activeAgreement) {
     sections.push(section('DS07_HISTORICAL_CONTRIBUTIONS', 'CAPITAL_HISTORY', 'CONDITIONAL', 'NOT_APPLICABLE',
-      'المساهمة أثر نقدي مستقل عن الالتزام وعن الطلب.',
+      'المساهمة أثر نقدي مستقل عن التعهد وعن الطلب.',
       [],
       [fundingPolicyNotEstablished]));
   } else if (contribApplicable === false) {
@@ -343,14 +343,14 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
       'صرّح المشغّل بأنه لا توجد مساهمات تاريخية عبر مسار التمويل.'));
   } else if (doubleCount) {
     sections.push(section('DS07_HISTORICAL_CONTRIBUTIONS', 'CAPITAL_HISTORY', 'CONDITIONAL', 'FAILED',
-      'المساهمة التاريخية لا تُكرَّر بين مسار التمويل ومسار النقدية الافتتاحية.',
+      'المساهمة التاريخية لا تُكرَّر بين مسار التمويل ومسار الرصيد الافتتاحي.',
       ['اختَر مسارًا واحدًا لكل أثر نقدي: تمويل (S1/S2) أو رصيد افتتاحي (S7)، لا الاثنين.']));
   } else if (snapshot.contributionCount > 0) {
     sections.push(section('DS07_HISTORICAL_CONTRIBUTIONS', 'CAPITAL_HISTORY', 'CONDITIONAL', 'COMPLETE',
       `${snapshot.contributionCount} مساهمة. لا تُسند نقديًا إن كان الأثر داخل الرصيد الافتتاحي.`,
       [],
       snapshot.contributionCashAttributedCount > 0
-        ? ['وُجد إسناد نقدي لمساهمة. تأكد أنه ليس مكررًا مع نقدية افتتاحية.']
+        ? ['وُجد إسناد نقدي لمساهمة. تأكد أنه ليس مكررًا مع رصيد افتتاحي.']
         : []));
   } else {
     sections.push(section('DS07_HISTORICAL_CONTRIBUTIONS', 'CAPITAL_HISTORY', 'CONDITIONAL', 'CONDITIONAL_OPEN',
@@ -363,7 +363,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
     : section('DS08_CASH_ACCOUNTS', 'BANK_AND_CASH', 'MANDATORY',
       snapshot.projectName ? 'MISSING' : 'BLOCKED',
       'المشروع الحي يحتاج حسابًا نقديًا واحدًا على الأقل.',
-      [snapshot.projectName ? 'لا توجد حسابات نقدية.' : 'أنشئ المشروع أولًا.']));
+      [snapshot.projectName ? 'لا توجد حسابات الخزنة.' : 'أنشئ المشروع أولًا.']));
 
   const statementsApplicable = applicabilityOf(snapshot, 'DS16_BANK_STATEMENTS');
   if (snapshot.cashAccountCount === 0) {
@@ -375,7 +375,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
       'كشوف التشغيل الحي لم تبدأ بعد، أو صُرّح بأنها ستُستورد لاحقًا.'));
   } else if (snapshot.bankStatementLineCount > 0) {
     sections.push(section('DS16_BANK_STATEMENTS', 'BANK_AND_CASH', 'CONDITIONAL', 'COMPLETE',
-      `${snapshot.bankStatementLineCount} حركة بنكية مستوردة. الاستيراد لا ينشئ قيدًا.`));
+      `${snapshot.bankStatementLineCount} حركة بنكية مستوردة. الاستيراد لا ينشئ تسجيلًا.`));
   } else {
     sections.push(section('DS16_BANK_STATEMENTS', 'BANK_AND_CASH', 'CONDITIONAL', 'CONDITIONAL_OPEN',
       'من تاريخ التشغيل الحي: لا فجوات في الفترات ولا مراجع مزوّد مكررة.'));
@@ -384,15 +384,15 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
   if (!snapshot.openPeriodExists) {
     sections.push(section('ACCOUNTING_PERIOD', 'BANK_AND_CASH', 'MANDATORY',
       snapshot.projectName ? 'MISSING' : 'BLOCKED',
-      'ترحيل الأرصدة الافتتاحية يحتاج فترة محاسبية مفتوحة تغطي تاريخ الترحيل.',
-      [snapshot.projectName ? 'لا توجد فترة محاسبية مفتوحة.' : 'أنشئ المشروع أولًا.']));
+      'تثبيت الأرصدة الافتتاحية يحتاج فترة مالية مفتوحة تغطي تاريخ التثبيت.',
+      [snapshot.projectName ? 'لا توجد فترة مالية مفتوحة.' : 'أنشئ المشروع أولًا.']));
   } else if (snapshot.freezeDate && !snapshot.openPeriodCoversFreeze) {
     sections.push(section('ACCOUNTING_PERIOD', 'BANK_AND_CASH', 'MANDATORY', 'FAILED',
       'الفترة المفتوحة لا تغطي تاريخ التجميد.',
       ['افتح فترة تغطي تاريخ التجميد قبل اعتماد الاستيراد الافتتاحي.']));
   } else {
     sections.push(section('ACCOUNTING_PERIOD', 'BANK_AND_CASH', 'MANDATORY', 'COMPLETE',
-      'توجد فترة محاسبية مفتوحة جاهزة لترحيل القيد الافتتاحي.'));
+      'توجد فترة مالية مفتوحة جاهزة لتثبيت الأرصدة الافتتاحية.'));
   }
 
   const isRealEstateSector = snapshot.sector !== 'AGRICULTURE' && snapshot.sector !== 'LIVESTOCK';
@@ -428,7 +428,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
         ['أدخل أساس الاستحواذ لكل أصل مملوك، أو صرّح بأن الأصل غير مستحوذ عليه.']));
     } else {
       sections.push(section('DS12_ACQUISITION', 'PROPERTY', 'CONDITIONAL', 'CONDITIONAL_OPEN',
-        'إن كانت الأصول مستحوذًا عليها فأدخل البائع والعقد والمقابل وتكاليف الإقفال والدليل.'));
+        'إن كانت الأصول مستحوذًا عليها فأدخل البائع والعقد والمقابل وتكاليف الإغلاق والدليل.'));
     }
 
     const developmentApplicable = applicabilityOf(snapshot, 'DS13_DEVELOPMENT');
@@ -456,10 +456,10 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
     if (snapshot.declaredDebitTotal !== snapshot.declaredCreditTotal) {
       sections.push(section('CONTROL_TOTALS', 'OPENING_POSITION', 'MANDATORY', 'FAILED',
         'المجاميع المعلنة غير متوازنة.',
-        ['إجمالي المدين يجب أن يساوي إجمالي الدائن قبل أي تجهيز.']));
+        ['إجمالي ما عليه يجب أن يساوي إجمالي ما له قبل أي تجهيز.']));
     } else {
       sections.push(section('CONTROL_TOTALS', 'OPENING_POSITION', 'MANDATORY', 'COMPLETE',
-        `مدين معلن ${snapshot.declaredDebitTotal} = دائن معلن ${snapshot.declaredCreditTotal} وحدة صغرى.`));
+        `ما عليه معلن ${snapshot.declaredDebitTotal} = ما له معلن ${snapshot.declaredCreditTotal} وحدة صغرى.`));
     }
   } else {
     sections.push(section('CONTROL_TOTALS', 'OPENING_POSITION', 'MANDATORY',
@@ -483,7 +483,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
   } else if (opening === 'POSTED' && snapshot.openingIsReversed) {
     sections.push(section('DS09_OPENING_BALANCES', 'OPENING_POSITION', 'MANDATORY', 'FAILED',
       'الاستيراد المرحّل معكوس. جهّز استيرادًا مصححًا بعد العكس.',
-      ['القيد الافتتاحي النشط غير موجود.']));
+      ['الأرصدة الافتتاحية النشط غير موجود.']));
   } else if (opening === 'DRAFT') {
     sections.push(section('DS09_OPENING_BALANCES', 'OPENING_POSITION', 'MANDATORY', 'IN_PROGRESS',
       'مسودة استيراد جاهزة للتحقق.'));
@@ -496,10 +496,10 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
   const hasSupplier = snapshot.openingMappingCodes.includes('OPENING_SUPPLIER_PAYABLE');
   if (supplierApplicable === false) {
     sections.push(section('DS10_UNPAID_SUPPLIERS', 'OPENING_POSITION', 'CONDITIONAL', 'NOT_APPLICABLE',
-      'لا توجد التزامات موردين غير مسددة في تاريخ التجميد.'));
+      'لا توجد مستحقات موردين غير مسددة في تاريخ التجميد.'));
   } else if (hasSupplier) {
     sections.push(section('DS10_UNPAID_SUPPLIERS', 'OPENING_POSITION', 'CONDITIONAL', 'COMPLETE',
-      'عُبّر عن الالتزام عبر ترميز مستحق الموردين الافتتاحي.'));
+      'عُبّر عن المستحق عبر ترميز مستحق الموردين الافتتاحي.'));
   } else {
     sections.push(section('DS10_UNPAID_SUPPLIERS', 'OPENING_POSITION', 'CONDITIONAL',
       opening ? 'CONDITIONAL_OPEN' : 'BLOCKED',
@@ -514,11 +514,11 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
       'لا تُعاد إثبات مبيعات مكتملة قبل التجميد.'));
   } else if (hasReceivable) {
     sections.push(section('DS14_SALES', 'OPENING_POSITION', 'CONDITIONAL', 'COMPLETE',
-      'الذمم المتبقية دخلت كمستحق عملاء افتتاحي. المبيعات المكتملة لا تُعاد.'));
+      'المستحقات المتبقية دخلت كمستحق عملاء افتتاحي. المبيعات المكتملة لا تُعاد.'));
   } else {
     sections.push(section('DS14_SALES', 'OPENING_POSITION', 'CONDITIONAL',
       opening ? 'CONDITIONAL_OPEN' : 'BLOCKED',
-      'المبيعات المكتملة قبل التجميد لا تُعاد. المتبقي فقط: نقد أو ذمم افتتاحية.',
+      'المبيعات المكتملة قبل التجميد لا تُعاد. المتبقي فقط: نقد أو مستحقات افتتاحية.',
       opening ? [] : ['جهّز الاستيراد الافتتاحي أو صرّح بأنها لا تنطبق.']));
   }
 
@@ -533,7 +533,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
   } else {
     sections.push(section('DS15_DISTRIBUTIONS', 'OPENING_POSITION', 'CONDITIONAL',
       opening ? 'CONDITIONAL_OPEN' : 'BLOCKED',
-      'المدفوع تاريخيًا يبقى دليلًا ويظهر في النقدية ورأس المال فقط.',
+      'المدفوع تاريخيًا يبقى دليلًا ويظهر في الخزنة ورأس المال فقط.',
       opening ? [] : ['جهّز الاستيراد الافتتاحي أو صرّح بأنها لا تنطبق.']));
   }
 
@@ -549,7 +549,7 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
       ['لا يوجد استيراد للتحقق منه.']));
   } else if (validated) {
     sections.push(section('OPENING_VALIDATION', 'VALIDATION_AND_RECONCILIATION', 'DERIVED', 'COMPLETE',
-      'صفر سطور مرفوضة · المدين المعلن = المحسوب · الدائن المعلن = المحسوب · المدين = الدائن.'));
+      'صفر سطور مرفوضة · ما عليه المعلن = المحسوب · ما له المعلن = المحسوب · ما عليه = ما له.'));
   } else if (opening === 'DRAFT') {
     sections.push(section('OPENING_VALIDATION', 'VALIDATION_AND_RECONCILIATION', 'DERIVED', 'IN_PROGRESS',
       'شغّل التحقق لإعادة حساب المجاميع.'));
@@ -576,32 +576,32 @@ function evaluate(snapshot: IntakeSnapshot): IntakeSection[] {
 
   if (opening === 'POSTED' && !snapshot.openingIsReversed) {
     sections.push(section('OPENING_POSTING', 'VALIDATION_AND_RECONCILIATION', 'DERIVED', 'COMPLETE',
-      'القيد الافتتاحي مُرحَّل عبر الأمر المعتمد. لا تعديل مباشر بعد الترحيل.'));
+      'الأرصدة الافتتاحية مُرحَّل عبر الأمر المعتمد. لا تعديل مباشر بعد التثبيت.'));
   } else if (opening === 'POSTED' && snapshot.openingIsReversed) {
     sections.push(section('OPENING_POSTING', 'VALIDATION_AND_RECONCILIATION', 'DERIVED', 'FAILED',
-      'القيد الافتتاحي معكوس.',
+      'الأرصدة الافتتاحية معكوس.',
       ['التصحيح يتم بعكس مرتبط ثم استيراد جديد.']));
   } else {
     sections.push(section('OPENING_POSTING', 'VALIDATION_AND_RECONCILIATION', 'DERIVED',
       approved ? 'IN_PROGRESS' : 'BLOCKED',
-      'الترحيل ذري عبر سجل الحسابات الدلالية القائم.',
-      approved ? [] : ['لا ترحيل قبل الاعتماد.']));
+      'التثبيت ذري عبر سجل الحسابات الدلالية القائم.',
+      approved ? [] : ['لا تثبيت قبل الاعتماد.']));
   }
 
   if (opening !== 'POSTED' || snapshot.openingIsReversed) {
     sections.push(section('OPENING_RECONCILIATION', 'VALIDATION_AND_RECONCILIATION', 'DERIVED', 'BLOCKED',
-      'المطابقة تقارن القيود المرحّلة بالمجاميع الخارجية الموقعة.',
-      ['لا مطابقة قبل ترحيل استيراد نشط.']));
+      'المراجعة تقارن التسجيلات المرحّلة بالمجاميع الخارجية الموقعة.',
+      ['لا مراجعة قبل تثبيت استيراد نشط.']));
   } else if (snapshot.openCriticalExceptions > 0 || snapshot.nonZeroVarianceCheckpoints > 0) {
     sections.push(section('OPENING_RECONCILIATION', 'VALIDATION_AND_RECONCILIATION', 'DERIVED', 'FAILED',
       'توجد فروق غير صفرية أو استثناءات حرجة مفتوحة.',
       ['القبول = فرق 0 وحدة صغرى لكل نقطة. أي شيء آخر فشل.']));
   } else if (snapshot.matchedZeroVarianceCheckpoints === 0) {
     sections.push(section('OPENING_RECONCILIATION', 'VALIDATION_AND_RECONCILIATION', 'DERIVED', 'IN_PROGRESS',
-      'سجّل نقاط المطابقة بعد الترحيل. الصفر يُعلن صراحة.'));
+      'سجّل نقاط المراجعة بعد التثبيت. الصفر يُعلن صراحة.'));
   } else {
     sections.push(section('OPENING_RECONCILIATION', 'VALIDATION_AND_RECONCILIATION', 'DERIVED', 'COMPLETE',
-      `${snapshot.matchedZeroVarianceCheckpoints} نقطة مطابقة بفرق صفري.`));
+      `${snapshot.matchedZeroVarianceCheckpoints} نقطة مراجعة بفرق صفري.`));
   }
 
   const materialEvidence = snapshot.evidenceItemCount > 0
@@ -639,19 +639,19 @@ function verdictFor(
   if (failures.length > 0 && (posted || byCode.get('DS09_OPENING_BALANCES')?.status === 'FAILED')) {
     return {
       verdict: 'OPENING_BLOCKED',
-      verdictAr: 'المركز الافتتاحي متوقف: أصلح أسباب الفشل قبل أي اعتماد أو ترحيل.',
+      verdictAr: 'المركز الافتتاحي متوقف: أصلح أسباب الفشل قبل أي اعتماد أو تثبيت.',
     };
   }
   if (posted && reconciled) {
     return {
       verdict: 'OPENING_RECONCILED_PENDING_REAL_EVIDENCE',
-      verdictAr: 'المطابقة التقنية صفرية. المرحلة 2 لا تُغلق إلا ببيانات عميل حقيقية ومجاميع موقعة.',
+      verdictAr: 'المراجعة التقنية صفرية. المرحلة 2 لا تُغلق إلا ببيانات عميل حقيقية ومجاميع موقعة.',
     };
   }
   if (posted) {
     return {
       verdict: 'OPENING_POSTED_AWAITING_RECONCILIATION',
-      verdictAr: 'القيد الافتتاحي مُرحَّل. أكمل نقاط المطابقة بفرق صفري معلن.',
+      verdictAr: 'الأرصدة الافتتاحية مُرحَّل. أكمل نقاط المراجعة بفرق صفري معلن.',
     };
   }
   if (byCode.get('DS09_OPENING_BALANCES')?.status === 'IN_PROGRESS'
@@ -659,7 +659,7 @@ function verdictFor(
     || byCode.get('OPENING_APPROVAL')?.status === 'IN_PROGRESS') {
     return {
       verdict: 'OPENING_IN_PROGRESS',
-      verdictAr: 'الاستيراد الافتتاحي جارٍ عبر المسار المعتمد: مسودة → تحقق → اعتماد → ترحيل.',
+      verdictAr: 'الاستيراد الافتتاحي جارٍ عبر المسار المعتمد: مسودة → تحقق → اعتماد → تثبيت.',
     };
   }
   if (openingReady && byCode.get('DS09_OPENING_BALANCES')?.status === 'MISSING') {
@@ -734,7 +734,7 @@ export function evaluateIntakeReadiness(snapshot: IntakeSnapshot): IntakeReadine
     verdict,
     verdictAr,
     phase2Passed: false,
-    phase2ReasonAr: 'المرحلة 2 لا تُغلق إلا بعد بيانات عميل حقيقية، وتجميد مصدر موقّع، واستيراد مضبوط، واعتماد/ترحيل، ومطابقة بفرق صفري تام.',
+    phase2ReasonAr: 'المرحلة 2 لا تُغلق إلا بعد بيانات عميل حقيقية، وتجميد مصدر موقّع، واستيراد مضبوط، واعتماد/تثبيت، ومراجعة بفرق صفري تام.',
   };
 }
 

@@ -27,7 +27,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
   if (text.includes('organization owner required')) return fail('إصدار فواتير العملاء وتحصيلها يتطلب صلاحية مالك المنظمة.');
   if (text.includes('reference already exists')) return fail('رقم الفاتورة مستخدم بالفعل في هذا المشروع.');
   if (text.includes('collection exceeds outstanding receivable')) return fail('مبلغ التحصيل يتجاوز الرصيد المستحق المتبقي على الفاتورة.');
-  if (text.includes('cannot collect a reversed customer invoice')) return fail('تم عكس قيد هذه الفاتورة؛ لا يمكن تحصيلها.');
+  if (text.includes('cannot collect a reversed customer invoice')) return fail('تم عكس تسجيل هذه الفاتورة؛ لا يمكن تحصيلها.');
   if (text.includes('cash account must belong')) return fail('حساب التحصيل يجب أن ينتمي إلى نفس المشروع ونفس العملة.');
   if (text.includes('customer party not found')) return fail('العميل المحدد غير موجود في هذه المنظمة.');
   if (text.includes('collection cannot precede')) return fail('تاريخ التحصيل لا يمكن أن يسبق تاريخ الفاتورة.');
@@ -70,7 +70,7 @@ export async function collectCustomerInvoice(_: ActionState, form: FormData): Pr
     p_collection_date: value.collectionDate,
     p_evidence_reference: value.evidenceReference,
     p_idempotency_key: value.idempotencyKey,
-  }, 'تعذر ترحيل التحصيل.');
+  }, 'تعذر تثبيت التحصيل.');
 }
 
 export async function createCustomerParty(_: ActionState, form: FormData): Promise<ActionState> {

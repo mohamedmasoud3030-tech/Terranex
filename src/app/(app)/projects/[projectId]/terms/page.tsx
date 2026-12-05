@@ -99,20 +99,20 @@ export default async function TermsPage({ params }: { params: Promise<{ projectI
           </p>
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">جدول: المشارك · الالتزام</caption>
-              <thead><tr><th scope="col">المشارك</th><th scope="col" className="num">الالتزام</th></tr></thead>
+              <caption className="sr-only">جدول: المشارك · التعهد</caption>
+              <thead><tr><th scope="col">المشارك</th><th scope="col" className="num">التعهد</th></tr></thead>
               <tbody>
                 {commitments.map((commitment) => (
                   <tr key={commitment.id}>
                     <td data-label="المشارك">{participantName.get(commitment.participant_id) ?? '—'}</td>
-                    <td className="num" data-label="الالتزام">{formatMinorUnits(commitment.commitment_minor_units, commitment.currency)}</td>
+                    <td className="num" data-label="التعهد">{formatMinorUnits(commitment.commitment_minor_units, commitment.currency)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="muted">
-            هذه النسخة وشروط الالتزام غير قابلة للتعديل. مسار تعديل الاتفاقية وترحيل أثر التمويل مؤجل لمرحلة مستقلة؛ النسخة الحالية تظل الحاكمة.
+            هذه النسخة وشروط التعهد غير قابلة للتعديل. مسار تعديل الاتفاقية وتثبيت أثر التمويل مؤجل لمرحلة مستقلة؛ النسخة الحالية تظل الحاكمة.
           </p>
         </Section>
       ) : (

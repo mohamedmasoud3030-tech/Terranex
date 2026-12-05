@@ -274,12 +274,12 @@ export function AcquisitionForm({
         المقابل ({currency})<input name="consideration" inputMode="decimal" required />
       </label>
       <label>
-        تكاليف الإقفال ({currency})
+        تكاليف الإغلاق ({currency})
         <input name="closingCosts" inputMode="decimal" defaultValue="0" required />
       </label>
       <input type="hidden" name="currency" value={currency} />
       <label>
-        التزام التكلفة للمقابل (اختياري)
+        مستحق التكلفة للمقابل (اختياري)
         <select name="considerationObligationId">
           <option value="">غير مربوط — لا يعني مدفوعًا</option>
           {obligations.map((o) => (
@@ -294,7 +294,7 @@ export function AcquisitionForm({
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full">
-        الاستحواذ حقيقة قانونية مستقلة. ربط الالتزام يتطلب تطابق المشروع والبائع والمبلغ والعملة،
+        الاستحواذ حقيقة قانونية مستقلة. ربط المستحق يتطلب تطابق المشروع والبائع والمبلغ والعملة،
         ولا ينشئ دفعة.
       </p>
       <div className="full">
@@ -728,7 +728,7 @@ export function CostClassificationForm({
       <Context {...{ organizationId, projectId }} />
       <Key prefix="re-cost" state={state} />
       <label>
-        التزام التكلفة
+        مستحق التكلفة
         <select name="obligationId">
           {obligations.map((o) => (
             <option key={o.obligation_id} value={o.obligation_id}>
@@ -774,11 +774,11 @@ export function CostClassificationForm({
           required
           minLength={3}
           maxLength={200}
-          placeholder="مثال: اختيار CAPITALIZABLE_WIP في الالتزام"
+          placeholder="مثال: اختيار CAPITALIZABLE_WIP في المستحق"
         />
       </label>
       <p className="muted full">
-        هذا الإسناد لا ينسخ المبلغ ولا ينشئ قيدًا؛ الفعلي والملتزم مشتقان من قيود التكلفة والنقدية
+        هذا الإسناد لا ينسخ المبلغ ولا ينشئ تسجيلًا؛ الفعلي والملتزم مشتقان من تسجيلات التكلفة والخزنة
         فقط.
       </p>
       <div className="full">
@@ -844,7 +844,7 @@ export function ValuationForm({
         <textarea name="assumptionsNotes" required minLength={3} maxLength={2000} />
       </label>
       <p className="muted full">
-        تقييم إداري فقط: ليس نقدًا أو إيرادًا أو ربحًا محققًا، ولا ينشئ قيدًا تلقائيًا.
+        تقييم إداري فقط: ليس نقدًا أو إيرادًا أو ربحًا محققًا، ولا ينشئ تسجيلًا تلقائيًا.
       </p>
       <div className="full">
         <Result {...{ state, pending }} label="اقتراح تقييم إداري" />

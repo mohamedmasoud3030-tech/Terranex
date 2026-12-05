@@ -45,20 +45,20 @@ function domainError(message: string | undefined, fallback: string): ActionState
   if (text.includes('only a VALIDATED opening import')) return fail('لا يمكن ترشيح الاستيراد للاعتماد قبل نجاح التحقق.');
   if (text.includes('ready for approval can be approved')) return fail('يجب مراجعة الاستيراد وترشيحه للاعتماد أولًا.');
   if (text.includes('s7_opening_import_maker_checker_check')) return fail('من أعدّ الاستيراد لا يمكنه اعتماده. يلزم معتمد مختلف.');
-  if (text.includes('already has an active posted opening import')) return fail('المشروع لديه استيراد افتتاحي مُرحَّل نشط. اعكسه أولًا قبل استيراد بديل.');
-  if (text.includes('OPEN accounting period')) return fail('الترحيل يتطلب فترة محاسبية مفتوحة واحدة تغطي التاريخ المختار.');
+  if (text.includes('already has an active posted opening import')) return fail('المشروع لديه استيراد افتتاحي مثبّت نشط. اعكسه أولًا قبل استيراد بديل.');
+  if (text.includes('OPEN accounting period')) return fail('التثبيت يتطلب فترة مالية مفتوحة واحدة تغطي التاريخ المختار.');
   if (text.includes('does not reconcile exactly')) return fail('الاستيراد لا يوازن تمامًا. لا يمكن الاعتماد.');
   if (text.includes('control totals changed since validation')) return fail('تغيّرت مجاميع الرقابة بعد التحقق. أعد التحقق.');
   if (text.includes('still has rejected rows')) return fail('لا يمكن الاعتماد وبالاستيراد سطور مرفوضة. صحّحها في المصدر وأعد الاستيراد.');
   if (text.includes('use linked reversal')) return fail('الاستيراد المُرحَّل يُصحَّح بالعكس المرتبط فقط.');
-  if (text.includes('dependent later postings')) return fail('توجد قيود لاحقة تعتمد على الرصيد الافتتاحي. اعكسها أولًا.');
+  if (text.includes('dependent later postings')) return fail('توجد تسجيلات لاحقة تعتمد على الرصيد الافتتاحي. اعكسها أولًا.');
   if (text.includes('frozen once the import leaves DRAFT')) return fail('سطور الاستيراد مجمدة بعد مغادرة حالة المسودة.');
-  if (text.includes('unsupported reconciliation checkpoint')) return fail('نقطة المطابقة غير مدعومة.');
+  if (text.includes('unsupported reconciliation checkpoint')) return fail('نقطة المراجعة غير مدعومة.');
   if (text.includes('requires an explicit exception severity')) return fail('أي فرق غير صفري يتطلب تحديد درجة خطورة ومالك للاستثناء.');
   if (text.includes('exception owner must be an active member')) return fail('مالك الاستثناء يجب أن يكون عضوًا نشطًا في المنظمة.');
   if (text.includes('unresolved exception')) return fail('لا يمكن الاعتماد قبل معالجة استثناء الفرق.');
-  if (text.includes('s7_checkpoint_maker_checker_check')) return fail('من سجّل نقطة المطابقة لا يمكنه اعتمادها. يلزم معتمد مختلف.');
-  if (text.includes('already signed off')) return fail('تم اعتماد نقطة المطابقة بالفعل.');
+  if (text.includes('s7_checkpoint_maker_checker_check')) return fail('من سجّل نقطة المراجعة لا يمكنه اعتمادها. يلزم معتمد مختلف.');
+  if (text.includes('already signed off')) return fail('تم اعتماد نقطة المراجعة بالفعل.');
   if (text.includes('at least one active owner')) return fail('لا يمكن ترك المنظمة بلا مالك نشط واحد على الأقل.');
   if (text.includes('membership not found')) return fail('العضوية غير موجودة في هذه المنظمة.');
   if (text.includes('only an executed UAT task')) return fail('لا يمكن قبول أو رفض مهمة اختبار لم تُنفَّذ بعد.');
@@ -166,7 +166,7 @@ export async function approveOpeningImportAction(_: ActionState, form: FormData)
     p_posting_date: input.postingDate,
     p_idempotency_key: input.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر اعتماد وترحيل الاستيراد الافتتاحي.');
+  if (error) return domainError(error.message, 'تعذر اعتماد وتثبيت الاستيراد الافتتاحي.');
   refresh(input.projectId);
   return {};
 }
@@ -188,7 +188,7 @@ export async function rejectOpeningImportAction(_: ActionState, form: FormData):
 
 export async function recordCheckpointAction(_: ActionState, form: FormData): Promise<ActionState> {
   const parsed = recordCheckpointSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'بيانات نقطة المطابقة غير صحيحة');
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'بيانات نقطة المراجعة غير صحيحة');
   const input = parsed.data;
   const { error } = await rpc('s7_record_reconciliation_checkpoint', {
     p_organization_id: input.organizationId,
@@ -202,7 +202,7 @@ export async function recordCheckpointAction(_: ActionState, form: FormData): Pr
     p_exception_severity: orNull(input.exceptionSeverity),
     p_idempotency_key: input.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر تسجيل نقطة المطابقة.');
+  if (error) return domainError(error.message, 'تعذر تسجيل نقطة المراجعة.');
   refresh(input.projectId);
   return {};
 }
@@ -218,7 +218,7 @@ export async function resolveExceptionAction(_: ActionState, form: FormData): Pr
     p_evidence_reference: input.evidenceReference,
     p_idempotency_key: input.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر إغلاق استثناء المطابقة.');
+  if (error) return domainError(error.message, 'تعذر إغلاق استثناء المراجعة.');
   refresh(input.projectId);
   return {};
 }
@@ -233,7 +233,7 @@ export async function signOffCheckpointAction(_: ActionState, form: FormData): P
     p_evidence_reference: input.evidenceReference,
     p_idempotency_key: input.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر اعتماد نقطة المطابقة.');
+  if (error) return domainError(error.message, 'تعذر اعتماد نقطة المراجعة.');
   refresh(input.projectId);
   return {};
 }

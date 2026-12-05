@@ -75,7 +75,7 @@ describe('party directory customer role', () => {
       [{ customer_party_id: 'p1', outstanding_minor_units: '700', is_reversed: false }],
     );
     expect(partyRolesAr(rows.find((row) => row.id === 'p1')!)).toBe(
-      'مستثمر في مشروع واحد · مورد عليه التزام مفتوح · عميل عليه فاتورة مفتوحة',
+      'مستثمر في مشروع واحد · مورد عليه مستحق مفتوح · عميل عليه فاتورة مفتوحة',
     );
   });
 });

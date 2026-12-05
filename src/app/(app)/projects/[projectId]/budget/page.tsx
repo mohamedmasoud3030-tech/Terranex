@@ -125,11 +125,11 @@ export default async function BudgetPage({ params }: { params: Promise<{ project
           {rollupLines(planWip)}
         </div>
         <div className="card">
-          <p className="muted">الالتزامات المسجلة (مصروف)</p>
+          <p className="muted">المستحقات المسجلة (مصروف)</p>
           {rollupLines(committedExpense)}
         </div>
         <div className="card">
-          <p className="muted">الالتزامات المسجلة (تطوير)</p>
+          <p className="muted">المستحقات المسجلة (تطوير)</p>
           {rollupLines(committedWip)}
         </div>
       </section>
@@ -140,7 +140,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ project
         {budgets.length === 0 ? (
           <p className="muted">
             لا توجد موازنات بعد. أنشئ أول موازنة ثم اعتمدها؛ بعد الاعتماد يفرض السقف تلقائيًا
-            عند اعتماد الالتزامات حسب معالجة التكلفة.
+            عند اعتماد المستحقات حسب معالجة التكلفة.
           </p>
         ) : (
           <div className="table-wrap">
@@ -208,13 +208,13 @@ export default async function BudgetPage({ params }: { params: Promise<{ project
         >
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">جدول: الإصدار · المعالجة · السقف · الالتزامات · المدفوع · الفعلية المرحّلة · استثناءات معتمدة · المتبقي الفعلي · FAC للبند</caption>
+              <caption className="sr-only">جدول: الإصدار · المعالجة · السقف · المستحقات · المدفوع · الفعلية المرحّلة · استثناءات معتمدة · المتبقي الفعلي · FAC للبند</caption>
               <thead>
                 <tr>
                   <th scope="col">الإصدار</th>
                   <th scope="col">المعالجة</th>
                   <th scope="col">السقف</th>
-                  <th scope="col" className="num">الالتزامات</th>
+                  <th scope="col" className="num">المستحقات</th>
                   <th scope="col" className="num">المدفوع</th>
                   <th scope="col" className="num">الفعلية المرحّلة</th>
                   <th scope="col" className="num">استثناءات معتمدة</th>
@@ -232,7 +232,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ project
                       <td data-label="الإصدار">{line.version}</td>
                       <td data-label="المعالجة">{budgetLineTreatmentLabel(line.cost_treatment)}</td>
                       <td data-label="السقف">{formatMoney(line.budget_minor_units, line.currency)}</td>
-                      <td className="num" data-label="الالتزامات">{formatMoney(line.committed_obligations_minor_units, line.currency)}</td>
+                      <td className="num" data-label="المستحقات">{formatMoney(line.committed_obligations_minor_units, line.currency)}</td>
                       <td className="num" data-label="المدفوع">{formatMoney(line.paid_minor_units, line.currency)}</td>
                       <td className="num" data-label="الفعلية المرحّلة">{formatMoney(line.actual_minor_units, line.currency)}</td>
                       <td className="num" data-label="استثناءات معتمدة">{formatMoney(line.approved_exception_minor_units, line.currency)}</td>
@@ -245,7 +245,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ project
             </table>
           </div>
           <p className="muted">
-            FAC للبند = الفعلية المرحّلة + المتبقي المعتمد للتنبؤ. تُفصل الفعلية والالتزامات
+            FAC للبند = الفعلية المرحّلة + المتبقي المعتمد للتنبؤ. تُفصل الفعلية والمستحقات
             والمتبقي كحقائق مستقلة؛ ولا يُخترع أي رقم توقعي آخر.
           </p>
         </Section>
@@ -257,14 +257,14 @@ export default async function BudgetPage({ params }: { params: Promise<{ project
         >
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">جدول: الإصدار · إجمالي الموازنة · استثناءات معتمدة · الفعلية (Actual) · الالتزامات المفتوحة (PO) · المتبقي المعتمد للتنبؤ · FAC</caption>
+              <caption className="sr-only">جدول: الإصدار · إجمالي الموازنة · استثناءات معتمدة · الفعلية (Actual) · المستحقات المفتوحة (PO) · المتبقي المعتمد للتنبؤ · FAC</caption>
               <thead>
                 <tr>
                   <th scope="col">الإصدار</th>
                   <th scope="col">إجمالي الموازنة</th>
                   <th scope="col" className="num">استثناءات معتمدة</th>
                   <th scope="col" className="num">الفعلية (Actual)</th>
-                  <th scope="col" className="num">الالتزامات المفتوحة (PO)</th>
+                  <th scope="col" className="num">المستحقات المفتوحة (PO)</th>
                   <th scope="col" className="num">المتبقي المعتمد للتنبؤ</th>
                   <th scope="col" className="num">FAC</th>
                 </tr>
@@ -276,7 +276,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ project
                     <td data-label="إجمالي الموازنة">{formatMoney(fac.budget_total_minor_units, fac.currency)}</td>
                     <td className="num" data-label="استثناءات معتمدة">{formatMoney(fac.approved_exception_total_minor_units, fac.currency)}</td>
                     <td className="num" data-label="الفعلية (Actual)">{formatMoney(fac.actual_total_minor_units, fac.currency)}</td>
-                    <td className="num" data-label="الالتزامات المفتوحة (PO)">{formatMoney(fac.open_commitment_minor_units, fac.currency)}</td>
+                    <td className="num" data-label="المستحقات المفتوحة (PO)">{formatMoney(fac.open_commitment_minor_units, fac.currency)}</td>
                     <td className="num" data-label="المتبقي المعتمد للتنبؤ">{formatMoney(fac.approved_forecast_remainder_minor_units, fac.currency)}</td>
                     <td className="num" data-label="FAC">{formatMoney(fac.fac_minor_units, fac.currency)}</td>
                   </tr>
@@ -285,7 +285,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ project
             </table>
           </div>
           <p className="muted">
-            FAC = الفعلية + الالتزامات المفتوحة + المتبقي المعتمد للتنبؤ — التعريف المالي
+            FAC = الفعلية + المستحقات المفتوحة + المتبقي المعتمد للتنبؤ — التعريف المالي
             المرجعي بفصل مكوناته الثلاثة، لا صيغة max مختزلة.
           </p>
         </Section>

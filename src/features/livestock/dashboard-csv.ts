@@ -189,10 +189,10 @@ export function buildDashboardCsv(dashboard: LivestockDashboard): string {
   }
 
   for (const row of rollupRows('النتيجة حتى الآن', [
-    ...perCurrency(dashboard.revenueByCurrency, 'إيراد معترف به', 'حتى الآن · لا يتقيد بالفترة'),
+    ...perCurrency(dashboard.revenueByCurrency, 'إيراد مسجّل', 'حتى الآن · لا يتقيد بالفترة'),
     ...perCurrency(dashboard.collectedByCurrency, 'نقد محصل', 'حتى الآن'),
     ...perCurrency(dashboard.receivableByCurrency, 'مستحق على المشترين', 'حتى الآن'),
-    ...perCurrency(dashboard.resultByCurrency, 'النتيجة التشغيلية حتى الآن', 'إيراد معترف به ناقص تكلفة تشغيل منسوبة · ليست ربحًا قابلًا للتوزيع'),
+    ...perCurrency(dashboard.resultByCurrency, 'النتيجة التشغيلية حتى الآن', 'إيراد مسجّل ناقص تكلفة تشغيل منسوبة · ليست ربحًا قابلًا للتوزيع'),
   ])) {
     lines.push(row);
   }

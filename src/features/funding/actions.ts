@@ -36,7 +36,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('تعذر إعادة المحاولة لأن مفتاح العملية استُخدم سابقًا لبيانات مختلفة. حدّث الصفحة وحاول من جديد.');
   }
   if (message?.includes('capital call exceeds participant commitment')) {
-    return fail('المبلغ المطلوب يتجاوز الالتزام المتاح لهذا المستثمر.');
+    return fail('المبلغ المطلوب يتجاوز التعهد المتاح لهذا المستثمر.');
   }
   if (message?.includes('agreement amendment activation is deferred')) {
     return fail('تعديل اتفاقية مفعّلة غير متاح في هذه المرحلة. النسخة الحالية تظل هي الحاكمة.');
@@ -124,7 +124,7 @@ export async function createAgreementDraft(prev: ActionState, form: FormData): P
     p_idempotency_key: parsed.data.idempotencyKey,
   });
   if (error) {
-    return commandDomainError(prev, error.message, 'تعذر حفظ مسودة الاتفاقية. راجع الالتزامات والمشاركين.');
+    return commandDomainError(prev, error.message, 'تعذر حفظ مسودة الاتفاقية. راجع التعهدات والمشاركين.');
   }
   refreshProject(parsed.data.projectId);
   return commandSuccessState(prev);
@@ -182,7 +182,7 @@ export async function createCapitalCall(prev: ActionState, form: FormData): Prom
     p_idempotency_key: parsed.data.idempotencyKey,
   });
   if (error) {
-    return commandDomainError(prev, error.message, 'تعذر إصدار طلب رأس المال. تحقق من الالتزامات وحاول مجددًا.');
+    return commandDomainError(prev, error.message, 'تعذر إصدار طلب رأس المال. تحقق من التعهدات وحاول مجددًا.');
   }
   refreshProject(parsed.data.projectId);
   return commandSuccessState(prev);

@@ -56,7 +56,7 @@ export function ObligationForm({
         <input type="date" name="transactionDate" required />
       </label>
       <fieldset>
-        <legend>المعالجة المحاسبية (اخترها صراحة)</legend>
+        <legend>المعالجة المالية (اخترها صراحة)</legend>
         <label>
           <input type="radio" name="costTreatment" value="EXPENSE" defaultChecked /> مصروف (يُحمّل على نتائج المشروع)
         </label>
@@ -65,8 +65,8 @@ export function ObligationForm({
         </label>
       </fieldset>
       {state.error && <p className="error" role="alert">{state.error}</p>}
-      <button disabled={pending}>{pending ? 'جارٍ الحفظ…' : 'حفظ التزام (مسودة)'}</button>
-      <p className="muted">المسودة يعدّها أي عضو نشط؛ اعتمادها وترحيلها قيد يقتصر على مالك المنظمة.</p>
+      <button disabled={pending}>{pending ? 'جارٍ الحفظ…' : 'حفظ مستحق (مسودة)'}</button>
+      <p className="muted">المسودة يعدّها أي عضو نشط؛ اعتمادها وترحيلها تسجيل يقتصر على مالك المنظمة.</p>
     </form>
   );
 }
@@ -91,7 +91,7 @@ export function AuthorizeObligationButton({
       <input type="hidden" name="obligationId" value={obligationId} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <button className="secondary" disabled={pending}>
-        {pending ? 'جارٍ الاعتماد…' : 'اعتماد وترحيل القيد'}
+        {pending ? 'جارٍ الاعتماد…' : 'اعتماد وتثبيت التسجيل'}
       </button>
       {state.error && <p className="error" role="alert">{state.error}</p>}
     </form>
@@ -145,7 +145,7 @@ export function PaymentForm({
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <button disabled={pending}>{pending ? 'جارٍ الإعداد…' : 'إعداد مقترح دفع'}</button>
-      <p className="muted">يُفحص الرصيد المتاح الآن، ثم يعيد مالك مختلف فحصه عند الاعتماد والترحيل.</p>
+      <p className="muted">يُفحص الرصيد المتاح الآن، ثم يعيد مالك مختلف فحصه عند الاعتماد والتثبيت.</p>
     </form>
   );
 }
@@ -170,7 +170,7 @@ export function ApprovePaymentProposalButton({
       <input type="hidden" name="paymentProposalId" value={paymentProposalId} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <button className="secondary" disabled={pending}>
-        {pending ? 'جارٍ الاعتماد والترحيل…' : 'اعتماد المقترح وترحيل الدفع'}
+        {pending ? 'جارٍ الاعتماد والتثبيت…' : 'اعتماد المقترح وتثبيت الدفع'}
       </button>
       {state.error && <p className="error" role="alert">{state.error}</p>}
     </form>
@@ -182,7 +182,7 @@ export function ReverseBatchForm({
   projectId,
   batchId,
   commandNonce,
-  label = 'عكس القيد',
+  label = 'عكس التسجيل',
 }: {
   organizationId: string;
   projectId: string;
@@ -202,7 +202,7 @@ export function ReverseBatchForm({
       <label>
         سبب العكس (إلزامي)
         <input name="reason" required minLength={3} maxLength={500} value={reason}
-          onChange={(event) => setReason(event.target.value)} placeholder="مثال: قيد مسجل بالخطأ" />
+          onChange={(event) => setReason(event.target.value)} placeholder="مثال: تسجيل مسجل بالخطأ" />
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <button className="secondary" disabled={pending || reason.trim().length < 3}>

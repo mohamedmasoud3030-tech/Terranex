@@ -38,7 +38,7 @@ export function CashAccountForm({
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <button disabled={pending}>{pending ? 'جارٍ الإنشاء…' : 'إنشاء حساب نقدي'}</button>
-      <p className="muted">رصيد الحساب يُشتق دائمًا من القيود المرحلة ولا يمكن تعديله يدويًا.</p>
+      <p className="muted">رصيد الحساب يُشتق دائمًا من التسجيلات المرحلة ولا يمكن تعديله يدويًا.</p>
     </form>
   );
 }
@@ -80,8 +80,8 @@ export function ContributionAttributionForm({
         </select>
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
-      <button disabled={pending || !selected}>{pending ? 'جارٍ الترحيل…' : 'ترحيل إسناد المساهمة'}</button>
-      <p className="muted">القيد: مدين نقدية البنك / دائن رأس المال المساهم. تُرحَّل كل مساهمة مرة واحدة ما لم يوجد عكس مرتبط بها.</p>
+      <button disabled={pending || !selected}>{pending ? 'جارٍ التثبيت…' : 'تثبيت إسناد المساهمة'}</button>
+      <p className="muted">التسجيل: يزيد رصيد البنك ويزيد رأس المال المدفوع. تُرحَّل كل مساهمة مرة واحدة ما لم يوجد عكس مرتبط بها.</p>
     </form>
   );
 }
@@ -124,7 +124,7 @@ export function BankImportForm({
       </label>
       <p className="muted">
         صيغة ثابتة: سطر لكل حركة، الأعمدة: التاريخ، المبلغ (سالب = خروج من الحساب)، العملة، الوصف، المرجع الخارجي (اختياري).
-        الاستيراد يسجّل الحركات فقط ولا ينشئ أي قيد محاسبي؛ المطابقة تتم يدويًا لاحقًا.
+        الاستيراد يسجّل الحركات فقط ولا ينشئ أي تسجيل؛ المراجعة تتم يدويًا لاحقًا.
       </p>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <button disabled={pending}>{pending ? 'جارٍ الاستيراد…' : 'استيراد كشف الحساب'}</button>
@@ -159,7 +159,7 @@ export function ReconcileForm({
   );
   return (
     <details className="stack">
-      <summary>مطابقة سطر بنكي</summary>
+      <summary>مراجعة سطر بنكي</summary>
       <form action={action} className="stack">
         <input type="hidden" name="organizationId" value={organizationId} />
         <input type="hidden" name="projectId" value={projectId} />
@@ -177,11 +177,11 @@ export function ReconcileForm({
           </select>
         </label>
         {candidates.length === 0 && (
-          <p className="muted">لا توجد دفعات نشطة غير مطابقة بنفس الحساب والعملة.</p>
+          <p className="muted">لا توجد دفعات نشطة غير مراجعة بنفس الحساب والعملة.</p>
         )}
         {state.error && <p className="error" role="alert">{state.error}</p>}
         <button className="secondary" disabled={pending || !selected}>
-          {pending ? 'جارٍ المطابقة…' : 'مطابقة واحدة-بواحد'}
+          {pending ? 'جارٍ المراجعة…' : 'مراجعة واحدة-بواحد'}
         </button>
       </form>
     </details>
@@ -204,7 +204,7 @@ export function VoidMatchForm({
   const idempotencyKey = useCommandIdempotencyKey('void', state, commandNonce);
   return (
     <details className="stack">
-      <summary>إلغاء المطابقة</summary>
+      <summary>إلغاء المراجعة</summary>
       <form action={action} className="stack">
         <input type="hidden" name="organizationId" value={organizationId} />
         <input type="hidden" name="projectId" value={projectId} />
@@ -213,11 +213,11 @@ export function VoidMatchForm({
         <label>
           سبب الإلغاء
           <input name="reason" required minLength={3} maxLength={500} value={reason}
-            onChange={(event) => setReason(event.target.value)} placeholder="مثال: مطابقة خاطئة" />
+            onChange={(event) => setReason(event.target.value)} placeholder="مثال: مراجعة خاطئة" />
         </label>
         {state.error && <p className="error" role="alert">{state.error}</p>}
         <button className="secondary" disabled={pending || reason.trim().length < 3}>
-          {pending ? 'جارٍ الإلغاء…' : 'إلغاء المطابقة'}
+          {pending ? 'جارٍ الإلغاء…' : 'إلغاء المراجعة'}
         </button>
       </form>
     </details>

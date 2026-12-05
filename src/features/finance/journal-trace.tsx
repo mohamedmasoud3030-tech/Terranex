@@ -3,14 +3,14 @@ import type { JournalLedgerLine } from './queries';
 
 const SOURCE_LABEL: Record<string, string> = {
   CONTRIBUTION_CASH_ATTRIBUTION: 'إسناد مساهمة',
-  COST_OBLIGATION: 'اعتماد التزام',
+  COST_OBLIGATION: 'اعتماد مستحق',
   PAYMENT: 'دفعة',
   REVERSAL: 'عكس',
   MANUAL_ADJUSTMENT: 'تسوية يدوية',
 };
 
 export function JournalTrace({ lines }: { lines: JournalLedgerLine[] }) {
-  if (lines.length === 0) return <p className="muted">لا توجد قيود بعد.</p>;
+  if (lines.length === 0) return <p className="muted">لا توجد تسجيلات بعد.</p>;
   const batches = new Map<string, JournalLedgerLine[]>();
   for (const line of lines) {
     const list = batches.get(line.batch_id) ?? [];
@@ -32,13 +32,13 @@ export function JournalTrace({ lines }: { lines: JournalLedgerLine[] }) {
           <div key={batchId} className="card stack">
             <div className="top">
               <strong>{SOURCE_LABEL[first.source_type] ?? first.source_type}</strong>
-              <span className="status">{first.reversal_of_batch_id ? 'معكوس' : 'مرحّل'}</span>
+              <span className="status">{first.reversal_of_batch_id ? 'معكوس' : 'مثبّت'}</span>
             </div>
             <div className="table-wrap">
               <table>
-              <caption className="sr-only">جدول: الحساب · مدين · دائن · العملة · تاريخ القيد</caption>
+              <caption className="sr-only">جدول: الحساب · ما عليه · ما له · العملة · تاريخ التسجيل</caption>
                 <thead>
-                  <tr><th scope="col">الحساب</th><th scope="col">مدين</th><th scope="col">دائن</th><th scope="col">العملة</th><th scope="col">تاريخ القيد</th></tr>
+                  <tr><th scope="col">الحساب</th><th scope="col">ما عليه</th><th scope="col">ما له</th><th scope="col">العملة</th><th scope="col">تاريخ التسجيل</th></tr>
                 </thead>
                 <tbody>
                   {batchLines.map((line) => (
@@ -61,7 +61,7 @@ export function JournalTrace({ lines }: { lines: JournalLedgerLine[] }) {
                 </tfoot>
               </table>
             </div>
-            <p className="muted">القيد {balanced.debit === balanced.credit ? 'متوازن' : 'غير متوازن — خطأ نظام'}</p>
+            <p className="muted">التسجيل {balanced.debit === balanced.credit ? 'متوازن' : 'غير متوازن — خطأ نظام'}</p>
           </div>
         );
       })}

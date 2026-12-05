@@ -45,11 +45,11 @@ const REAL_ESTATE_SECTIONS: ReadonlyArray<SectionDef> = [
   { id: 'overview', label: 'نظرة عامة', description: 'صورة المشروع اليوم: أمواله وأصوله وما يستحق الانتباه', href: (p) => `/projects/${p}/overview` },
   { id: 'capital', label: 'رأس المال', description: 'من وعد بمبلغ ومن دفع حتى الآن، دون حساب حصص أرباح', href: (p) => `/projects/${p}/funding` },
   { id: 'property', label: 'الأصول العقارية', description: 'عقارات المشروع: تسجيلها وتطويرها وحالة كل منها', href: (p) => `/projects/${p}/operations` },
-  { id: 'costs-cash', label: 'التكاليف والنقدية', description: 'ما عليك من مصاريف، وما دفعته، ورصيدك النقدي', href: (p) => `/projects/${p}/costs` },
+  { id: 'costs-cash', label: 'التكاليف والخزنة', description: 'ما عليك من مصاريف، وما دفعته، ورصيدك النقدي', href: (p) => `/projects/${p}/costs` },
   { id: 'revenue', label: 'الإيراد والبيع', description: 'مبيعات المشروع وما قُبض منها ونتيجتها', href: (p) => `/projects/${p}/revenue` },
   { id: 'close', label: 'الإغلاق المالي', description: 'قفل حسابات كل فترة بشكل صحيح ومراجعة التصحيحات', href: (p) => `/projects/${p}/close` },
   { id: 'statements', label: 'شفافية المشاركين', description: 'من يشارك في المشروع ونص الاتفاق؛ حصص الأرباح لا تُعرض بعد', href: (p) => `/projects/${p}/investors` },
-  { id: 'opening', label: 'الاستيراد والمطابقة', description: 'إدخال الأرصدة السابقة والتأكد أنها تطابق مصدرها', href: (p) => `/projects/${p}/pilot` },
+  { id: 'opening', label: 'الاستيراد والمراجعة', description: 'إدخال الأرصدة السابقة والتأكد أنها تطابق مصدرها', href: (p) => `/projects/${p}/pilot` },
   { id: 'controls', label: 'الرقابة والجاهزية', description: 'فحوص تؤكد أن بيانات المشروع سليمة وجاهزة للعمل الحقيقي', href: (p) => `/projects/${p}/controls` },
 ];
 
@@ -185,6 +185,25 @@ export function sectionGroupsFor(sector: WorkspaceSector): ReadonlyArray<Workspa
       .map(resolve)
       .filter((section): section is SectionDef => Boolean(section)),
   })).filter((group) => group.sections.length > 0);
+}
+
+/**
+ * Sidebar view of the grouping. Livestock is a working farm, not an
+ * accounting desk: its daily groups stay in the open and every other group
+ * (procurement, budget, integrity, governance) folds under one "المزيد"
+ * entry. Other sectors keep every group visible. Same sections, same hrefs:
+ * this only decides what is folded.
+ */
+export function sidebarGroupsFor(sector: WorkspaceSector): {
+  primary: ReadonlyArray<WorkspaceSectionGroup>;
+  more: ReadonlyArray<WorkspaceSectionGroup>;
+} {
+  const groups = sectionGroupsFor(sector);
+  if (sector !== 'LIVESTOCK') return { primary: groups, more: [] };
+  return {
+    primary: groups.filter((group) => group.id === 'sector'),
+    more: groups.filter((group) => group.id !== 'sector'),
+  };
 }
 
 /** Every section must be claimed by exactly one group, for every sector. A

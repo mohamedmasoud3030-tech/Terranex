@@ -64,7 +64,7 @@ export function IssueCustomerInvoiceForm({
         الوصف <span className="muted">(اختياري)</span>
         <input name="description" maxLength={1000} />
       </label>
-      <small className="muted">تُصدر الفاتورة بعملة تقارير المشروع، وتُقيد كإيراد مبيعات وذمة مدينة على العميل. لا يمكن تعديلها بعد الإصدار.</small>
+      <small className="muted">تُصدر الفاتورة بعملة تقارير المشروع، وتُتسجيل كإيراد مبيعات ومبلغ مستحق على العميل على العميل. لا يمكن تعديلها بعد الإصدار.</small>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <div>
         <button disabled={pending}>{pending ? 'جارٍ الإصدار…' : 'إصدار الفاتورة'}</button>
@@ -127,7 +127,7 @@ export function CollectCustomerInvoiceForm({
   const projectAccounts = cashAccounts.filter((a) => a.project_id === projectId && a.currency === currency);
 
   if (projectAccounts.length === 0) {
-    return <small className="muted">أضف حسابًا نقديًا لهذا المشروع من صفحة النقدية لتسجيل التحصيل.</small>;
+    return <small className="muted">أضف حسابًا نقديًا لهذا المشروع من صفحة الخزنة لتسجيل التحصيل.</small>;
   }
 
   return (
@@ -160,7 +160,7 @@ export function CollectCustomerInvoiceForm({
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <div>
-        <button disabled={pending}>{pending ? 'جارٍ الترحيل…' : 'تسجيل تحصيل'}</button>
+        <button disabled={pending}>{pending ? 'جارٍ التثبيت…' : 'تسجيل تحصيل'}</button>
       </div>
     </form>
   );

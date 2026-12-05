@@ -78,7 +78,7 @@ export function ConfigureRulesForm({
           </tbody>
         </table>
       </div>
-      <p className="muted">مبالغ الالتزام أو المساهمات لا تحدد الملكية ولا حصة الربح. أدخل الوحدات أو النسب من المستند الحاكم نفسه؛ يجب أن يساوي مجموع الأوزان المقام المشترك.</p>
+      <p className="muted">مبالغ التعهد أو المساهمات لا تحدد الملكية ولا حصة الربح. أدخل الوحدات أو النسب من المستند الحاكم نفسه؛ يجب أن يساوي مجموع الأوزان المقام المشترك.</p>
       <ErrorBanner state={state} />
       <Submit disabled={disabled || participants.length === 0}>تثبيت أساس وقواعد التخصيص</Submit>
     </form>
@@ -114,7 +114,7 @@ export function ApproveAllocationForm({ organizationId, projectId, allocationRun
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="allocationRunId" value={allocationRunId} />
       <input type="hidden" name="idempotencyKey" value={key('s5-approve', id)} />
-      <label><span>تاريخ الترحيل</span><input type="date" name="postingDate" required defaultValue={postingDate} /></label>
+      <label><span>تاريخ التثبيت</span><input type="date" name="postingDate" required defaultValue={postingDate} /></label>
       <ErrorBanner state={state} />
       <Submit disabled={disabled}>اعتماد التخصيص وترحيله</Submit>
     </form>

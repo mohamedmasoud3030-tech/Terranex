@@ -330,7 +330,7 @@ export function CohortForm({
         <textarea name="notes" maxLength={2000} />
       </label>
       <p className="muted full">
-        الشراء هنا يثبت دخول العدد تشغيليًا فقط؛ لا ينشئ دفعة أو التزامًا أو قيدًا أو تقييمًا.
+        الشراء هنا يثبت دخول العدد تشغيليًا فقط؛ لا ينشئ دفعة أو مستحقًا أو تسجيلًا أو تقييمًا.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="إنشاء الدفعة المخططة" />
@@ -564,7 +564,7 @@ export function WeightEventForm({
         <textarea name="notes" maxLength={2000} />
       </label>
       <p className="muted full">
-        الوزن قياس ثابت بتاريخه، وليس خاصية متغيرة للدفعة. لا ينشئ أي أثر محاسبي أو تقييم.
+        الوزن قياس ثابت بتاريخه، وليس خاصية متغيرة للدفعة. لا ينشئ أي أثر مالي أو تقييم.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تسجيل حدث الوزن" />
@@ -729,7 +729,7 @@ export function MortalityForm({
         <textarea name="notes" maxLength={2000} />
       </label>
       <p className="muted full">
-        واقعة تشغيلية تقلل العدد المشتق فقط؛ طريقة التخلص محفوظة كحقيقة تشغيلية ولا ينشأ عنها أي قيد محاسبي أو تكلفة أو تقييم.
+        واقعة تشغيلية تقلل العدد المشتق فقط؛ طريقة التخلص محفوظة كحقيقة تشغيلية ولا ينشأ عنها أي تسجيل أو تكلفة أو تقييم.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تسجيل نفوق" />
@@ -1069,7 +1069,7 @@ export function PurchaseForm({
       </label>
       <PurchaseLinesEditor cohorts={cohorts} />
       <p className="muted full">
-        إضافة شراء تزيد الرصيد العددي المشتق فقط. لا ينشئ عنها قيد محاسبي أو مستحق أو تقييم.
+        إضافة شراء تزيد الرصيد العددي المشتق فقط. لا ينشئ عنها تسجيل أو مستحق أو تقييم.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تسجيل الشراء" />
@@ -1127,7 +1127,7 @@ export function SaleForm({
       </label>
       <SaleLinesEditor cohorts={cohorts} />
       <p className="muted full">
-        المسودة لا تصرف أي رأس ولا تعترف بأي إيراد. الصرف الفعلي والاعتراف المالي يحدثان عند نقل السيطرة.
+        المسودة لا تصرف أي رأس ولا تعترف بأي إيراد. الصرف الفعلي والتسجيل المالي يحدثان عند نقل السيطرة.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="حفظ مسودة البيع" />
@@ -1193,10 +1193,10 @@ export function SaleRecognitionForm({
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full">
-        نقل السيطرة يصرف الرؤوس (SALE_OUT) ويعترف بالإيراد والذمة المدينة في معاملة واحدة؛ لا تكلفة بضاعة مباعة ولا تقييم.
+        نقل السيطرة يصرف الرؤوس (SALE_OUT) ويعترف بالإيراد والمبلغ المستحق على العميل في معاملة واحدة؛ لا تكلفة بضاعة مباعة ولا تقييم.
       </p>
       <div className="full">
-        <SubmitResult state={state} pending={pending} label="نقل السيطرة والاعتراف بالإيراد" />
+        <SubmitResult state={state} pending={pending} label="نقل السيطرة وتسجيل الإيراد" />
       </div>
     </form>
   );
@@ -1232,7 +1232,7 @@ export function SaleCollectionForm({
         </select>
       </label>
       <label>
-        <span>حساب النقدية</span>
+        <span>حساب الخزنة</span>
         <select name="cashAccountId">
           {cashAccounts.map((account) => (
             <option key={account.cash_account_id} value={account.cash_account_id}>{account.name}</option>
@@ -1251,7 +1251,7 @@ export function SaleCollectionForm({
         <span>مرجع دليل التحصيل</span>
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
-      <p className="muted full">التحصيل نقدية مقابل ذمة مدينة؛ لا يُعاد تصنيفه كإيراد. السقف محسوب من الحقائق الثابتة.</p>
+      <p className="muted full">التحصيل مبلغًا مقابل مبلغ مستحق على العميل؛ لا يُعاد تصنيفه كإيراد. السقف محسوب من الحقائق الثابتة.</p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تسجيل التحصيل" />
       </div>
@@ -1272,7 +1272,7 @@ export function CostAttributionForm({
   const [state, action, pending] = useActionState(attributeLivestockCohortCost, initialState);
   const idempotencyKey = useCommandIdempotencyKey('ls-cost', state, commandNonce);
   const [sourceId, setSourceId] = useState(sources[0]?.source_journal_line_id ?? '');
-  if (sources.length === 0) return <p className="muted">لا يوجد مصدر مصروف تشغيلي مرحّل قابل للتحميل.</p>;
+  if (sources.length === 0) return <p className="muted">لا يوجد مصدر مصروف تشغيلي مثبّت قابل للتحميل.</p>;
   const selectedSource = sources.find((source) => source.source_journal_line_id === sourceId) ?? sources[0];
   return (
     <form action={action} className="form-grid">
@@ -1317,7 +1317,7 @@ export function CostAttributionForm({
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full">
-        التحمل بُعد تحليلي فوق قيد مالي مرحّل قائم؛ لا ينشئ قيدًا ولا قيمة مستقلة ولا ربحًا قابلًا للتحرير.
+        التحمل بُعد تحليلي فوق تسجيل مالي مثبّت قائم؛ لا ينشئ تسجيلًا ولا قيمة مستقلة ولا ربحًا قابلًا للتحرير.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تحميل التكلفة على الدفعة" />
@@ -1371,7 +1371,7 @@ export function CloseoutForm({
 }: CommandContext & Readonly<{ cohorts: readonly CohortRead[] }>) {
   const [state, action, pending] = useActionState(closeLivestockCohort, initialState);
   const idempotencyKey = useCommandIdempotencyKey('ls-closeout', state, commandNonce);
-  if (cohorts.length === 0) return <p className="muted">لا توجد دفعة لإقفالها تقنيًا.</p>;
+  if (cohorts.length === 0) return <p className="muted">لا توجد دفعة لإغلاقها تقنيًا.</p>;
   return (
     <form action={action} className="form-grid">
       <CommandFields {...context} idempotencyKey={idempotencyKey} />
@@ -1384,7 +1384,7 @@ export function CloseoutForm({
         </select>
       </label>
       <label>
-        <span>سبب الإقفال</span>
+        <span>سبب الإغلاق</span>
         <input name="closeReason" required minLength={3} maxLength={500} />
       </label>
       <label>
@@ -1392,10 +1392,10 @@ export function CloseoutForm({
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full">
-        الإقفال تقني وليس انتقال حالة دورة حياة: الدفعة المستنفدة تبقى نشطة، والإقفال المالي يبقى عبر S6.
+        الإغلاق تقني وليس انتقال حالة دورة حياة: الدفعة المستنفدة تبقى نشطة، والإغلاق المالي يبقى عبر S6.
       </p>
       <div className="full">
-        <SubmitResult state={state} pending={pending} label="إقفال تقني للدفعة" />
+        <SubmitResult state={state} pending={pending} label="إغلاق تقني للدفعة" />
       </div>
     </form>
   );
@@ -1556,7 +1556,7 @@ export function SellCohortForm({
           <p className="error full">لا يوجد حساب خزينة بعملة {currency} في المشروع. أنشئ حسابًا أو اختر البيع الآجل.</p>
         ) : null}
         <p className="muted full">
-          يُسجَّل الوزن وقت البيع، ويُصرف العدد من الدفعة، ويُثبَّت الإيراد والذمة على العميل، ثم يُسجَّل التحصيل في الخزينة إن وُجد. كل ذلك معًا أو لا شيء.
+          يُسجَّل الوزن وقت البيع، ويُصرف العدد من الدفعة، ويُثبَّت الإيراد والمبلغ مستحق على العميل، ثم يُسجَّل التحصيل في الخزينة إن وُجد. كل ذلك معًا أو لا شيء.
         </p>
         <div className="full">
           <SubmitResult state={state} pending={pending} label="تسجيل البيع" />

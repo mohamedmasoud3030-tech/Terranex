@@ -20,7 +20,7 @@ describe('R9 executive home keeps management reporting honest', () => {
   it('shows consolidated money only when FX consolidation is complete', () => {
     expect(page).toMatch(/fx_status === 'CONSOLIDATED_AT_RATE'/);
     expect(page).toContain('لا نعرض إجماليًا نقديًا موحدًا');
-    expect(page).toContain('سعر صرف صالح');
+    expect(page).toContain('سعر تحويل العملة صالح');
   });
 
   it('keeps each sector row in its original currency', () => {

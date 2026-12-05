@@ -53,7 +53,7 @@ export function projectIssues(project: HealthProjectInput): HealthIssue[] {
   if (project.overdueObligations > 0) {
     issues.push({
       severity: 'CRITICAL',
-      messageAr: `مشروع «${project.projectName}»: ${project.overdueObligations} ${project.overdueObligations === 1 ? 'التزام متأخر' : 'التزامات متأخرة'} عن تاريخ الاستحقاق — تأخيرها يشوّه صورة السيولة.`,
+      messageAr: `مشروع «${project.projectName}»: ${project.overdueObligations} ${project.overdueObligations === 1 ? 'مستحق متأخر' : 'مستحقات متأخرة'} عن تاريخ الاستحقاق — تأخيرها يشوّه صورة السيولة.`,
       href: `${base}/costs`,
       actionAr: 'سدّد أو أعد الجدولة',
     });
@@ -61,7 +61,7 @@ export function projectIssues(project: HealthProjectInput): HealthIssue[] {
   if (project.disputedObligations > 0) {
     issues.push({
       severity: 'WARNING',
-      messageAr: `مشروع «${project.projectName}»: ${project.disputedObligations} ${project.disputedObligations === 1 ? 'التزام متنازع عليه' : 'التزامات متنازع عليها'} لم تُحسم.`,
+      messageAr: `مشروع «${project.projectName}»: ${project.disputedObligations} ${project.disputedObligations === 1 ? 'مستحق متنازع عليه' : 'مستحقات متنازع عليها'} لم تُحسم.`,
       href: `${base}/costs`,
       actionAr: 'راجع النزاع',
     });
@@ -69,7 +69,7 @@ export function projectIssues(project: HealthProjectInput): HealthIssue[] {
   if (project.unreconciledInflowCount > 0) {
     issues.push({
       severity: 'WARNING',
-      messageAr: `مشروع «${project.projectName}»: ${project.unreconciledInflowCount} ${project.unreconciledInflowCount === 1 ? 'حركة بنكية واردة' : 'حركات بنكية واردة'} لم تُطابَق مع أي قيد — الأموال دخلت البنك ولا يعرف النظام مصدرها.`,
+      messageAr: `مشروع «${project.projectName}»: ${project.unreconciledInflowCount} ${project.unreconciledInflowCount === 1 ? 'حركة بنكية واردة' : 'حركات بنكية واردة'} لم تُطابَق مع أي تسجيل — الأموال دخلت البنك ولا يعرف النظام مصدرها.`,
       href: `${base}/cash`,
       actionAr: 'طابِق الحركات',
     });

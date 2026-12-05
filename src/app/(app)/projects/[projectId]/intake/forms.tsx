@@ -106,18 +106,18 @@ export function ControlTotalsForm({
       <input type="hidden" name="organizationId" value={organizationId} />
       <input type="hidden" name="projectId" value={projectId} />
       <label>
-        إجمالي المدين المعلن (وحدات صغرى)
+        إجمالي ما عليه المعلن (وحدات صغرى)
         <input name="declaredDebitTotal" inputMode="numeric" pattern="\d{1,19}" required defaultValue={debit ?? ''} placeholder="مثال: 125000 لـ 1,250.00 جنيه" />
       </label>
       <label>
-        إجمالي الدائن المعلن (وحدات صغرى)
+        إجمالي ما له المعلن (وحدات صغرى)
         <input name="declaredCreditTotal" inputMode="numeric" pattern="\d{1,19}" required defaultValue={credit ?? ''} />
       </label>
       <label>
         مرجع المجاميع الموقعة
         <input name="evidenceReference" required minLength={3} maxLength={200} placeholder="مثال: TB-SIGNED-2026-03-31" />
       </label>
-      <p className="muted">1,250.00 جنيه = 125000 وحدة صغرى. المدين يجب أن يساوي الدائن. لا قيد تسوية.</p>
+      <p className="muted">1,250.00 جنيه = 125000 وحدة صغرى. ما عليه يجب أن يساوي ما له. لا تسوية.</p>
       <ErrorBanner state={state} />
       <Submit disabled={disabled}>تثبيت المجاميع الرقابية</Submit>
     </form>
@@ -129,7 +129,7 @@ const SECTION_LABEL: Record<ConditionalSectionCode, string> = {
   HISTORICAL_CONTRIBUTIONS: 'المساهمات التاريخية عبر مسار التمويل',
   ACQUISITION_BASIS: 'أساس الاستحواذ',
   DEVELOPMENT_BASELINE: 'ميزانية التطوير',
-  UNPAID_SUPPLIERS: 'التزامات موردين غير مسددة',
+  UNPAID_SUPPLIERS: 'مستحقات موردين غير مسددة',
   SALES_DISPOSITIONS: 'مبيعات أو تصرفات قبل التجميد',
   HISTORICAL_DISTRIBUTIONS: 'توزيعات معتمدة غير مدفوعة',
   BANK_STATEMENTS: 'كشوف البنك من التشغيل الحي',
@@ -169,7 +169,7 @@ export function SectionApplicabilityForm({
         مرجع الدليل <span className="muted">(اختياري)</span>
         <input name="evidenceReference" minLength={3} maxLength={200} />
       </label>
-      <p id={`${id}-hint`} className="muted">التصريح «لا ينطبق» قرار تشغيلي موثق، لا تخمين محاسبي.</p>
+      <p id={`${id}-hint`} className="muted">التصريح «لا ينطبق» قرار تشغيلي موثق، لا تخمين مالي.</p>
       <ErrorBanner state={state} />
       <Submit disabled={disabled}>حفظ تصنيف القسم</Submit>
     </form>
@@ -202,9 +202,9 @@ export function ModellingGapForm({
       </label>
       <label>
         لماذا لا يناسب أي ترميز افتتاحي معتمد؟
-        <textarea name="whyUnmappable" required minLength={3} maxLength={1000} placeholder="مثال: قرض شريك — لا يوجد ترميز افتتاحي لالتزامات القروض في الإصدار الحالي." />
+        <textarea name="whyUnmappable" required minLength={3} maxLength={1000} placeholder="مثال: قرض شريك — لا يوجد ترميز افتتاحي لتعهدات القروض في الإصدار الحالي." />
       </label>
-      <p className="muted">لا تُجبر الرصيد على أقرب ترميز. الفجوة قرار تجاري لا مسار ترحيل.</p>
+      <p className="muted">لا تُجبر الرصيد على أقرب ترميز. الفجوة قرار تجاري لا مسار تثبيت.</p>
       <ErrorBanner state={state} />
       <Submit disabled={disabled}>إيقاف السطر وتسجيل الفجوة</Submit>
     </form>
@@ -230,7 +230,7 @@ export function AcceptModellingGapForm({
         <input name="resolutionEvidenceReference" required minLength={3} maxLength={200} />
       </label>
       <ErrorBanner state={state} />
-      <Submit disabled={disabled}>قبول الفجوة تجاريًا دون ترحيل</Submit>
+      <Submit disabled={disabled}>قبول الفجوة تجاريًا دون تثبيت</Submit>
     </form>
   );
 }

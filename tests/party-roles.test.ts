@@ -82,7 +82,7 @@ describe('party directory with recorded roles', () => {
 
   it('reads the role sentence as classification first, then money facts', () => {
     expect(partyRolesAr(rows.find((row) => row.id === 'p1')!)).toBe(
-      'مورد · ناقل · مورد عليه التزام مفتوح',
+      'مورد · ناقل · مورد عليه مستحق مفتوح',
     );
     expect(partyRolesAr(rows.find((row) => row.id === 'p3')!)).toBe('لم يُستخدم بعد في أي مشروع');
   });

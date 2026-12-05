@@ -88,7 +88,7 @@ describe('GF-024 application validation', () => {
     }).success).toBe(true);
     expect(livestockCloseoutSchema.safeParse({
       organizationId: id(1), projectId: id(2), cohortId: id(5),
-      closeReason: 'اكتمال النشاط', evidenceReference: 'مذكرة إقفال', idempotencyKey: 'gf024-close-1',
+      closeReason: 'اكتمال النشاط', evidenceReference: 'مذكرة إغلاق', idempotencyKey: 'gf024-close-1',
     }).success).toBe(true);
   });
 });
@@ -170,7 +170,7 @@ describe('GF-024 schema, Finance Core reuse and honest accounting boundary', () 
   });
 
   it('exposes the five Arabic commercial areas and honest metric status', () => {
-    for (const label of ['المشتريات والإضافات', 'المبيعات', 'التحصيل', 'الربحية', 'الإقفال']) {
+    for (const label of ['المشتريات والإضافات', 'المبيعات', 'التحصيل', 'الربحية', 'الإغلاق']) {
       expect(page).toContain(label);
     }
     expect(forms).toContain('تسجيل الشراء');

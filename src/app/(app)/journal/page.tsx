@@ -19,7 +19,7 @@ export default async function JournalPage() {
     return (
       <EmptyState
         title="لنبدأ بإنشاء منظمتك"
-        description="القيود تظهر بعد إنشاء منظمة وترحيل حركات مالية."
+        description="التسجيلات تظهر بعد إنشاء منظمة وتثبيت حركات مالية."
         action={<Link className="button" href="/onboarding">إنشاء منظمة</Link>}
       />
     );
@@ -33,17 +33,17 @@ export default async function JournalPage() {
       <PlainIntro page="journal" />
       <PageHeader
         eyebrow={org.name}
-        title="دفتر القيود"
-        description="آخر القيود المرحَّلة عبر كل المشاريع، قراءة فقط. تُنشأ القيود تلقائيًا من اعتماد الالتزامات والدفعات والمساهمات، ولا يوجد إدخال يدوي."
+        title="دفتر التسجيلات"
+        description="آخر التسجيلات المرحَّلة عبر كل المشاريع، قراءة فقط. تُنشأ التسجيلات تلقائيًا من اعتماد المستحقات والدفعات والمساهمات، ولا يوجد إدخال يدوي."
       />
-      <StatGrid label="ملخص القيود">
-        <Stat label="عدد القيود" value={batches} hint={`${lines.length} سطر`} />
+      <StatGrid label="ملخص التسجيلات">
+        <Stat label="عدد التسجيلات" value={batches} hint={`${lines.length} سطر`} />
         {debit.totals.map((t) => (
-          <Stat key={t.currency} label={`إجمالي المدين (${t.currency})`} value={presentRollup(t)} hint={`${t.rowCount} سطر`} />
+          <Stat key={t.currency} label={`إجمالي ما عليه (${t.currency})`} value={presentRollup(t)} hint={`${t.rowCount} سطر`} />
         ))}
       </StatGrid>
       <Section
-        title="القيود"
+        title="التسجيلات"
         description={lines.length >= LIMIT ? `أحدث ${LIMIT} سطرًا فقط.` : `${lines.length} سطر.`}
       >
         <JournalTrace lines={lines} />

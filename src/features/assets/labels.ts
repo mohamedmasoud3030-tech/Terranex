@@ -63,7 +63,7 @@ export const BASIS_LABEL: Record<string, string> = {
 export const FX_STATUS_LABEL: Record<string, string> = {
   NO_REPORTING_CURRENCY: 'لا توجد عملة تقرير للمنظمة',
   SAME_CURRENCY: 'نفس عملة التقرير',
-  NO_RATE_SNAPSHOT: 'لا توجد لقطة سعر صرف',
+  NO_RATE_SNAPSHOT: 'لا توجد لقطة سعر تحويل العملة',
   CONVERTED_AT_RATE: 'محوّلة بسعر مسجّل',
 };
 

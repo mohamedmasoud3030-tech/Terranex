@@ -159,7 +159,7 @@ export default async function ProcurementPage({
         projectId={projectId}
         active="procurement"
         title="المشتريات والدورة المالية"
-        subtitle="طلب شراء ← أمر تجاري ← استلام ← فاتورة مورد ← مستحق ← دفع ← مطابقة بنكية"
+        subtitle="طلب شراء ← أمر تجاري ← استلام ← فاتورة مورد ← مستحق ← دفع ← مراجعة بنكية"
         internalReference={project.internal_reference}
         sector={project.sector}
       />
@@ -224,7 +224,7 @@ export default async function ProcurementPage({
 
       <Section
         title="طلبات الشراء"
-        description="احتياج تشغيلي مستقل عن الالتزام والدفع."
+        description="احتياج تشغيلي مستقل عن المستحق والدفع."
         actions={<span className="status">{requests.length} طلب</span>}
       >
         {requests.map((request) => (
@@ -283,8 +283,8 @@ export default async function ProcurementPage({
       </Section>
 
       <Section
-        title="أوامر الشراء التجارية والالتزامات"
-        description="الاعتماد ينشئ التزام شراء غير مرحّل؛ لا يسجل مصروفًا أو مستحقًا أو نقدية."
+        title="أوامر الشراء التجارية والمستحقات"
+        description="الاعتماد ينشئ مستحق شراء غير مثبّت؛ لا يسجل مصروفًا أو مستحقًا أو مبلغًا مدفوعًا."
         actions={<span className="status">{orders.length} أمر</span>}
       >
         {orders.map((order) => {
@@ -327,7 +327,7 @@ export default async function ProcurementPage({
                     </strong>
                   </article>
                   <article>
-                    <span className="muted">التزام متبقٍ</span>
+                    <span className="muted">مستحق متبقٍ</span>
                     <strong>
                       {commitment ? formatMinorUnits(commitment.remaining_commitment_minor_units, order.currency) : '—'}
                     </strong>
@@ -492,7 +492,7 @@ export default async function ProcurementPage({
 
       <Section
         title="فواتير الموردين والمستحقات"
-        description="الاعتماد يرحّل المستحق في Finance Core. الدفع والمطابقة البنكية حالتان منفصلتان."
+        description="الاعتماد يرحّل المستحق في Finance Core. الدفع ومراجعة حركات البنك حالتان منفصلتان."
         actions={<span className="status">{invoices.length} فاتورة</span>}
       >
         {invoices.length === 0 ? (
@@ -531,7 +531,7 @@ export default async function ProcurementPage({
                   </strong>
                 </article>
                 <article>
-                  <span className="muted">المطابقة البنكية</span>
+                  <span className="muted">مراجعة حركات البنك</span>
                   <strong>{formatReconciliationState(invoice.reconciliation_state)}</strong>
                   <small>
                     {formatMinorUnits(invoice.reconciled_minor_units, invoice.currency)}
@@ -647,11 +647,11 @@ export default async function ProcurementPage({
                 invoice.reconciliation_state !== 'RECONCILED' && (
                   <p className="muted">
                     تم الدفع لكنه لم يطابق بنكيًا بالكامل.{' '}
-                    <Link href={`/projects/${projectId}/cash`}>افتح النقدية والمطابقة ←</Link>
+                    <Link href={`/projects/${projectId}/cash`}>افتح الخزنة والمراجعة ←</Link>
                   </p>
                 )}
               {invoice.reconciliation_state === 'RECONCILED' && (
-                <p className="status">تمت المطابقة البنكية عبر آلية Finance Core المشتركة.</p>
+                <p className="status">تمت مراجعة حركات البنك عبر آلية Finance Core المشتركة.</p>
               )}
             </article>
           ))
@@ -659,13 +659,13 @@ export default async function ProcurementPage({
       </Section>
 
       <Section
-        title="حدود محاسبية واضحة"
-        description="أمر الشراء ≠ الاستلام ≠ فاتورة المورد ≠ المستحق ≠ الدفع ≠ المطابقة البنكية. لا ضريبة آلية ولا تقييم مخزون ولا دفتر موازٍ. التصحيح المالي بعكس القيد وإعادة الترحيل من مساحة التكاليف/النقدية."
+        title="حدود مالية واضحة"
+        description="أمر الشراء ≠ الاستلام ≠ فاتورة المورد ≠ المستحق ≠ الدفع ≠ مراجعة حركات البنك. لا ضريبة آلية ولا تقييم مخزون ولا دفتر موازٍ. التصحيح المالي بعكس التسجيل وإعادة التثبيت من مساحة التكاليف/الخزنة."
         headingLevel={3}
       >
         <p>
-          <Link href={`/projects/${projectId}/cash`}>النقدية والمطابقة البنكية ←</Link> ·{' '}
-          <Link href={`/projects/${projectId}/costs`}>المستحقات والقيود ←</Link>
+          <Link href={`/projects/${projectId}/cash`}>الخزنة ومراجعة البنك ←</Link> ·{' '}
+          <Link href={`/projects/${projectId}/costs`}>المستحقات والتسجيلات ←</Link>
         </p>
       </Section>
     </section>

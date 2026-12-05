@@ -118,7 +118,7 @@ export default async function LivestockOperationsPage({ params, searchParams }: 
       title="العمليات الحيوانية" subtitle={`${project.name} · الصحة والتكاثر والهوية والتغذية`}
       internalReference={project.internal_reference}
       lifecycleState={project.lifecycle_state} />
-    <p className="muted">وقائع التشغيل اليومية على الدفعة: الصحة والتغذية والتكاثر والهوية الاختيارية. البيع والتحصيل والتكلفة من مساحة المواقع والقطعان ومن المشتريات، وهذه الصفحة لا تنشئ قيودًا مالية. <Link href={`/projects/${projectId}/livestock`}>العودة إلى المواقع والقطعان والأعداد</Link></p>
+    <p className="muted">وقائع التشغيل اليومية على الدفعة: الصحة والتغذية والتكاثر والهوية الاختيارية. البيع والتحصيل والتكلفة من مساحة المواقع والقطعان ومن المشتريات، وهذه الصفحة لا تنشئ تسجيلاتًا مالية. <Link href={`/projects/${projectId}/livestock`}>العودة إلى المواقع والقطعان والأعداد</Link></p>
     <StatGrid label="ملخص العمليات" density="compact">
       <Stat label="مواعيد متأخرة" value={dueSummary.overdue} tone={dueSummary.overdue > 0 ? 'negative' : 'neutral'} href="#health-due" />
       <Stat label="مستحقة اليوم" value={dueSummary.dueToday} href="#health-due" />

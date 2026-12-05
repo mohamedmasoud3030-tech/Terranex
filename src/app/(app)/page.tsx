@@ -15,6 +15,7 @@ import {
 } from '@/features/result/qualified-result';
 import { sectorLandingHref } from '@/features/workspace/nav';
 import { isLivestockEdition, isSectorEnabled } from '@/features/workspace/edition';
+import { FarmHome } from '@/features/livestock/farm-home';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
 import { FocusHero } from '@/features/mobile-focus/focus-hero';
 import { MobileFold } from '@/features/mobile-focus/mobile-fold';
@@ -33,8 +34,8 @@ import {
 } from '@/shared/ui';
 
 const FX_STATUS_AR: Record<string, string> = {
-  CONSOLIDATED_AT_RATE: 'مجمّع بسعر صرف مسجل',
-  CONSOLIDATION_INCOMPLETE_NO_RATE_SNAPSHOT: 'التجميع غير مكتمل: سعر صرف مفقود',
+  CONSOLIDATED_AT_RATE: 'مجمّع بسعر تحويل العملة مسجل',
+  CONSOLIDATION_INCOMPLETE_NO_RATE_SNAPSHOT: 'التجميع غير مكتمل: سعر تحويل العملة مفقود',
   NO_REPORTING_CURRENCY: 'لم تُحدد عملة تقرير للمنظمة',
 };
 
@@ -50,14 +51,19 @@ const FX_STATUS_AR: Record<string, string> = {
  * Every figure keeps its basis visible. No total is shown without saying what
  * it was computed from and in which currency.
  */
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: Readonly<{ searchParams: Promise<{ full?: string }> }>) {
+  // Livestock edition: the first screen is the farm (today's numbers and three
+  // buttons). The executive dashboard stays at /?full=1 under "المزيد".
+  if (isLivestockEdition() && (await searchParams).full !== '1') return <FarmHome />;
   const { organization: org } = await getActiveOrganization();
   if (!org) {
     return (
       <EmptyState
         title="لنبدأ بإنشاء منظمتك"
         description="المنظمة هي الحدود الآمنة لبيانات الاستثمار الخاصة بفريقك."
-        action={<Link className="button" href="/onboarding">إنشاء منظمة</Link>}
+        action={<Link className="button" href={isLivestockEdition() ? '/setup' : '/onboarding'}>{isLivestockEdition() ? 'ابدأ' : 'إنشاء منظمة'}</Link>}
       />
     );
   }
@@ -137,7 +143,7 @@ export default async function Home() {
         numbers={[
           { label: 'مشاريع', value: projects.length },
           { label: 'أصول مسجلة', value: assets.length },
-          { label: 'النقدية', value: focusCash },
+          { label: 'الخزنة', value: focusCash },
         ]}
         action={focusAction}
       />
@@ -200,10 +206,10 @@ export default async function Home() {
       ) : null}
 
       {cashLines.length ? (
-        <Section title="نقدية المزرعة" description="من حركات النقدية المسجلة لمشاريع الثروة الحيوانية فقط. كل عملة في سطر مستقل.">
+        <Section title="خزنة المزرعة" description="من حركات الخزنة المسجلة لمشاريع الثروة الحيوانية فقط. كل عملة في سطر مستقل.">
           <StatGrid>
             {cashLines.map((l) => (
-              <Stat key={l.key} label={`النقدية (${l.currency})`} value={l.value} />
+              <Stat key={l.key} label={`الخزنة (${l.currency})`} value={l.value} />
             ))}
           </StatGrid>
         </Section>
@@ -219,14 +225,14 @@ export default async function Home() {
           {canShowConsolidatedMoney && reportingCurrency ? (
             <div className="overview-kpis">
               <Figure
-                basis="النقدية"
+                basis="الخزنة"
                 value={consolidated.converted_cash_balance_minor_units === null ? '—' : formatMinorUnits(consolidated.converted_cash_balance_minor_units, reportingCurrency)}
                 asOf="بعد التحويل المعتمد"
               />
               <Figure
-                basis="الموردون / الالتزامات المفتوحة"
+                basis="الموردون / المستحقات المفتوحة"
                 value={consolidated.converted_payable_open_minor_units === null ? '—' : formatMinorUnits(consolidated.converted_payable_open_minor_units, reportingCurrency)}
-                asOf={`${consolidated.overdue_obligations} التزامات متأخرة`}
+                asOf={`${consolidated.overdue_obligations} مستحقات متأخرة`}
                 negative={consolidated.overdue_obligations > 0}
               />
               <Figure
@@ -242,7 +248,7 @@ export default async function Home() {
             </div>
           ) : (
             <div className="banner info">
-              لا نعرض إجماليًا نقديًا موحدًا حتى تتوفر عملة تقرير وسعر صرف صالح لكل مشروع مطلوب تحويله. التفاصيل حسب العملة والقطاع ظاهرة أدناه.
+              لا نعرض إجماليًا نقديًا موحدًا حتى تتوفر عملة تقرير وسعر تحويل العملة صالح لكل مشروع مطلوب تحويله. التفاصيل حسب العملة والقطاع ظاهرة أدناه.
             </div>
           )}
         </MobileFold>
@@ -272,14 +278,14 @@ export default async function Home() {
           <div className="table-wrap">
             <table className="table-stackable">
               <caption className="sr-only">
-                أداء القطاعات: عدد المشاريع والأصول والنقدية والإيراد المعترف به وتكلفة المبيعات والمصروفات والنتيجة المحققة، لكل قطاع بعملته الأصلية
+                أداء القطاعات: عدد المشاريع والأصول والخزنة والإيراد المعترف به وتكلفة المبيعات والمصروفات والنتيجة المحققة، لكل قطاع بعملته الأصلية
               </caption>
               <thead>
                 <tr>
                   <th scope="col">القطاع</th>
                   <th scope="col" className="num">المشاريع</th>
                   <th scope="col" className="num">الأصول</th>
-                  <th scope="col" className="num">النقدية</th>
+                  <th scope="col" className="num">الخزنة</th>
                   <th scope="col" className="num">الإيراد المعترف به</th>
                   <th scope="col" className="num">التكلفة المخصومة في النتيجة</th>
                   <th scope="col" className="num">تكلفة تشغيل غير مُصنَّفة</th>
@@ -301,7 +307,7 @@ export default async function Home() {
                       </td>
                       <td className="num" data-label="المشاريع">{row.project_count}</td>
                       <td className="num" data-label="الأصول">{row.asset_count}</td>
-                      <td className="num" data-label="النقدية">{formatMinorUnits(row.cash_balance_minor_units, row.currency)}</td>
+                      <td className="num" data-label="الخزنة">{formatMinorUnits(row.cash_balance_minor_units, row.currency)}</td>
                       <td className="num" data-label="الإيراد المعترف به">{formatMinorUnits(row.revenue_recognized_minor_units, row.currency)}</td>
                       <td className="num" data-label="التكلفة المخصومة في النتيجة">
                         {(() => {

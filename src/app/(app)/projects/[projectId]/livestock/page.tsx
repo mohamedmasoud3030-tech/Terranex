@@ -598,7 +598,7 @@ function Sales({
           <dl className="facts">
             <div><dt>الإيراد المعترف به</dt><dd>{formatMinorUnits(sale.recognized_revenue_minor_units, sale.currency)}</dd></div>
             <div><dt>المحصَّل</dt><dd>{formatMinorUnits(sale.collected_minor_units, sale.currency)}</dd></div>
-            <div><dt>الذمة المتبقية</dt><dd>{formatMinorUnits(sale.outstanding_receivable_minor_units, sale.currency)}</dd></div>
+            <div><dt>المبلغ المتبقي</dt><dd>{formatMinorUnits(sale.outstanding_receivable_minor_units, sale.currency)}</dd></div>
           </dl>
           <ul className="muted">
             {lines
@@ -847,6 +847,7 @@ export default async function LivestockPage({
       </p>
       <CompactTabs
         label="أقسام الثروة الحيوانية"
+        aliases={{ '#births': '#headcount', '#deaths': '#headcount', '#sales': '#trade' }}
         items={[
           { href: '#health-due', label: 'المواعيد الصحية' },
           { href: '#setup', label: 'التهيئة والمواقع' },
@@ -858,7 +859,7 @@ export default async function LivestockPage({
           { href: '#weights', label: 'الأوزان' },
           { href: '#trade', label: 'الشراء والبيع' },
           { href: '#profit', label: 'الربحية' },
-          { href: '#close', label: 'الإقفال' },
+          { href: '#close', label: 'الإغلاق' },
         ]}
         panels={{
           '#health-due': (
@@ -1045,7 +1046,7 @@ export default async function LivestockPage({
               />
               <Purchases purchases={purchases} lines={purchaseLines} currency={project.reporting_currency} />
             </Section>
-      <Section title="المبيعات">
+      <Section id="sales" title="المبيعات">
               <SaleForm
                 {...context}
                 commandNonce={newCommandNonce()}
@@ -1058,7 +1059,7 @@ export default async function LivestockPage({
       <Section title="اعتماد البيع">
               <SaleApprovalForm {...context} commandNonce={newCommandNonce()} sales={draftSales} />
             </Section>
-      <Section title="نقل السيطرة والاعتراف بالإيراد">
+      <Section title="نقل السيطرة وتسجيل الإيراد">
               <SaleRecognitionForm {...context} commandNonce={newCommandNonce()} sales={approvedSales} />
             </Section>
       <Section title="التحصيل">
@@ -1093,7 +1094,7 @@ export default async function LivestockPage({
           ),
           '#close': (
             <>
-      <Section id="close" title="الإقفال">
+      <Section id="close" title="الإغلاق">
               <CloseoutForm {...context} commandNonce={newCommandNonce()} cohorts={cohorts} />
               <h3>استثناءات السلامة المفتوحة</h3>
               <CohortIssues issues={issues} />
@@ -1103,7 +1104,7 @@ export default async function LivestockPage({
         }}
       />
       <aside className="banner">
-        <strong>حدود هذه المرحلة:</strong> الدفعة هي وحدة التتبع الأساسية؛ الهوية الفردية للحيوان (قرط أذن أو RFID) اختيارية وتُسجَّل من العمليات الحيوانية، مع الصحة والتغذية والتكاثر. الدورة التجارية (شراء، بيع، تحصيل، ربحية، إقفال تقني) تعمل على الدفعة باستخدام النواة المالية المشتركة. لا تكلفة بضاعة مباعة ولا تقييم أصل حيوي ولا قيد IAS 41؛ الأعداد أرصدة تشغيلية مشتقة من أحداث ثابتة، وليست تقييمًا للمخزون ولا أثرًا محاسبيًا.
+        <strong>حدود هذه المرحلة:</strong> الدفعة هي وحدة التتبع الأساسية؛ الهوية الفردية للحيوان (قرط أذن أو شريحة إلكترونية) اختيارية وتُسجَّل من العمليات الحيوانية، مع الصحة والتغذية والتكاثر. الدورة التجارية (شراء، بيع، تحصيل، ربحية، إغلاق تقني) تعمل على الدفعة باستخدام النواة المالية المشتركة. لا تكلفة بضاعة مباعة ولا تقييم مالي للقطيع؛ الأعداد أرصدة تشغيلية مشتقة من أحداث ثابتة، وليست تقييمًا للمخزون ولا أثرًا ماليًا.
       </aside>
     </section>
   );
