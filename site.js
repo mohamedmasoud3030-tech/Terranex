@@ -28,6 +28,7 @@
     setErr("form", "");
     try {
       const r = await fetch("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+      if (r.status === 429) { setErr("form", "طلبات كتير من جهازك. جرّب بعد ساعة أو كلمنا على واتساب."); btn.disabled = false; btn.textContent = "ابعت الحجز"; return; }
       if (!r.ok) throw new Error(String(r.status));
       form.hidden = true;
       document.getElementById("done").hidden = false;

@@ -23,3 +23,9 @@ begin
 end $$;
 revoke all on function public.submit_landing_booking(text,text,text,date,text) from public;
 grant execute on function public.submit_landing_booking(text,text,text,date,text) to anon;
+
+-- Server-side saving (api/book.js with the service key). The public function is locked (no anon/authenticated).
+alter table public.landing_bookings add column if not exists ip_hash text;
+create index if not exists landing_bookings_ip_hash_idx on public.landing_bookings (ip_hash, created_at);
+revoke execute on function public.submit_landing_booking(text,text,text,date,text) from public, anon, authenticated;
+grant execute on function public.submit_landing_booking(text,text,text,date,text) to service_role;
