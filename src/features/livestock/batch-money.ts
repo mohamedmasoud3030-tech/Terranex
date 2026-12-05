@@ -38,17 +38,23 @@ export type SharePartner = {
 export type ShareResult = { id: string; share: bigint; netDue: bigint };
 
 export function splitShares(revenue: bigint, cost: bigint, partners: readonly SharePartner[]): ShareResult[] {
-  const profit = revenue - cost;
-  const fixedProfit = (p: SharePartner) => (p.basis === 'FIXED_PROFIT' ? (profit * BigInt(p.bps ?? 0)) / 10000n : 0n);
-  const fixedRevenue = (p: SharePartner) => (p.basis === 'FIXED_REVENUE' ? (revenue * BigInt(p.bps ?? 0)) / 10000n : 0n);
-  const fixedTotal = partners.reduce((sum, p) => sum + fixedProfit(p) + fixedRevenue(p), 0n);
-  const remainder = profit - fixedTotal;
-  const pool = partners.filter((p) => p.basis === 'PRO_RATA');
-  const totalContribution = pool.reduce((sum, p) => sum + p.contribution, 0n);
+  const profit = revenue - cost > 0n ? revenue - cost : 0n;
+  let available = profit;
+  const out = new Map<string, bigint>();
+  // Fixed partners first, in the given order, each capped by the profit still available.
+  for (const p of partners.filter((x) => x.basis !== 'PRO_RATA')) {
+    const asked = p.basis === 'FIXED_PROFIT'
+      ? (profit * BigInt(p.bps ?? 0)) / 10000n
+      : (revenue * BigInt(p.bps ?? 0)) / 10000n;
+    const share = asked < available ? asked : available;
+    available -= share;
+    out.set(p.id, share);
+  }
+  const pool = partners.filter((x) => x.basis === 'PRO_RATA');
+  const total = pool.reduce((sum, p) => sum + p.contribution, 0n);
+  for (const p of pool) out.set(p.id, total > 0n ? (available * p.contribution) / total : 0n);
   return partners.map((p) => {
-    const share = p.basis === 'PRO_RATA'
-      ? (totalContribution > 0n ? (remainder * p.contribution) / totalContribution : 0n)
-      : fixedProfit(p) + fixedRevenue(p);
+    const share = out.get(p.id) ?? 0n;
     return { id: p.id, share, netDue: share - p.drawn };
   });
 }

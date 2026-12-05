@@ -27,6 +27,7 @@ export type BatchMoneyRow = {
   planned_close_on: string | null;
   cycle_status: 'OPEN' | 'RUNNING' | 'CLOSED';
   closed_at: string | null;
+  unallocated_minor_units: string | null;
   sold_weight_kg: string | number;
   cost_per_kg_sold_minor_units: number | string | null;
   price_per_kg_minor_units: number | string | null;
@@ -80,7 +81,7 @@ export type AnimalCostRow = {
 };
 
 const BATCH_COLUMNS =
-  'cohort_id,cohort_reference,currency,money_in_minor_units,withdrawals_minor_units,partner_count,expenses_minor_units,revenue_recognized_minor_units,revenue_collected_minor_units,receivable_minor_units,bookings_delivered_minor_units,booking_revenue_minor_units,open_bookings,cash_balance_minor_units,result_minor_units,return_bps,margin_bps,live_heads,sold_heads,animal_kind,opened_on,planned_close_on,cycle_status,closed_at,sold_weight_kg,cost_per_kg_sold_minor_units,price_per_kg_minor_units';
+  'cohort_id,cohort_reference,currency,money_in_minor_units,withdrawals_minor_units,partner_count,expenses_minor_units,revenue_recognized_minor_units,revenue_collected_minor_units,receivable_minor_units,bookings_delivered_minor_units,booking_revenue_minor_units,open_bookings,cash_balance_minor_units,result_minor_units,return_bps,margin_bps,live_heads,sold_heads,animal_kind,opened_on,planned_close_on,cycle_status,closed_at,unallocated_minor_units,sold_weight_kg,cost_per_kg_sold_minor_units,price_per_kg_minor_units';
 
 export async function getBatchMoney(projectId: string): Promise<BatchMoneyRow[]> {
   const { data, error } = await (await createClient())

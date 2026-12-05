@@ -718,6 +718,7 @@ declare
   v_open_bookings integer;
   v_uncollected bigint;
   v_pool_funding bigint;
+  v_available bigint;
   v_open_sales integer;
   v_receivable bigint;
   v_id uuid;
@@ -840,20 +841,16 @@ begin
   where m.cohort_id = p_cohort_id and m.currency = v_currency
     and m.kind = 'FUNDING' and bp.share_basis = 'PRO_RATA';
 
+  -- Owner decision 2026-12-05: a fixed share is capped by the profit still
+  -- available. Nothing is ever paid out of capital. Fixed partners are served
+  -- first (in the order they were recorded); the pro-rata pool is what is left.
   v_profit_base := greatest(v_result, 0);
-  select coalesce(sum((v_profit_base::numeric * share_bps / 10000)::bigint)
-           filter (where share_basis = 'FIXED_PROFIT'), 0)
-         + coalesce(sum((v_revenue::numeric * share_bps / 10000)::bigint)
-           filter (where share_basis = 'FIXED_REVENUE'), 0)
-    into v_fixed_profit
-  from public.livestock_batch_partners
-  where cohort_id = p_cohort_id;
-  v_prorata_pool := greatest(v_profit_base - v_fixed_profit, 0);
+  v_available := v_profit_base;
 
   for v_partner in
     select * from public.livestock_batch_partners
     where cohort_id = p_cohort_id and organization_id = p_organization_id
-    order by recorded_at, id
+    order by (share_basis = 'PRO_RATA'), recorded_at, id
   loop
     select coalesce(sum(amount_minor_units), 0) into v_contribution
     from public.livestock_batch_partner_money
@@ -861,11 +858,14 @@ begin
 
     if v_partner.share_basis = 'FIXED_REVENUE' then
       v_base := v_revenue;
-      v_share := (v_revenue::numeric * v_partner.share_bps / 10000)::bigint;
+      v_share := least((v_revenue::numeric * v_partner.share_bps / 10000)::bigint, v_available);
+      v_available := v_available - v_share;
     elsif v_partner.share_basis = 'FIXED_PROFIT' then
       v_base := v_profit_base;
-      v_share := (v_profit_base::numeric * v_partner.share_bps / 10000)::bigint;
+      v_share := least((v_profit_base::numeric * v_partner.share_bps / 10000)::bigint, v_available);
+      v_available := v_available - v_share;
     else
+      if v_prorata_pool is null then v_prorata_pool := v_available; end if;
       v_base := v_prorata_pool;
       v_share := case when v_pool_funding > 0
                       then (v_prorata_pool::numeric * v_contribution / v_pool_funding)::bigint
@@ -980,8 +980,11 @@ with cohorts as (
   select project_id, currency, cash_balance_minor_units
   from public.project_financial_position_read
 ), closes as (
-  select cohort_id, closed_at, result_minor_units, revenue_minor_units, expenses_minor_units
-  from public.livestock_batch_money_closes
+  select c.cohort_id, c.closed_at, c.result_minor_units, c.revenue_minor_units, c.expenses_minor_units,
+    (greatest(c.result_minor_units, 0) - coalesce((
+      select sum(sh.share_amount_minor_units) from public.livestock_batch_partner_shares sh
+      where sh.close_id = c.id), 0))::bigint as unallocated
+  from public.livestock_batch_money_closes c
 ), booking_revenue as (
   select r.cohort_id, r.currency,
     sum(r.recognized_revenue_minor_units)::bigint as recognized,
@@ -1044,6 +1047,7 @@ select
        when coalesce(m.funded, 0) > 0 then 'RUNNING'
        else 'OPEN' end as cycle_status,
   cl.closed_at, cl.result_minor_units::text as closed_result_minor_units,
+  cl.unallocated::text as unallocated_minor_units,
   coalesce(kg.sold_kg, 0) as sold_weight_kg,
   -- Cost per kg sold: the head cost of the slaughtered heads over the kg delivered.
   case when coalesce(kg.sold_kg, 0) > 0

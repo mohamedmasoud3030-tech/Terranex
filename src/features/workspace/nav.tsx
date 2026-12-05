@@ -168,6 +168,7 @@ const GROUP_SPECS: ReadonlyArray<GroupSpec> = [
       'livestock',
       'livestock-operations',
       'livestock-animals',
+      'livestock-batch-money',
       'livestock-report',
     ],
   },

@@ -172,6 +172,8 @@ export default async function LivestockBatchMoneyPage({ params, searchParams }: 
                   : <p className="muted">النصيب بيتحسب عند الإقفال.</p>}
               </li>)}
             </ul>}
+            {closed && batch.unallocated_minor_units && BigInt(batch.unallocated_minor_units) > 0n
+              ? <Banner tone="info" role="note">متبقي غير موزع {formatMinorUnits(batch.unallocated_minor_units, currency)}</Banner> : null}
             {!closed ? <>
               <details className="animals-new"><summary>سجّل دفع أو سحب</summary>
                 <PartnerMoneyForm {...base} commandNonce={newCommandNonce()} partners={partnerOptions} cashAccounts={cashOptions} /></details>

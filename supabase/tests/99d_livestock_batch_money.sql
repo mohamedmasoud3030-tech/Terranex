@@ -319,6 +319,9 @@ select 1/case when (
   select share_basis='FIXED_REVENUE' and share_amount_minor_units='54000' and net_due_minor_units='54000'
   from livestock_batch_partner_shares where close_id=:'bm_close' and partner_id=:'bm_partner2'
 ) then 1 else 0 end as bm_revenue_share_computed;
+select 1/case when (
+  select unallocated_minor_units='0' from livestock_batch_money_read where cohort_id=:'bm_cohort'
+) then 1 else 0 end as bm_nothing_left_unallocated;
 select 1/case when bm_catch('00000000-0000-4000-8000-000000000001', format($q$
   select public.record_livestock_batch_partner_money(
     '10000000-0000-4000-8000-000000000001', %L, %L, %L, 'FUNDING', 5000, current_date,
@@ -340,3 +343,60 @@ end $$;
 select 1/case when bm_owner_catch(format(
   $$delete from public.livestock_batch_partner_money where id=%L$$, :'bm_money1')) like '%append-only%'
 then 1 else 0 end as bm_money_rows_are_append_only;
+
+-- ---------------------------------------------------------------------------
+-- 5. A fixed share never exceeds the profit still available (no pay from capital).
+-- ---------------------------------------------------------------------------
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_livestock_cohort(
+    '10000000-0000-4000-8000-000000000001', %L, %L, %L,
+    'دفعة سقف GF030', 'PURCHASED', date '2026-08-01', 2, 'MIXED', null,
+    null, null, null, null, null, 'bm-cohort-cap')$q$, :'bm_project', :'bm_herd', :'bm_site')) as bm_cohort_cap \gset
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.transition_livestock_cohort(
+    '10000000-0000-4000-8000-000000000001', %L, %L, 'PLANNED', 'ACTIVE',
+    'تفعيل', null, 'bm-activate-cap')$q$, :'bm_project', :'bm_cohort_cap')) as bm_active_cap \gset
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.add_livestock_batch_partner(
+    '10000000-0000-4000-8000-000000000001', %L, %L, %L, 'OPERATOR', 'FIXED_REVENUE', 9000, current_date, 'bm-cap-p1')$q$,
+  :'bm_project', :'bm_cohort_cap', :'bm_p2')) as bm_cap_partner1 \gset
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.record_livestock_batch_partner_money(
+    '10000000-0000-4000-8000-000000000001', %L, %L, %L, 'FUNDING', 100000, current_date,
+    %L, 'تمويل', 'bm-cap-money')$q$,
+  :'bm_project', :'bm_cohort_cap', :'bm_cap_partner1', :'bm_cash')) as bm_cap_money \gset
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.sell_livestock_cohort(
+    '10000000-0000-4000-8000-000000000001', %L, %L, %L, 'BM-SALE-CAP', current_date,
+    2, 50000, 600.0, 'CASH', %L, null, 'إذن تسليم', 'bm-sale-cap')$q$,
+  :'bm_project', :'bm_cohort_cap', :'bm_buyer', :'bm_cash')) as bm_sale_cap \gset
+-- Cost 60000 attributed to this batch: profit is 40000, but the fixed share asks for
+-- 90% of revenue 100000 = 90000. The share is capped at the profit available.
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_cost_obligation(
+    '10000000-0000-4000-8000-000000000001', %L, %L, 'علف دفعة السقف',
+    60000, 'EGP', current_date, 'EXPENSE', 'bm-cap-obligation')$q$, :'bm_project', :'bm_supplier')) as bm_cap_obligation \gset
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.authorize_cost_obligation('10000000-0000-4000-8000-000000000001',%L,'bm-cap-authorization')$q$,
+  :'bm_cap_obligation')) as bm_cap_cost_batch \gset
+select id as bm_cap_cost_line from public.journal_lines
+ where batch_id=:'bm_cap_cost_batch' and debit_minor_units=60000 limit 1 \gset
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.attribute_livestock_cohort_cost(
+    '10000000-0000-4000-8000-000000000001', %L, %L, %L, 60000,
+    'FEED', 'سياسة تحميل GF030', 'مذكرة تحميل', 'bm-cap-attribution')$q$,
+  :'bm_project', :'bm_cohort_cap', :'bm_cap_cost_line')) as bm_cap_attribution \gset
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.close_livestock_batch_money(
+    '10000000-0000-4000-8000-000000000001', %L, %L, 'إقفال سقف', 'bm-close-cap')$q$,
+  :'bm_project', :'bm_cohort_cap')) as bm_close_cap \gset
+select 1/case when (
+  select share_amount_minor_units='40000' and net_due_minor_units='40000'
+  from livestock_batch_partner_shares where close_id=:'bm_close_cap' and partner_id=:'bm_cap_partner1'
+) then 1 else 0 end as bm_fixed_share_capped_at_available_profit;
+select 1/case when (
+  select coalesce(sum(share_amount_minor_units),0) <= greatest(result_minor_units,0)
+  from livestock_batch_partner_shares s join livestock_batch_money_closes c on c.id=s.close_id
+  where s.close_id=:'bm_close_cap' group by c.result_minor_units
+) and (select unallocated_minor_units='0' from livestock_batch_money_read where cohort_id=:'bm_cohort_cap')
+then 1 else 0 end as bm_shares_never_exceed_profit;

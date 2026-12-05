@@ -102,3 +102,28 @@ describe('labels and arguments', () => {
     expect(batchMoneyErrorMessage('something else')).toContain('تعذر');
   });
 });
+
+describe('fixed share cap', () => {
+  it('never pays a fixed share above the available profit', () => {
+    const [fixed] = splitShares(100000n, 60000n, [
+      { id: 'f', basis: 'FIXED_REVENUE', bps: 9000, contribution: 100000n, drawn: 0n },
+    ]);
+    expect(fixed?.share).toBe(40000n);
+  });
+
+  it('gives later fixed partners only what is left and the pro-rata pool nothing', () => {
+    const shares = splitShares(100000n, 60000n, [
+      { id: 'p', basis: 'PRO_RATA', bps: null, contribution: 100n, drawn: 0n },
+      { id: 'a', basis: 'FIXED_PROFIT', bps: 7000, contribution: 0n, drawn: 0n },
+      { id: 'b', basis: 'FIXED_REVENUE', bps: 5000, contribution: 0n, drawn: 0n },
+    ]);
+    expect(shares.map((s) => s.share)).toEqual([0n, 28000n, 12000n]);
+    expect(shares.reduce((sum, s) => sum + s.share, 0n)).toBeLessThanOrEqual(40000n);
+  });
+
+  it('pays nothing on a loss and leaves profit unallocated when everyone is fixed', () => {
+    expect(splitShares(10n, 50n, [{ id: 'f', basis: 'FIXED_PROFIT', bps: 5000, contribution: 1n, drawn: 0n }])[0]?.share).toBe(0n);
+    const [half] = splitShares(1000n, 0n, [{ id: 'f', basis: 'FIXED_PROFIT', bps: 5000, contribution: 1n, drawn: 0n }]);
+    expect(half?.share).toBe(500n);
+  });
+});
