@@ -1,12 +1,30 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { DEMO_COOKIE, DEMO_HEADER, demoAllowedOnDeployment } from '@/demo/mode';
+
 export async function proxy(request: NextRequest) {
   // Server components cannot read the URL; the app shell needs the path to
   // refuse a money route to a farm role. Pass it through a request header.
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-terranex-pathname', request.nextUrl.pathname);
+
+  // Hosted demo: a preview deployment opened with ?demo=1 serves synthetic
+  // fixtures for the whole visit. Production and preview links without the
+  // parameter never take this path.
+  const demoRequested = request.nextUrl.searchParams.get('demo') === '1';
+  const demo = demoAllowedOnDeployment() && (demoRequested || request.cookies.get(DEMO_COOKIE)?.value === '1');
+  if (demo) requestHeaders.set(DEMO_HEADER, '1');
+
   const response = NextResponse.next({ request: { headers: requestHeaders } });
+  if (demo && demoRequested) {
+    response.cookies.set(DEMO_COOKIE, '1', { path: '/', sameSite: 'lax' });
+  }
+
+  if (demo) {
+    return finish(request, response);
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
@@ -28,6 +46,11 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  return finish(request, response, Boolean(user));
+}
+
+/** Route guards shared by the real session path and the demo path. */
+function finish(request: NextRequest, response: NextResponse, signedIn = true) {
   const pathname = request.nextUrl.pathname;
   const isPublicAuthRoute =
     pathname === '/login' ||
@@ -39,7 +62,7 @@ export async function proxy(request: NextRequest) {
   // layout's auth check has a chance to redirect. Password-recovery entry
   // routes stay public; /reset-password remains protected by the recovery
   // session established in /auth/recovery.
-  if (!user && !isPublicAuthRoute) {
+  if (!signedIn && !isPublicAuthRoute) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
     loginUrl.search = '';

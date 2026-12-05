@@ -11,7 +11,7 @@ describe('runtime auth sequencing', () => {
   it('resolves the authenticated user before allowing private route rendering', () => {
     const getUser = source.indexOf('await supabase.auth.getUser()');
     const publicRouteResolution = source.indexOf('const isPublicAuthRoute =');
-    const anonymousGuard = source.indexOf('if (!user && !isPublicAuthRoute)');
+    const anonymousGuard = source.indexOf('if (!signedIn && !isPublicAuthRoute)');
     const finalReturn = source.lastIndexOf('return response;');
 
     expect(getUser).toBeGreaterThan(-1);

@@ -22,7 +22,7 @@ describe('login route session handling', () => {
     expect(proxy).toContain("pathname === '/login'");
     expect(proxy).toContain("pathname === '/forgot-password'");
     expect(proxy).toContain("pathname === '/auth/recovery'");
-    expect(proxy).toContain('if (!user && !isPublicAuthRoute)');
+    expect(proxy).toContain('if (!signedIn && !isPublicAuthRoute)');
     expect(proxy).toContain('api/health');
   });
 });
