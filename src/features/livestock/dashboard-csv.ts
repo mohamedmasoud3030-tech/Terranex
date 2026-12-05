@@ -79,6 +79,8 @@ const COHORT_HEADERS: ReadonlyArray<string> = [
   'حالة تكلفة البضاعة المباعة',
   'حالة تقييم الأصل الحيوي',
   'عدد حي غير مباع',
+  'الذبح التراكمي',
+  'ذبح الفترة',
 ];
 
 const ACTIVITY_HEADERS: ReadonlyArray<string> = ['التاريخ', 'النوع', 'المشروع', 'الدفعة', 'البيان', 'التفاصيل'];
@@ -176,6 +178,15 @@ export function buildDashboardCsv(dashboard: LivestockDashboard): string {
       `${dashboard.periodMortalityEvents} واقعة نفوق · ${periodBasis}`,
     ]),
   );
+  lines.push(
+    csvRow([
+      'ملخص',
+      'الذبح في الفترة',
+      dashboard.periodSlaughterHeads,
+      'رأس',
+      `${dashboard.periodSlaughterEvents} عملية ذبح · منفصل عن النفوق · ${periodBasis}`,
+    ]),
+  );
   lines.push(csvRow(['ملخص', 'علف الفترة', dashboard.periodFeedKg, 'كجم', `${dashboard.periodFeedIssueCount} واقعة علف · ${periodBasis}`]));
   lines.push(csvRow(['ملخص', 'علف الفترة', dashboard.periodFeedLiters, 'لتر', `${dashboard.periodFeedIssueCount} واقعة علف · ${periodBasis}`]));
   lines.push(csvRow(['ملخص', 'تسجيلات الوزن في الفترة', dashboard.periodWeightEventCount, 'تسجيل', periodBasis]));
@@ -234,6 +245,8 @@ export function buildDashboardCsv(dashboard: LivestockDashboard): string {
         cohort.result ? formatMetricStatus(cohort.result.cogsStatus) : '',
         cohort.result ? formatMetricStatus(cohort.result.biologicalAssetValueStatus) : '',
         cohort.result?.unsoldLiveQuantity ?? '',
+        cohort.slaughteredHeads,
+        cohort.periodSlaughterHeads,
       ]),
     );
   }
@@ -256,7 +269,7 @@ export function buildDashboardCsv(dashboard: LivestockDashboard): string {
   lines.push('');
   lines.push(csvRow(QUANTITY_LOG_HEADERS));
   for (const entry of dashboard.quantityLog) {
-    if (entry.eventType !== 'BIRTH' && entry.eventType !== 'MORTALITY') continue;
+    if (entry.eventType !== 'BIRTH' && entry.eventType !== 'MORTALITY' && entry.eventType !== 'SLAUGHTER') continue;
     lines.push(
       csvRow([
         entry.at,

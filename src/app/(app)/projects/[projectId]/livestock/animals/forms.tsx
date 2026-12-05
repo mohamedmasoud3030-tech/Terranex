@@ -1,0 +1,178 @@
+'use client';
+
+import { useActionState } from 'react';
+import type { ActionState } from '@/features/auth/actions';
+import { useCommandIdempotencyKey } from '@/features/livestock/use-command-idempotency-key';
+import {
+  cancelBooking,
+  createBooking,
+  deliverBooking,
+  markAnimalsExit,
+  recordSlaughter,
+  registerAnimal,
+} from '@/features/livestock/animals-actions';
+import {
+  ANIMAL_DEATH_CAUSES,
+  ANIMAL_EXIT_TYPES,
+  BOOKING_PORTIONS,
+  BOOKING_PRICING,
+  SLAUGHTER_WEIGHT_BASES,
+} from '@/features/livestock/animals-schema';
+import {
+  ANIMAL_SEX_LABEL,
+  DEATH_CAUSE_LABEL,
+  PORTION_LABEL,
+  PRICING_LABEL,
+  SPECIES_LABEL,
+  WEIGHT_BASIS_LABEL,
+} from '@/features/livestock/animals-labels';
+
+const initialState: ActionState = {};
+export type CohortOption = Readonly<{ id: string; reference: string; species: string; heads: number }>;
+type Context = Readonly<{ organizationId: string; projectId: string; commandNonce: string; today: string }>;
+
+function Hidden({ organizationId, projectId, idempotencyKey }: Readonly<{
+  organizationId: string; projectId: string; idempotencyKey: string;
+}>) {
+  return <>
+    <input type="hidden" name="organizationId" value={organizationId} />
+    <input type="hidden" name="projectId" value={projectId} />
+    <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+  </>;
+}
+
+function Submit({ state, pending, label }: Readonly<{ state: ActionState; pending: boolean; label: string }>) {
+  return <div className="full stack">
+    {state.error ? <p className="error" role="alert">{state.error}</p> : null}
+    {!state.error && (state.successCount ?? 0) > 0 ? <output className="status">تم الحفظ.</output> : null}
+    <button type="submit" className="animals-big-button" disabled={pending}>{pending ? 'جارٍ الحفظ…' : label}</button>
+  </div>;
+}
+
+function CohortSelect({ cohorts }: Readonly<{ cohorts: readonly CohortOption[] }>) {
+  return <select name="cohortId" required>
+    {cohorts.map((c) => <option key={c.id} value={c.id}>
+      {c.reference} · {SPECIES_LABEL[c.species] ?? c.species} · {c.heads} رأس
+    </option>)}
+  </select>;
+}
+
+export function SlaughterForm({ cohorts, commandNonce, today, openedAt, ...context }: Context & Readonly<{
+  cohorts: readonly CohortOption[]; openedAt: string;
+}>) {
+  const [state, action, pending] = useActionState(recordSlaughter, initialState);
+  const key = useCommandIdempotencyKey('ls29-slaughter', state, commandNonce);
+  if (cohorts.length === 0) return <p className="muted">مفيش دفعة نشطة فيها رؤوس عشان تسجّل ذبح.</p>;
+  return <form action={action} className="form-grid animals-form">
+    <Hidden {...context} idempotencyKey={key} />
+    <input type="hidden" name="openedAt" value={openedAt} />
+    <label><span>الدفعة</span><CohortSelect cohorts={cohorts} /></label>
+    <label><span>عدد الرؤوس</span><input name="heads" inputMode="numeric" pattern="[0-9]+" required /></label>
+    <label><span>الوزن الكلي بالكيلو</span><input name="totalWeightKg" inputMode="decimal" required /></label>
+    <label><span>الوزن ده</span><select name="weightBasis" defaultValue="CARCASS">
+      {SLAUGHTER_WEIGHT_BASES.map((v) => <option key={v} value={v}>{WEIGHT_BASIS_LABEL[v]}</option>)}
+    </select></label>
+    <label><span>تاريخ الذبح</span><input name="slaughterDate" type="date" defaultValue={today} max={today} required /></label>
+    <label className="full"><span>أرقام الحيوانات <span className="muted">(اختياري، افصل بينهم بمسافة أو فاصلة)</span></span>
+      <textarea name="animalNumbers" rows={2} inputMode="text" /></label>
+    <Submit state={state} pending={pending} label="سجّل الذبح" />
+    <p className="muted full">الذبح بينقص عدد الرؤوس ومش بيتحسب نفوق. الحجوزات المفتوحة بتتوزّع بالترتيب.</p>
+  </form>;
+}
+
+export function BookingForm({ commandNonce, today, ...context }: Context) {
+  const [state, action, pending] = useActionState(createBooking, initialState);
+  const key = useCommandIdempotencyKey('ls29-booking', state, commandNonce);
+  return <form action={action} className="form-grid animals-form">
+    <Hidden {...context} idempotencyKey={key} />
+    <label><span>العميل</span><input name="customerName" required minLength={2} maxLength={160} autoComplete="off" /></label>
+    <fieldset className="full animals-portions">
+      <legend>الحجز</legend>
+      {BOOKING_PORTIONS.map((v, i) => <label key={v} className="animals-portion">
+        <input type="radio" name="portion" value={v} defaultChecked={i === 1} required /><span>{PORTION_LABEL[v]}</span>
+      </label>)}
+    </fieldset>
+    <label><span>التسعير</span><select name="pricingBasis" defaultValue="PER_PORTION">
+      {BOOKING_PRICING.map((v) => <option key={v} value={v}>{PRICING_LABEL[v]}</option>)}
+    </select></label>
+    <label><span>السعر <span className="muted">(للجزء أو للكيلو حسب التسعير)</span></span>
+      <input name="price" inputMode="decimal" required /></label>
+    <label><span>العربون <span className="muted">(لو فيه)</span></span><input name="deposit" inputMode="decimal" /></label>
+    <label><span>تاريخ الحجز</span><input name="bookedOn" type="date" defaultValue={today} required /></label>
+    <Submit state={state} pending={pending} label="سجّل الحجز" />
+  </form>;
+}
+
+export function DeliverForm({ commandNonce, bookingId, today, perKg, allocatedWeight, ...context }: Context & Readonly<{
+  bookingId: string; perKg: boolean; allocatedWeight: string | null;
+}>) {
+  const [state, action, pending] = useActionState(deliverBooking, initialState);
+  const key = useCommandIdempotencyKey(`ls29-deliver-${bookingId.slice(0, 8)}`, state, commandNonce);
+  return <form action={action} className="form-grid animals-form animals-inline">
+    <Hidden {...context} idempotencyKey={key} />
+    <input type="hidden" name="bookingId" value={bookingId} />
+    <input type="hidden" name="deliveredOn" value={today} />
+    {perKg ? <label><span>الوزن المسلّم بالكيلو <span className="muted">(المتوقع {allocatedWeight})</span></span>
+      <input name="deliveredWeightKg" inputMode="decimal" defaultValue={allocatedWeight ?? ''} /></label> : null}
+    <Submit state={state} pending={pending} label="اتسلّم للعميل" />
+  </form>;
+}
+
+export function CancelBookingForm({ commandNonce, bookingId, ...context }: Context & Readonly<{ bookingId: string }>) {
+  const [state, action, pending] = useActionState(cancelBooking, initialState);
+  const key = useCommandIdempotencyKey(`ls29-cancel-${bookingId.slice(0, 8)}`, state, commandNonce);
+  return <details className="animals-cancel">
+    <summary>إلغاء الحجز</summary>
+    <form action={action} className="form-grid animals-form animals-inline">
+      <Hidden {...context} idempotencyKey={key} />
+      <input type="hidden" name="bookingId" value={bookingId} />
+      <label><span>السبب</span><input name="reason" required minLength={2} maxLength={500} /></label>
+      <Submit state={state} pending={pending} label="أكّد الإلغاء" />
+    </form>
+  </details>;
+}
+
+export function RegisterAnimalForm({ cohorts, commandNonce, today, ...context }: Context & Readonly<{
+  cohorts: readonly CohortOption[];
+}>) {
+  const [state, action, pending] = useActionState(registerAnimal, initialState);
+  const key = useCommandIdempotencyKey('ls29-animal', state, commandNonce);
+  if (cohorts.length === 0) return <p className="muted">مفيش دفعة نشطة عشان تسجّل فيها حيوان.</p>;
+  return <form action={action} className="form-grid animals-form">
+    <Hidden {...context} idempotencyKey={key} />
+    <label><span>رقم الحيوان</span><input name="ownerNumber" required maxLength={100} autoComplete="off" /></label>
+    <label><span>الدفعة</span><CohortSelect cohorts={cohorts} /></label>
+    <label><span>الجنس</span><select name="sex" defaultValue="UNKNOWN">
+      {(['UNKNOWN', 'MALE', 'FEMALE'] as const).map((v) => <option key={v} value={v}>{ANIMAL_SEX_LABEL[v]}</option>)}
+    </select></label>
+    <label><span>تاريخ الدخول</span><input name="entryDate" type="date" defaultValue={today} max={today} required /></label>
+    <label><span>الوزن عند الدخول بالكيلو <span className="muted">(اختياري)</span></span>
+      <input name="entryWeightKg" inputMode="decimal" /></label>
+    <Submit state={state} pending={pending} label="سجّل الحيوان" />
+  </form>;
+}
+
+export function AnimalExitForm({ cohorts, commandNonce, today, ...context }: Context & Readonly<{
+  cohorts: readonly CohortOption[];
+}>) {
+  const [state, action, pending] = useActionState(markAnimalsExit, initialState);
+  const key = useCommandIdempotencyKey('ls29-exit', state, commandNonce);
+  if (cohorts.length === 0) return null;
+  return <details className="animals-cancel">
+    <summary>تسجيل حيوانات نافقة أو مباعة</summary>
+    <form action={action} className="form-grid animals-form">
+      <Hidden {...context} idempotencyKey={key} />
+      <label><span>الدفعة</span><CohortSelect cohorts={cohorts} /></label>
+      <label><span>الحالة</span><select name="exitType" defaultValue="DEAD">
+        <option value={ANIMAL_EXIT_TYPES[1]}>نافق (بينقص العدد ويتحسب نفوق)</option>
+        <option value={ANIMAL_EXIT_TYPES[0]}>مباع (علامة بس، البيع نفسه من تبويب المبيعات)</option>
+      </select></label>
+      <label><span>السبب <span className="muted">(للنافق)</span></span><select name="cause" defaultValue="UNKNOWN">
+        {ANIMAL_DEATH_CAUSES.map((v) => <option key={v} value={v}>{DEATH_CAUSE_LABEL[v]}</option>)}
+      </select></label>
+      <label><span>التاريخ</span><input name="exitOn" type="date" defaultValue={today} max={today} required /></label>
+      <label className="full"><span>أرقام الحيوانات</span><textarea name="animalNumbers" rows={2} required /></label>
+      <Submit state={state} pending={pending} label="سجّل" />
+    </form>
+  </details>;
+}

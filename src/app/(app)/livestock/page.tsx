@@ -231,6 +231,11 @@ export default async function LivestockDashboardPage({
           tone={dashboard.periodMortalityHeads > 0 ? 'negative' : 'neutral'}
         />
         <Stat
+          label="الذبح في الفترة"
+          value={dashboard.periodSlaughterHeads}
+          hint={`${dashboard.periodSlaughterEvents} عملية ذبح · غير محسوب نفوق`}
+        />
+        <Stat
           label="المواليد في الفترة"
           value={dashboard.periodBirthsHeads}
           hint={`${dashboard.periodBirthEvents} واقعة ولادة`}
@@ -303,6 +308,8 @@ export default async function LivestockDashboardPage({
                         <th scope="col">معدل النفوق</th>
                         <th scope="col">نفوق الفترة</th>
                         <th scope="col">مواليد الفترة</th>
+                        <th scope="col">الذبح التراكمي</th>
+                        <th scope="col">ذبح الفترة</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -349,6 +356,8 @@ export default async function LivestockDashboardPage({
                       ) : null}
                     </td>
                     <td className="num" data-label="مواليد الفترة">{cohort.periodBirths}</td>
+                    <td className="num" data-label="الذبح التراكمي">{cohort.slaughteredHeads}</td>
+                    <td className="num" data-label="ذبح الفترة">{cohort.periodSlaughterHeads}</td>
                   </tr>
                 ))}
               </tbody>

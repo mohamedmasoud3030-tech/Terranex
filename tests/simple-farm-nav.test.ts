@@ -83,7 +83,7 @@ describe('livestock project sidebar', () => {
   it('keeps the farm sections open and folds the control group', () => {
     const { primary, more } = sidebarGroupsFor('LIVESTOCK');
     expect(primary.map((g) => g.id)).toEqual(['sector']);
-    expect(primary[0].sections).toHaveLength(3);
+    expect(primary[0].sections).toHaveLength(4);
     expect(more.map((g) => g.id)).toEqual(['control']);
   });
 
@@ -101,15 +101,17 @@ describe('livestock project sidebar', () => {
 describe('farm home', () => {
   const page = readFileSync('src/app/(app)/projects/[projectId]/livestock/page.tsx', 'utf8');
 
-  it('has exactly the three daily buttons: sale, birth, death', () => {
-    expect(FARM_ACTIONS.map((a) => a.label)).toEqual(['بيع', 'ولادة', 'نفوق']);
+  it('has exactly the four daily buttons: sale, birth, death, slaughter', () => {
+    expect(FARM_ACTIONS.map((a) => a.label)).toEqual(['بيع', 'ولادة', 'نفوق', 'ذبح']);
   });
 
-  it('points every button at a real section of the project page', () => {
+  it('points every button at a real section: the farm page, or the animals page for slaughter', () => {
+    const animals = readFileSync('src/app/(app)/projects/[projectId]/livestock/animals/page.tsx', 'utf8');
     for (const action of FARM_ACTIONS) {
       const id = action.anchor.slice(1);
-      expect(page).toContain(`id="${id}"`);
-      expect(farmActionHref('p1', action)).toBe(`/projects/p1/livestock${action.anchor}`);
+      const host = action.path ? animals : page;
+      expect(host).toContain(`id="${id}"`);
+      expect(farmActionHref('p1', action)).toBe(`/projects/p1${action.path ?? '/livestock'}${action.anchor}`);
     }
   });
 
@@ -126,6 +128,7 @@ describe('farm home', () => {
         headsNow: 120,
         periodBirthsHeads: 3,
         periodMortalityHeads: 1,
+        periodSlaughterHeads: 2,
         activity: [
           { kind: 'SALE', at: '2026-12-05', projectName: '', cohortReference: '', label: '', detail: '' },
           { kind: 'SALE', at: '2026-12-04', projectName: '', cohortReference: '', label: '', detail: '' },
@@ -134,6 +137,6 @@ describe('farm home', () => {
       },
       today,
     );
-    expect(n).toEqual({ headsNow: 120, birthsToday: 3, deathsToday: 1, salesToday: 1 });
+    expect(n).toEqual({ headsNow: 120, birthsToday: 3, deathsToday: 1, slaughterToday: 2, salesToday: 1 });
   });
 });

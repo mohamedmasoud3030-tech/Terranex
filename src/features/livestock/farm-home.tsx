@@ -50,6 +50,7 @@ export async function FarmHome() {
         <Stat label="مبيعات اليوم" value={numbers.salesToday} />
         <Stat label="ولادات اليوم" value={numbers.birthsToday} tone={numbers.birthsToday > 0 ? 'positive' : 'neutral'} />
         <Stat label="نفوق اليوم" value={numbers.deathsToday} tone={numbers.deathsToday > 0 ? 'negative' : 'neutral'} />
+        <Stat label="ذبح اليوم" value={numbers.slaughterToday} href={`/projects/${project.id}/livestock/animals#slaughter`} />
       </StatGrid>
       <Section title="سجّل الآن" description="اضغط على ما حدث اليوم." className="farm-actions-block">
         <div className="farm-actions" role="group" aria-label="التسجيل اليومي">
@@ -60,6 +61,11 @@ export async function FarmHome() {
             </Link>
           ))}
         </div>
+        <p className="farm-more-link">
+          <Link className="button secondary" href={`/projects/${project.id}/livestock/animals#bookings`}>حجوزات الذبح</Link>
+          {' '}
+          <Link className="button secondary" href={`/projects/${project.id}/livestock/animals#register`}>سجل الحيوانات</Link>
+        </p>
       </Section>
     </section>
   );
