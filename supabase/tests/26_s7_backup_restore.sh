@@ -14,7 +14,9 @@ set -euo pipefail
 #   2. takes a logical backup with pg_dump;
 #   3. restores it into a clean database;
 #   4. re-runs every integrity query on the restored copy;
-#   5. fails loudly on any mismatch.
+#   5. re-checks that table grants survived and that the application role
+#      (an active member reading as `authenticated`) sees the same data;
+#   6. fails loudly on any mismatch.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SOURCE_DB="${TERRANEX_TEST_DB:-terranex_test}"
@@ -181,10 +183,10 @@ psql_cmd postgres "create database \"$RESTORE_DB\";" >/dev/null
 # The shim roles are cluster-global and already exist; the restore only needs
 # the schema and data of the database itself.
 if [[ -n "$CONTAINER" ]]; then
-  docker exec "$CONTAINER" pg_restore -U "$PGUSER" -d "$RESTORE_DB" --no-owner --no-privileges /tmp/terranex-s7.dump >/dev/null 2>&1 || true
+  docker exec "$CONTAINER" pg_restore -U "$PGUSER" -d "$RESTORE_DB" --no-owner /tmp/terranex-s7.dump >/dev/null 2>&1 || true
   docker exec "$CONTAINER" rm -f /tmp/terranex-s7.dump || true
 else
-  "$PG_RESTORE" -d "$RESTORE_DB" --no-owner --no-privileges "$DUMP_FILE" >/dev/null 2>&1 || true
+  "$PG_RESTORE" -d "$RESTORE_DB" --no-owner "$DUMP_FILE" >/dev/null 2>&1 || true
 fi
 
 RESTORED_TABLES="$(psql_cmd "$RESTORE_DB" "select count(*) from information_schema.tables where table_schema='public'")"
@@ -233,6 +235,42 @@ if [[ "$IMMUTABLE_OK" != '6' ]]; then
   echo "ERROR: only $IMMUTABLE_OK of 6 critical immutability/recovery triggers survived the restore." >&2
   exit 1
 fi
+
+# A restore can keep every row, every forced-RLS flag and every trigger and
+# still be unusable: the application connects as `authenticated` and reads
+# through table grants. Restoring with --no-privileges strips those grants, so
+# the checks above all pass on a database the product cannot read. Compare the
+# grant count and then read as the application role itself.
+GRANTS_SOURCE="$(psql_cmd "$SOURCE_DB" "select count(*) from information_schema.role_table_grants where table_schema='public'")"
+GRANTS_RESTORED="$(psql_cmd "$RESTORE_DB" "select count(*) from information_schema.role_table_grants where table_schema='public'")"
+if [[ -z "$GRANTS_SOURCE" || "$GRANTS_SOURCE" == '0' ]]; then
+  echo 'ERROR: the source database exposes no table grants; the rehearsal cannot judge the restore.' >&2
+  exit 1
+fi
+if [[ "$GRANTS_RESTORED" != "$GRANTS_SOURCE" ]]; then
+  echo "ERROR: the restored database lost table grants (source $GRANTS_SOURCE, restored $GRANTS_RESTORED)." >&2
+  echo 'The product runs as the authenticated role; a restore without its grants is not usable.' >&2
+  echo 'Restore with pg_restore --no-owner "$BACKUP_FILE" and never with --no-privileges.' >&2
+  exit 1
+fi
+
+APP_USER="$(psql_cmd "$SOURCE_DB" "select user_id from public.memberships where status='ACTIVE' order by created_at, id limit 1")"
+if [[ -z "$APP_USER" ]]; then
+  echo 'ERROR: no active membership found; the app-role restore check needs a real member.' >&2
+  exit 1
+fi
+APP_QUERY="set request.jwt.claim.sub='$APP_USER'; set role authenticated; select count(*) from public.organizations;"
+APP_SOURCE="$(psql_cmd "$SOURCE_DB" "$APP_QUERY" | tail -1)"
+APP_RESTORED="$(psql_cmd "$RESTORE_DB" "$APP_QUERY" | tail -1)"
+if [[ -z "$APP_SOURCE" || "$APP_SOURCE" == '0' ]]; then
+  echo "ERROR: the application role sees no organizations in the source database (got '${APP_SOURCE}'); the check cannot judge the restore." >&2
+  exit 1
+fi
+if [[ "$APP_RESTORED" != "$APP_SOURCE" ]]; then
+  echo "ERROR: the application role reads differently after the restore (source '${APP_SOURCE}', restored '${APP_RESTORED}')." >&2
+  exit 1
+fi
+echo "app-role read reproduced exactly (${APP_SOURCE} organizations as active member ${APP_USER})"
 
 # Prove the restored copy still refuses a destructive edit of a posted fact.
 TAMPER_LOG="$(mktemp)"
