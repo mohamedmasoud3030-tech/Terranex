@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isFieldRole } from '@/features/roles';
 
 /**
  * The coherent business-facing project workspace navigation.
@@ -267,6 +268,39 @@ export function sectionsFor(sector: WorkspaceSector): ReadonlyArray<SectionDef> 
   return [...REAL_ESTATE_SECTIONS, ...shared];
 }
 
+/**
+ * The sections a role may open in a project workspace. A farm worker or a vet
+ * works the herd, not the books: they see the livestock sections only, and the
+ * money, transparency and control sections stay out of their navigation. The
+ * database enforces the same boundary, so this is not the only defence.
+ */
+export function sectionsForRole(
+  sector: WorkspaceSector,
+  role: string | null | undefined,
+): ReadonlyArray<SectionDef> {
+  const allowed = sectionsFor(sector);
+  if (!isFieldRole(role)) return allowed;
+  const fieldSections: ReadonlyArray<WorkspaceSection> = ['livestock', 'livestock-operations'];
+  return allowed.filter((section) => fieldSections.includes(section.id));
+}
+
+/** Grouping for a role: the same presentation rule, over the role's sections. */
+export function sectionGroupsForRole(
+  sector: WorkspaceSector,
+  role: string | null | undefined,
+): ReadonlyArray<WorkspaceSectionGroup> {
+  if (!isFieldRole(role)) return sectionGroupsFor(sector);
+  const allowed = sectionsForRole(sector, role);
+  const resolve = (id: WorkspaceSection) => allowed.find((section) => section.id === id);
+  return GROUP_SPECS.map((spec) => ({
+    id: spec.id,
+    label: GROUP_LABEL_OVERRIDE[sector][spec.id] ?? spec.label,
+    sections: spec.members
+      .map(resolve)
+      .filter((section): section is SectionDef => Boolean(section)),
+  })).filter((group) => group.sections.length > 0);
+}
+
 export function sectionHref(section: WorkspaceSection, projectId: string): string {
   const def = [
     ...REAL_ESTATE_SECTIONS,
@@ -296,12 +330,14 @@ export function WorkspaceNavGrouped({
   projectId,
   active,
   sector,
+  role,
 }: {
   projectId: string;
   active: WorkspaceSection;
   sector: WorkspaceSector;
+  role?: string | null;
 }) {
-  const groups = sectionGroupsFor(sector);
+  const groups = sectionGroupsForRole(sector, role);
   return (
     <div className="workspace-nav-grouped">
       {groups.map((group) => (

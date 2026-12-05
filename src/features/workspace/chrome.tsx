@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { getProject } from '@/features/projects/queries';
+import { getCurrentMembership } from '@/features/finance/queries';
+import { roleLabel } from '@/features/roles';
 import { SECTOR_LABEL } from '@/features/agriculture/labels';
 import { PermissionState, StatusBadge } from '@/shared/ui';
 import { SectorChip } from '@/shared/ui/index';
@@ -50,13 +52,12 @@ export async function WorkspaceChrome({
   lifecycleState?: string | null;
   actions?: React.ReactNode;
 }) {
-  let resolvedSector = sector;
-  let resolvedLifecycle = lifecycleState;
-  if (!resolvedSector || resolvedLifecycle === undefined) {
-    const project = await getProject(projectId);
-    resolvedSector = resolvedSector ?? project?.sector;
-    resolvedLifecycle = resolvedLifecycle ?? project?.lifecycle_state ?? null;
-  }
+  const project = await getProject(projectId);
+  const resolvedSector = sector ?? project?.sector;
+  const resolvedLifecycle = lifecycleState ?? project?.lifecycle_state ?? null;
+  // The role decides which sections this workspace shows. It is read from the
+  // membership of the project's own organization, never from a page argument.
+  const membership = project ? await getCurrentMembership(project.organization_id) : null;
   const themeClass = resolvedSector ? SECTOR_THEME_CLASS[resolvedSector] : '';
   return (
     <>
@@ -83,7 +84,7 @@ export async function WorkspaceChrome({
       <DemoBanner internalReference={internalReference} />
       {resolvedSector ? (
         <div className={themeClass}>
-          <WorkspaceNavGrouped projectId={projectId} active={active} sector={resolvedSector} />
+          <WorkspaceNavGrouped projectId={projectId} active={active} sector={resolvedSector} role={membership?.role ?? null} />
         </div>
       ) : null}
     </>
@@ -96,6 +97,5 @@ export function ForbiddenCard({ projectId, message }: { projectId: string; messa
 }
 
 export function memberDisplayLabel(role: string, index: number) {
-  const rank = index + 1;
-  return role === 'OWNER' ? `مالك المنظمة ${rank}` : `عضو تشغيلي ${rank}`;
+  return `${roleLabel(role)} ${index + 1}`;
 }

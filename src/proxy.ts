@@ -2,7 +2,11 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export async function proxy(request: NextRequest) {
-  const response = NextResponse.next({ request });
+  // Server components cannot read the URL; the app shell needs the path to
+  // refuse a money route to a farm role. Pass it through a request header.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-terranex-pathname', request.nextUrl.pathname);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 

@@ -48,7 +48,7 @@ export default async function SettingsPage() {
         </ul>
       </Section>
       {organization ? (
-        <Section title="الأعضاء والدعوات" description="أعضاء المنظمة وروابط دعوة الأعضاء الجدد. صلاحية الإنشاء والإلغاء للمالك.">
+        <Section title="المستخدمون والأدوار" description="أضف مستخدمًا بدوره وبدّل دور أي عضو. الإضافة والتغيير لمالك المنظمة.">
           <InviteManager
             organizationId={organization.id}
             canManage={membership?.role === 'OWNER'}
