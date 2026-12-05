@@ -211,6 +211,16 @@ const ERROR_RULES: readonly ErrorRule[] = [
   { includes: 'a canceled livestock booking needs a cancel date', message: 'تاريخ الإلغاء مطلوب.' },
   { includes: 'livestock booking allocations cannot be deleted', message: 'توزيع اللحوم على الحجوزات مينفعش يتمسح.' },
   { includes: 'livestock booking allocations are immutable', message: 'توزيع اللحوم على الحجوزات ثابت بعد التسجيل.' },
+
+  // GF-030b — the customer's contact details, and amending a booking.
+  { includes: 'booking amendment reason required', message: 'اكتب سبب التعديل.' },
+  { includes: 'a livestock booking can only be amended while nothing is allocated to it', message: 'الحجز اتوزّع عليه لحوم خلاص، فمينفعش يتعدّل. لو محتاج تغيير، الغيه وسجّل حجز جديد.' },
+  { includes: 'a livestock booking that took meat cannot be amended', message: 'الحجز خد لحوم، فمينفعش يتعدّل. الغيه وسجّل حجز جديد.' },
+  { includes: 'invalid booking customer phone', message: 'رقم الموبايل مش مظبوط. اكتبه زي 01012345678 أو +201012345678.' },
+  { includes: 'invalid booking customer address', message: 'العنوان قصير جدًا أو طويل جدًا.' },
+  { includes: 'booking wanted date precedes the booking date', message: 'تاريخ التسليم المطلوب قبل تاريخ الحجز.' },
+  { includes: 'livestock booking amendments cannot be deleted', message: 'سجل تعديلات الحجز ثابت ومينفعش يتمسح.' },
+  { includes: 'livestock booking amendments are immutable', message: 'سجل تعديلات الحجز ثابت بعد التسجيل.' },
 ];
 
 export function livestockErrorMessage(databaseMessage?: string): string {

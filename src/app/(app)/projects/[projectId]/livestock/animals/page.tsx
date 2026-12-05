@@ -7,7 +7,7 @@ import { getProject } from '@/features/projects/queries';
 import { ForbiddenCard, WorkspaceChrome } from '@/features/workspace/chrome';
 import { newCommandNonce } from '@/features/livestock/idempotency';
 import { guidedToday } from '@/features/livestock/guided-setup';
-import { formatMinorUnits } from '@/shared/money';
+import { currencyDecimals, formatMinorUnits } from '@/shared/money';
 import { getLivestockCohorts, getLivestockQuantityRollforward } from '@/features/livestock/queries';
 import {
   getAnimalRegister,
@@ -17,7 +17,7 @@ import {
   type AnimalRegisterRow,
   type BookingRow,
 } from '@/features/livestock/animals-queries';
-import { bookingActions, formatKg } from '@/features/livestock/booking-workflow';
+import { bookingActions, formatKg, majorUnitsText } from '@/features/livestock/booking-workflow';
 import { bookingAmountMinor, bucketBookings, neededWeightKg } from '@/features/livestock/slaughter-bookings';
 import {
   ANIMAL_STATUS_LABEL,
@@ -32,6 +32,7 @@ import {
   WEIGHT_BASIS_LABEL,
 } from '@/features/livestock/animals-labels';
 import {
+  AmendBookingForm,
   AnimalExitForm,
   BookingForm,
   CancelBookingForm,
@@ -60,12 +61,21 @@ function BookingCard({ row, mode, context }: Readonly<{
     ? BigInt(row.remaining_minor_units)
     : total === null ? null : total - deposit;
   const actions = bookingActions(row.status);
+  const decimals = currencyDecimals(row.currency);
   return <li className="animals-booking">
     <div className="animals-booking-head">
       <strong>{row.customer_name}</strong>
       <StatusBadge tone={BOOKING_STATUS_TONE[row.status]}>{BOOKING_STATUS_LABEL[row.status]}</StatusBadge>
     </div>
     <p><b>{PORTION_LABEL[row.portion]}</b> · {dateOnly(row.booked_on)}</p>
+    {row.customer_phone || row.customer_address ? <p className="muted">
+      {row.customer_phone
+        ? <a href={`tel:${row.customer_phone}`} dir="ltr">{row.customer_phone}</a>
+        : null}
+      {row.customer_phone && row.customer_address ? ' · ' : null}
+      {row.customer_address ?? ''}
+    </p> : null}
+    {row.wanted_on ? <p className="muted">مطلوب {dateOnly(row.wanted_on)}</p> : null}
     <p className="muted">
       السعر {formatMinorUnits(priceMinor, row.currency)} {PRICING_LABEL[row.pricing_basis]}
       {deposit > 0n ? ` · عربون ${formatMinorUnits(deposit, row.currency)}` : ''}
@@ -90,6 +100,16 @@ function BookingCard({ row, mode, context }: Readonly<{
       {DEPOSIT_DISPOSITION_LABEL[row.deposit_disposition]}
       {row.deposit_disposition_note ? ` · ${row.deposit_disposition_note}` : ''}
     </p> : null}
+    {row.amendment_count > 0 ? <p className="muted">اتعدّل {row.amendment_count} مرة</p> : null}
+    {mode === 'action' && actions.amend
+      ? <AmendBookingForm {...context} commandNonce={newCommandNonce()} bookingId={row.id}
+          booking={{
+            portion: row.portion, pricingBasis: row.pricing_basis,
+            price: majorUnitsText(row.price_minor_units, decimals),
+            deposit: majorUnitsText(row.deposit_minor_units, decimals),
+            wantedOn: row.wanted_on, customerPhone: row.customer_phone, customerAddress: row.customer_address,
+          }} />
+      : null}
     {mode === 'action' && actions.deliver
       ? <DeliverForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} perKg={perKg}
           allocatedWeight={row.allocated_weight_kg} />

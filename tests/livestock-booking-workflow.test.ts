@@ -95,11 +95,11 @@ describe('booking lifecycle', () => {
   });
 
   it('offers the delivery button only when the whole share is on hand', () => {
-    expect(bookingActions('OPEN')).toEqual({ deliver: false, cancel: true });
-    expect(bookingActions('PARTIAL')).toEqual({ deliver: false, cancel: true });
-    expect(bookingActions('ALLOCATED')).toEqual({ deliver: true, cancel: true });
-    expect(bookingActions('DELIVERED')).toEqual({ deliver: false, cancel: false });
-    expect(bookingActions('CANCELED')).toEqual({ deliver: false, cancel: false });
+    expect(bookingActions('OPEN')).toEqual({ amend: true, deliver: false, cancel: true });
+    expect(bookingActions('PARTIAL')).toEqual({ amend: false, deliver: false, cancel: true });
+    expect(bookingActions('ALLOCATED')).toEqual({ amend: false, deliver: true, cancel: true });
+    expect(bookingActions('DELIVERED')).toEqual({ amend: false, deliver: false, cancel: false });
+    expect(bookingActions('CANCELED')).toEqual({ amend: false, deliver: false, cancel: false });
   });
 });
 

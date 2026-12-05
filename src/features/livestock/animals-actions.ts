@@ -6,6 +6,7 @@ import type { ActionState } from '@/features/auth/actions';
 import { getProject } from '@/features/projects/queries';
 import { createClient } from '@/shared/supabase/server';
 import {
+  amendBookingRpcArguments,
   animalExitRpcArguments,
   bookingRpcArguments,
   cancelBookingRpcArguments,
@@ -14,6 +15,7 @@ import {
   slaughterRpcArguments,
 } from './animals-rpc';
 import {
+  amendBookingSchema,
   animalExitSchema,
   bookingSchema,
   cancelBookingSchema,
@@ -65,6 +67,15 @@ export async function createBooking(prev: ActionState, form: FormData) {
     const project = await getProject(input.projectId);
     if (!project) throw new Error('project not found');
     return bookingRpcArguments(input, project.reporting_currency);
+  });
+}
+
+export async function amendBooking(prev: ActionState, form: FormData) {
+  return invoke(prev, amendBookingSchema, form, 'amend_livestock_slaughter_booking', async (input) => {
+    // Same rule as creation: the currency is the project's own, never the form's.
+    const project = await getProject(input.projectId);
+    if (!project) throw new Error('project not found');
+    return amendBookingRpcArguments(input, project.reporting_currency);
   });
 }
 

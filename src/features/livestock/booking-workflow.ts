@@ -33,11 +33,20 @@ export function assertTransition(from: BookingStatus, to: BookingStatus): void {
   }
 }
 
-export type BookingActions = Readonly<{ deliver: boolean; cancel: boolean }>;
+export type BookingActions = Readonly<{ amend: boolean; deliver: boolean; cancel: boolean }>;
 
-/** What the owner can do with a booking in this state. */
+/**
+ * What the owner can do with a booking in this state.
+ *
+ * amend: only while nothing is allocated to it. The database's status shape
+ * makes OPEN exactly that state (an OPEN booking carries no allocated weight,
+ * and every allocation writes one), and the amendment command checks the
+ * allocation ledger again before it writes. Once a slaughter gave the booking
+ * meat the terms freeze; cancel is the only way out.
+ */
 export function bookingActions(status: BookingStatus): BookingActions {
   return {
+    amend: status === 'OPEN',
     deliver: BOOKING_TRANSITIONS[status].includes('DELIVERED'),
     cancel: BOOKING_TRANSITIONS[status].includes('CANCELED'),
   };
@@ -61,4 +70,23 @@ export function remainingWeightKg(
   allocatedWeightKg: string | number | null | undefined,
 ): number {
   return Math.max(Math.round((kg(targetWeightKg) - kg(allocatedWeightKg)) * 1000) / 1000, 0);
+}
+
+/**
+ * Minor units back to the plain number the edit form shows: 4500000 EGP becomes
+ * "45000", 4500050 becomes "45000.50". Nothing is rounded; a value that is not
+ * an integer renders empty so the owner types the price again.
+ */
+export function majorUnitsText(minorUnits: string, decimals: number): string {
+  let value: bigint;
+  try {
+    value = BigInt(minorUnits);
+  } catch {
+    return '';
+  }
+  if (decimals <= 0) return value.toString();
+  const scale = 10n ** BigInt(decimals);
+  const whole = value / scale;
+  const fraction = (value % scale).toString().padStart(decimals, '0').replace(/0+$/, '');
+  return fraction ? `${whole}.${fraction}` : whole.toString();
 }

@@ -12,6 +12,36 @@ const weight = (message: string) =>
 const optionalWeight = z.preprocess(emptyToNull, weight('الوزن يجب أن يكون رقمًا أكبر من صفر').nullable().optional());
 const money = (message: string) => z.string().trim().regex(/^\d{1,12}(?:[.,٫]\d{1,2})?$/, message);
 
+const PHONE_MESSAGE = 'رقم الموبايل مش مظبوط. اكتبه زي 01012345678 أو +201012345678';
+
+/**
+ * The customer's mobile, written the way people write it: 01012345678,
+ * 0101 234 5678, +201012345678, 00201012345678, 201012345678. The result is the
+ * local 11-digit form, so one customer is one number in the book, in a search
+ * and in a tel: link. A number abroad keeps its country code as written.
+ * Anything else is not a number: null.
+ */
+export function normalizeCustomerPhone(raw: string | null | undefined): string | null {
+  const typed = (raw ?? '').trim();
+  if (!typed) return null;
+  const compact = typed.replace(/[\s\-().]/g, '');
+  if (!/^\+?[0-9]+$/.test(compact)) return null;
+  const egyptian = (digits: string) => {
+    const local = `0${digits.slice(2)}`;
+    return /^01[0125][0-9]{8}$/.test(local) ? local : null;
+  };
+  if (compact.startsWith('+')) {
+    const digits = compact.slice(1);
+    if (digits.startsWith('20')) return egyptian(digits);
+    return /^[1-9][0-9]{7,14}$/.test(digits) ? `+${digits}` : null;
+  }
+  const digits = compact.replace(/^00/, '');
+  if (digits.startsWith('20') && digits.length === 12) return egyptian(digits);
+  if (/^01[0125][0-9]{8}$/.test(digits)) return digits;
+  if (/^0[2-9][0-9]{7,8}$/.test(digits)) return digits;
+  return null;
+}
+
 export const ANIMAL_STATUSES = ['ACTIVE', 'SOLD', 'DEAD', 'SLAUGHTERED'] as const;
 export type AnimalStatus = (typeof ANIMAL_STATUSES)[number];
 export const BOOKING_PORTIONS = ['QUARTER', 'HALF', 'WHOLE'] as const;
@@ -83,7 +113,17 @@ export const bookingSchema = z.object({
   pricingBasis: z.enum(BOOKING_PRICING),
   price: money('اكتب السعر كرقم'),
   deposit: z.preprocess(emptyToNull, money('اكتب العربون كرقم').nullable().optional()),
+  wantedOn: z.preprocess(emptyToNull, date('تاريخ التسليم المطلوب غير صالح').nullable().optional()),
+  customerPhone: z.preprocess(emptyToNull, z.string().trim().max(20, 'رقم الموبايل طويل جدًا').nullable().optional()),
+  customerAddress: optionalText(300),
   notes: optionalText(2000),
+}).superRefine((data, ctx) => {
+  if (data.customerPhone && !normalizeCustomerPhone(data.customerPhone)) {
+    ctx.addIssue({ code: 'custom', path: ['customerPhone'], message: PHONE_MESSAGE });
+  }
+  if (data.wantedOn && data.wantedOn < data.bookedOn) {
+    ctx.addIssue({ code: 'custom', path: ['wantedOn'], message: 'تاريخ التسليم المطلوب قبل تاريخ الحجز.' });
+  }
 });
 
 export const deliverBookingSchema = z.object({
@@ -101,6 +141,32 @@ export const cancelBookingSchema = z.object({
   depositNote: optionalText(500),
 });
 
+/**
+ * Correcting a booking after it was created: portion, pricing, price, deposit,
+ * the wanted date and the customer's contact. The screen sends every field
+ * pre-filled, so an empty phone or address here means the owner cleared it, and
+ * an empty wanted date means the same.
+ */
+export const amendBookingSchema = z.object({
+  ...context,
+  bookingId: uuid,
+  portion: z.enum(BOOKING_PORTIONS),
+  pricingBasis: z.enum(BOOKING_PRICING),
+  price: money('اكتب السعر كرقم'),
+  deposit: z.preprocess(emptyToNull, money('اكتب العربون كرقم').nullable().optional()),
+  wantedOn: z.preprocess(emptyToNull, date('تاريخ التسليم المطلوب غير صالح').nullable().optional()),
+  customerPhone: z.string().trim().max(20, 'رقم الموبايل طويل جدًا').optional().default(''),
+  customerAddress: z.string().trim().max(300, 'العنوان طويل جدًا').optional().default(''),
+  reason: z.string().trim().min(2, 'اكتب سبب التعديل').max(500),
+}).superRefine((data, ctx) => {
+  if (data.customerPhone && !normalizeCustomerPhone(data.customerPhone)) {
+    ctx.addIssue({ code: 'custom', path: ['customerPhone'], message: PHONE_MESSAGE });
+  }
+  if (data.customerAddress && data.customerAddress.length < 2) {
+    ctx.addIssue({ code: 'custom', path: ['customerAddress'], message: 'العنوان قصير جدًا.' });
+  }
+});
+
 export const animalExitSchema = z.object({
   ...context,
   cohortId: uuid,
@@ -115,4 +181,5 @@ export type SlaughterInput = z.infer<typeof slaughterSchema>;
 export type BookingInput = z.infer<typeof bookingSchema>;
 export type DeliverBookingInput = z.infer<typeof deliverBookingSchema>;
 export type CancelBookingInput = z.infer<typeof cancelBookingSchema>;
+export type AmendBookingInput = z.infer<typeof amendBookingSchema>;
 export type AnimalExitInput = z.infer<typeof animalExitSchema>;
