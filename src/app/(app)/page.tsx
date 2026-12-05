@@ -57,7 +57,7 @@ export default async function Home() {
       <EmptyState
         title="لنبدأ بإنشاء منظمتك"
         description="المنظمة هي الحدود الآمنة لبيانات الاستثمار الخاصة بفريقك."
-        action={<Link className="button" href="/onboarding">إنشاء منظمة</Link>}
+        action={<Link className="button" href={isLivestockEdition() ? '/setup' : '/onboarding'}>{isLivestockEdition() ? 'ابدأ' : 'إنشاء منظمة'}</Link>}
       />
     );
   }
