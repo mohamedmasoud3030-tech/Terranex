@@ -6,12 +6,12 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **61 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **62 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **105 data tables in page files, 105 with an accessible name**, plus
   587 `scope="col"` header cells. Every table in `src` is named.
 - **271 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **7 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **49 of 54 `force-dynamic` routes have a loading state.**
+- **49 of 55 `force-dynamic` routes have a loading state.**
 - **57 of 58 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
@@ -51,7 +51,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/intake` | 1062 | 3 | 3 | 7 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/animals` | 503 | 0 | 0 | 0 | 3 | 0 | 0 | 1 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/animals` | 510 | 0 | 0 | 0 | 3 | 0 | 0 | 1 | 3 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/batch-money` | 190 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/bookings` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/cycle` | 357 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
@@ -79,6 +79,7 @@ has drifted from the code is worse than no count at all.
 | `/vat` | 45 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
+| `/print/booking/[bookingId]` | 80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
 | `/reset-password` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 
 `loading` is `—` for routes that are not `force-dynamic` and so render synchronously.

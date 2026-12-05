@@ -2603,3 +2603,51 @@ table { font-size: 0.875rem; }
 .farm-line-value { font-size: 14px; font-weight: 700; fill: var(--ink); }
 .farm-line-label { font-size: 12px; fill: var(--muted); }
 .farm-chart-unit { margin: 0; }
+/* ------------------------------------------------- BOOKING PAPER (A5)
+   Customer invoice / delivery receipt. Mobile 390 first; on paper the page is
+   exactly one A5 sheet with no controls. Plain blocks only: no table, dl or
+   shared component, so no global rule can widen the sheet. */
+@page doc { size: A5; margin: 8mm; }
+.doc-page, .doc-page * { min-width: 0; overflow-wrap: anywhere; }
+.doc-page { width: 100%; max-width: 560px; margin: 0 auto; padding: 12px; background: #fff; min-height: 100vh; display: block; }
+.doc-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+.doc-btn {
+  display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 12px;
+  border: 1px solid #cfd6e4; border-radius: 10px; background: #fff; color: #14233f;
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.doc-btn.primary { background: #14233f; color: #fff; }
+.doc-btn.ghost { background: transparent; }
+.doc-sheet {
+  page: doc; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+  background: #fff; color: #111; border: 1px solid #cfd6e4; border-radius: 12px; padding: 18px 16px;
+}
+.doc-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; border-bottom: 2px solid #111; padding-bottom: 10px; }
+.doc-farm { margin: 0; font-weight: 700; color: #444; }
+.doc-head h1 { font-size: 1.5rem; margin: 0; color: #111; }
+.doc-meta { display: grid; gap: 4px; font-size: 0.9rem; }
+.doc-meta p { display: flex; justify-content: space-between; gap: 8px; margin: 0; }
+.doc-meta span { color: #555; }
+.doc-customer { display: flex; gap: 8px; align-items: baseline; margin: 0; font-size: 1.1rem; }
+.doc-customer span { color: #555; font-size: 0.9rem; }
+.doc-rows { display: grid; grid-template-columns: minmax(0, 1fr); }
+.doc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 9px 4px; border-bottom: 1px solid #ddd; }
+.doc-row span { color: #444; }
+.doc-row b { font-weight: 700; text-align: end; }
+.doc-row.strong { border-bottom: 2px solid #111; }
+.doc-row.strong span, .doc-row.strong b { font-size: 1.1rem; color: #111; }
+.doc-note { margin: 0; font-size: 0.85rem; color: #444; }
+.doc-confirm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; border: 1px dashed #777; border-radius: 8px; padding: 12px; }
+.doc-confirm p { margin: 0; }
+.doc-sign { display: flex; align-items: flex-end; gap: 10px; }
+.doc-sign span { color: #555; font-size: 0.9rem; white-space: nowrap; }
+.doc-sign i { flex: 1; border-bottom: 1px solid #111; min-height: 28px; }
+.doc-foot { text-align: center; color: #555; font-size: 0.85rem; }
+.doc-hint { text-align: center; margin: 12px 0 0; }
+@media print {
+  html, body { background: #fff !important; }
+  .doc-actions, .doc-hint { display: none !important; }
+  .doc-page { padding: 0; max-width: none; min-height: 0; }
+  .doc-sheet { border: 0; border-radius: 0; padding: 0; }
+}
+.animals-docs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }

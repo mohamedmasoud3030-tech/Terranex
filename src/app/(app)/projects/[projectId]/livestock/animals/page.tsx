@@ -16,6 +16,7 @@ import {
   type BookingRow,
   type LandingBookingRow,
 } from '@/features/livestock/animals-queries';
+import { availableDocuments } from '@/features/livestock/booking-documents';
 import {
   getAnimalSummary,
   getBookingLists,
@@ -138,6 +139,12 @@ function BookingCard({ row, mode, context }: Readonly<{
             wantedOn: row.wanted_on, customerPhone: row.customer_phone, customerAddress: row.customer_address,
           }} />
       : null}
+    {availableDocuments(row.status).length > 0 ? <p className="animals-docs">
+      {availableDocuments(row.status).map((type) =>
+        <a key={type} className="button secondary sm" href={`/print/booking/${row.id}?type=${type}`}>
+          {type === 'invoice' ? 'فاتورة الحجز' : 'إيصال التسليم'}
+        </a>)}
+    </p> : null}
     {mode === 'action' && actions.deliver
       ? <DeliverForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} perKg={perKg}
           allocatedWeight={row.allocated_weight_kg} />
