@@ -59,6 +59,10 @@ export type BookingRow = {
   cancel_reason: string | null;
   deposit_disposition: string | null;
   deposit_disposition_note: string | null;
+  customer_phone: string | null;
+  customer_address: string | null;
+  wanted_on: string | null;
+  amendment_count: number;
   notes: string | null;
   created_at: string;
 };
@@ -101,7 +105,7 @@ export async function getSlaughterBookings(projectId: string): Promise<BookingRo
   const client = await createClient();
   const { data, error } = await client
     .from('livestock_slaughter_bookings_read')
-    .select('id,customer_name,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at')
+    .select('id,customer_name,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at,customer_phone,customer_address,wanted_on,amendment_count')
     .eq('project_id', projectId)
     .order('booked_on', { ascending: true })
     .order('created_at', { ascending: true })

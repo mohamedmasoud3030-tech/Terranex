@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import type { ActionState } from '@/features/auth/actions';
 import { useCommandIdempotencyKey } from '@/features/livestock/use-command-idempotency-key';
 import {
+  amendBooking,
   cancelBooking,
   createBooking,
   deliverBooking,
@@ -17,6 +18,8 @@ import {
   BOOKING_PORTIONS,
   BOOKING_PRICING,
   DEPOSIT_DISPOSITIONS,
+  type BookingPortion,
+  type BookingPricing,
 } from '@/features/livestock/animals-schema';
 import {
   ANIMAL_SEX_LABEL,
@@ -102,8 +105,62 @@ export function BookingForm({ commandNonce, today, ...context }: Context) {
       <input name="price" inputMode="decimal" required /></label>
     <label><span>العربون <span className="muted">(لو فيه)</span></span><input name="deposit" inputMode="decimal" /></label>
     <label><span>تاريخ الحجز</span><input name="bookedOn" type="date" defaultValue={today} required /></label>
+    <label><span>تاريخ التسليم المطلوب <span className="muted">(اختياري)</span></span>
+      <input name="wantedOn" type="date" min={today} /></label>
+    <label><span>موبايل العميل <span className="muted">(اختياري)</span></span>
+      <input name="customerPhone" inputMode="tel" autoComplete="off" placeholder="01012345678" dir="ltr" /></label>
+    <label><span>عنوان العميل <span className="muted">(اختياري)</span></span>
+      <input name="customerAddress" maxLength={300} autoComplete="off" /></label>
     <Submit state={state} pending={pending} label="سجّل الحجز" />
   </form>;
+}
+
+/**
+ * Correcting a booking that has not taken any meat yet. Every field is
+ * pre-filled with what the booking says now, so saving the form means "the
+ * booking is this", and the server records exactly what changed and why.
+ */
+export function AmendBookingForm({ commandNonce, bookingId, booking, ...context }: Context & Readonly<{
+  bookingId: string;
+  booking: Readonly<{
+    portion: BookingPortion;
+    pricingBasis: BookingPricing;
+    price: string;
+    deposit: string;
+    wantedOn: string | null;
+    customerPhone: string | null;
+    customerAddress: string | null;
+  }>;
+}>) {
+  const [state, action, pending] = useActionState(amendBooking, initialState);
+  const key = useCommandIdempotencyKey(`ls29-amend-${bookingId.slice(0, 8)}`, state, commandNonce);
+  return <details className="animals-cancel">
+    <summary>تعديل الحجز</summary>
+    <form action={action} className="form-grid animals-form">
+      <Hidden {...context} idempotencyKey={key} />
+      <input type="hidden" name="bookingId" value={bookingId} />
+      <label><span>الجزء</span><select name="portion" defaultValue={booking.portion}>
+        {BOOKING_PORTIONS.map((v) => <option key={v} value={v}>{PORTION_LABEL[v]}</option>)}
+      </select></label>
+      <label><span>التسعير</span><select name="pricingBasis" defaultValue={booking.pricingBasis}>
+        {BOOKING_PRICING.map((v) => <option key={v} value={v}>{PRICING_LABEL[v]}</option>)}
+      </select></label>
+      <label><span>السعر</span><input name="price" inputMode="decimal" defaultValue={booking.price} required /></label>
+      <label><span>العربون</span><input name="deposit" inputMode="decimal" defaultValue={booking.deposit} /></label>
+      <label><span>تاريخ التسليم المطلوب</span>
+        <input name="wantedOn" type="date" defaultValue={booking.wantedOn ?? ''} /></label>
+      <label><span>موبايل العميل</span>
+        <input name="customerPhone" inputMode="tel" autoComplete="off" dir="ltr"
+          defaultValue={booking.customerPhone ?? ''} placeholder="01012345678" /></label>
+      <label className="full"><span>عنوان العميل</span>
+        <input name="customerAddress" maxLength={300} autoComplete="off" defaultValue={booking.customerAddress ?? ''} /></label>
+      <label className="full"><span>سبب التعديل</span><input name="reason" required minLength={2} maxLength={500} /></label>
+      <p className="muted full">
+        التعديل مسموح لحد ما يتوزّع على الحجز لحوم. بعد التوزيع الحجز بيتقفل، والطريق الوحيد هو الإلغاء.
+      </p>
+      <Submit state={state} pending={pending} label="احفظ التعديل" />
+    </form>
+  </details>;
 }
 
 export function DeliverForm({ commandNonce, bookingId, today, perKg, allocatedWeight, ...context }: Context & Readonly<{
