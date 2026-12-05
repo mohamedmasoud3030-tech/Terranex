@@ -131,9 +131,19 @@ function RegisterTable({ rows }: Readonly<{ rows: readonly AnimalRegisterRow[] }
   </ul>;
 }
 
-export default async function LivestockAnimalsPage({ params, searchParams }: Readonly<{
+type AnimalsPageProps = Readonly<{
   params: Promise<{ projectId: string }>;
   searchParams: Promise<{ q?: string }>;
+}>;
+
+/** The bookings tab is this same screen with its bookings section on top, so
+ * the two tabs never show a second copy of the same numbers. */
+export default async function LivestockAnimalsPage(props: AnimalsPageProps) {
+  return <LivestockAnimalsScreen {...props} active="livestock-animals" />;
+}
+
+export async function LivestockAnimalsScreen({ params, searchParams, active }: AnimalsPageProps & Readonly<{
+  active: 'livestock-animals' | 'livestock-bookings';
 }>) {
   const { projectId } = await params;
   const search = ((await searchParams).q ?? '').slice(0, 100);
@@ -167,7 +177,7 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
   const slaughterHeadsToday = slaughterToday.reduce((total, event) => total + event.heads, 0);
 
   return <section className="stack animals-page">
-    <WorkspaceChrome projectId={projectId} active="livestock-animals" sector="LIVESTOCK"
+    <WorkspaceChrome projectId={projectId} active={active} sector="LIVESTOCK"
       title="الحيوانات والذبح والحجوزات" subtitle={project.name}
       internalReference={project.internal_reference} lifecycleState={project.lifecycle_state} />
     <StatGrid label="ملخص اليوم" density="compact">

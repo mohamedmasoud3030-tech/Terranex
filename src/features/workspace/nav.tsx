@@ -33,6 +33,8 @@ export type WorkspaceSection =
   | 'livestock-operations'
   | 'livestock-animals'
   | 'livestock-report'
+  | 'livestock-bookings'
+  | 'livestock-money'
   | 'procurement';
 
 type SectionDef = {
@@ -54,12 +56,18 @@ const REAL_ESTATE_SECTIONS: ReadonlyArray<SectionDef> = [
   { id: 'controls', label: 'الرقابة والجاهزية', description: 'فحوص تؤكد أن بيانات المشروع سليمة وجاهزة للعمل الحقيقي', href: (p) => `/projects/${p}/controls` },
 ];
 
+/**
+ * The four tabs a working farm actually uses, in the order it uses them:
+ * today, the animals, the customers' bookings, the money.
+ */
 const LIVESTOCK_SECTIONS: ReadonlyArray<SectionDef> = [
-  { id: 'livestock', label: 'المواقع والقطعان', description: 'مواقعك وقطعانك والدفعات التي تتابع أعدادها', href: (p) => `/projects/${p}/livestock` },
-  { id: 'livestock-operations', label: 'العمليات الحيوانية', description: 'العمليات اليومية على القطيع: الصحة والتغذية والتكاثر والأوزان', href: (p) => `/projects/${p}/livestock/operations` },
-  { id: 'livestock-animals', label: 'الحيوانات والذبح', description: 'سجل الحيوانات بالأرقام، تسجيل الذبح، وحجوزات العملاء', href: (p) => `/projects/${p}/livestock/animals` },
-  { id: 'livestock-report', label: 'تقرير المزرعة', description: 'أعداد القطيع ووزنه وتكلفته ونتيجته في فترة تختارها', href: (p) => `/projects/${p}/livestock/report` },
+  { id: 'livestock', label: 'الرئيسية', description: 'النهاردة: الحجوزات المستنية، الذبح، وأرقام القطيع', href: (p) => `/projects/${p}/livestock` },
+  { id: 'livestock-animals', label: 'الحيوانات', description: 'سجل الحيوانات بالأرقام، والعمليات اليومية، والذبح', href: (p) => `/projects/${p}/livestock/animals` },
+  { id: 'livestock-bookings', label: 'الحجوزات', description: 'المستني، الناقص، الجاهز للتسليم، واللي اتسلّم', href: (p) => `/projects/${p}/livestock/bookings` },
+  { id: 'livestock-money', label: 'الفلوس', description: 'رأس المال والتكاليف والإيراد والإغلاق والشراكات', href: (p) => `/projects/${p}/livestock/money` },
 ];
+
+
 
 const PROCUREMENT_SECTION: SectionDef = {
   id: 'procurement',
@@ -90,6 +98,18 @@ const AGRICULTURE_SECTIONS: ReadonlyArray<SectionDef> = [
   { id: 'agriculture-results', label: 'النتائج والإغلاق', description: 'نتيجة كل موسم وتكاليفه وقفله بأمان', href: (p) => `/projects/${p}/agriculture#results-closeout` },
 ];
 
+/** Livestock screens that live inside a tab, not in the tab strip. */
+const LIVESTOCK_NESTED_SECTIONS: ReadonlyArray<SectionDef> = [
+  { id: 'livestock-operations', label: 'العمليات الحيوانية', description: 'العمليات اليومية على القطيع: الصحة والتغذية والتكاثر والأوزان', href: (p) => `/projects/${p}/livestock/operations` },
+  { id: 'livestock-report', label: 'تقرير المزرعة', description: 'أعداد القطيع ووزنه وتكلفته ونتيجته في فترة تختارها', href: (p) => `/projects/${p}/livestock/report` },
+  ...REAL_ESTATE_SECTIONS.filter((section) =>
+    ['capital', 'costs-cash', 'revenue', 'close', 'statements', 'opening', 'controls'].includes(section.id),
+  ),
+  PROCUREMENT_SECTION,
+  ...FINANCE_CONTROL_SECTIONS,
+  GOVERNANCE_SECTION,
+];
+
 export const REAL_ESTATE_SECTION_IDS = [
   ...REAL_ESTATE_SECTIONS.map((s) => s.id),
   PROCUREMENT_SECTION.id,
@@ -104,9 +124,7 @@ export const AGRICULTURE_SECTION_IDS = [
 ];
 export const LIVESTOCK_SECTION_IDS = [
   ...LIVESTOCK_SECTIONS.map((s) => s.id),
-  PROCUREMENT_SECTION.id,
-  ...FINANCE_CONTROL_SECTIONS.map((s) => s.id),
-  GOVERNANCE_SECTION.id,
+  ...LIVESTOCK_NESTED_SECTIONS.map((s) => s.id),
 ];
 
 /**
@@ -178,6 +196,15 @@ export type WorkspaceSectionGroup = {
 };
 
 export function sectionGroupsFor(sector: WorkspaceSector): ReadonlyArray<WorkspaceSectionGroup> {
+  if (sector === 'LIVESTOCK') {
+    // The farm's tab strip is exactly these four. Everything else is reached
+    // from inside the tab that owns it, so no screen appears twice.
+    return LIVESTOCK_SECTIONS.map((section) => ({
+      id: `tab-${section.id}`,
+      label: section.label,
+      sections: [section],
+    }));
+  }
   const allowed = sectionsFor(sector);
   const resolve = (id: WorkspaceSection) => allowed.find((section) => section.id === id);
 
@@ -202,17 +229,17 @@ export function sidebarGroupsFor(sector: WorkspaceSector): {
   more: ReadonlyArray<WorkspaceSectionGroup>;
 } {
   const groups = sectionGroupsFor(sector);
-  if (sector !== 'LIVESTOCK') return { primary: groups, more: [] };
-  return {
-    primary: groups.filter((group) => group.id === 'sector'),
-    more: groups.filter((group) => group.id !== 'sector'),
-  };
+  // The livestock sector is already four tabs; nothing is left to fold.
+  return { primary: groups, more: [] };
 }
 
 /** Every section must be claimed by exactly one group, for every sector. A
  * section in two groups renders twice; in none, it disappears. */
 export function assertSectionGroupingIsExact(sector: WorkspaceSector): void {
-  const allowed = sectionsFor(sector).map((section) => section.id);
+  const nested = sector === 'LIVESTOCK' ? LIVESTOCK_NESTED_SECTIONS.map((s) => s.id) : [];
+  const allowed = sectionsFor(sector)
+    .map((section) => section.id)
+    .filter((id) => !nested.includes(id));
   const grouped = sectionGroupsFor(sector).flatMap((group) =>
     group.sections.map((section) => section.id),
   );
@@ -232,7 +259,7 @@ export function assertSectionGroupingIsExact(sector: WorkspaceSector): void {
 export function sectionsFor(sector: WorkspaceSector): ReadonlyArray<SectionDef> {
   const shared = [PROCUREMENT_SECTION, ...FINANCE_CONTROL_SECTIONS, GOVERNANCE_SECTION];
   if (sector === 'AGRICULTURE') return [...AGRICULTURE_SECTIONS, ...shared];
-  if (sector === 'LIVESTOCK') return [...LIVESTOCK_SECTIONS, ...shared];
+  if (sector === 'LIVESTOCK') return [...LIVESTOCK_SECTIONS, ...LIVESTOCK_NESTED_SECTIONS];
   return [...REAL_ESTATE_SECTIONS, ...shared];
 }
 
@@ -241,6 +268,7 @@ export function sectionHref(section: WorkspaceSection, projectId: string): strin
     ...REAL_ESTATE_SECTIONS,
     ...AGRICULTURE_SECTIONS,
     ...LIVESTOCK_SECTIONS,
+    ...LIVESTOCK_NESTED_SECTIONS,
     PROCUREMENT_SECTION,
     ...FINANCE_CONTROL_SECTIONS,
     GOVERNANCE_SECTION,
