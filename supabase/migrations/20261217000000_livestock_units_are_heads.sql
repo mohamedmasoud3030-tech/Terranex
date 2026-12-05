@@ -72,18 +72,21 @@ create or replace view public.livestock_slaughter_events_read with (security_inv
 select
   s.id, s.organization_id, s.project_id, s.cohort_id, c.cohort_reference,
   s.effective_at, s.heads, s.total_weight_kg::text as total_weight_kg, s.weight_basis,
-  s.capacity_units, al.rows_taken as allocated_units,
-  (s.capacity_units - al.rows_taken) as unallocated_units,
+  s.capacity_units,
+  least(s.capacity_units, al.rows_taken) as allocated_units,
+  (s.capacity_units - least(s.capacity_units, al.rows_taken)) as unallocated_units,
   (select count(*) from public.livestock_animal_exits x where x.slaughter_event_id = s.id)::integer as animal_count,
-  s.notes
+  s.notes,
+  round(coalesce(al.allocated_kg, 0), 3)::text as allocated_weight_kg,
+  round(s.total_weight_kg - coalesce(al.allocated_kg, 0), 3)::text as available_weight_kg,
+  s.live_weight_kg::text as live_weight_kg
 from public.livestock_slaughter_events s
 join public.livestock_cohorts c
   on (c.id, c.organization_id, c.project_id) = (s.cohort_id, s.organization_id, s.project_id)
 cross join lateral (
-  select count(a.id)::integer as rows_taken
+  select count(a.id)::integer as rows_taken, coalesce(sum(a.weight_kg), 0) as allocated_kg
   from public.livestock_booking_allocations a
-  join public.livestock_slaughter_bookings b on b.id = a.booking_id
-  where a.slaughter_event_id = s.id and b.status <> 'CANCELED'
+  where a.slaughter_event_id = s.id and a.released_at is null
 ) al;
 
 revoke all on public.livestock_slaughter_events_read from public, anon;
