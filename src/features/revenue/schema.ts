@@ -103,7 +103,7 @@ export const rentalRecognitionSchema = z.object({
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['rentalPeriodEnd'], message: 'نهاية فترة الإيجار لا تسبق بدايتها' });
   }
   if (value.recognitionDate < value.rentalPeriodStart) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['recognitionDate'], message: 'تاريخ الاعتراف لا يسبق فترة الإيجار' });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['recognitionDate'], message: 'تاريخ التسجيل لا يسبق فترة الإيجار' });
   }
 });
 

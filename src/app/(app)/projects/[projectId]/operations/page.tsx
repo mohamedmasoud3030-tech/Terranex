@@ -89,7 +89,7 @@ const PAYMENT: Record<string, string> = {
   OBLIGATION_REVERSED: 'مستحق معكوس',
 };
 const FACT_LABEL: Record<string, string> = {
-  SALE_RECOGNITION: 'قيد الاعتراف بالبيع',
+  SALE_RECOGNITION: 'قيد التسجيل بالبيع',
   CARRYING_COST_DERECOGNITION: 'تسجيل إلغاء التكلفة الدفترية',
   CARRYING_COST_SOURCE: 'مصدر التكلفة الدفترية',
   COLLECTION: 'قيد التحصيل',
@@ -824,7 +824,7 @@ export default async function OperationsPage({
                             <dt>مستحق التكلفة</dt>
                             <dd>
                               <Link href={`/projects/${projectId}/costs`}>
-                                عرض في التكاليف والفلوس
+                                عرض في التكاليف والخزنة
                               </Link>
                             </dd>
                           </div>
@@ -858,7 +858,7 @@ export default async function OperationsPage({
                   <div>
                     <h2 id="disposition-title">التصرف في الأصل كاملًا</h2>
                     <p className="muted">
-                      الاتفاق، الاعتماد، انتقال السيطرة، والاعتراف المالي حالات مستقلة. التحصيل ليس
+                      الاتفاق، الاعتماد، انتقال السيطرة، والتسجيل المالي حالات مستقلة. التحصيل ليس
                       حالة بيع.
                     </p>
                   </div>
@@ -960,12 +960,12 @@ export default async function OperationsPage({
                           />
                         ) : (
                           <p className="muted">
-                            الاعتراف المالي إجراء مادي متاح لمالك المنظمة فقط.
+                            التسجيل المالي إجراء مادي متاح لمالك المنظمة فقط.
                           </p>
                         ))}
                       {d.recognition_id && (
                         <p className="muted">
-                          تم الاعتراف في {date(d.recognition_date)} · تسجيل{' '}
+                          تم التسجيل في {date(d.recognition_date)} · تسجيل{' '}
                           <code>{d.recognition_batch_id}</code>
                         </p>
                       )}
@@ -983,7 +983,7 @@ export default async function OperationsPage({
                   <div>
                     <h2 id="sale-collection-title">البيع والتحصيل</h2>
                     <p className="muted">
-                      الإيراد ينشأ عند الاعتراف بعد انتقال السيطرة. النقد ينشأ من تحصيل مستقل ويمكن
+                      الإيراد ينشأ عند التسجيل بعد انتقال السيطرة. النقد ينشأ من تحصيل مستقل ويمكن
                       أن يكون جزئيًا أو متعددًا.
                     </p>
                   </div>
@@ -992,7 +992,7 @@ export default async function OperationsPage({
                   <EmptyState
                     headingLevel={3}
                     title="لا يوجد بيع معترف به بعد"
-                    description="لذلك لا توجد ذمم أو تحصيلات. ينشأ الإيراد عند الاعتراف بعد انتقال السيطرة."
+                    description="لذلك لا توجد مستحقات أو تحصيلات. ينشأ الإيراد عند التسجيل بعد انتقال السيطرة."
                   />
                 ) : (
                   dispositions
@@ -1019,7 +1019,7 @@ export default async function OperationsPage({
                             <small>وقائع تحصيل منفصلة</small>
                           </a>
                           <a className="metric" href="#collection-history">
-                            <span>الذمم المتبقية</span>
+                            <span>المستحقات المتبقية</span>
                             <strong>
                               {formatMinorUnits(d.outstanding_receivable_minor_units, d.currency)}
                             </strong>
@@ -1039,21 +1039,21 @@ export default async function OperationsPage({
                           ))}
                         {BigInt(d.outstanding_receivable_minor_units) === 0n && (
                           <p className="muted">
-                            <span className="status badge-success">مُسدَّد بالكامل</span> لا ذمم
+                            <span className="status badge-success">مُسدَّد بالكامل</span> لا مستحقات
                             متبقية على هذا البيع.
                           </p>
                         )}
                       </article>
                     ))
                 )}
-                <Section id="collection-history" title="سجل التحصيل والمطابقة" headingLevel={3}>
+                <Section id="collection-history" title="سجل التحصيل والمراجعة" headingLevel={3}>
                   {collections.length === 0 ? (
                     <p className="muted">لا توجد تحصيلات مرحلة.</p>
                   ) : (
                     <div className="table-wrap">
                       <table className="table-stackable">
                         <caption className="sr-only">
-                          جدول: الأصل · التاريخ · الحساب · المبلغ · الدليل · المطابقة
+                          جدول: الأصل · التاريخ · الحساب · المبلغ · الدليل · المراجعة
                         </caption>
                         <thead>
                           <tr>
@@ -1064,7 +1064,7 @@ export default async function OperationsPage({
                               المبلغ
                             </th>
                             <th scope="col">الدليل</th>
-                            <th scope="col">المطابقة</th>
+                            <th scope="col">المراجعة</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1090,7 +1090,7 @@ export default async function OperationsPage({
                                   <code>{c.journal_batch_id}</code>
                                 </small>
                               </td>
-                              <td data-label="المطابقة">
+                              <td data-label="المراجعة">
                                 {isOwner ? (
                                   <ReconcileCollectionForm
                                     {...{
@@ -1152,7 +1152,7 @@ export default async function OperationsPage({
                   <EmptyState
                     headingLevel={3}
                     title="لا توجد نتيجة محققة بعد"
-                    description="تظهر النتيجة فقط بعد تسجيل اعتراف مكتمل ومتوازن. المسودات وانتقال الحالة دون تثبيت مستبعدة."
+                    description="تظهر النتيجة فقط بعد تسجيل تسجيل مكتمل ومتوازن. المسودات وانتقال الحالة دون تثبيت مستبعدة."
                   />
                 ) : (
                   results.map((r) => (
@@ -1173,7 +1173,7 @@ export default async function OperationsPage({
                           <strong>
                             {formatMinorUnits(r.recognized_revenue_minor_units, r.currency)}
                           </strong>
-                          <small>Dr ذمم / Cr إيراد</small>
+                          <small>Dr مستحقات / Cr إيراد</small>
                         </a>
                         <a className="metric" href="#result-drilldown">
                           <span>التكلفة الدفترية الملغاة</span>
@@ -1203,7 +1203,7 @@ export default async function OperationsPage({
                           <dd>{formatMinorUnits(r.collected_cash_minor_units, r.currency)}</dd>
                         </div>
                         <div>
-                          <dt>الذمم المتبقية</dt>
+                          <dt>المستحقات المتبقية</dt>
                           <dd>
                             {formatMinorUnits(r.outstanding_receivable_minor_units, r.currency)}
                           </dd>
@@ -1242,14 +1242,14 @@ export default async function OperationsPage({
                     <div className="table-wrap">
                       <table className="table-stackable">
                         <caption className="sr-only">
-                          جدول: الحقيقة · الحساب · مدين · دائن · السجل / المصدر · الدليل
+                          جدول: الحقيقة · الحساب · ما عليه · ما له · السجل / المصدر · الدليل
                         </caption>
                         <thead>
                           <tr>
                             <th scope="col">الحقيقة</th>
                             <th scope="col">الحساب</th>
-                            <th scope="col">مدين</th>
-                            <th scope="col">دائن</th>
+                            <th scope="col">ما عليه</th>
+                            <th scope="col">ما له</th>
                             <th scope="col">السجل / المصدر</th>
                             <th scope="col">الدليل</th>
                           </tr>
@@ -1263,10 +1263,10 @@ export default async function OperationsPage({
                                 <small>{date(row.transaction_date)}</small>
                               </td>
                               <td data-label="الحساب">{row.account_role}</td>
-                              <td data-label="مدين">
+                              <td data-label="ما عليه">
                                 {formatMinorUnits(row.debit_minor_units, row.currency)}
                               </td>
-                              <td data-label="دائن">
+                              <td data-label="ما له">
                                 {formatMinorUnits(row.credit_minor_units, row.currency)}
                               </td>
                               <td data-label="السجل / المصدر">

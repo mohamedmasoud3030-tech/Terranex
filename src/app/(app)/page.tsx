@@ -33,8 +33,8 @@ import {
 } from '@/shared/ui';
 
 const FX_STATUS_AR: Record<string, string> = {
-  CONSOLIDATED_AT_RATE: 'مجمّع بسعر صرف مسجل',
-  CONSOLIDATION_INCOMPLETE_NO_RATE_SNAPSHOT: 'التجميع غير مكتمل: سعر صرف مفقود',
+  CONSOLIDATED_AT_RATE: 'مجمّع بسعر تحويل العملة مسجل',
+  CONSOLIDATION_INCOMPLETE_NO_RATE_SNAPSHOT: 'التجميع غير مكتمل: سعر تحويل العملة مفقود',
   NO_REPORTING_CURRENCY: 'لم تُحدد عملة تقرير للمنظمة',
 };
 
@@ -137,7 +137,7 @@ export default async function Home() {
         numbers={[
           { label: 'مشاريع', value: projects.length },
           { label: 'أصول مسجلة', value: assets.length },
-          { label: 'الفلوس', value: focusCash },
+          { label: 'الخزنة', value: focusCash },
         ]}
         action={focusAction}
       />
@@ -200,10 +200,10 @@ export default async function Home() {
       ) : null}
 
       {cashLines.length ? (
-        <Section title="فلوس المزرعة" description="من حركات الفلوس المسجلة لمشاريع الثروة الحيوانية فقط. كل عملة في سطر مستقل.">
+        <Section title="خزنة المزرعة" description="من حركات الخزنة المسجلة لمشاريع الثروة الحيوانية فقط. كل عملة في سطر مستقل.">
           <StatGrid>
             {cashLines.map((l) => (
-              <Stat key={l.key} label={`الفلوس (${l.currency})`} value={l.value} />
+              <Stat key={l.key} label={`الخزنة (${l.currency})`} value={l.value} />
             ))}
           </StatGrid>
         </Section>
@@ -219,7 +219,7 @@ export default async function Home() {
           {canShowConsolidatedMoney && reportingCurrency ? (
             <div className="overview-kpis">
               <Figure
-                basis="الفلوس"
+                basis="الخزنة"
                 value={consolidated.converted_cash_balance_minor_units === null ? '—' : formatMinorUnits(consolidated.converted_cash_balance_minor_units, reportingCurrency)}
                 asOf="بعد التحويل المعتمد"
               />
@@ -242,7 +242,7 @@ export default async function Home() {
             </div>
           ) : (
             <div className="banner info">
-              لا نعرض إجماليًا نقديًا موحدًا حتى تتوفر عملة تقرير وسعر صرف صالح لكل مشروع مطلوب تحويله. التفاصيل حسب العملة والقطاع ظاهرة أدناه.
+              لا نعرض إجماليًا نقديًا موحدًا حتى تتوفر عملة تقرير وسعر تحويل العملة صالح لكل مشروع مطلوب تحويله. التفاصيل حسب العملة والقطاع ظاهرة أدناه.
             </div>
           )}
         </MobileFold>
@@ -272,14 +272,14 @@ export default async function Home() {
           <div className="table-wrap">
             <table className="table-stackable">
               <caption className="sr-only">
-                أداء القطاعات: عدد المشاريع والأصول والفلوس والإيراد المعترف به وتكلفة المبيعات والمصروفات والنتيجة المحققة، لكل قطاع بعملته الأصلية
+                أداء القطاعات: عدد المشاريع والأصول والخزنة والإيراد المعترف به وتكلفة المبيعات والمصروفات والنتيجة المحققة، لكل قطاع بعملته الأصلية
               </caption>
               <thead>
                 <tr>
                   <th scope="col">القطاع</th>
                   <th scope="col" className="num">المشاريع</th>
                   <th scope="col" className="num">الأصول</th>
-                  <th scope="col" className="num">الفلوس</th>
+                  <th scope="col" className="num">الخزنة</th>
                   <th scope="col" className="num">الإيراد المعترف به</th>
                   <th scope="col" className="num">التكلفة المخصومة في النتيجة</th>
                   <th scope="col" className="num">تكلفة تشغيل غير مُصنَّفة</th>
@@ -301,7 +301,7 @@ export default async function Home() {
                       </td>
                       <td className="num" data-label="المشاريع">{row.project_count}</td>
                       <td className="num" data-label="الأصول">{row.asset_count}</td>
-                      <td className="num" data-label="الفلوس">{formatMinorUnits(row.cash_balance_minor_units, row.currency)}</td>
+                      <td className="num" data-label="الخزنة">{formatMinorUnits(row.cash_balance_minor_units, row.currency)}</td>
                       <td className="num" data-label="الإيراد المعترف به">{formatMinorUnits(row.revenue_recognized_minor_units, row.currency)}</td>
                       <td className="num" data-label="التكلفة المخصومة في النتيجة">
                         {(() => {

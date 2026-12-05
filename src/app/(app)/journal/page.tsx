@@ -39,7 +39,7 @@ export default async function JournalPage() {
       <StatGrid label="ملخص التسجيلات">
         <Stat label="عدد التسجيلات" value={batches} hint={`${lines.length} سطر`} />
         {debit.totals.map((t) => (
-          <Stat key={t.currency} label={`إجمالي المدين (${t.currency})`} value={presentRollup(t)} hint={`${t.rowCount} سطر`} />
+          <Stat key={t.currency} label={`إجمالي ما عليه (${t.currency})`} value={presentRollup(t)} hint={`${t.rowCount} سطر`} />
         ))}
       </StatGrid>
       <Section

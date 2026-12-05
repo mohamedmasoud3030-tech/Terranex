@@ -15,10 +15,10 @@ export const dynamic = 'force-dynamic';
 const PROJECT_REPORTS: ReadonlyArray<{ path: string; label: string }> = [
   { path: 'overview', label: 'الملخص' },
   { path: 'costs', label: 'التكاليف' },
-  { path: 'cash', label: 'الفلوس' },
+  { path: 'cash', label: 'الخزنة' },
   { path: 'revenue', label: 'الإيرادات' },
   { path: 'budget', label: 'الميزانية' },
-  { path: 'close', label: 'الإقفال' },
+  { path: 'close', label: 'الإغلاق' },
   { path: 'integrity', label: 'سلامة البيانات' },
 ];
 

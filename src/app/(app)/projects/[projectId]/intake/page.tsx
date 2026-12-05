@@ -617,7 +617,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
               />
               <p className="muted">
                 إن كان الأثر النقدي جزءًا من رصيد البنك الافتتاحي فلا تُسند المساهمة نقديًا هنا.
-                المسار البديل: رأس مال مساهم افتتاحي + فلوس افتتاحية.
+                المسار البديل: رأس مال مساهم افتتاحي + رصيد افتتاحي.
               </p>
               <ApplicabilityBlock
                 organizationId={organizationId}
@@ -634,7 +634,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
       <section id="cash" className="stack scroll-target" aria-labelledby="cash-title">
         <div className="section-heading">
           <div>
-            <h2 id="cash-title">البنك والفلوس</h2>
+            <h2 id="cash-title">البنك والخزنة</h2>
             <p className="muted">
               الرصيد الدفتري يُشتق من التسجيلات فقط. رقم الحساب البنكي دليل خارجي.
             </p>
@@ -786,7 +786,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
         <SectionCard item={byCode.get('CONTROL_TOTALS')!}>
           {declaration?.declared_debit_total_minor_units ? (
             <p>
-              مدين {money(declaration.declared_debit_total_minor_units)} = دائن{' '}
+              ما عليه {money(declaration.declared_debit_total_minor_units)} = ما له{' '}
               {money(declaration.declared_credit_total_minor_units)} · دليل{' '}
               {declaration.control_totals_evidence_reference}
             </p>
@@ -803,7 +803,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
             <p>
               {latestImport.source_file_name} · {recordStatusLabel(latestImport.status)} · مقبول{' '}
               {latestImport.accepted_row_count} / مرفوض {latestImport.rejected_row_count} · فرق
-              المدين {money(latestImport.debit_variance_minor_units)} · فرق الدائن{' '}
+              ما عليه {money(latestImport.debit_variance_minor_units)} · فرق ما له{' '}
               {money(latestImport.credit_variance_minor_units)}
             </p>
           )}
@@ -894,7 +894,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
         </SectionCard>
         <SectionCard item={byCode.get('DS14_SALES')!}>
           <p className="muted">
-            المبيعات المكتملة قبل التجميد لا تُعاد. المتبقي فقط: ذمم عملاء أو فلوس افتتاحية.
+            المبيعات المكتملة قبل التجميد لا تُعاد. المتبقي فقط: مستحقات العملاء أو رصيد افتتاحي.
           </p>
           <ApplicabilityBlock
             organizationId={organizationId}
@@ -919,9 +919,9 @@ export default async function IntakePage({ params }: { params: Promise<{ project
       <section id="validation" className="stack scroll-target" aria-labelledby="validation-title">
         <div className="section-heading">
           <div>
-            <h2 id="validation-title">التحقق والمطابقة</h2>
+            <h2 id="validation-title">التحقق والمراجعة</h2>
             <p className="muted">
-              مسودة → تحقق → ترشيح → اعتماد وتثبيت → مطابقة بفرق صفر. المعدّ لا يعتمد.
+              مسودة → تحقق → ترشيح → اعتماد وتثبيت → مراجعة بفرق صفر. المعدّ لا يعتمد.
             </p>
           </div>
         </div>
@@ -971,7 +971,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
         <SectionCard item={byCode.get('OPENING_RECONCILIATION')!}>
           {checkpoints.length === 0 ? (
             <p className="muted">
-              بعد التثبيت، سجّل نقاط المطابقة من{' '}
+              بعد التثبيت، سجّل نقاط المراجعة من{' '}
               <Link href={`/projects/${projectId}/pilot#reconciliation`}>
                 لوحة التشغيل التجريبي
               </Link>
@@ -982,7 +982,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
               {checkpoints.map((row) => (
                 <li key={row.checkpoint_id}>
                   {row.checkpoint_code}:{' '}
-                  {row.is_zero_variance ? 'صفر — مطابقة تامة' : money(row.variance_minor_units)}
+                  {row.is_zero_variance ? 'صفر — مراجعة تامة' : money(row.variance_minor_units)}
                 </li>
               ))}
             </ul>

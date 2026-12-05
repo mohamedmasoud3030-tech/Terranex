@@ -148,17 +148,17 @@ export default async function IntegrityPage({ params }: { params: Promise<{ proj
       {position ? (
                 <Section
           title="الوضع المالي الرسمي (من التسجيلات المرحّلة فقط)"
-          description={`نطاق هذا الجدول عملة تقارير المشروع (${position.currency}) فقط: العرض يجمع التسجيلات المُرحّلة المقومة بها ويستبعد ما رُحّل بعملة أخرى. للأرقام لكل عملة على حدة استخدم ملخصات الفلوس ورأس المال والنتيجة.`}
+          description={`نطاق هذا الجدول عملة تقارير المشروع (${position.currency}) فقط: العرض يجمع التسجيلات المُرحّلة المقومة بها ويستبعد ما رُحّل بعملة أخرى. للأرقام لكل عملة على حدة استخدم ملخصات الخزنة ورأس المال والنتيجة.`}
         >
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">جدول: العملة · الفلوس · ذمم مفتوحة · إيراد معترف به · مصروفات مرحّلة · أعمال تحت التطوير · مستحقات مفتوحة · المدفوع · حجز ضمان قائم</caption>
+              <caption className="sr-only">جدول: العملة · الخزنة · مستحقات مفتوحة · إيراد مسجّل · مصروفات مرحّلة · أعمال تحت التطوير · مستحقات مفتوحة · المدفوع · حجز ضمان قائم</caption>
               <thead>
                 <tr>
                   <th scope="col">العملة</th>
-                  <th scope="col" className="num">الفلوس</th>
-                  <th scope="col" className="num">ذمم مفتوحة</th>
-                  <th scope="col" className="num">إيراد معترف به</th>
+                  <th scope="col" className="num">الخزنة</th>
+                  <th scope="col" className="num">مستحقات مفتوحة</th>
+                  <th scope="col" className="num">إيراد مسجّل</th>
                   <th scope="col">مصروفات مرحّلة</th>
                   <th scope="col">أعمال تحت التطوير</th>
                   <th scope="col" className="num">مستحقات مفتوحة</th>
@@ -169,9 +169,9 @@ export default async function IntegrityPage({ params }: { params: Promise<{ proj
               <tbody>
                 <tr>
                   <td data-label="العملة"><strong>{position.currency}</strong></td>
-                  <td className="num" data-label="الفلوس">{moneyCell(position.cash_balance_minor_units, position.currency)}</td>
-                  <td className="num" data-label="ذمم مفتوحة">{moneyCell(position.receivable_open_minor_units, position.currency)}</td>
-                  <td className="num" data-label="إيراد معترف به">{moneyCell(position.revenue_recognized_minor_units, position.currency)}</td>
+                  <td className="num" data-label="الخزنة">{moneyCell(position.cash_balance_minor_units, position.currency)}</td>
+                  <td className="num" data-label="مستحقات مفتوحة">{moneyCell(position.receivable_open_minor_units, position.currency)}</td>
+                  <td className="num" data-label="إيراد مسجّل">{moneyCell(position.revenue_recognized_minor_units, position.currency)}</td>
                   <td data-label="مصروفات مرحّلة">{moneyCell(position.expense_posted_minor_units, position.currency)}</td>
                   <td data-label="أعمال تحت التطوير">{moneyCell(position.wip_posted_minor_units, position.currency)}</td>
                   <td className="num" data-label="مستحقات مفتوحة">{moneyCell(position.payable_open_minor_units, position.currency)}</td>
@@ -344,7 +344,7 @@ export default async function IntegrityPage({ params }: { params: Promise<{ proj
         title="عقد العملة (سعر الصرف والتحويلات المحددة)"
       >
         {snapshots.length === 0 ? (
-          <p className="muted">لا توجد لقطات سعر صرف مسجلة بعد.</p>
+          <p className="muted">لا توجد لقطات سعر تحويل العملة مسجلة بعد.</p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
@@ -406,7 +406,7 @@ export default async function IntegrityPage({ params }: { params: Promise<{ proj
 
             <Section
         title="التوحيد على مستوى المنظمة"
-        description="صف «حسب العملة» يخص عملة واحدة كما سُجلت. صف «موحد» لا يحمل جمعًا أصليًا مختلطًا: أعمدة المبالغ الأصلية تظل فارغة إلا إذا كانت المنظمة بلا عملة تقارير ولها عملة وقائع واحدة، والتحويل لا يظهر إلا في عمود «الفلوس المحولة» بعد تحويل فعلي بسعر مسجّل. لذلك لا يُوسم أي مبلغ مختلط بعملة."
+        description="صف «حسب العملة» يخص عملة واحدة كما سُجلت. صف «موحد» لا يحمل جمعًا أصليًا مختلطًا: أعمدة المبالغ الأصلية تظل فارغة إلا إذا كانت المنظمة بلا عملة تقارير ولها عملة وقائع واحدة، والتحويل لا يظهر إلا في عمود «المبالغ المحوّلة» بعد تحويل فعلي بسعر مسجّل. لذلك لا يُوسم أي مبلغ مختلط بعملة."
       >
         {isOwner ? (
           <OrgReportingCurrencyForm
@@ -420,17 +420,17 @@ export default async function IntegrityPage({ params }: { params: Promise<{ proj
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">جدول: المستوى · العملة · المشاريع · الفلوس · المدفوع · المستحقات · حالة التحويل · الفلوس المحولة</caption>
+              <caption className="sr-only">جدول: المستوى · العملة · المشاريع · الخزنة · المدفوع · المستحقات · حالة التحويل · المبالغ المحوّلة</caption>
               <thead>
                 <tr>
                   <th scope="col">المستوى</th>
                   <th scope="col">العملة</th>
                   <th scope="col">المشاريع</th>
-                  <th scope="col" className="num">الفلوس</th>
+                  <th scope="col" className="num">الخزنة</th>
                   <th scope="col" className="num">المدفوع</th>
                   <th scope="col" className="num">المستحقات</th>
                   <th scope="col">حالة التحويل</th>
-                  <th scope="col" className="num">الفلوس المحولة</th>
+                  <th scope="col" className="num">المبالغ المحوّلة</th>
                 </tr>
               </thead>
               <tbody>
@@ -439,11 +439,11 @@ export default async function IntegrityPage({ params }: { params: Promise<{ proj
                     <td data-label="المستوى">{row.level === 'CONSOLIDATED' ? 'موحد' : 'حسب العملة'}</td>
                     <td data-label="العملة">{row.currency ?? '—'}</td>
                     <td data-label="المشاريع">{row.project_count}</td>
-                    <td className="num" data-label="الفلوس">{moneyCell(row.cash_balance_minor_units, row.currency)}</td>
+                    <td className="num" data-label="الخزنة">{moneyCell(row.cash_balance_minor_units, row.currency)}</td>
                     <td className="num" data-label="المدفوع">{moneyCell(row.paid_minor_units, row.currency)}</td>
                     <td className="num" data-label="المستحقات">{moneyCell(row.payable_open_minor_units, row.currency)}</td>
                     <td data-label="حالة التحويل">{FX_STATUS_LABEL[row.fx_status] ?? row.fx_status}</td>
-                    <td className="num" data-label="الفلوس المحولة">
+                    <td className="num" data-label="المبالغ المحوّلة">
                       {moneyCell(row.converted_cash_balance_minor_units, row.org_reporting_currency)}
                     </td>
                   </tr>

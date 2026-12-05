@@ -68,7 +68,7 @@ export default async function OwnerBankImportPage() {
         description={suggestions.length > 0 ? `${suggestions.length} حركة غير متطابقة` : undefined}
       >
         {suggestions.length === 0 ? (
-          <EmptyState title="كل الحركات متطابقة" description="مفيش حركة بنك مستوردة من غير مطابقة." />
+          <EmptyState title="كل الحركات متطابقة" description="مفيش حركة بنك مستوردة من غير مراجعة." />
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">

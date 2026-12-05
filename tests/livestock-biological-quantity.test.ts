@@ -389,7 +389,7 @@ describe('GF-022 operator language', () => {
   });
 
   it('states that these events post nothing to Finance', () => {
-    expect(forms).toContain('لا ينشأ عنها أي تسجيل محاسبي');
+    expect(forms).toContain('لا ينشأ عنها أي تسجيل');
   });
 });
 

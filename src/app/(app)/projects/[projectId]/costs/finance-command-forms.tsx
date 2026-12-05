@@ -56,7 +56,7 @@ export function ObligationForm({
         <input type="date" name="transactionDate" required />
       </label>
       <fieldset>
-        <legend>المعالجة المحاسبية (اخترها صراحة)</legend>
+        <legend>المعالجة المالية (اخترها صراحة)</legend>
         <label>
           <input type="radio" name="costTreatment" value="EXPENSE" defaultChecked /> مصروف (يُحمّل على نتائج المشروع)
         </label>

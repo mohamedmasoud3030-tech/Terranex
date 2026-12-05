@@ -20,7 +20,7 @@ export function SectorCard({ row }: Readonly<{ row: SectorPerformance }>) {
       </p>
 
       <div className="gate">
-        <span>الفلوس</span>
+        <span>الخزنة</span>
         <strong>{money(row.cash_balance_minor_units)}</strong>
       </div>
       <div className="gate">
@@ -40,11 +40,11 @@ export function SectorCard({ row }: Readonly<{ row: SectorPerformance }>) {
         <strong>{money(row.contributions_received_minor_units)}</strong>
       </div>
       <div className="gate">
-        <span>ذمم مدينة مفتوحة</span>
+        <span>مبالغ مستحقة على العملاء مفتوحة</span>
         <strong>{money(row.receivable_open_minor_units)}</strong>
       </div>
       <div className="gate">
-        <span>ذمم دائنة مفتوحة</span>
+        <span>مستحقات دائنة مفتوحة</span>
         <strong>{money(row.payable_open_minor_units)}</strong>
       </div>
 

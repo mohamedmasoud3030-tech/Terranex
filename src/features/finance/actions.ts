@@ -53,7 +53,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('هذا السطر مستورد مسبقًا في كشف الحساب (بصمة مكررة).');
   }
   if (text.includes('already reconciled')) {
-    return fail('هذه الدفعة أو هذا السطر مربوط بمطابقة نشطة بالفعل.');
+    return fail('هذه الدفعة أو هذا السطر مربوط بمراجعة نشطة بالفعل.');
   }
   if (text.includes('does not match the payment amount')) {
     return fail('مبلغ السطر البنكي لا يطابق مبلغ الدفعة.');
@@ -62,7 +62,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('الدفعة وسطر كشف الحساب يجب أن يكونا على نفس الحساب.');
   }
   if (text.includes('already voided')) {
-    return fail('هذه المطابقة ملغاة بالفعل.');
+    return fail('هذه المراجعة ملغاة بالفعل.');
   }
   if (text.includes('already reversed') || text.includes('cannot be reversed')) {
     return fail('لا يمكن عكس هذا التسجيل مرة أخرى.');
@@ -295,7 +295,7 @@ export async function reconcilePayment(_: ActionState, form: FormData): Promise<
     statementLineId: form.get('statementLineId'),
     idempotencyKey: form.get('idempotencyKey'),
   });
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'بيانات المطابقة غير صحيحة');
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'بيانات المراجعة غير صحيحة');
   const supabase = await createClient();
   const { error } = await supabase.rpc('reconcile_payment', {
     p_organization_id: parsed.data.organizationId,
@@ -303,7 +303,7 @@ export async function reconcilePayment(_: ActionState, form: FormData): Promise<
     p_statement_line_id: parsed.data.statementLineId,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر إتمام المطابقة. تحقق من الحساب والعملة والمبلغ.');
+  if (error) return domainError(error.message, 'تعذر إتمام المراجعة. تحقق من الحساب والعملة والمبلغ.');
   refreshProject(String(form.get('projectId') || ''));
   return {};
 }
@@ -323,7 +323,7 @@ export async function voidReconciliation(_: ActionState, form: FormData): Promis
     p_reason: parsed.data.reason,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر إلغاء المطابقة.');
+  if (error) return domainError(error.message, 'تعذر إلغاء المراجعة.');
   refreshProject(String(form.get('projectId') || ''));
   return {};
 }

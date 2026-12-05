@@ -138,9 +138,9 @@ function domainError(message: string | undefined, fallback: string): ActionState
   if (text.includes('must be approved before control transfer')) return fail('اعتمد البيع أولًا قبل تسجيل التسليم وانتقال السيطرة.');
   if (text.includes('control transfer date must be effective')) return fail('تاريخ التسليم يجب ألا يكون في المستقبل.');
   if (text.includes('collection date must be effective')) return fail('تاريخ التحصيل يجب ألا يكون في المستقبل.');
-  if (text.includes('collection exceeds outstanding agriculture receivable')) return fail('مبلغ التحصيل يتجاوز الذمة المدينة المتبقية.');
-  if (text.includes('cash account must belong')) return fail('حساب الفلوس لا ينتمي إلى نفس المشروع أو العملة.');
-  if (text.includes('collection cannot precede recognition')) return fail('تاريخ التحصيل لا يمكن أن يسبق الاعتراف بالإيراد.');
+  if (text.includes('collection exceeds outstanding agriculture receivable')) return fail('مبلغ التحصيل يتجاوز المبلغ المتبقي على العميل.');
+  if (text.includes('cash account must belong')) return fail('حساب الخزنة لا ينتمي إلى نفس المشروع أو العملة.');
+  if (text.includes('collection cannot precede recognition')) return fail('تاريخ التحصيل لا يمكن أن يسبق تسجيل الإيراد.');
   if (text.includes('organization owner required')) return fail('هذا الإجراء المالي المادي يتطلب صلاحية مالك المنظمة.');
   // GF-019 — result, posted-cost attribution and closeout.
   if (text.includes('attributed cost amount must be positive')) return fail('مبلغ تكلفة التشغيل المحمّل يجب أن يكون موجبًا.');
@@ -598,7 +598,7 @@ export async function recognizeAgricultureSale(_: ActionState, form: FormData): 
     p_control_transfer_date: value.controlTransferDate,
     p_evidence_reference: value.evidenceReference,
     p_idempotency_key: value.idempotencyKey,
-  }, 'تعذر تسجيل التسليم والاعتراف بالإيراد.', value.projectId);
+  }, 'تعذر تسجيل التسليم وتسجيل الإيراد.', value.projectId);
 }
 
 export async function collectAgricultureSaleReceivable(_: ActionState, form: FormData): Promise<ActionState> {

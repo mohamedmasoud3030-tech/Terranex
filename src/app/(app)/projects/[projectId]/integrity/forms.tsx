@@ -30,7 +30,7 @@ const EXCEPTION_DOMAIN_LABEL: Record<string, string> = {
   BUDGET_CEILING: 'سقف الموازنة',
   PAYMENT_BLOCKED: 'دفع محظور',
   INVOICE_TOLERANCE: 'تجاوز فاتورة مورد',
-  CLOSE_GATE: 'بوابة إقفال',
+  CLOSE_GATE: 'بوابة إغلاق',
   DISPUTE_HOLD: 'حجز نزاع',
   OTHER_DISCLOSED: 'إفصاح آخر',
 };
@@ -393,7 +393,7 @@ export function FxConversionForm({
           <select name="purpose" required>
             <option value="REPORTING_ROLLUP">تجميع تقارير</option>
             <option value="DISCLOSURE">إفصاح</option>
-            <option value="RECONCILIATION">مطابقة</option>
+            <option value="RECONCILIATION">مراجعة</option>
           </select>
         </label>
       </div>

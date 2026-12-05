@@ -133,7 +133,7 @@ export function formatLandControlBasis(basis: string | null | undefined): string
 export const AGRICULTURE_SALE_STATE_LABEL: Record<string, string> = {
   DRAFT: 'مسودة — لا مخزون ولا إيراد',
   APPROVED: 'معتمد — بانتظار التسليم',
-  CONTROL_TRANSFERRED: 'تم التسليم والاعتراف بالإيراد',
+  CONTROL_TRANSFERRED: 'تم التسليم وتسجيل الإيراد',
   SETTLED: 'محصّل بالكامل',
 };
 

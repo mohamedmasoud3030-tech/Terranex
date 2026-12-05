@@ -45,11 +45,11 @@ const REAL_ESTATE_SECTIONS: ReadonlyArray<SectionDef> = [
   { id: 'overview', label: 'نظرة عامة', description: 'صورة المشروع اليوم: أمواله وأصوله وما يستحق الانتباه', href: (p) => `/projects/${p}/overview` },
   { id: 'capital', label: 'رأس المال', description: 'من وعد بمبلغ ومن دفع حتى الآن، دون حساب حصص أرباح', href: (p) => `/projects/${p}/funding` },
   { id: 'property', label: 'الأصول العقارية', description: 'عقارات المشروع: تسجيلها وتطويرها وحالة كل منها', href: (p) => `/projects/${p}/operations` },
-  { id: 'costs-cash', label: 'التكاليف والفلوس', description: 'ما عليك من مصاريف، وما دفعته، ورصيدك النقدي', href: (p) => `/projects/${p}/costs` },
+  { id: 'costs-cash', label: 'التكاليف والخزنة', description: 'ما عليك من مصاريف، وما دفعته، ورصيدك النقدي', href: (p) => `/projects/${p}/costs` },
   { id: 'revenue', label: 'الإيراد والبيع', description: 'مبيعات المشروع وما قُبض منها ونتيجتها', href: (p) => `/projects/${p}/revenue` },
   { id: 'close', label: 'الإغلاق المالي', description: 'قفل حسابات كل فترة بشكل صحيح ومراجعة التصحيحات', href: (p) => `/projects/${p}/close` },
   { id: 'statements', label: 'شفافية المشاركين', description: 'من يشارك في المشروع ونص الاتفاق؛ حصص الأرباح لا تُعرض بعد', href: (p) => `/projects/${p}/investors` },
-  { id: 'opening', label: 'الاستيراد والمطابقة', description: 'إدخال الأرصدة السابقة والتأكد أنها تطابق مصدرها', href: (p) => `/projects/${p}/pilot` },
+  { id: 'opening', label: 'الاستيراد والمراجعة', description: 'إدخال الأرصدة السابقة والتأكد أنها تطابق مصدرها', href: (p) => `/projects/${p}/pilot` },
   { id: 'controls', label: 'الرقابة والجاهزية', description: 'فحوص تؤكد أن بيانات المشروع سليمة وجاهزة للعمل الحقيقي', href: (p) => `/projects/${p}/controls` },
 ];
 

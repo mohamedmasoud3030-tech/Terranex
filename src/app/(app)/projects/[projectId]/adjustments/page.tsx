@@ -33,10 +33,10 @@ export default async function AdjustmentsPage({ params }: { params: Promise<{ pr
         lifecycleState={project.lifecycle_state}
       />
       <SectionTabs
-        label="التكاليف والفلوس"
+        label="التكاليف والخزنة"
         items={[
           { href: `/projects/${projectId}/costs`, label: 'التكاليف والمستحقات' },
-          { href: `/projects/${projectId}/cash`, label: 'الفلوس والبنك' },
+          { href: `/projects/${projectId}/cash`, label: 'الخزنة والبنك' },
           { href: `/projects/${projectId}/adjustments`, label: 'تسجيلات التسوية', current: true },
         ]}
       />

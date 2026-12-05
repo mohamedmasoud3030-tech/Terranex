@@ -6,7 +6,7 @@ export default function RevenueError({ reset }: { reset: () => void }) {
   return (
     <RouteError
       surface="مساحة الإيراد"
-      detail="حدث خطأ أثناء قراءة التصرفات والاعتراف والتحصيل."
+      detail="حدث خطأ أثناء قراءة التصرفات والتسجيل والتحصيل."
       reset={reset}
       backHref={"/projects"}
       backLabel="العودة إلى المشاريع"

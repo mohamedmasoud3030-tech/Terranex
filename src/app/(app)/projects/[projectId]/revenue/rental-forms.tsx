@@ -23,8 +23,8 @@ export function RentalRecognitionForm(props: Context & { currency:string; assets
     <label>الأصل المحتفظ به<select name="propertyAssetId" required defaultValue=""><option value="" disabled>اختر الأصل</option>{held.map(a=><option key={a.property_asset_id} value={a.property_asset_id}>{a.name}</option>)}</select></label>
     <label>المستأجر / الطرف<select name="tenantPartyId" required defaultValue=""><option value="" disabled>اختر الطرف</option>{props.parties.map(p=><option key={p.id} value={p.id}>{p.legal_name}</option>)}</select></label>
     <label>مرجع عقد الإيجار<input name="contractReference" required minLength={2} maxLength={160}/></label><label>المبلغ ({props.currency})<input name="amount" inputMode="decimal" required/></label>
-    <label>بداية الفترة<input type="date" name="rentalPeriodStart" required/></label><label>نهاية الفترة<input type="date" name="rentalPeriodEnd" required/></label><label>تاريخ الاعتراف<input type="date" name="recognitionDate" required/></label><label>مرجع الدليل<input name="evidenceReference" required minLength={3} maxLength={200}/></label>
-    <p className="muted full">ينشئ الاعتراف إيرادًا وذمة مدينة متوازنين. لا يعني التحصيل أو المطابقة البنكية.</p><div className="full"><Result {...{state,pending}} label="الاعتراف بإيراد الإيجار"/></div>
+    <label>بداية الفترة<input type="date" name="rentalPeriodStart" required/></label><label>نهاية الفترة<input type="date" name="rentalPeriodEnd" required/></label><label>تاريخ التسجيل<input type="date" name="recognitionDate" required/></label><label>مرجع الدليل<input name="evidenceReference" required minLength={3} maxLength={200}/></label>
+    <p className="muted full">ينشئ التسجيل إيرادًا ومبلغ مستحق على العميل متوازنين. لا يعني التحصيل أو مراجعة حركات البنك.</p><div className="full"><Result {...{state,pending}} label="التسجيل بإيراد الإيجار"/></div>
   </form>;
 }
 
@@ -42,5 +42,5 @@ export function RentalReconciliationForm(props: Context & { collection:RentalCol
   const candidates=props.statementLines.filter(l=>l.cash_account_id===props.collection.cash_account_id&&l.currency===props.collection.currency&&l.amount_minor_units===props.collection.amount_minor_units);
   if(props.collection.is_reconciled)return <span className="status">مطابق بنكيًا</span>;
   if(!candidates.length)return <span className="muted">لا يوجد سطر إيداع مطابق غير مستخدم</span>;
-  return <form action={action} className="inline-form"><Hidden {...props} keyValue={key}/><input type="hidden" name="collectionId" value={props.collection.collection_id}/><select name="statementLineId" aria-label="سطر البنك المطابق">{candidates.map(l=><option key={l.line_id} value={l.line_id}>{l.transaction_date} · {l.provider_reference??l.description}</option>)}</select><Result {...{state,pending}} label="مطابقة"/></form>;
+  return <form action={action} className="inline-form"><Hidden {...props} keyValue={key}/><input type="hidden" name="collectionId" value={props.collection.collection_id}/><select name="statementLineId" aria-label="سطر البنك المطابق">{candidates.map(l=><option key={l.line_id} value={l.line_id}>{l.transaction_date} · {l.provider_reference??l.description}</option>)}</select><Result {...{state,pending}} label="مراجعة"/></form>;
 }

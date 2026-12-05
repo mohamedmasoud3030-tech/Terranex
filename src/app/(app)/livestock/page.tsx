@@ -179,7 +179,7 @@ export default async function LivestockDashboardPage({
     {
       label: 'النتيجة التشغيلية حتى الآن',
       rollups: dashboard.resultByCurrency,
-      basis: 'إيراد معترف به ناقص تكلفة تشغيل منسوبة — ليست ربحًا قابلًا للتوزيع',
+      basis: 'إيراد مسجّل ناقص تكلفة تشغيل منسوبة — ليست ربحًا قابلًا للتوزيع',
     },
   ];
 
@@ -505,7 +505,7 @@ export default async function LivestockDashboardPage({
       <Section
               id="totals"
               title="الإجماليات حسب العملة"
-              description="كل صف بعملته. لا يوجد سعر صرف في المنتج، فلا يوجد إجمالي واحد عبر العملات."
+              description="كل صف بعملته. لا يوجد سعر تحويل العملة في المنتج، فلا يوجد إجمالي واحد عبر العملات."
             >
               <MoneyByCurrency rows={moneyRows} />
             </Section>

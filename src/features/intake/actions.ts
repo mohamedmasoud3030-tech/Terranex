@@ -33,7 +33,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
   if (text.includes('project not found')) return fail('المشروع غير موجود في هذه المنظمة.');
   if (text.includes('freeze date is set-once')) return fail('تاريخ التجميد يُسجَّل مرة واحدة. أي استخراج لاحق يكون بتاريخ جديد، لا بإعادة كتابة.');
   if (text.includes('freeze date cannot change after a posted opening')) return fail('لا يمكن تغيير تاريخ التجميد بعد تثبيت استيراد افتتاحي.');
-  if (text.includes('does not accept a plug')) return fail('إجمالي المدين المعلن يجب أن يساوي إجمالي الدائن. تيرانكس لا تقبل تسوية.');
+  if (text.includes('does not accept a plug')) return fail('إجمالي ما عليه المعلن يجب أن يساوي إجمالي ما له. تيرانكس لا تقبل تسوية.');
   if (text.includes('cannot change after a posted opening import')) return fail('لا يمكن تعديل هذا التصريح بعد تثبيت استيراد افتتاحي.');
   if (text.includes('unknown intake section code')) return fail('قسم غير معروف.');
   if (text.includes('at least one setup reference')) return fail('أدخل مرجع الاتفاقية أو دليل المنظمة أو دليل نطاق المشروع.');

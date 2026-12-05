@@ -26,13 +26,13 @@ export function AdjustmentForm(props: {
       <input type="hidden" name="projectId" value={props.projectId} />
       <input type="hidden" name="currency" value={props.currency} />
       <input type="hidden" name="idempotencyKey" value={key} />
-      <Field label="من حساب (دائن)">
+      <Field label="من حساب (ما له)">
         <select name="fromRole" required defaultValue="">
           <option value="" disabled>اختر الحساب</option>
           {roles}
         </select>
       </Field>
-      <Field label="إلى حساب (مدين)">
+      <Field label="إلى حساب (ما عليه)">
         <select name="toRole" required defaultValue="">
           <option value="" disabled>اختر الحساب</option>
           {roles}
@@ -51,7 +51,7 @@ export function AdjustmentForm(props: {
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </Field>
       <p className="muted full">
-        تسوية متوازن بين حسابات التكلفة فقط. الفلوس والإيرادات والذمم لها مساراتها المستقلة.
+        تسوية متوازن بين حسابات التكلفة فقط. الخزنة والإيرادات والمستحقات لها مساراتها المستقلة.
       </p>
       <div className="full">
         <FormError error={state.error} />

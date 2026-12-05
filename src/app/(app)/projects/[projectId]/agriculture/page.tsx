@@ -977,7 +977,7 @@ export default async function AgriculturePage({
         <p className="muted">
           هذه الشريحة تُثبت الهوية والتتبّع والكمية والمساحة والصلاحية واتساق المشروع والتخصيص.
           لا يوجد رصيد مخزون للمدخلات ولا تحقق من توفر كمياتها؛ رصيد المخزون أدناه يخص محصول الحصاد
-          فقط. التسجيل هنا لا ينشئ مستحقًا أو دفعة أو تسجيلًا محاسبيًا ولا يغيّر حالة دورة المحصول.
+          فقط. التسجيل هنا لا ينشئ مستحقًا أو دفعة أو تسجيلًا ولا يغيّر حالة دورة المحصول.
         </p>
 
         <div className="overview-kpis">
@@ -1548,7 +1548,7 @@ export default async function AgriculturePage({
                         <dd>{formatMinorUnits(sale.collected_minor_units, sale.currency)}</dd>
                       </div>
                       <div>
-                        <dt>الذمة المتبقية</dt>
+                        <dt>المبلغ المتبقي</dt>
                         <dd>
                           {formatMinorUnits(sale.outstanding_receivable_minor_units, sale.currency)}
                         </dd>
@@ -1630,12 +1630,12 @@ export default async function AgriculturePage({
                     ) : null}
                     {sale.recognition_id ? (
                       <p className="muted">
-                        الإيراد والذمة موثقان في القيد المشترك. لا توجد تكلفة بضاعة/مخزون مخمّنة لأن
+                        الإيراد والمبلغ مستحق موثقان في القيد المشترك. لا توجد تكلفة بضاعة/مخزون مخمّنة لأن
                         سياسة قيمة الحصاد غير معتمدة.
                       </p>
                     ) : (
                       <p className="muted">
-                        المسودة/الاعتماد لا يثبتان إيرادًا أو ذمة ولا يصرفان مخزونًا.
+                        المسودة/الاعتماد لا يثبتان إيرادًا أو مبلغ مستحق ولا يصرفان مخزونًا.
                       </p>
                     )}
                     {collections.length > 0 ? (

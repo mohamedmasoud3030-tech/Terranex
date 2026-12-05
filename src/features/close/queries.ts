@@ -147,9 +147,9 @@ export type CorrectionRequest = {
 
 const GATE_LABEL_AR: Record<CloseRunGate['gate_code'], string> = {
   JOURNAL_BATCHES_BALANCED: 'توازن التسجيلات اليومية',
-  BANK_RECONCILIATION_COVERAGE: 'تغطية مطابقة البنك',
+  BANK_RECONCILIATION_COVERAGE: 'تغطية مراجعة البنك',
   SUSPENSE_CONTROL_ACCOUNTS: 'حسابات المعلقة والرقابة',
-  RECEIVABLE_PAYABLE_AGING: 'تقادم الذمم',
+  RECEIVABLE_PAYABLE_AGING: 'تقادم المستحقات',
   ASSET_SECTOR_ROLLFORWARDS: 'تطابق سجل الأصول/القطاع',
   EVIDENCE_AND_APPROVALS: 'الأدلة والاعتمادات',
   POSTING_CURRENCY_RULES: 'قواعد التثبيت والعملات',

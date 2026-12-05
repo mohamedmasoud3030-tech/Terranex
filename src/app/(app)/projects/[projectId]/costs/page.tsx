@@ -158,17 +158,17 @@ export default async function CostsPage({ params }: { params: Promise<{ projectI
       <WorkspaceChrome
         projectId={projectId}
         active="costs-cash"
-        title="التكاليف والفلوس"
+        title="التكاليف والخزنة"
         subtitle={`${project.name} · ${project.reporting_currency}`}
         internalReference={project.internal_reference}
         sector={project.sector}
         lifecycleState={project.lifecycle_state}
       />
       <SectionTabs
-        label="التكاليف والفلوس"
+        label="التكاليف والخزنة"
         items={[
           { href: `/projects/${projectId}/costs`, label: 'التكاليف والمستحقات', current: true },
-          { href: `/projects/${projectId}/cash`, label: 'الفلوس والبنك' },
+          { href: `/projects/${projectId}/cash`, label: 'الخزنة والبنك' },
           { href: `/projects/${projectId}/adjustments`, label: 'تسجيلات التسوية' },
         ]}
       />
@@ -452,7 +452,7 @@ export default async function CostsPage({ params }: { params: Promise<{ projectI
       </Section>
 
             <Section
-        title="الأثر المحاسبي ومصدر التسجيل"
+        title="الأثر المالي ومصدر التسجيل"
       >
         {obligations.length === 0 ? (
           <p className="muted">لا توجد تسجيلات بعد.</p>

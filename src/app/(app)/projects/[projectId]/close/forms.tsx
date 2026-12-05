@@ -76,7 +76,7 @@ export function CreateAccountingPeriodForm({
       </label>
       <p className="muted">الفترة المفتوحة هي النافذة الوحيدة المسموح بالتثبيت داخلها، بما في ذلك الأرصدة الافتتاحية.</p>
       <ErrorBanner state={state} />
-      <Submit label="فتح فترة محاسبية" pending={pending} disabled={Boolean(disabled) || !key} />
+      <Submit label="فتح فترة مالية" pending={pending} disabled={Boolean(disabled) || !key} />
       {disabled && <p className="muted">الإجراء متاح لمالك المنظمة فقط.</p>}
     </form>
   );

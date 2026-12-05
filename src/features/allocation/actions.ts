@@ -37,11 +37,11 @@ function domainError(message: string | undefined, fallback: string): ActionState
   if (text.includes('outside the frozen allocation-basis effective range')) return fail('الفترة المغلقة خارج النطاق الفعّال لأساس التخصيص المثبت.');
   if (text.includes('active approved allocation')) return fail('لا يمكن استخدام تخصيص تم عكسه لإنشاء أو اعتماد توزيعات جديدة.');
   if (text.includes('active distribution payable')) return fail('تم عكس مستحق التوزيع؛ لا يمكن تنفيذ دفعة جديدة عليه.');
-  if (text.includes('OPEN accounting period')) return fail('التثبيت يتطلب فترة محاسبية OPEN تغطي التاريخ المختار.');
+  if (text.includes('OPEN accounting period')) return fail('التثبيت يتطلب فترة مالية OPEN تغطي التاريخ المختار.');
   if (text.includes('already approved')) return fail('تم اعتماد هذه العملية بالفعل.');
   if (text.includes('already has an approved allocation')) return fail('هذه اللقطة المغلقة لها تخصيص معتمد بالفعل.');
   if (text.includes('exceeds participant capital')) return fail('التوزيع المطلوب يتجاوز رأس المال المتاح لهذا المستثمر.');
-  if (text.includes('exceeds project distributable cash')) return fail('التوزيع المطلوب يتجاوز الفلوس القابلة للتوزيع للمشروع.');
+  if (text.includes('exceeds project distributable cash')) return fail('التوزيع المطلوب يتجاوز المبالغ القابلة للتوزيع للمشروع.');
   if (text.includes('exceeds approved outstanding payable')) return fail('الدفع يتجاوز الرصيد المتبقي من التوزيع المستحق.');
   if (text.includes('exceeds cash account balance')) return fail('رصيد الحساب النقدي لا يكفي لتنفيذ الدفعة.');
   if (text.includes('payment requires an approved distribution')) return fail('لا يمكن الدفع قبل اعتماد التوزيع كمستحق.');

@@ -73,24 +73,24 @@ export default async function CashPage({ params }: { params: Promise<{ projectId
       <WorkspaceChrome
         projectId={projectId}
         active="costs-cash"
-        title="الفلوس والبنك"
+        title="الخزنة والبنك"
         subtitle={`${project.name} · ${project.reporting_currency}`}
         internalReference={project.internal_reference}
         sector={project.sector}
         lifecycleState={project.lifecycle_state}
       />
       <SectionTabs
-        label="التكاليف والفلوس"
+        label="التكاليف والخزنة"
         items={[
           { href: `/projects/${projectId}/costs`, label: 'التكاليف والمستحقات' },
-          { href: `/projects/${projectId}/cash`, label: 'الفلوس والبنك', current: true },
+          { href: `/projects/${projectId}/cash`, label: 'الخزنة والبنك', current: true },
           { href: `/projects/${projectId}/adjustments`, label: 'تسجيلات التسوية' },
         ]}
       />
 
       <section className="grid">
         <div className="card">
-          <p className="muted">الفلوس الدفترية</p>
+          <p className="muted">رصيد الخزنة الدفتري</p>
           {totalCash.totals.length === 0 ? (
             <strong>—</strong>
           ) : (
@@ -101,20 +101,20 @@ export default async function CashPage({ params }: { params: Promise<{ projectId
           <p className="muted">مشتق من التسجيلات المرحلة فقط؛ كل حساب بعملته ولا تُجمع العملات</p>
         </div>
         <div className="card">
-          <p className="muted">حركات بنكية غير مطابقة</p>
+          <p className="muted">حركات بنكية غير مراجعة</p>
           <strong>{unreconciledCount}</strong>
         </div>
         <div className="card">
-          <p className="muted">حركات مطابقة</p>
+          <p className="muted">حركات مراجعة</p>
           <strong>{reconciledCount}</strong>
         </div>
       </section>
 
             <Section
-        title="حسابات المشروع الفلوس"
+        title="حسابات المشروع الخزنة"
       >
         {accounts.length === 0 ? (
-          <p className="muted">لا توجد حسابات الفلوس بعد.</p>
+          <p className="muted">لا توجد حسابات الخزنة بعد.</p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
@@ -146,7 +146,7 @@ export default async function CashPage({ params }: { params: Promise<{ projectId
       </Section>
 
             <Section
-        title="إسناد مساهمات رأس المال إلى الفلوس"
+        title="إسناد مساهمات رأس المال إلى الخزنة"
       >
         {accounts.length === 0 ? (
           <p className="muted">أنشئ حسابًا نقديًا أولًا لربط المساهمات به.</p>
@@ -183,7 +183,7 @@ export default async function CashPage({ params }: { params: Promise<{ projectId
                     <td className="num" data-label="المبلغ">{formatMinorUnits(payment.amount_minor_units, payment.currency)}</td>
                     <td data-label="الحالة">
                       <span className="status">
-                        {payment.is_reversed ? 'معكوسة' : payment.is_reconciled ? 'مطابقة' : 'غير مطابقة'}
+                        {payment.is_reversed ? 'معكوسة' : payment.is_reconciled ? 'مراجعة' : 'غير مراجعة'}
                       </span>
                     </td>
                     <td data-label="الإجراءات">
@@ -204,7 +204,7 @@ export default async function CashPage({ params }: { params: Promise<{ projectId
         )}
         {payments.length > 0 && (
           <details className="stack">
-            <summary>الأثر المحاسبي للدفعات</summary>
+            <summary>الأثر المالي للدفعات</summary>
             {payments.map((payment) => {
               const trace = paymentLedger.get(payment.payment_id);
               if (!trace || trace.length === 0) return null;
@@ -235,10 +235,10 @@ export default async function CashPage({ params }: { params: Promise<{ projectId
       </Section>
 
             <Section
-        title="حركات كشف الحساب والمطابقة"
+        title="حركات كشف الحساب والمراجعة"
       >
         {lines.length === 0 ? (
-          <p className="muted">لا توجد حركات بنكية مستوردة بعد. استيراد كشف الحساب لا ينشئ أي تسجيل محاسبي.</p>
+          <p className="muted">لا توجد حركات بنكية مستوردة بعد. استيراد كشف الحساب لا ينشئ أي تسجيل.</p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
@@ -258,7 +258,7 @@ export default async function CashPage({ params }: { params: Promise<{ projectId
                     <td className="num" data-label="المبلغ">{formatMinorUnits(line.amount_minor_units, line.currency)}</td>
                     <td data-label="الحساب">{accountName.get(line.cash_account_id) ?? '—'}</td>
                     <td data-label="الحالة">
-                      <span className="status">{line.is_reconciled ? 'مطابقة' : 'غير مطابقة'}</span>
+                      <span className="status">{line.is_reconciled ? 'مراجعة' : 'غير مراجعة'}</span>
                     </td>
                     <td data-label="الإجراءات">
                       {!line.is_reconciled && isOwner && (
@@ -286,7 +286,7 @@ export default async function CashPage({ params }: { params: Promise<{ projectId
             </table>
           </div>
         )}
-        <p className="muted">المطابقة تتم واحد-بواحد: دفعة واحدة مقابل سطر بنكي واحد بنفس الحساب والعملة والمبلغ (إشارة معاكسة).</p>
+        <p className="muted">المراجعة تتم واحد-بواحد: دفعة واحدة مقابل سطر بنكي واحد بنفس الحساب والعملة والمبلغ (إشارة معاكسة).</p>
       </Section>
 
             <Section

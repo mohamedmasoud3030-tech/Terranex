@@ -64,7 +64,7 @@ const REJECT_REASON_AR: Record<string, string> = {
   PARTY_REQUIRED: 'الطرف مطلوب',
   PARTY_NOT_ALLOWED: 'الطرف غير مسموح لهذا الترميز',
   INVALID_AMOUNT: 'مبلغ غير صالح',
-  BOTH_SIDES_SET: 'مدين ودائن معًا',
+  BOTH_SIDES_SET: 'ما عليه وما له معًا',
   NO_AMOUNT: 'لا يوجد مبلغ',
   PARTY_NOT_IN_ORGANIZATION: 'الطرف خارج المنظمة',
   CASH_ACCOUNT_REQUIRED: 'الحساب النقدي مطلوب',
@@ -75,9 +75,9 @@ const REJECT_REASON_AR: Record<string, string> = {
 };
 
 const CHECKPOINT_AR: Record<string, string> = {
-  PROJECT_CASH: 'فلوس المشروع',
+  PROJECT_CASH: 'خزنة المشروع',
   SUPPLIER_OBLIGATION_POSITION: 'مركز مستحقات الموردين',
-  CUSTOMER_RECEIVABLE_POSITION: 'مركز ذمم العملاء',
+  CUSTOMER_RECEIVABLE_POSITION: 'مركز مستحقات العملاء',
   REALIZED_RESULT: 'النتيجة المحققة',
   CONTRIBUTED_CAPITAL: 'رأس المال المساهم به',
   PARTNER_CAPITAL: 'رأس مال الشركاء',
@@ -177,7 +177,7 @@ export default async function PilotPage({
       kind: 'الاستيراد الافتتاحي', label: row.source_file_name, since: row.reviewed_at ?? row.prepared_at, href: '#import',
     })),
     ...checkpoints.filter((row) => row.status !== 'SIGNED_OFF').map((row) => ({
-      kind: 'اعتماد نقطة مطابقة', label: CHECKPOINT_AR[row.checkpoint_code] ?? row.checkpoint_code, since: row.prepared_at, href: '#reconciliation',
+      kind: 'اعتماد نقطة مراجعة', label: CHECKPOINT_AR[row.checkpoint_code] ?? row.checkpoint_code, since: row.prepared_at, href: '#reconciliation',
     })),
     ...uatTasks.filter((row) => row.status === 'EXECUTED').map((row) => ({
       kind: 'قبول اختبار العميل', label: row.task_code, since: row.executed_at ?? row.created_at, href: '#uat',
@@ -198,7 +198,7 @@ export default async function PilotPage({
       <WorkspaceChrome
         projectId={projectId}
         active="opening"
-        title="الاستيراد والمطابقة"
+        title="الاستيراد والمراجعة"
         subtitle={`${project.name} · ${currency}`}
         internalReference={project.internal_reference}
         sector={project.sector}
@@ -211,7 +211,7 @@ export default async function PilotPage({
           { href: '#approvals', label: 'بانتظار الاعتماد' },
           { href: '#import', label: 'الاستيراد الافتتاحي' },
           { href: '#rows', label: 'سطور الملف' },
-          { href: '#reconciliation', label: 'المطابقة' },
+          { href: '#reconciliation', label: 'المراجعة' },
           { href: '#exceptions', label: 'الاستثناءات' },
           { href: '#uat', label: 'اختبار القبول' },
           { href: '#rehearsals', label: 'البروفات' },
@@ -221,7 +221,7 @@ export default async function PilotPage({
 
       {criticalOpenExceptions.length > 0 && (
         <p className="error" role="alert">
-          يوجد {criticalOpenExceptions.length} استثناء مطابقة حرج غير معالج. لا يُعد المشروع جاهزًا للتشغيل التجريبي قبل إغلاقه.
+          يوجد {criticalOpenExceptions.length} استثناء مراجعة حرج غير معالج. لا يُعد المشروع جاهزًا للتشغيل التجريبي قبل إغلاقه.
         </p>
       )}
 
@@ -231,7 +231,7 @@ export default async function PilotPage({
         description="كل رقم هنا مشتق داخل قاعدة البيانات من وقائع مسجّلة، لا من إدخال يدوي. الجاهزية التقنية وقبول العميل حقلان منفصلان تمامًا: نجاح بروفة آلية لا يُترجم أبدًا إلى قبول عميل."
       >
         {!report ? (
-          <p className="empty">لا يوجد تقرير جاهزية بعد. سجّل أول استيراد افتتاحي أو نقطة مطابقة لهذا المشروع.</p>
+          <p className="empty">لا يوجد تقرير جاهزية بعد. سجّل أول استيراد افتتاحي أو نقطة مراجعة لهذا المشروع.</p>
         ) : (
           <>
             <div className="metric-grid">
@@ -239,14 +239,14 @@ export default async function PilotPage({
               <article className="metric"><span className="muted">سطور مرفوضة</span><strong>{report.opening_import_rejected_rows}</strong></article>
               <article className="metric">
                 <span className="muted">مجاميع الرقابة</span>
-                <strong>{report.opening_control_totals_match === null ? '—' : report.opening_control_totals_match ? 'مطابقة' : 'غير مطابقة'}</strong>
+                <strong>{report.opening_control_totals_match === null ? '—' : report.opening_control_totals_match ? 'مراجعة' : 'غير مراجعة'}</strong>
               </article>
-              <article className="metric"><span className="muted">نقاط مطابقة</span><strong>{report.reconciliation_checkpoints}</strong></article>
+              <article className="metric"><span className="muted">نقاط مراجعة</span><strong>{report.reconciliation_checkpoints}</strong></article>
               <article className="metric"><span className="muted">فروق غير صفرية</span><strong>{report.reconciliation_non_zero_variances}</strong></article>
               <article className="metric"><span className="muted">أكبر فرق مطلق</span><strong>{money(report.reconciliation_max_abs_variance_minor_units)}</strong></article>
               <article className="metric"><span className="muted">استثناءات غير معالجة</span><strong>{report.unresolved_exceptions}</strong></article>
               <article className="metric"><span className="muted">منها حرجة</span><strong>{report.unresolved_critical_exceptions}</strong></article>
-              <article className="metric"><span className="muted">سطور بنكية غير مطابقة</span><strong>{report.unreconciled_bank_statement_lines}</strong></article>
+              <article className="metric"><span className="muted">سطور بنكية غير مراجعة</span><strong>{report.unreconciled_bank_statement_lines}</strong></article>
               <article className="metric"><span className="muted">دفعات تسجيلات غير متوازنة</span><strong>{report.unbalanced_journal_batches}</strong></article>
             </div>
             <div className="metric-grid">
@@ -302,11 +302,11 @@ export default async function PilotPage({
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">جدول: الملف · الحالة · البصمة · سطور مقبولة/مرفوضة · مدين محسوب · دائن محسوب · فرق المدين · فرق الدائن · أعدّه · اعتمده · تاريخ التثبيت · التسجيل</caption>
+              <caption className="sr-only">جدول: الملف · الحالة · البصمة · سطور مقبولة/مرفوضة · ما عليه محسوب · ما له محسوب · فرق ما عليه · فرق ما له · أعدّه · اعتمده · تاريخ التثبيت · التسجيل</caption>
               <thead>
                 <tr>
                   <th scope="col">الملف</th><th scope="col">الحالة</th><th scope="col">البصمة</th><th scope="col">سطور مقبولة/مرفوضة</th>
-                  <th scope="col">مدين محسوب</th><th scope="col">دائن محسوب</th><th scope="col">فرق المدين</th><th scope="col">فرق الدائن</th>
+                  <th scope="col">ما عليه محسوب</th><th scope="col">ما له محسوب</th><th scope="col">فرق ما عليه</th><th scope="col">فرق ما له</th>
                   <th scope="col">أعدّه</th><th scope="col">اعتمده</th><th scope="col">تاريخ التثبيت</th><th scope="col">التسجيل</th>
                 </tr>
               </thead>
@@ -320,10 +320,10 @@ export default async function PilotPage({
                     </td>
                     <td data-label="البصمة"><code>{row.source_file_checksum.slice(0, 12)}…</code></td>
                     <td data-label="سطور مقبولة/مرفوضة">{row.accepted_row_count} / {row.rejected_row_count}</td>
-                    <td data-label="مدين محسوب">{money(row.computed_debit_total_minor_units)}</td>
-                    <td data-label="دائن محسوب">{money(row.computed_credit_total_minor_units)}</td>
-                    <td data-label="فرق المدين" className={BigInt(row.debit_variance_minor_units) === 0n ? undefined : 'error'}>{money(row.debit_variance_minor_units)}</td>
-                    <td data-label="فرق الدائن" className={BigInt(row.credit_variance_minor_units) === 0n ? undefined : 'error'}>{money(row.credit_variance_minor_units)}</td>
+                    <td data-label="ما عليه محسوب">{money(row.computed_debit_total_minor_units)}</td>
+                    <td data-label="ما له محسوب">{money(row.computed_credit_total_minor_units)}</td>
+                    <td data-label="فرق ما عليه" className={BigInt(row.debit_variance_minor_units) === 0n ? undefined : 'error'}>{money(row.debit_variance_minor_units)}</td>
+                    <td data-label="فرق ما له" className={BigInt(row.credit_variance_minor_units) === 0n ? undefined : 'error'}>{money(row.credit_variance_minor_units)}</td>
                     <td data-label="أعدّه">مُعِدّ مسجّل</td>
                     <td data-label="اعتمده">{row.approved_by ? 'مالك معتمد' : '—'}</td>
                     <td data-label="تاريخ التثبيت">{d(row.posting_date)}</td>
@@ -355,7 +355,7 @@ export default async function PilotPage({
               {Object.entries(activeImport.mapping_summary ?? {}).map(([code, summary]) => (
                 <li key={code}>
                   {mappingCodes.find((mapping) => mapping.code === code)?.label_ar ?? code}: {summary.accepted_rows} سطر ·
-                  مدين {money(summary.debit_minor_units)} · دائن {money(summary.credit_minor_units)}
+                  ما عليه {money(summary.debit_minor_units)} · ما له {money(summary.credit_minor_units)}
                 </li>
               ))}
             </ul>
@@ -417,15 +417,15 @@ export default async function PilotPage({
           <p className="empty">لا توجد سطور استيراد بعد.</p>
         ) : filteredRows.length === 0 ? (
           <p className="empty">
-            لا توجد سطور مطابقة للتصفية «{ROW_FILTER_AR[rowFilter]}».{' '}
+            لا توجد سطور مراجعة للتصفية «{ROW_FILTER_AR[rowFilter]}».{' '}
             <Link href={`/projects/${projectId}/pilot?rows=all#rows`}>عرض كل السطور</Link>
           </p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">جدول: # · الترميز · الطرف · مدين · دائن · الوصف · النتيجة · سبب الرفض</caption>
+              <caption className="sr-only">جدول: # · الترميز · الطرف · ما عليه · ما له · الوصف · النتيجة · سبب الرفض</caption>
               <thead>
-                <tr><th scope="col">#</th><th scope="col">الترميز</th><th scope="col">الطرف</th><th scope="col">مدين</th><th scope="col">دائن</th><th scope="col">الوصف</th><th scope="col" className="num">النتيجة</th><th scope="col">سبب الرفض</th></tr>
+                <tr><th scope="col">#</th><th scope="col">الترميز</th><th scope="col">الطرف</th><th scope="col">ما عليه</th><th scope="col">ما له</th><th scope="col">الوصف</th><th scope="col" className="num">النتيجة</th><th scope="col">سبب الرفض</th></tr>
               </thead>
               <tbody>
                 {filteredRows.map((row) => (
@@ -433,8 +433,8 @@ export default async function PilotPage({
                     <td data-label="#">{row.row_number}</td>
                     <td data-label="الترميز">{row.mapping_label ?? row.mapping_code}</td>
                     <td data-label="الطرف">{row.party_legal_name ?? '—'}</td>
-                    <td data-label="مدين">{money(row.debit_minor_units)}</td>
-                    <td data-label="دائن">{money(row.credit_minor_units)}</td>
+                    <td data-label="ما عليه">{money(row.debit_minor_units)}</td>
+                    <td data-label="ما له">{money(row.credit_minor_units)}</td>
                     <td data-label="الوصف">{row.description}</td>
                     <td className="num" data-label="النتيجة"><span className="status">{ROW_STATUS_AR[row.status] ?? row.status}</span></td>
                     <td data-label="سبب الرفض" className={row.reject_reason ? 'error' : undefined}>
@@ -450,14 +450,14 @@ export default async function PilotPage({
 
             <Section
         id="reconciliation"
-        title="نقاط المطابقة مع الأدلة الخارجية"
+        title="نقاط المراجعة مع الأدلة الخارجية"
         description="القيمة الخارجية دليل يُسجَّل كما هو؛ القيمة المعتمدة يشتقها PostgreSQL من التسجيلات المرحّلة. الفرق عدد صحيح تام، والصفر يُعلن صراحة. لا يوجد دفتر ثانٍ."
       >
         {checkpoints.length === 0 ? (
-          <p className="empty">لم تُسجَّل نقاط مطابقة بعد.</p>
+          <p className="empty">لم تُسجَّل نقاط مراجعة بعد.</p>
         ) : (
           <div className="table-wrap">
-            <table className="table-stackable"><caption className="sr-only">جدول: نقطة المطابقة · حتى تاريخ · الخارجي · Terranex · الفرق · الحالة · الاستثناءات المفتوحة · أعمدة الإجراء</caption>
+            <table className="table-stackable"><caption className="sr-only">جدول: نقطة المراجعة · حتى تاريخ · الخارجي · Terranex · الفرق · الحالة · الاستثناءات المفتوحة · أعمدة الإجراء</caption>
               <thead>
                 <tr>
                   <th scope="col">النقطة</th><th scope="col">حتى تاريخ</th><th scope="col">خارجي</th><th scope="col">Terranex</th><th scope="col">الفرق</th>
@@ -472,9 +472,9 @@ export default async function PilotPage({
                     <td data-label="خارجي">{money(row.external_value_minor_units)}</td>
                     <td data-label="Terranex">{money(row.terranex_value_minor_units)}</td>
                     <td data-label="الفرق" className={row.is_zero_variance ? undefined : 'error'}>
-                      {row.is_zero_variance ? 'صفر — مطابقة تامة' : money(row.variance_minor_units)}
+                      {row.is_zero_variance ? 'صفر — مراجعة تامة' : money(row.variance_minor_units)}
                     </td>
-                    <td data-label="الحالة"><span className="status">{row.status === 'SIGNED_OFF' ? 'معتمدة' : row.status === 'MATCHED' ? 'مطابقة' : 'فرق'}</span></td>
+                    <td data-label="الحالة"><span className="status">{row.status === 'SIGNED_OFF' ? 'معتمدة' : row.status === 'MATCHED' ? 'تمت مراجعتها' : 'فرق'}</span></td>
                     <td data-label="استثناءات مفتوحة">{row.open_exception_count}{row.max_open_severity ? ` · ${SEVERITY_AR[row.max_open_severity]}` : ''}</td>
                     <td data-label="سجّلها">مُعِدّ مسجّل</td>
                     <td data-label="اعتمدها">{row.signed_off_by ? 'مالك معتمد' : '—'}</td>
@@ -500,7 +500,7 @@ export default async function PilotPage({
             asOfDate={today}
           />
         ) : (
-          <p className="muted">تسجيل نقاط المطابقة واعتمادها متاح لمالك المنظمة فقط.</p>
+          <p className="muted">تسجيل نقاط المراجعة واعتمادها متاح لمالك المنظمة فقط.</p>
         )}
       </Section>
 
@@ -509,7 +509,7 @@ export default async function PilotPage({
         title="استثناءات الفروق"
       >
         {exceptions.length === 0 ? (
-          <p className="empty">لا توجد استثناءات مطابقة.</p>
+          <p className="empty">لا توجد استثناءات مراجعة.</p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable"><caption className="sr-only">جدول: الاستثناء · حتى تاريخ · الفرق · الخطورة · المالك · الحالة · البيان · المعالجة</caption>

@@ -274,7 +274,7 @@ export function AcquisitionForm({
         المقابل ({currency})<input name="consideration" inputMode="decimal" required />
       </label>
       <label>
-        تكاليف الإقفال ({currency})
+        تكاليف الإغلاق ({currency})
         <input name="closingCosts" inputMode="decimal" defaultValue="0" required />
       </label>
       <input type="hidden" name="currency" value={currency} />
@@ -778,7 +778,7 @@ export function CostClassificationForm({
         />
       </label>
       <p className="muted full">
-        هذا الإسناد لا ينسخ المبلغ ولا ينشئ تسجيلًا؛ الفعلي والملتزم مشتقان من تسجيلات التكلفة والفلوس
+        هذا الإسناد لا ينسخ المبلغ ولا ينشئ تسجيلًا؛ الفعلي والملتزم مشتقان من تسجيلات التكلفة والخزنة
         فقط.
       </p>
       <div className="full">

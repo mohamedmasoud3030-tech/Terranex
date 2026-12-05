@@ -8,7 +8,7 @@ export const PAYMENT_STATE_LABEL: Record<string, string> = {
 };
 export const RECONCILIATION_STATE_LABEL: Record<string, string> = {
   NOT_PAID: 'لم يُدفع', PAID_UNRECONCILED: 'مدفوع وغير مطابق بنكيًا',
-  PARTIALLY_RECONCILED: 'مطابق جزئيًا', RECONCILED: 'تمت المطابقة البنكية',
+  PARTIALLY_RECONCILED: 'مطابق جزئيًا', RECONCILED: 'تمت مراجعة حركات البنك',
 };
 export function formatSupplierStatus(status?: string | null) { return status ? (SUPPLIER_STATUS_LABEL[status] ?? status) : '—'; }
 export function formatDocumentState(status?: string | null) { return status ? (PURCHASE_DOCUMENT_STATE_LABEL[status] ?? status) : '—'; }

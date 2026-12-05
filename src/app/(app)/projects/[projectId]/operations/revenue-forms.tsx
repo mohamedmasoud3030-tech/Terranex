@@ -180,7 +180,7 @@ export function ControlTransferForm({
         <input type="date" name="controlTransferDate" required />
       </label>
       <label>
-        مرجع دليل الإقفال / التسليم
+        مرجع دليل الإغلاق / التسليم
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <div>
@@ -206,18 +206,18 @@ export function RecognizeSaleForm({
       <Key prefix="re-sale-recognize" state={state} />
       <input type="hidden" name="dispositionId" value={dispositionId} />
       <label>
-        تاريخ الاعتراف
+        تاريخ التسجيل
         <input type="date" name="recognitionDate" required />
       </label>
       <div>
         <Result
           {...{ state, pending }}
-          label="الاعتراف بالبيع والتكلفة الدفترية"
+          label="التسجيل بالبيع والتكلفة الدفترية"
           pendingLabel="جارٍ التثبيت الذري…"
         />
       </div>
       <p className="muted full">
-        سيُنشئ تسجيلًا واحدًا متوازنًا للإيراد والذمم وتكلفة البيع وإلغاء WIP. لا يمكن إدخال التكلفة
+        سيُنشئ تسجيلًا واحدًا متوازنًا للإيراد والمستحقات وتكلفة البيع وإلغاء WIP. لا يمكن إدخال التكلفة
         الدفترية يدويًا.
       </p>
     </form>
@@ -244,7 +244,7 @@ export function CollectionForm({
       <input type="hidden" name="recognitionId" value={disposition.recognition_id} />
       <input type="hidden" name="currency" value={disposition.currency} />
       <label>
-        حساب الفلوس
+        حساب الخزنة
         <select name="cashAccountId" required>
           <option value="">اختر الحساب</option>
           {cashAccounts
@@ -268,11 +268,11 @@ export function CollectionForm({
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full">
-        يدعم تحصيلات متعددة وجزئية. قاعدة البيانات تمنع تجاوز الذمم المتبقية حتى مع الطلبات
+        يدعم تحصيلات متعددة وجزئية. قاعدة البيانات تمنع تجاوز المستحقات المتبقية حتى مع الطلبات
         المتزامنة.
       </p>
       <div className="full">
-        <Result {...{ state, pending }} label="تثبيت التحصيل" pendingLabel="جارٍ تثبيت الفلوس…" />
+        <Result {...{ state, pending }} label="تثبيت التحصيل" pendingLabel="جارٍ تثبيت الخزنة…" />
       </div>
     </form>
   );
@@ -310,7 +310,7 @@ export function ReconcileCollectionForm({
           </option>
         ))}
       </select>
-      <Result {...{ state, pending }} label="مطابقة" />
+      <Result {...{ state, pending }} label="مراجعة" />
     </form>
   );
 }

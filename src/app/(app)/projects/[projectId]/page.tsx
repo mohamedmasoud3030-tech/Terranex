@@ -89,7 +89,7 @@ export default async function ProjectShell({
 
       <StatGrid label="الموقف الحالي للمشروع">
         <Stat
-          label="الفترة المحاسبية"
+          label="الفترة المالية"
           value={
             openPeriod
               ? `${new Date(openPeriod.start_date).toLocaleDateString('ar-EG')} → ${new Date(openPeriod.end_date).toLocaleDateString('ar-EG')}`
@@ -112,14 +112,14 @@ export default async function ProjectShell({
         <div className="overview-kpis">
           {cashByCurrency.length === 0 ? (
             <article className="overview-kpi">
-              <span>الفلوس الحالية</span>
+              <span>رصيد الخزنة الحالي</span>
               <strong>—</strong>
-              <small>لا توجد حسابات الفلوس مسجلة؛ لا نعرض صفرًا مفترضًا</small>
+              <small>لا توجد حسابات الخزنة مسجلة؛ لا نعرض صفرًا مفترضًا</small>
             </article>
           ) : (
             cashByCurrency.map((cash) => (
               <article className="overview-kpi" key={cash.currency}>
-                <span>الفلوس — {cash.currency}</span>
+                <span>الخزنة — {cash.currency}</span>
                 <strong>{formatMinorUnits(cash.cash_balance_minor_units, cash.currency)}</strong>
                 <small>
                   {cash.account_count} حساب
@@ -132,7 +132,7 @@ export default async function ProjectShell({
             ))
           )}
           <article className="overview-kpi">
-            <span>الفترة المحاسبية</span>
+            <span>الفترة المالية</span>
             <strong>
               {openPeriod
                 ? `${new Date(openPeriod.start_date).toLocaleDateString('ar-EG')} → ${new Date(openPeriod.end_date).toLocaleDateString('ar-EG')}`

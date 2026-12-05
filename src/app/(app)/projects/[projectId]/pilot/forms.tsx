@@ -88,25 +88,25 @@ export function StageOpeningImportForm({
             placeholder="64 خانة ست عشرية" />
         </label>
         <label>
-          <span>إجمالي المدين المعلن (وحدات صغرى)</span>
+          <span>إجمالي ما عليه المعلن (وحدات صغرى)</span>
           <input name="declaredDebitTotal" inputMode="numeric" pattern="\d{1,19}" required defaultValue="0" />
         </label>
         <label>
-          <span>إجمالي الدائن المعلن (وحدات صغرى)</span>
+          <span>إجمالي ما له المعلن (وحدات صغرى)</span>
           <input name="declaredCreditTotal" inputMode="numeric" pattern="\d{1,19}" required defaultValue="0" />
         </label>
       </div>
 
       <div className="table-wrap">
         <table>
-              <caption className="sr-only">جدول: الترميز المعتمد · الطرف · الحساب النقدي · مدين (وحدات صغرى) · دائن (وحدات صغرى) · الوصف</caption>
+              <caption className="sr-only">جدول: الترميز المعتمد · الطرف · الحساب النقدي · ما عليه (وحدات صغرى) · ما له (وحدات صغرى) · الوصف</caption>
           <thead>
             <tr>
               <th scope="col" className="num">الترميز المعتمد</th>
               <th scope="col">الطرف</th>
               <th scope="col">الحساب النقدي</th>
-              <th scope="col">مدين (وحدات صغرى)</th>
-              <th scope="col">دائن (وحدات صغرى)</th>
+              <th scope="col">ما عليه (وحدات صغرى)</th>
+              <th scope="col">ما له (وحدات صغرى)</th>
               <th scope="col">الوصف</th>
             </tr>
           </thead>
@@ -118,7 +118,7 @@ export function StageOpeningImportForm({
                     <option value="">— لا يُدرج —</option>
                     {mappingCodes.map((mapping) => (
                       <option key={mapping.code} value={mapping.code}>
-                        {mapping.label} ({mapping.naturalSide === 'DEBIT' ? 'مدين' : 'دائن'})
+                        {mapping.label} ({mapping.naturalSide === 'DEBIT' ? 'ما عليه' : 'ما له'})
                       </option>
                     ))}
                   </select>
@@ -139,8 +139,8 @@ export function StageOpeningImportForm({
                     ))}
                   </select>
                 </td>
-                <td><input name="debit" inputMode="numeric" pattern="\d{0,19}" aria-label={`مدين السطر ${slot + 1}`} /></td>
-                <td><input name="credit" inputMode="numeric" pattern="\d{0,19}" aria-label={`دائن السطر ${slot + 1}`} /></td>
+                <td><input name="debit" inputMode="numeric" pattern="\d{0,19}" aria-label={`ما عليه السطر ${slot + 1}`} /></td>
+                <td><input name="credit" inputMode="numeric" pattern="\d{0,19}" aria-label={`ما له السطر ${slot + 1}`} /></td>
                 <td><input name="description" maxLength={500} aria-label={`وصف السطر ${slot + 1}`} /></td>
               </tr>
             ))}
@@ -253,7 +253,7 @@ export function RecordCheckpointForm({
       <input type="hidden" name="idempotencyKey" value={key('s7-checkpoint', id)} />
       <div className="form-grid">
         <label>
-          <span>نقطة المطابقة</span>
+          <span>نقطة المراجعة</span>
           <select name="checkpointCode" defaultValue={checkpointCodes[0]?.code ?? ''}>
             {checkpointCodes.map((checkpoint) => (
               <option key={checkpoint.code} value={checkpoint.code}>{checkpoint.label}</option>
@@ -294,11 +294,11 @@ export function RecordCheckpointForm({
         </label>
       </div>
       <p className="muted">
-        القيمة الخارجية دليل لا حقيقة محاسبية. الرصيد المعتمد يُشتق داخل PostgreSQL من التسجيلات المرحّلة،
+        القيمة الخارجية دليل لا حقيقة مالية. الرصيد المعتمد يُشتق داخل PostgreSQL من التسجيلات المرحّلة،
         والفرق يُحسب كعدد صحيح تام؛ أي فرق غير صفري يفتح استثناءً ظاهرًا بمالك ودرجة خطورة.
       </p>
       <ErrorBanner state={state} />
-      <Submit disabled={disabled}>تسجيل نقطة المطابقة</Submit>
+      <Submit disabled={disabled}>تسجيل نقطة المراجعة</Submit>
     </form>
   );
 }

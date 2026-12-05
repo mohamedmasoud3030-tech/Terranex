@@ -36,9 +36,9 @@ export function JournalTrace({ lines }: { lines: JournalLedgerLine[] }) {
             </div>
             <div className="table-wrap">
               <table>
-              <caption className="sr-only">جدول: الحساب · مدين · دائن · العملة · تاريخ التسجيل</caption>
+              <caption className="sr-only">جدول: الحساب · ما عليه · ما له · العملة · تاريخ التسجيل</caption>
                 <thead>
-                  <tr><th scope="col">الحساب</th><th scope="col">مدين</th><th scope="col">دائن</th><th scope="col">العملة</th><th scope="col">تاريخ التسجيل</th></tr>
+                  <tr><th scope="col">الحساب</th><th scope="col">ما عليه</th><th scope="col">ما له</th><th scope="col">العملة</th><th scope="col">تاريخ التسجيل</th></tr>
                 </thead>
                 <tbody>
                   {batchLines.map((line) => (

@@ -126,7 +126,7 @@ export const EVIDENCE_LABEL_AR: Record<EvidenceStatus, string> = {
 };
 
 export const POLICY_LABEL_AR: Record<string, string> = {
-  COGS_NOT_RECOGNIZED: 'تكلفة المبيعات غير معترف بها محاسبيًا لهذا القطاع',
+  COGS_NOT_RECOGNIZED: 'تكلفة المبيعات غير معترف بها ماليًا لهذا القطاع',
   HARVEST_INVENTORY_VALUE_NOT_RECOGNIZED: 'قيمة مخزون الحصاد غير معترف بها',
   BIOLOGICAL_ASSET_VALUE_NOT_RECOGNIZED: 'قيمة الأصول الحيوية غير معترف بها',
   UNREALIZED_VALUATION_NOT_INCLUDED_IN_MANAGEMENT_RESULT:

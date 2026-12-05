@@ -44,7 +44,7 @@ export const acquisitionSchema = z.object({
   sellerPartyId: uuid,
   contractReference: z.string().trim().min(2, 'مرجع العقد مطلوب').max(120),
   consideration: money,
-  closingCosts: z.string().trim().refine((value) => value === '0' || value === '0.00' || isValidMajorMoney(value, 'EGP'), 'تكاليف الإقفال غير صحيحة'),
+  closingCosts: z.string().trim().refine((value) => value === '0' || value === '0.00' || isValidMajorMoney(value, 'EGP'), 'تكاليف الإغلاق غير صحيحة'),
   currency: z.string().regex(/^[A-Z]{3}$/),
   contractDate: z.string().min(1, 'تاريخ العقد مطلوب'),
   considerationObligationId: optionalUuid,

@@ -237,7 +237,7 @@ export function AgriculturalLandAssetForm({
       {basis === 'CONTRIBUTED_IN_KIND' ? (
         <p className="muted full">
           يسجل هذا أساس السيطرة والدليل فقط.
-          النواة الحالية تدعم مساهمات فلوس؛ لن ننشئ مساهمة فلوس أو دفعة وهمية للأرض العينية.
+          النواة الحالية تدعم مساهمات مالية؛ لن ننشئ مساهمة مالية أو دفعة وهمية للأرض العينية.
         </p>
       ) : null}
       {basis === 'LEASED' || basis === 'MANAGED_FOR_OWNER' ? (
@@ -695,7 +695,7 @@ export function FieldActivityForm({
         <input name="evidenceReference" maxLength={200} />
       </label>
       <p className="muted full">
-        تسجيل النشاط لا يحرّك دورة حياة المحصول ولا ينشئ مخزونًا أو تسجيلًا محاسبيًا.
+        تسجيل النشاط لا يحرّك دورة حياة المحصول ولا ينشئ مخزونًا أو تسجيلًا.
       </p>
       <div className="full">
         <Result state={state} pending={pending} label="تسجيل نشاط الحقل" />
@@ -763,7 +763,7 @@ export function InputItemForm({
         <textarea name="notes" maxLength={2000} />
       </label>
       <p className="muted full">
-        تعريف المدخل لا يتضمن سعرًا أو موردًا محاسبيًا أو رصيد مخزون. هذه الشريحة تُثبت الهوية فقط.
+        تعريف المدخل لا يتضمن سعرًا أو موردًا ماليًا أو رصيد مخزون. هذه الشريحة تُثبت الهوية فقط.
       </p>
       <div className="full">
         <Result state={state} pending={pending} label="تسجيل المدخل" />
@@ -1089,7 +1089,7 @@ export function InputApplicationForm({
       <p className="muted full">
         المساحة المعالجة يجب ألا تتجاوز المساحة المخصصة لهذا التخصيص، والتشغيلة يجب أن تكون سارية في
         تاريخ التطبيق. النظام لا يتحقق من توفر رصيد مخزون: لا توجد حركات مخزون في هذه الشريحة.
-        التسجيل لا يغيّر حالة دورة المحصول ولا ينشئ تسجيلًا محاسبيًا.
+        التسجيل لا يغيّر حالة دورة المحصول ولا ينشئ تسجيلًا.
       </p>
       <div className="full">
         <Result state={state} pending={pending} label="تسجيل تطبيق المدخل" />
@@ -1318,7 +1318,7 @@ export function HarvestEventForm({
       <p className="muted full">
         الكمية الصافية يجب ألا تتجاوز الإجمالية، والفاقد (الإجمالي − الصافي) يُشتق تلقائيًا ولا
         يُخزَّن مرتين. تسجيل الحصاد ينشئ تشغيلة المحصول ويستلم كميتها الصافية في موقع التخزين
-        المختار كحركة واحدة. لا يغيّر حالة دورة المحصول ولا ينشئ تسجيلًا محاسبيًا.
+        المختار كحركة واحدة. لا يغيّر حالة دورة المحصول ولا ينشئ تسجيلًا.
       </p>
       <div className="full">
         <Result state={state} pending={pending} label="تسجيل حدث الحصاد" />
@@ -1765,7 +1765,7 @@ export function RecognizeAgricultureSaleForm({
         />
       </div>
       <p className="muted full">
-        عملية ذرية: صرف SALE_ISSUE من المخزون + إثبات البيع + إيراد وذمة مدينة. لا تُسجّل تكلفة
+        عملية ذرية: صرف SALE_ISSUE من المخزون + إثبات البيع + إيراد ومبلغ مستحق على العميل. لا تُسجّل تكلفة
         مخزون تخمينية.
       </p>
     </form>
@@ -1787,7 +1787,7 @@ export function AgricultureSaleCollectionForm({
   if (!sale.recognition_id || BigInt(sale.outstanding_receivable_minor_units) <= 0n) return null;
   const accounts = cashAccounts.filter((account) => account.currency === sale.currency);
   if (accounts.length === 0)
-    return <p className="muted">لا يوجد حساب فلوس للمشروع بنفس عملة البيع.</p>;
+    return <p className="muted">لا يوجد حساب خزنة للمشروع بنفس عملة البيع.</p>;
   return (
     <form action={action} className="form-grid compact">
       <Context organizationId={organizationId} projectId={projectId} />
@@ -1795,7 +1795,7 @@ export function AgricultureSaleCollectionForm({
       <input type="hidden" name="recognitionId" value={sale.recognition_id} />
       <input type="hidden" name="currency" value={sale.currency} />
       <label>
-        حساب الفلوس
+        حساب الخزنة
         <select name="cashAccountId" required>
           {accounts.map((account) => (
             <option key={account.cash_account_id} value={account.cash_account_id}>
@@ -1820,7 +1820,7 @@ export function AgricultureSaleCollectionForm({
         <Result state={state} pending={pending} label="تسجيل التحصيل" />
       </div>
       <p className="muted full">
-        التحصيل يخفض الذمة المدينة فقط ولا يعيد الاعتراف بالإيراد. يمكن تسجيل تحصيلات جزئية ومتعددة
+        التحصيل يخفض المبلغ المستحق على العميل فقط ولا يعيد تسجيل الإيراد. يمكن تسجيل تحصيلات جزئية ومتعددة
         دون تجاوز المتبقي.
       </p>
     </form>
@@ -1966,7 +1966,7 @@ export function CropCycleCloseoutForm({
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full" id={`close-help-${result.crop_cycle_id}`}>
-        يمكن أن يبقى مخزون فعلي أو ذمة للتحصيل بعد الإغلاق؛ سيظلان ظاهرين ويتغير التحصيل لاحقًا دون
+        يمكن أن يبقى مخزون فعلي أو مبلغ للتحصيل بعد الإغلاق؛ سيظلان ظاهرين ويتغير التحصيل لاحقًا دون
         إعادة فتح دورة التشغيل.
       </p>
       <div className="full">

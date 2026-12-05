@@ -106,18 +106,18 @@ export function ControlTotalsForm({
       <input type="hidden" name="organizationId" value={organizationId} />
       <input type="hidden" name="projectId" value={projectId} />
       <label>
-        إجمالي المدين المعلن (وحدات صغرى)
+        إجمالي ما عليه المعلن (وحدات صغرى)
         <input name="declaredDebitTotal" inputMode="numeric" pattern="\d{1,19}" required defaultValue={debit ?? ''} placeholder="مثال: 125000 لـ 1,250.00 جنيه" />
       </label>
       <label>
-        إجمالي الدائن المعلن (وحدات صغرى)
+        إجمالي ما له المعلن (وحدات صغرى)
         <input name="declaredCreditTotal" inputMode="numeric" pattern="\d{1,19}" required defaultValue={credit ?? ''} />
       </label>
       <label>
         مرجع المجاميع الموقعة
         <input name="evidenceReference" required minLength={3} maxLength={200} placeholder="مثال: TB-SIGNED-2026-03-31" />
       </label>
-      <p className="muted">1,250.00 جنيه = 125000 وحدة صغرى. المدين يجب أن يساوي الدائن. لا تسوية.</p>
+      <p className="muted">1,250.00 جنيه = 125000 وحدة صغرى. ما عليه يجب أن يساوي ما له. لا تسوية.</p>
       <ErrorBanner state={state} />
       <Submit disabled={disabled}>تثبيت المجاميع الرقابية</Submit>
     </form>
@@ -169,7 +169,7 @@ export function SectionApplicabilityForm({
         مرجع الدليل <span className="muted">(اختياري)</span>
         <input name="evidenceReference" minLength={3} maxLength={200} />
       </label>
-      <p id={`${id}-hint`} className="muted">التصريح «لا ينطبق» قرار تشغيلي موثق، لا تخمين محاسبي.</p>
+      <p id={`${id}-hint`} className="muted">التصريح «لا ينطبق» قرار تشغيلي موثق، لا تخمين مالي.</p>
       <ErrorBanner state={state} />
       <Submit disabled={disabled}>حفظ تصنيف القسم</Submit>
     </form>
