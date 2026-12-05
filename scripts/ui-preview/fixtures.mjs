@@ -32,10 +32,10 @@ export const DEMO_USER = {
 const projects = [
   { id: RE, organization_id: ORG, name: 'مشروع النخيل السكني', internal_reference: 'DEMO-UI-RE-001', description: 'تطوير وبيع وحدات سكنية في القاهرة الجديدة.', lifecycle_state: 'FUNDING', reporting_currency: 'EGP', sector: 'REAL_ESTATE', created_at: '2026-03-01T09:00:00.000Z' },
   { id: AG, organization_id: ORG, name: 'مزرعة الوادي — قمح وذرة', internal_reference: 'DEMO-UI-AG-001', description: null, lifecycle_state: 'DRAFT', reporting_currency: 'EGP', sector: 'AGRICULTURE', created_at: '2026-04-01T09:00:00.000Z' },
-  { id: LS, organization_id: ORG, name: 'مشروع تسمين الخراف', internal_reference: 'DEMO-UI-LS-001', description: 'دورة تسمين موسمية.', lifecycle_state: 'DRAFT', reporting_currency: 'EGP', sector: 'LIVESTOCK', created_at: '2026-05-01T09:00:00.000Z' },
+  { id: LS, organization_id: ORG, name: 'مشروع تسمين الخراف', internal_reference: 'DEMO-UI-LS-001', description: 'دورة تسمين موسمية.', lifecycle_state: 'ACTIVE', reporting_currency: 'EGP', sector: 'LIVESTOCK', created_at: '2026-05-01T09:00:00.000Z' },
   // A second livestock project in a different reporting currency. The farm
   // dashboard must show EGP and OMR side by side and never add them.
-  { id: LS2, organization_id: ORG, name: 'فرع الخليج — تسمين أغنام', internal_reference: 'DEMO-UI-LS-002', description: 'دفعة أغنام بعملة تقرير مختلفة.', lifecycle_state: 'ACTIVE', reporting_currency: 'OMR', sector: 'LIVESTOCK', created_at: '2026-06-01T09:00:00.000Z' },
+  { id: LS2, organization_id: ORG, name: 'فرع الخليج — تسمين أغنام', internal_reference: 'DEMO-UI-LS-002', description: 'دفعة أغنام بعملة تقرير مختلفة.', lifecycle_state: 'ACTIVE', reporting_currency: 'OMR', sector: 'LIVESTOCK', created_at: '2026-04-01T09:00:00.000Z' },
 ];
 
 const populated = {
