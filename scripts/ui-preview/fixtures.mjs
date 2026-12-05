@@ -465,6 +465,52 @@ const populated = {
     { id: 'se1', project_id: LS, cohort_id: COH1, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-12-04T08:00:00.000Z', heads: 2, total_weight_kg: '460', weight_basis: 'CARCASS', capacity_units: 8, allocated_units: 7, unallocated_units: 1, animal_count: 2, notes: null, allocated_weight_kg: '402.500', available_weight_kg: '57.500', live_weight_kg: '690' },
     { id: 'se2', project_id: LS, cohort_id: COH1, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-12-05T08:00:00.000Z', heads: 1, total_weight_kg: '232', weight_basis: 'CARCASS', capacity_units: 4, allocated_units: 2, unallocated_units: 2, animal_count: 1, notes: null, allocated_weight_kg: '116.000', available_weight_kg: '116.000', live_weight_kg: null },
   ],
+  livestock_animal_cost_read: [
+    { animal_id: '55555555-5555-4555-8555-555555555501', project_id: LS, head_cost_minor_units: '1850000' },
+    { animal_id: 'an2', project_id: LS, head_cost_minor_units: '1850000' },
+    { animal_id: 'an3', project_id: LS, head_cost_minor_units: '1850000' },
+    { animal_id: 'an4', project_id: LS, head_cost_minor_units: '1850000' },
+    { animal_id: 'an5', project_id: LS, head_cost_minor_units: '1850000' },
+    { animal_id: 'an6', project_id: LS, head_cost_minor_units: '1850000' },
+  ],
+  livestock_animal_totals_read: [
+    { organization_id: ORG, project_id: LS, total_animals: 6, active_animals: 2, sold_animals: 1, slaughtered_animals: 2, dead_animals: 1 },
+  ],
+  livestock_booking_totals_read: [
+    { organization_id: ORG, project_id: LS, currency: 'EGP', booking_count: 5, deposit_minor_units: '1200000', delivered_total_minor_units: '4500000', delivered_remaining_minor_units: '4000000' },
+  ],
+  livestock_batch_partners_read: [
+    { partner_id: 'bp1', project_id: LS, legal_name: 'DEMO-UI شريك أ', currency: 'EGP', paid_in_minor_units: '60000000', drawn_minor_units: '0', share_minor_units: null },
+    { partner_id: 'bp2', project_id: LS, legal_name: 'DEMO-UI شريك ب', currency: 'EGP', paid_in_minor_units: '40000000', drawn_minor_units: '5000000', share_minor_units: null },
+  ],
+  livestock_partner_totals_read: [
+    { organization_id: ORG, project_id: LS, currency: 'EGP', partner_count: 2, paid_in_minor_units: '100000000', drawn_minor_units: '5000000', share_minor_units: '0' },
+  ],
+  livestock_expense_by_category_read: [
+    { organization_id: ORG, project_id: LS, currency: 'EGP', cost_category: 'FEED', amount_minor_units: '3000000', entry_count: 2 },
+    { organization_id: ORG, project_id: LS, currency: 'EGP', cost_category: 'ACQUISITION', amount_minor_units: '5200000', entry_count: 1 },
+    { organization_id: ORG, project_id: LS, currency: 'EGP', cost_category: 'HEALTH', amount_minor_units: '450000', entry_count: 3 },
+    { organization_id: ORG, project_id: LS, currency: 'EGP', cost_category: 'LABOR', amount_minor_units: '900000', entry_count: 1 },
+    { organization_id: ORG, project_id: LS, currency: 'EGP', cost_category: 'TRANSPORT', amount_minor_units: '150000', entry_count: 1 },
+  ],
+  livestock_expense_totals_read: [
+    { organization_id: ORG, project_id: LS, currency: 'EGP', total_minor_units: '9700000', entry_count: 8 },
+  ],
+  livestock_head_weight_series_read: [
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-10-05T07:00:00.000Z', head_weight_kg: '212.0' },
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-10-20T07:00:00.000Z', head_weight_kg: '231.5' },
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-11-05T07:00:00.000Z', head_weight_kg: '252.0' },
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-11-20T07:00:00.000Z', head_weight_kg: '270.5' },
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-12-04T07:00:00.000Z', head_weight_kg: '289.0' },
+  ],
+  livestock_head_cost_vs_price_read: [
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B1', currency: 'EGP', head_cost_minor_units: '1850000', sale_price_minor_units: '2400000' },
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B2', currency: 'EGP', head_cost_minor_units: '1166667', sale_price_minor_units: '1066667' },
+  ],
+  livestock_batch_money_read: [
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B1', currency: 'EGP', revenue_recognized_minor_units: '9600000', expenses_minor_units: '8000000' },
+    { project_id: LS, cohort_reference: 'DEMO-UI-LS-B2', currency: 'EGP', revenue_recognized_minor_units: '32000000', expenses_minor_units: '35000000' },
+  ],
   livestock_weight_events_read: [
     { id: 'lw1', organization_id: ORG, project_id: LS, cohort_id: COH1, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-12-02T07:00:00.000Z', method: 'COHORT_TOTAL', weight_value: '810', weight_unit: 'KG', value_meaning: 'COHORT_TOTAL_MEASURED', is_estimate: false, measured_animal_count: 18, sample_size: null, confidence_level: 'HIGH', evidence_reference: 'DEMO-UI-W-1', notes: null, recorded_by: USER, recorded_at: '2026-12-02T08:00:00.000Z' },
     { id: 'lw2', organization_id: ORG, project_id: LS, cohort_id: COH1, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-12-04T07:00:00.000Z', method: 'COHORT_TOTAL', weight_value: '814', weight_unit: 'KG', value_meaning: 'COHORT_TOTAL_MEASURED', is_estimate: false, measured_animal_count: 18, sample_size: null, confidence_level: 'HIGH', evidence_reference: 'DEMO-UI-W-2', notes: null, recorded_by: USER, recorded_at: '2026-12-04T08:00:00.000Z' },

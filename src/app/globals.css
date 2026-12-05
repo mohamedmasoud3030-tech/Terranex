@@ -2578,3 +2578,28 @@ table { font-size: 0.875rem; }
 .hc-log { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.25rem; }
 
 .hc-note { margin: 0; padding-inline-start: 0.6rem; border-inline-start: 3px solid var(--warning-edge); color: var(--ink); }
+
+/* Farm tables and charts: 390px first, no horizontal scroll. */
+.farm-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.9rem; }
+.farm-table th, .farm-table td { padding: 8px 6px; text-align: start; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--line-soft); font-variant-numeric: tabular-nums; }
+.farm-table thead th { font-size: 0.8rem; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line-strong); }
+.farm-table tbody th { font-weight: 600; }
+.farm-table small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75rem; }
+.farm-table tfoot th, .farm-table tfoot td { font-weight: 700; background: var(--surface-sunken); border-top: 2px solid var(--line-strong); border-bottom: 0; }
+.farm-chart { margin: 0; display: grid; gap: var(--sp-2); min-width: 0; }
+.farm-chart figcaption { font-weight: 700; font-size: 1.05rem; }
+.farm-chart-legend { display: flex; gap: var(--sp-4); margin: 0; font-size: 0.9rem; }
+.farm-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-inline-end: 6px; }
+.farm-dot-0, .farm-bar-0 { background: var(--brand); }
+.farm-dot-1, .farm-bar-1 { background: var(--warning); }
+.farm-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
+.farm-bars li { display: grid; gap: 6px; min-width: 0; }
+.farm-bar-row { display: grid; gap: 2px; }
+.farm-bar { display: block; height: 16px; border-radius: 4px; min-width: 3px; }
+.farm-bar-num { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.farm-line { width: 100%; height: auto; display: block; }
+.farm-line-path { stroke: var(--brand); stroke-width: 3; stroke-linejoin: round; }
+.farm-line-dot { fill: var(--brand); }
+.farm-line-value { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.farm-line-label { font-size: 12px; fill: var(--muted); }
+.farm-chart-unit { margin: 0; }

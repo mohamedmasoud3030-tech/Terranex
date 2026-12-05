@@ -40,7 +40,7 @@ export const ROUTES = [
   `/projects/${RE}/costs`, `/projects/${RE}/cash`, `/projects/${RE}/adjustments`, `/projects/${RE}/revenue`, `/projects/${RE}/close`, `/projects/${RE}/investors`,
   `/projects/${RE}/pilot`, `/projects/${RE}/controls`, `/projects/${RE}/intake`, `/projects/${RE}/budget`, `/projects/${RE}/integrity`,
   `/projects/${RE}/governance`, `/projects/${RE}/procurement`,
-  `/projects/${AG}`, `/projects/${AG}/agriculture`, `/projects/${LS}`, `/projects/${LS}/livestock`, `/projects/${LS}/livestock/animals`, `/projects/${LS}/livestock/operations`, `/projects/${LS}/livestock/report`,
+  `/projects/${AG}`, `/projects/${AG}/agriculture`, `/projects/${LS}`, `/projects/${LS}/livestock`, `/projects/${LS}/livestock/animals`, `/projects/${LS}/livestock/tables`, `/projects/${LS}/livestock/operations`, `/projects/${LS}/livestock/report`,
   `/projects/${LS}/livestock/report?from=2026-12-01&to=2026-12-31`,
   `/projects/${LS}/livestock/cycle`,
   `/projects/${LS}/livestock/inventory`,
