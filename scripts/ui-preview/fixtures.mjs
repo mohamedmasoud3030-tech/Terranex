@@ -511,6 +511,10 @@ const populated = {
     { project_id: LS, cohort_reference: 'DEMO-UI-LS-B1', currency: 'EGP', revenue_recognized_minor_units: '9600000', expenses_minor_units: '8000000' },
     { project_id: LS, cohort_reference: 'DEMO-UI-LS-B2', currency: 'EGP', revenue_recognized_minor_units: '32000000', expenses_minor_units: '35000000' },
   ],
+  'rpc/list_landing_bookings': [
+    { id: 'lb1', name: 'الحاج سالم عبد العال', phone: '01001234567', portion: 'ربع', delivery_date: '2026-12-20', note: 'عايز التسليم من المزرعة', created_at: '2026-12-05T09:15:00.000Z' },
+    { id: 'lb2', name: 'أم كريم', phone: '01223456789', portion: 'نصف', delivery_date: '2026-12-27', note: null, created_at: '2026-12-05T10:02:00.000Z' },
+  ],
   livestock_weight_events_read: [
     { id: 'lw1', organization_id: ORG, project_id: LS, cohort_id: COH1, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-12-02T07:00:00.000Z', method: 'COHORT_TOTAL', weight_value: '810', weight_unit: 'KG', value_meaning: 'COHORT_TOTAL_MEASURED', is_estimate: false, measured_animal_count: 18, sample_size: null, confidence_level: 'HIGH', evidence_reference: 'DEMO-UI-W-1', notes: null, recorded_by: USER, recorded_at: '2026-12-02T08:00:00.000Z' },
     { id: 'lw2', organization_id: ORG, project_id: LS, cohort_id: COH1, cohort_reference: 'DEMO-UI-LS-B1', effective_at: '2026-12-04T07:00:00.000Z', method: 'COHORT_TOTAL', weight_value: '814', weight_unit: 'KG', value_meaning: 'COHORT_TOTAL_MEASURED', is_estimate: false, measured_animal_count: 18, sample_size: null, confidence_level: 'HIGH', evidence_reference: 'DEMO-UI-W-2', notes: null, recorded_by: USER, recorded_at: '2026-12-04T08:00:00.000Z' },

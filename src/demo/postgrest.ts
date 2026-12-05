@@ -95,17 +95,22 @@ export function demoRestResponse(
   accept: string,
   tables: DemoTable,
 ): DemoResponse {
+  const table = url.pathname.replace('/rest/v1/', '');
+  if (table.startsWith('rpc/')) {
+    // A fixture may answer a database function by name (`rpc/list_landing_bookings`).
+    // supabase-js calls a function with POST, so a read-only demo has to accept it
+    // here; the answer is a fixture row list and never reaches a database.
+    // With no fixture the function returns null, which the caller reads as an empty list.
+    const rpcRows = tables[table];
+    return { status: 200, body: JSON.stringify(Array.isArray(rpcRows) ? rpcRows : null), headers: JSON_HEADERS };
+  }
+
   if (method !== 'GET' && method !== 'HEAD') {
     return {
       status: 403,
       body: JSON.stringify({ message: 'وضع المعاينة للقراءة فقط.' }),
       headers: JSON_HEADERS,
     };
-  }
-
-  const table = url.pathname.replace('/rest/v1/', '');
-  if (table.startsWith('rpc/')) {
-    return { status: 200, body: 'null', headers: JSON_HEADERS };
   }
 
   const source = tables[table];

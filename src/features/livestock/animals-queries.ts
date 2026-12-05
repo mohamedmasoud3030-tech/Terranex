@@ -125,3 +125,26 @@ export async function getMeatStock(projectId: string): Promise<MeatStockRow | nu
   if (error) throwOperatorQuery(error);
   return (data as unknown as MeatStockRow | null) ?? null;
 }
+
+export type LandingBookingRow = {
+  id: string;
+  name: string;
+  phone: string;
+  /** Arabic portion word as typed on the landing: ربع / نصف / كامل. */
+  portion: string;
+  delivery_date: string;
+  note: string | null;
+  created_at: string;
+};
+
+/** Pending requests that came from the public landing page. Read-only; the database function checks membership.
+ *  An environment without the function yet (older database) simply shows no landing requests. */
+export async function getLandingBookings(organizationId: string, projectId: string): Promise<LandingBookingRow[]> {
+  const client = await createClient();
+  const { data, error } = await client.rpc('list_landing_bookings', {
+    p_organization_id: organizationId,
+    p_project_id: projectId,
+  });
+  if (error) return [];
+  return (data ?? []) as unknown as LandingBookingRow[];
+}
