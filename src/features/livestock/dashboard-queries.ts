@@ -67,6 +67,9 @@ async function loadProject(projectId: string): Promise<PerProject> {
  * A farm that lives in one project is the common case; several projects are
  * supported because a breeding herd and a fattening cycle are separate
  * projects in this product, not separate farms.
+ *
+ * The farm screen loads this once and hands the result to both halves, so a
+ * phone never waits on the same read models twice.
  */
 export async function loadLivestockDashboardInput(organizationId: string): Promise<DashboardInput> {
   const allProjects = await getProjects(organizationId);

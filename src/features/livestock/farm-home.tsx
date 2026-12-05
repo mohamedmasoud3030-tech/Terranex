@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { EmptyState, PageHeader, Section, Stat, StatGrid } from '@/shared/ui';
 import { loadLivestockDashboardInput } from './dashboard-queries';
-import { buildLivestockDashboard, dayOf } from './dashboard';
+import type { DashboardInput } from './dashboard';
+import { buildLivestockDashboard, dayOf, type LivestockDashboard } from './dashboard';
 import { FARM_ACTIONS, farmActionHref, farmToday } from './farm-today';
 
 /**
@@ -10,23 +11,33 @@ import { FARM_ACTIONS, farmActionHref, farmToday } from './farm-today';
  * farm records every day. It sits at the top of the farm screen; the farm
  * summary renders directly below it, on the same page.
  */
-export async function FarmHome() {
-  const { organization: org } = await getActiveOrganization();
-  if (!org) {
-    return (
-      <EmptyState
-        title="لنبدأ بإنشاء منظمتك"
-        description="المنظمة هي الحساب الذي تُسجَّل فيه مزرعتك."
-        action={<Link className="button" href="/onboarding">إنشاء منظمة</Link>}
-      />
-    );
+export async function FarmHome({
+  data,
+}: {
+  /** Passed by the farm screen so the read models are loaded once per request. */
+  data?: { orgName: string; input: DashboardInput };
+} = {}) {
+  let orgName = data?.orgName;
+  let input = data?.input;
+  if (!input) {
+    const { organization: org } = await getActiveOrganization();
+    if (!org) {
+      return (
+        <EmptyState
+          title="لنبدأ بإنشاء منظمتك"
+          description="المنظمة هي الحساب الذي تُسجَّل فيه مزرعتك."
+          action={<Link className="button" href="/onboarding">إنشاء منظمة</Link>}
+        />
+      );
+    }
+    orgName = org.name;
+    input = await loadLivestockDashboardInput(org.id);
   }
-  const input = await loadLivestockDashboardInput(org.id);
   const project = input.projects.at(0);
   if (!project) {
     return (
       <section className="stack-lg">
-        <PageHeader eyebrow={org.name} title="مزرعتك اليوم" description="لا يوجد مشروع مزرعة بعد." />
+        <PageHeader eyebrow={orgName} title="مزرعتك اليوم" description="لا يوجد مشروع مزرعة بعد." />
         <EmptyState
           title="ابدأ بإضافة مزرعتك"
           description="أضف مشروع المزرعة مرة واحدة، وبعدها تسجّل البيع والولادة والنفوق بضغطة."
@@ -41,7 +52,7 @@ export async function FarmHome() {
   return (
     <section className="stack-lg farm-home">
       <PageHeader
-        eyebrow={org.name}
+        eyebrow={orgName}
         title="مزرعتك اليوم"
         description={input.projects.length > 1 ? `الأزرار تفتح مشروع «${project.name}». باقي المشاريع من «المشاريع».` : project.name}
       />
