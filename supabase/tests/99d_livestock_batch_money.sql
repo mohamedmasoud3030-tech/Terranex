@@ -211,6 +211,11 @@ select bm_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.transition_livestock_cohort(
     '10000000-0000-4000-8000-000000000001', %L, %L, 'PLANNED', 'ACTIVE',
     'تفعيل', null, 'bm-activate-b')$q$, :'bm_project', :'bm_cohort_b')) as bm_active_b \gset
+-- GF-031: the promise is the portion's share of the farm's nominal head weight,
+-- so the farm states one here: a quarter of 200 kg is the 50 kg this batch sells.
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.set_livestock_project_nominal_head_weight(
+    '10000000-0000-4000-8000-000000000001', %L, 200, 'bm-nominal-200')$q$, :'bm_project')) as bm_nominal \gset
 select bm_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.create_livestock_slaughter_booking(
     '10000000-0000-4000-8000-000000000001', %L, 'عميل تسليم GF030', 'QUARTER',

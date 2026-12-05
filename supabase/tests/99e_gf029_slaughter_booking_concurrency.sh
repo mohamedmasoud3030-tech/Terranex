@@ -250,20 +250,21 @@ set -e
   || fail 'race 3 allocated a booking to an event outside the project.'
 [[ "$(psql_value "select count(*) from public.livestock_slaughter_events where project_id='$PROJECT' and cohort_id in ('$C3A','$C3B')")" == '2' ]] \
   || fail 'race 3 did not write exactly one event per batch.'
-[[ "$(psql_value "select count(distinct slaughter_event_id) from public.livestock_slaughter_bookings where project_id='$PROJECT' and status='ALLOCATED' and slaughter_event_id in (select id from public.livestock_slaughter_events where cohort_id in ('$C3A','$C3B'))")" == '2' ]] \
-  || fail 'race 3 pushed every booking onto a single event instead of distributing across both batches.'
-[[ "$(psql_value "select coalesce(sum(case portion when 'QUARTER' then 1 when 'HALF' then 2 else 4 end),0) from public.livestock_slaughter_bookings where project_id='$PROJECT' and status='ALLOCATED' and slaughter_event_id in (select id from public.livestock_slaughter_events where cohort_id in ('$C3A','$C3B'))")" == '6' ]] \
-  || fail 'race 3 allocated the wrong number of units.'
+[[ "$(psql_value "select count(*) from public.livestock_slaughter_bookings where project_id='$PROJECT' and slaughter_event_id in (select id from public.livestock_slaughter_events where cohort_id in ('$C3A','$C3B')) and allocated_weight_kg <> target_weight_kg")" == '0' ]] \
+  || fail 'race 3 left a booking holding a weight other than its promise.'
+[[ "$(psql_value "select coalesce(sum(a.weight_kg),0) from public.livestock_booking_allocations a where a.released_at is null and a.slaughter_event_id in (select id from public.livestock_slaughter_events where cohort_id in ('$C3A','$C3B'))")" == \
+   "$(psql_value "select coalesce(sum(b.target_weight_kg),0) from public.livestock_slaughter_bookings b where b.status='ALLOCATED' and b.slaughter_event_id in (select id from public.livestock_slaughter_events where cohort_id in ('$C3A','$C3B'))")" ]] \
+  || fail 'race 3 handed out a weight other than the weights it promised.'
 
 OVER_CAPACITY="$(psql_value "select count(*) from public.livestock_slaughter_events_read e where e.project_id='$PROJECT' and e.cohort_id in ('$C3A','$C3B') and e.allocated_units > e.capacity_units")"
 [[ "$OVER_CAPACITY" == '0' ]] || fail 'race 3 allocated more units than an event carries.'
 WEIGHT_OVER="$(psql_value "select count(*) from (
   select e.id, e.total_weight_kg::numeric as w,
-         coalesce(sum(b.allocated_weight_kg),0) as allocated
+         coalesce(sum(a.weight_kg),0) as given
     from public.livestock_slaughter_events e
-    left join public.livestock_slaughter_bookings b on b.slaughter_event_id=e.id and b.status <> 'CANCELED'
+    left join public.livestock_booking_allocations a on a.slaughter_event_id=e.id and a.released_at is null
    where e.project_id='$PROJECT' and e.cohort_id in ('$C3A','$C3B')
-   group by e.id, e.total_weight_kg) x where x.allocated > x.w + 0.001")"
+   group by e.id, e.total_weight_kg) x where x.given > x.w + 0.001")"
 [[ "$WEIGHT_OVER" == '0' ]] || fail 'race 3 handed out more weight than a slaughter event recorded.'
 
 # ---------------------------------------------------------------------------

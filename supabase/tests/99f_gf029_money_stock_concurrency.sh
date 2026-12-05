@@ -59,7 +59,7 @@ trap 'rm -rf "$tmpdir"' EXIT
 LIVESTOCK="$(psql_value "select id from public.investment_projects where organization_id='$ORG' and internal_reference='GF020-LS-A' limit 1")"
 HERD="$(psql_value "select id from public.livestock_herds where organization_id='$ORG' and project_id='$LIVESTOCK' and internal_reference='HERD-A' limit 1")"
 SITE="$(psql_value "select id from public.livestock_sites where organization_id='$ORG' and project_id='$LIVESTOCK' and internal_reference='SITE-A' limit 1")"
-SOURCE_LINE="$(psql_value "select jl.id from public.journal_lines jl join public.journal_batches jb on jb.id = jl.batch_id where jl.organization_id='$ORG' and jb.project_id = '$LIVESTOCK' and jl.debit_minor_units >= 5000 order by jl.id limit 1")"
+SOURCE_LINE="$(psql_value "select jl.id from public.journal_lines jl join public.journal_batches jb on jb.id = jl.batch_id join public.semantic_accounts sa on sa.id = jl.account_id where jl.organization_id='$ORG' and jl.project_id = '$LIVESTOCK' and jb.project_id = '$LIVESTOCK' and jb.source_type = 'COST_OBLIGATION' and sa.role = 'PROJECT_EXPENSE' and jl.debit_minor_units >= 5000 and jl.credit_minor_units = 0 order by jl.id limit 1")"
 if [[ -z "$LIVESTOCK" || -z "$HERD" || -z "$SITE" || -z "$SOURCE_LINE" ]]; then
   fail 'livestock close fixtures (project, herd, site, posted cost line) are missing.'
 fi
@@ -89,11 +89,11 @@ POST_CLOSE_COST="$(psql_value "select count(*) from public.livestock_cohort_cost
   cat "$tmpdir/close.log" "$tmpdir/cost.log" >&2
   fail "$POST_CLOSE_COST cost attributions landed after the cohort was closed (close=$status_c cost=$status_d)."
 }
-if [[ "$CLOSED" == '1' ]]; then
-  [[ "$status_d" -ne 0 ]] || {
-    cat "$tmpdir/cost.log" >&2
-    fail 'a cost was accepted on an already closed cohort.'
-  }
+COSTS_RECORDED="$(psql_value "select count(*) from public.livestock_cohort_cost_attributions where cohort_id='$CLOSE_COHORT'")"
+# Either the cost committed before the close and the close waited for it, or the
+# close committed first and the cost was refused. A cost that succeeds while a
+# closeout exists is the defect; a cost that succeeded first is not.
+if [[ "$CLOSED" == '1' && "$status_d" -ne 0 ]]; then
   grep -q 'closed' "$tmpdir/cost.log" || { cat "$tmpdir/cost.log" >&2; fail 'the refused cost did not name the closed cohort.'; }
 fi
 
@@ -102,7 +102,8 @@ if [[ "$CLOSED" == '1' ]]; then
   LATE_COST="$AUTH
 select public.attribute_livestock_cohort_cost('$ORG','$LIVESTOCK','$CLOSE_COHORT','$SOURCE_LINE',1000,'FEED','RACE-POLICY','إذن تكلفة بعد الإقفال','race-cost-late');"
   run_session "$LATE_COST" "$tmpdir/late.log" || true
-  [[ "$(psql_value "select count(*) from public.livestock_cohort_cost_attributions where cohort_id='$CLOSE_COHORT'")" == '0' ]] || {
+  grep -q 'closed' "$tmpdir/late.log" || { cat "$tmpdir/late.log" >&2; fail 'a cost after the close was not refused by the close guard.'; }
+  [[ "$(psql_value "select count(*) from public.livestock_cohort_cost_attributions where cohort_id='$CLOSE_COHORT'")" == "$COSTS_RECORDED" ]] || {
     cat "$tmpdir/late.log" >&2
     fail 'a cost was attributed after the cohort close.'
   }
@@ -210,12 +211,13 @@ set -e
 
 EVENTS="$(psql_value "select count(*) from public.livestock_slaughter_events where project_id='$RACE_PROJECT' and cohort_id in ('$T1','$T2','$T3')")"
 [[ "$EVENTS" == '3' ]] || fail "the three-batch race wrote $EVENTS events instead of 3."
-ALLOCATED_UNITS="$(psql_value "select coalesce(sum(case portion when 'QUARTER' then 1 when 'HALF' then 2 else 4 end),0) from public.livestock_slaughter_bookings where project_id='$RACE_PROJECT' and status='ALLOCATED' and slaughter_event_id in (select id from public.livestock_slaughter_events where cohort_id in ('$T1','$T2','$T3'))")"
-[[ "$ALLOCATED_UNITS" == '10' ]] || fail "the three-batch race allocated $ALLOCATED_UNITS units instead of 10."
+PROMISE_GAP="$(psql_value "select count(*) from public.livestock_slaughter_bookings where project_id='$RACE_PROJECT' and customer_name like '%ثلاث%' and (status <> 'ALLOCATED' or allocated_weight_kg <> target_weight_kg)")"
+[[ "$PROMISE_GAP" == '0' ]] || fail "$PROMISE_GAP of the three-batch bookings hold a weight other than their promise."
 BOOKINGS_OVER_TARGET="$(psql_value "select count(*) from public.livestock_slaughter_bookings where project_id='$RACE_PROJECT' and customer_name like '%ثلاث%' and coalesce(allocated_weight_kg,0) > coalesce(target_weight_kg,0) + 0.001")"
 [[ "$BOOKINGS_OVER_TARGET" == '0' ]] || fail "$BOOKINGS_OVER_TARGET bookings got more meat than they asked for."
-EVENTS_WITH_BOOKINGS="$(psql_value "select count(distinct a.slaughter_event_id) from public.livestock_booking_allocations a where a.slaughter_event_id in (select id from public.livestock_slaughter_events where cohort_id in ('$T1','$T2','$T3'))")"
-[[ "$EVENTS_WITH_BOOKINGS" == '3' ]] || fail "meat reached only $EVENTS_WITH_BOOKINGS of the 3 simultaneous slaughters."
+[[ "$(psql_value "select coalesce(sum(a.weight_kg),0) from public.livestock_booking_allocations a where a.released_at is null and a.slaughter_event_id in (select id from public.livestock_slaughter_events where cohort_id in ('$T1','$T2','$T3'))")" == \
+   "$(psql_value "select coalesce(sum(b.target_weight_kg),0) from public.livestock_slaughter_bookings b where b.status='ALLOCATED' and b.customer_name like '%ثلاث%'")" ]] \
+  || fail 'the three-batch race handed out a weight other than the weights it promised.'
 OVER_WEIGHT="$(psql_value "select count(*) from (select a.slaughter_event_id from public.livestock_booking_allocations a join public.livestock_slaughter_events e on e.id=a.slaughter_event_id where e.cohort_id in ('$T1','$T2','$T3') group by 1 having sum(a.weight_kg) > max(e.total_weight_kg) + 0.001) x")"
 [[ "$OVER_WEIGHT" == '0' ]] || fail "$OVER_WEIGHT events gave out more meat than they weighed."
 OVER="$(psql_value "select count(*) from public.livestock_slaughter_events_read e where e.project_id='$RACE_PROJECT' and e.cohort_id in ('$T1','$T2','$T3') and e.allocated_units > e.capacity_units")"

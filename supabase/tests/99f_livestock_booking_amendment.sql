@@ -41,6 +41,13 @@ then 1 else 0 end as am_command_authenticated_only;
 
 select (select count(*) from journal_batches) as am_jb_before \gset
 select id as am_project from public.investment_projects where internal_reference = 'GF020-LS-A' \gset
+-- GF-031: the promise is the portion's share of the farm's nominal head weight,
+-- so the farm states one here: a quarter of 40 kg is 10 kg, a half is 20 kg.
+select am_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.set_livestock_project_nominal_head_weight(
+    '10000000-0000-4000-8000-000000000001', %L, 40, 'am-nominal-40')$q$,
+  :'am_project')) as am_nominal \gset
+
 select id as am_event from public.livestock_slaughter_events where project_id = :'am_project' limit 1 \gset
 
 -- A booking created with the contact details in the same command.
@@ -115,7 +122,9 @@ select am_run('00000000-0000-4000-8000-000000000001', format($q$
     'HALF', 'PER_KG', 31500, 0, null, false, '', '', 'حوّل الحجز لنص', 'am-amend-convert')$q$,
   :'am_project', :'am_b2')) as am_convert \gset
 
-select 1/case when (select portion = 'HALF' and target_weight_kg is null and allocated_weight_kg is null
+-- The portion moved from a quarter to a half, so the promise moved with it,
+-- and nothing has been allocated yet.
+select 1/case when (select portion = 'HALF' and target_weight_kg::numeric = 20 and allocated_weight_kg is null
   and customer_phone is null and customer_address is null
   from livestock_slaughter_bookings_read where id = :'am_b2') then 1 else 0 end as am_portion_converted_before_allocation;
 

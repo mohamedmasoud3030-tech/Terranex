@@ -46,6 +46,16 @@ select id as wf_project from public.investment_projects where internal_reference
 select id as wf_herd from public.livestock_herds where internal_reference='HERD-A' and project_id=:'wf_project' \gset
 select id as wf_site from public.livestock_sites where internal_reference='SITE-A' and project_id=:'wf_project' \gset
 
+-- GF-031: the promise is the portion's nominal share, so the project states its
+-- nominal net head weight once (20 kg here) and every booking is promised a
+-- fraction of that number, never a fraction of whichever head lands first.
+select wf_catch('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_livestock_profile(
+    '10000000-0000-4000-8000-000000000001', %L, 'wf profile', 'wf-profile')$q$, :'wf_project')) as wf_profile_ready \gset
+select wf_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.set_livestock_project_nominal_head_weight(
+    '10000000-0000-4000-8000-000000000001', %L, 20, 'wf-nominal')$q$, :'wf_project')) as wf_nominal \gset
+
 select wf_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.create_livestock_cohort(
     '10000000-0000-4000-8000-000000000001', %L, %L, %L,
@@ -227,9 +237,10 @@ select 1/case when wf_catch('00000000-0000-4000-8000-000000000001', format($q$
     'محاولة', 'UNDECIDED', null)$q$, :'wf_project', :'wf_bc'))
   like '%delivered booking cannot be canceled%' then 1 else 0 end as wf_delivered_booking_cannot_be_canceled;
 
--- Mohamed's decision (Dec 5): a booking's share is a fraction of the head that
--- is actually slaughtered, never a fixed weight. A half of a 30 kg head is 15 kg,
--- not the 10 kg the earlier head would have given.
+-- Mohamed's decision (Dec 5, GF-031): a booking's share is the portion's
+-- nominal share of one head, fixed when the booking is made. A half is half of
+-- the 20 kg nominal head, so 10 kg, whether the head that serves it weighs 20 kg
+-- or 30 kg.
 select wf_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.register_livestock_animal('10000000-0000-4000-8000-000000000001', %L, %L,
     'W-4', 'MALE', date '2026-09-03', 52, null, 'wf-animal-4')$q$, :'wf_project', :'wf_cohort')) as wf_a4 \gset
@@ -240,9 +251,9 @@ select wf_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.record_livestock_slaughter('10000000-0000-4000-8000-000000000001', %L, %L,
     1, %L::timestamptz, 30, 'CARCASS', array['W-4'], null, 'wf-slaughter-4', 62)$q$,
   :'wf_project', :'wf_cohort', :'wf_at')) as wf_s4 \gset
-select 1/case when (select status='ALLOCATED' and target_weight_kg='15.000' and allocated_weight_kg='15.000'
-  from livestock_slaughter_bookings_read where id=:'wf_bf') then 1 else 0 end as wf_share_is_half_the_served_head;
-select 1/case when (select allocated_weight_kg='22.500' and live_weight_kg='62.000' and total_weight_kg='30.000'
+select 1/case when (select status='ALLOCATED' and target_weight_kg='10.000' and allocated_weight_kg='10.000'
+  from livestock_slaughter_bookings_read where id=:'wf_bf') then 1 else 0 end as wf_share_is_the_nominal_half;
+select 1/case when (select allocated_weight_kg='15.000' and live_weight_kg='62.000' and total_weight_kg='30.000'
   from livestock_slaughter_events_read where id=:'wf_s4') then 1 else 0 end as wf_served_head_weight_recorded;
 
 -- Mohamed's decision (Dec 5): the deposit stays with the farm unless the owner
