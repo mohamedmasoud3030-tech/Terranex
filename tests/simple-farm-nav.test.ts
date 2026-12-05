@@ -64,8 +64,10 @@ describe('livestock edition: home and the farm dashboard are one screen', () => 
   const home = readFileSync('src/app/(app)/page.tsx', 'utf8');
 
   it('renders the farm home above the farm summary', () => {
-    expect(farm).toContain('<FarmHome />');
-    expect(farm.indexOf('<FarmHome />')).toBeLessThan(farm.indexOf('farm-summary-title'));
+    // The farm screen passes the already-loaded dashboard input into FarmHome,
+    // so the assertion matches the element whatever props it carries.
+    expect(farm).toMatch(/<FarmHome\b/);
+    expect(farm.search(/<FarmHome\b/)).toBeLessThan(farm.indexOf('farm-summary-title'));
   });
 
   it('sends «الرئيسية» to the same screen in the livestock edition', () => {
