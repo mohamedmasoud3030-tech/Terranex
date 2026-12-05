@@ -1,5 +1,5 @@
 // POST /api/book. Validates a booking and saves it as a pending row.
-// Needs env: SUPABASE_URL, SUPABASE_SERVICE_KEY (server only, never sent to the browser).
+// Saves through the DB function public.submit_landing_booking (see db.sql). Uses the same public URL + publishable key env as the app. No service key.
 const PORTIONS = ["ربع", "نصف", "كامل"];
 const toEn = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 
@@ -18,12 +18,14 @@ module.exports = async (req, res) => {
       !/^\d{4}-\d{2}-\d{2}$/.test(date) || date <= today) {
     return res.status(400).json({ ok: false, error: "invalid" });
   }
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_KEY;
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
   if (!url || !key) return res.status(503).json({ ok: false, error: "storage_not_configured" });
-  const r = await fetch(`${url}/rest/v1/landing_bookings`, {
+  const local = "0" + phone.replace(/^\+?20/, "").replace(/^0/, "");
+  const r = await fetch(`${url}/rest/v1/rpc/submit_landing_booking`, {
     method: "POST",
-    headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" },
-    body: JSON.stringify({ name, phone, portion, delivery_date: date, note: note || null, status: "pending", source: "landing" }),
+    headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({ p_name: name, p_phone: local, p_portion: portion, p_date: date, p_note: note }),
   });
   if (!r.ok) return res.status(502).json({ ok: false, error: "save_failed" });
   return res.status(200).json({ ok: true });

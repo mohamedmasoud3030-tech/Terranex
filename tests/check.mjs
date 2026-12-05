@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert";
 import book from "../api/book.js";
 const call = async (method, body, env = {}) => {
-  Object.assign(process.env, { SUPABASE_URL: "", SUPABASE_SERVICE_KEY: "" }, env);
+  Object.assign(process.env, { SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", SUPABASE_ANON_KEY: "" }, env);
   let code, out; const res = { setHeader() {}, status(c) { code = c; return this; }, json(o) { out = o; return this; } };
   await book({ method, body }, res); return { code, out };
 };
