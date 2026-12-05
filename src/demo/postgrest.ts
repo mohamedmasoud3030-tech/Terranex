@@ -147,7 +147,13 @@ export function demoRestResponse(
   }
   if (limit !== null && Number.isFinite(limit)) rows = rows.slice(0, limit);
 
-  const headers = { ...JSON_HEADERS, 'content-range': `0-${rows.length}/${rows.length}` };
+  // PostgREST's content range: `first-last/total`, and `*/0` when nothing
+  // matched. A count-only query (`.select(..., { count: 'exact', head: true })`)
+  // reads the total from this header, so it has to be exact.
+  const headers = {
+    ...JSON_HEADERS,
+    'content-range': rows.length === 0 ? '*/0' : `0-${rows.length - 1}/${rows.length}`,
+  };
 
   if (accept.includes('vnd.pgrst.object')) {
     if (rows.length !== 1) {

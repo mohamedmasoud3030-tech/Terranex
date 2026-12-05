@@ -18,6 +18,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+
   const request = input instanceof Request ? input : null;
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   const url = new URL(raw, 'http://demo.invalid');
