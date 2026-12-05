@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { getProjects } from '@/features/projects/queries';
 import { getPortfolios } from '@/features/portfolios/queries';
@@ -15,7 +16,6 @@ import {
 } from '@/features/result/qualified-result';
 import { sectorLandingHref } from '@/features/workspace/nav';
 import { isLivestockEdition, isSectorEnabled } from '@/features/workspace/edition';
-import { FarmHome } from '@/features/livestock/farm-home';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
 import { FocusHero } from '@/features/mobile-focus/focus-hero';
 import { MobileFold } from '@/features/mobile-focus/mobile-fold';
@@ -54,9 +54,10 @@ const FX_STATUS_AR: Record<string, string> = {
 export default async function Home({
   searchParams,
 }: Readonly<{ searchParams: Promise<{ full?: string }> }>) {
-  // Livestock edition: the first screen is the farm (today's numbers and three
-  // buttons). The executive dashboard stays at /?full=1 under "المزيد".
-  if (isLivestockEdition() && (await searchParams).full !== '1') return <FarmHome />;
+  // Livestock edition: home and the farm dashboard are one screen, so
+  // «الرئيسية» lands on it. The executive dashboard stays at /?full=1 under
+  // "المزيد".
+  if (isLivestockEdition() && (await searchParams).full !== '1') redirect('/livestock');
   const { organization: org } = await getActiveOrganization();
   if (!org) {
     return (

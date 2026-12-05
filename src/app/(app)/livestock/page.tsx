@@ -29,6 +29,7 @@ import {
   formatMetricStatus,
 } from '@/features/livestock/labels';
 import { FCR_STATUS_LABEL } from '@/features/livestock/operations-labels';
+import { FarmHome } from '@/features/livestock/farm-home';
 import { PrintButton } from './print-button';
 
 export const dynamic = 'force-dynamic';
@@ -184,18 +185,25 @@ export default async function LivestockDashboardPage({
   ];
 
   return (
-    <section className="stack-lg">
-      <PageHeader
-        eyebrow={`${org.name} · ${dashboard.projectCount} مشروع ثروة حيوانية`}
-        title="لوحة المزرعة"
-        description="الدفعات المفتوحة والرؤوس والتكلفة والعلف والنفوق والوزن والنتيجة التشغيلية حتى الآن، من قراءات النظام المعتمدة. كل عملة تُعرض منفصلة، ولا يُجمع بين عملتين."
-        actions={
-          <>
-                  <PrintButton />
-                  <a className="button secondary" href={exportHref(dashboard)}>تصدير CSV</a>
-          </>
-        }
-      />
+    <div className="stack-lg farm-screen">
+      {/* One screen for the farm: today's numbers and the three daily buttons
+          on top, the farm summary directly underneath. «الرئيسية» and
+          «لوحة المزرعة» both land here. */}
+      <FarmHome />
+      <section className="stack-lg" aria-labelledby="farm-summary-title">
+      <header className="page-header">
+        <div className="page-header-main">
+          <p className="muted eyebrow">{`${org.name} · ${dashboard.projectCount} مشروع ثروة حيوانية`}</p>
+          <div className="page-title-row">
+            <h2 id="farm-summary-title">ملخص المزرعة</h2>
+          </div>
+          <p className="muted page-description">الدفعات المفتوحة والرؤوس والتكلفة والعلف والنفوق والوزن والنتيجة التشغيلية حتى الآن، من قراءات النظام المعتمدة. كل عملة تُعرض منفصلة، ولا يُجمع بين عملتين.</p>
+        </div>
+        <div className="page-actions">
+          <PrintButton />
+          <a className="button secondary" href={exportHref(dashboard)}>تصدير CSV</a>
+        </div>
+      </header>
 
       <div className="print-only">
         <strong>{org.name} · لوحة المزرعة</strong>
@@ -631,6 +639,7 @@ export default async function LivestockDashboardPage({
           ),
         }}
       />
-    </section>
+      </section>
+    </div>
   );
 }
