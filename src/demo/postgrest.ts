@@ -41,9 +41,48 @@ function compare(cell: unknown, filter: Filter): boolean {
       return String(cell) > raw;
     case 'lt':
       return String(cell) < raw;
+    case 'like':
+      return likeMatches(cell, raw, false);
+    case 'ilike':
+      return likeMatches(cell, raw, true);
     default:
       return true;
   }
+}
+
+/**
+ * SQL LIKE, as far as the application uses it: `%` is any run of characters,
+ * `_` is one, everything else is literal. A null cell never matches, which is
+ * what a search expects of a missing value.
+ */
+function likeMatches(cell: unknown, pattern: string, insensitive: boolean): boolean {
+  if (cell === null || cell === undefined) return false;
+  const body = pattern
+    .split('')
+    .map((char) => {
+      if (char === '%') return '.*';
+      if (char === '_') return '.';
+      return char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    })
+    .join('');
+  const flags = insensitive ? 'i' : '';
+  return new RegExp(`^${body}$`, flags).test(String(cell));
+}
+
+/**
+ * A PostgREST `or=(a.ilike.%x%,b.ilike.%y%)` group: any one clause matching is
+ * enough. The search box sends one so a name and a mobile number share a field.
+ */
+function orMatches(row: Record<string, unknown>, raw: string): boolean {
+  const body = raw.replace(/^\(|\)$/g, '');
+  if (!body) return true;
+  return body.split(',').some((clause) => {
+    const dot = clause.indexOf('.');
+    if (dot < 0) return false;
+    const column = clause.slice(0, dot);
+    const filter = parseFilter(clause.slice(dot + 1));
+    return compare(row[column], filter);
+  });
 }
 
 /**
@@ -82,6 +121,10 @@ export function demoRestResponse(
     }
     if (key === 'limit') {
       limit = Number(value);
+      continue;
+    }
+    if (key === 'or') {
+      rows = rows.filter((row) => orMatches(row as Record<string, unknown>, value));
       continue;
     }
     const filter = parseFilter(value);

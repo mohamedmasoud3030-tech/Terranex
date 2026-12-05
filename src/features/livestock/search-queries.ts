@@ -55,7 +55,7 @@ const ANIMAL_COLUMNS =
   'animal_id,cohort_id,cohort_reference,species,owner_number,identifier_normalized,sex,entry_date,entry_weight_kg,status,exit_on,slaughter_event_id,withdrawal_ends_at,under_treatment';
 
 const BOOKING_COLUMNS =
-  'id,customer_name,customer_phone,customer_address,customer_phone_search,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at,is_late,booked_today,wanted_on';
+  'id,customer_name,customer_phone,customer_address,customer_phone_search,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at,is_late,booked_today,wanted_on,amendment_count';
 
 export async function searchAnimals(projectId: string, search: AnimalSearch): Promise<AnimalSearchResult> {
   const client = await createClient();
