@@ -70,6 +70,10 @@ function matches(row, key, { op, raw }) {
       const list = raw.replace(/^\(|\)$/g, '').split(',').map((s) => s.replace(/^"|"$/g, ''));
       return list.includes(String(v));
     }
+    case 'ilike': {
+      const needle = raw.replace(/%/g, '').toLowerCase();
+      return String(v ?? '').toLowerCase().includes(needle);
+    }
     case 'gte': return v >= raw;
     case 'lte': return v <= raw;
     case 'gt': return v > raw;

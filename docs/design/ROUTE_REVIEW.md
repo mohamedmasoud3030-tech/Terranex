@@ -51,7 +51,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/intake` | 1062 | 3 | 3 | 7 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/animals` | 262 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/animals` | 439 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/bookings` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/money` | 84 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/operations` | 265 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 5 | ✓ | ✓ |

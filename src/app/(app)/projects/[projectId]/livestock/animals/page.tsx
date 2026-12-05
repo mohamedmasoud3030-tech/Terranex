@@ -10,15 +10,38 @@ import { guidedToday } from '@/features/livestock/guided-setup';
 import { formatMinorUnits } from '@/shared/money';
 import { getLivestockCohorts, getLivestockQuantityRollforward } from '@/features/livestock/queries';
 import {
-  getAnimalRegister,
   getMeatStock,
-  getSlaughterBookings,
   getSlaughterEvents,
-  type AnimalRegisterRow,
   type BookingRow,
 } from '@/features/livestock/animals-queries';
+import {
+  getAnimalSummary,
+  getBookingLists,
+  getBookingSummary,
+  searchAnimals,
+  searchBookings,
+  type AnimalSearchRow,
+  type AnimalSummary,
+  type BookingSummary,
+} from '@/features/livestock/search-queries';
+import {
+  ANIMAL_QUICK_FILTER_LABEL,
+  ANIMAL_QUICK_FILTER_HINT,
+  ANIMAL_QUICK_FILTERS,
+  BOOKING_QUICK_FILTER_LABEL,
+  BOOKING_QUICK_FILTER_HINT,
+  BOOKING_QUICK_FILTERS,
+  animalSearchHref,
+  bookingSearchHref,
+  isAnimalSearchActive,
+  isBookingSearchActive,
+  parseAnimalSearch,
+  parseBookingSearch,
+  type AnimalSearch,
+  type BookingSearch,
+} from '@/features/livestock/search-schema';
 import { bookingActions, formatKg } from '@/features/livestock/booking-workflow';
-import { bookingAmountMinor, bucketBookings, neededWeightKg } from '@/features/livestock/slaughter-bookings';
+import { bookingAmountMinor } from '@/features/livestock/slaughter-bookings';
 import {
   ANIMAL_STATUS_LABEL,
   ANIMAL_STATUS_TONE,
@@ -46,7 +69,7 @@ const dateOnly = (value: string) => new Date(`${value.slice(0, 10)}T00:00:00`).t
 const dateTime = (value: string) => new Date(value).toLocaleString('ar-EG');
 
 function BookingCard({ row, mode, context }: Readonly<{
-  row: BookingRow;
+  row: BookingRow & { is_late?: boolean };
   mode: 'action' | 'read';
   context: { organizationId: string; projectId: string; today: string };
 }>) {
@@ -65,7 +88,8 @@ function BookingCard({ row, mode, context }: Readonly<{
       <strong>{row.customer_name}</strong>
       <StatusBadge tone={BOOKING_STATUS_TONE[row.status]}>{BOOKING_STATUS_LABEL[row.status]}</StatusBadge>
     </div>
-    <p><b>{PORTION_LABEL[row.portion]}</b> · {dateOnly(row.booked_on)}</p>
+    <p><b>{PORTION_LABEL[row.portion]}</b> · {dateOnly(row.booked_on)}
+      {row.is_late ? <span className="animals-late"> · متأخر</span> : null}</p>
     <p className="muted">
       السعر {formatMinorUnits(priceMinor, row.currency)} {PRICING_LABEL[row.pricing_basis]}
       {deposit > 0n ? ` · عربون ${formatMinorUnits(deposit, row.currency)}` : ''}
@@ -101,7 +125,7 @@ function BookingCard({ row, mode, context }: Readonly<{
 }
 
 function BookingList({ title, rows, empty, mode, context }: Readonly<{
-  title: string; rows: readonly BookingRow[]; empty: string; mode: 'action' | 'read';
+  title: string; rows: readonly (BookingRow & { is_late?: boolean })[]; empty: string; mode: 'action' | 'read';
   context: { organizationId: string; projectId: string; today: string };
 }>) {
   return <section className="stack">
@@ -111,7 +135,7 @@ function BookingList({ title, rows, empty, mode, context }: Readonly<{
   </section>;
 }
 
-function RegisterTable({ rows }: Readonly<{ rows: readonly AnimalRegisterRow[] }>) {
+function RegisterTable({ rows }: Readonly<{ rows: readonly AnimalSearchRow[] }>) {
   if (rows.length === 0) return <p className="muted">مفيش حيوانات مطابقة.</p>;
   return <ul className="animals-register">
     {rows.map((row) => <li key={row.animal_id} className="animals-booking">
@@ -127,13 +151,111 @@ function RegisterTable({ rows }: Readonly<{ rows: readonly AnimalRegisterRow[] }
         {row.entry_weight_kg ? ` بوزن ${row.entry_weight_kg} كجم` : ''}
         {row.exit_on ? ` · خرج ${dateOnly(row.exit_on)}` : ''}
       </p>
+      {row.under_treatment ? <p className="animals-need">
+        <b>تحت علاج</b>
+        <span className="muted"> · فترة السحب لحد {dateOnly(row.withdrawal_ends_at ?? '')}</span>
+      </p> : null}
     </li>)}
   </ul>;
 }
 
+/** The chips: one tap each, no form, and the count is the database's own count. */
+function FilterChips({ label, items }: Readonly<{
+  label: string;
+  items: readonly { href: string; label: string; count: number; current: boolean; hint: string }[];
+}>) {
+  return <nav className="tab-strip tab-strip-secondary" aria-label={label}>
+    {items.map((item) => <Link key={item.href} href={item.href} className="tab"
+      aria-current={item.current ? 'page' : undefined} title={item.hint}>
+      {item.label} ({item.count})
+    </Link>)}
+  </nav>;
+}
+
+function AnimalFilters({ projectId, search, summary }: Readonly<{
+  projectId: string; search: AnimalSearch; summary: AnimalSummary;
+}>) {
+  const base = `/projects/${projectId}/livestock/animals`;
+  const counts: Record<string, number> = {
+    all: summary.total, active: summary.active, slaughtered: summary.slaughtered, treatment: summary.treatment,
+  };
+  return <>
+    <form method="get" action={base} className="card filter-bar" role="search" aria-label="بحث في سجل الحيوانات">
+      <input type="hidden" name="filter" value={search.filter === 'all' ? '' : search.filter} />
+      {search.status !== 'all' ? <input type="hidden" name="status" value={search.status} /> : null}
+      {search.species ? <input type="hidden" name="species" value={search.species} /> : null}
+      {search.cohortId ? <input type="hidden" name="cohort" value={search.cohortId} /> : null}
+      <label>
+        <span>رقم الحيوان</span>
+        <input name="q" defaultValue={search.q} maxLength={100} placeholder="مثال: K-101 أو 101"
+          inputMode="search" autoComplete="off" />
+      </label>
+      <div className="filter-chips">
+        <button type="submit" className="button">بحث</button>
+        {isAnimalSearchActive(search)
+          ? <Link className="button secondary" href={`${base}#register`}>مسح</Link>
+          : null}
+      </div>
+    </form>
+    <FilterChips label="فلترة سريعة للحيوانات" items={ANIMAL_QUICK_FILTERS.map((filter) => ({
+      href: animalSearchHref(base, { ...search, filter }),
+      label: ANIMAL_QUICK_FILTER_LABEL[filter],
+      count: counts[filter] ?? 0,
+      current: search.filter === filter,
+      hint: ANIMAL_QUICK_FILTER_HINT[filter],
+    }))} />
+  </>;
+}
+
+function BookingFilters({ projectId, search, summary }: Readonly<{
+  projectId: string; search: BookingSearch; summary: BookingSummary;
+}>) {
+  const base = `/projects/${projectId}/livestock/animals`;
+  const counts: Record<string, number> = {
+    all: summary.total, today: summary.today, late: summary.late,
+    waiting: summary.waiting, ready: summary.ready, delivered: summary.delivered,
+  };
+  return <>
+    <form method="get" action={base} className="card filter-bar" role="search" aria-label="بحث في الحجوزات">
+      <input type="hidden" name="bfilter" value={search.filter === 'all' ? '' : search.filter} />
+      {search.status !== 'all' ? <input type="hidden" name="bstatus" value={search.status} /> : null}
+      <label>
+        <span>اسم العميل أو تاريخ الحجز</span>
+        <input name="bq" defaultValue={search.q} maxLength={80} placeholder="مثال: أحمد، أو 2026-12-05"
+          inputMode="search" autoComplete="off" />
+      </label>
+      <label>
+        <span>تاريخ الحجز</span>
+        <input type="date" name="bdate" defaultValue={search.date} />
+      </label>
+      <div className="filter-chips">
+        <button type="submit" className="button">بحث</button>
+        {isBookingSearchActive(search)
+          ? <Link className="button secondary" href={`${base}#bookings`}>مسح</Link>
+          : null}
+      </div>
+    </form>
+    <FilterChips label="فلترة سريعة للحجوزات" items={BOOKING_QUICK_FILTERS.map((filter) => ({
+      href: bookingSearchHref(base, { ...search, filter }),
+      label: BOOKING_QUICK_FILTER_LABEL[filter],
+      count: counts[filter] ?? 0,
+      current: search.filter === filter,
+      hint: BOOKING_QUICK_FILTER_HINT[filter],
+    }))} />
+  </>;
+}
+
+function ResultLine({ shown, total, noun }: Readonly<{ shown: number; total: number; noun: string }>) {
+  if (total === 0) return null;
+  return <p className="muted animals-result-line" role="status">
+    بيظهر {shown} من {total} {noun}
+    {total > shown ? ' — ضيّق البحث أو استخدم فلتر.' : '.'}
+  </p>;
+}
+
 type AnimalsPageProps = Readonly<{
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>;
 
 /** The bookings tab is this same screen with its bookings section on top, so
@@ -146,18 +268,25 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
   active: 'livestock-animals' | 'livestock-bookings';
 }>) {
   const { projectId } = await params;
-  const search = ((await searchParams).q ?? '').slice(0, 100);
+  const rawSearch = await searchParams;
+  const animalSearch = parseAnimalSearch(rawSearch);
+  const bookingSearch = parseBookingSearch(rawSearch);
   const project = await getProject(projectId);
   if (project?.sector !== 'LIVESTOCK') notFound();
-  const [membership, cohorts, rollforward, bookings, slaughters, register, stock] = await Promise.all([
-    getCurrentMembership(project.organization_id),
-    getLivestockCohorts(projectId),
-    getLivestockQuantityRollforward(projectId),
-    getSlaughterBookings(projectId),
-    getSlaughterEvents(projectId),
-    getAnimalRegister(projectId, search),
-    getMeatStock(projectId),
-  ]);
+  const bookingSearchOn = isBookingSearchActive(bookingSearch);
+  const [membership, cohorts, rollforward, slaughters, stock, animals, animalSummary, bookingSummary, bookingLists, bookingResults] =
+    await Promise.all([
+      getCurrentMembership(project.organization_id),
+      getLivestockCohorts(projectId),
+      getLivestockQuantityRollforward(projectId),
+      getSlaughterEvents(projectId),
+      getMeatStock(projectId),
+      searchAnimals(projectId, animalSearch),
+      getAnimalSummary(projectId),
+      getBookingSummary(projectId),
+      getBookingLists(projectId),
+      bookingSearchOn ? searchBookings(projectId, bookingSearch) : Promise.resolve(null),
+    ]);
   if (!membership) {
     return <ForbiddenCard projectId={projectId} message="لا تسمح عضويتك الحالية بقراءة الحيوانات والحجوزات." />;
   }
@@ -171,10 +300,16 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
       id: cohort.id, reference: cohort.cohort_reference, species: cohort.species, heads: quantity.get(cohort.id) ?? 0,
     }));
   const context = { organizationId: project.organization_id, projectId, today };
-  const buckets = bucketBookings(bookings, today);
-  const stillNeeded = neededWeightKg(bookings);
+  const summary: BookingSummary = bookingSummary ?? {
+    total: 0, today: 0, waiting: 0, partial: 0, ready: 0, delivered: 0, canceled: 0, late: 0, neededWeightKg: '0',
+  };
+  const waiting = bookingLists.active.filter((row) => row.status === 'OPEN');
+  const partial = bookingLists.active.filter((row) => row.status === 'PARTIAL');
+  const ready = bookingLists.active.filter((row) => row.status === 'ALLOCATED');
+  const todayRows = [...bookingLists.active, ...bookingLists.delivered].filter((row) => row.booked_today);
   const slaughterToday = slaughters.filter((event) => event.effective_at.slice(0, 10) === today || new Date(event.effective_at).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) === today);
   const slaughterHeadsToday = slaughterToday.reduce((total, event) => total + event.heads, 0);
+  const base = `/projects/${projectId}/livestock/animals`;
 
   return <section className="stack animals-page">
     <WorkspaceChrome projectId={projectId} active={active} sector="LIVESTOCK"
@@ -182,10 +317,12 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
       internalReference={project.internal_reference} lifecycleState={project.lifecycle_state} />
     <StatGrid label="ملخص اليوم" density="compact">
       <Stat label="ذبح النهاردة (رأس)" value={slaughterHeadsToday} href="#slaughter" />
-      <Stat label="مستنية ذبح" value={buckets.waiting.length} href="#bookings" />
-      <Stat label="ناقصة كيلو" value={buckets.partial.length}
-        hint={stillNeeded > 0 ? `محتاجة ${formatKg(stillNeeded)} كجم كمان` : undefined} href="#bookings" />
-      <Stat label="جاهزة للتسليم" value={buckets.ready.length} href="#bookings" />
+      <Stat label="مستنية ذبح" value={summary.waiting} href={bookingSearchHref(base, { filter: 'waiting' })} />
+      <Stat label="ناقصة كيلو" value={summary.partial}
+        hint={Number(summary.neededWeightKg) > 0 ? `محتاجة ${formatKg(summary.neededWeightKg)} كجم كمان` : undefined}
+        href={bookingSearchHref(base, { filter: 'waiting' })} />
+      <Stat label="جاهزة للتسليم" value={summary.ready} href={bookingSearchHref(base, { filter: 'ready' })} />
+      <Stat label="متأخرة" value={summary.late} href={bookingSearchHref(base, { filter: 'late' })} />
       <Stat label="لحوم متاحة للبيع (كجم)" value={formatKg(stock?.available_weight_kg ?? 0)} href="#slaughter" />
     </StatGrid>
     <Banner tone="info" role="note">
@@ -200,20 +337,31 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
         { href: '#register', label: 'سجل الحيوانات' },
       ]}
       panels={{
-        '#bookings': <Section id="bookings" title="الحجوزات" description="المستني، الناقص، الجاهز، واللي اتسلّم.">
+        '#bookings': <Section id="bookings" title="الحجوزات" description="ابحث باسم العميل أو التاريخ، أو اضغط فلتر.">
           <div className="stack-lg">
-            <details className="animals-new" open={bookings.length === 0}>
+            <details className="animals-new" open={summary.total === 0}>
               <summary>حجز جديد</summary>
               <BookingForm {...context} commandNonce={newCommandNonce()} />
             </details>
-            <BookingList title="النهاردة" rows={buckets.today} empty="مفيش حجوزات النهاردة." mode="action" context={context} />
-            <BookingList title="جاهزة للتسليم" rows={buckets.ready} empty="مفيش حجوزات جاهزة." mode="action" context={context} />
-            <BookingList title="ناقصة كيلو" rows={buckets.partial} empty="مفيش حجوزات ناقصة." mode="action" context={context} />
-            <BookingList title="مستنية ذبح" rows={buckets.waiting} empty="مفيش حجوزات مستنية." mode="action" context={context} />
-            <BookingList title="اتسلّم" rows={buckets.delivered.slice(0, 50)} empty="لسه مفيش حجز اتسلّم." mode="read" context={context} />
-            {buckets.canceled.length > 0
-              ? <BookingList title="ملغي" rows={buckets.canceled.slice(0, 20)} empty="" mode="read" context={context} />
-              : null}
+            <BookingFilters projectId={projectId} search={bookingSearch} summary={summary} />
+            {bookingResults ? <div className="stack">
+              <ResultLine shown={bookingResults.rows.length} total={bookingResults.total} noun="حجز" />
+              <BookingList title="نتيجة البحث" rows={bookingResults.rows} empty="مفيش حجوزات مطابقة."
+                mode="action" context={context} />
+            </div> : <div className="stack-lg">
+              <BookingList title="حجوزات النهاردة" rows={todayRows} empty="مفيش حجوزات النهاردة." mode="action" context={context} />
+              <BookingList title="جاهزة للتسليم" rows={ready} empty="مفيش حجوزات جاهزة." mode="action" context={context} />
+              <BookingList title="ناقصة كيلو" rows={partial} empty="مفيش حجوزات ناقصة." mode="action" context={context} />
+              <BookingList title="مستنية ذبح" rows={waiting} empty="مفيش حجوزات مستنية." mode="action" context={context} />
+              <BookingList title="اتسلّم" rows={bookingLists.delivered} empty="لسه مفيش حجز اتسلّم." mode="read" context={context} />
+              {bookingLists.canceled.length > 0
+                ? <BookingList title="ملغي" rows={bookingLists.canceled} empty="" mode="read" context={context} />
+                : null}
+              {summary.waiting + summary.partial + summary.ready > bookingLists.active.length
+                ? <p className="muted">فيه {summary.waiting + summary.partial + summary.ready} حجز لسه في الحركة،
+                  وبيظهر أقدمهم هنا. اضغط فلتر «مستنية ذبح» أو ابحث بالاسم تشوف الباقي.</p>
+                : null}
+            </div>}
           </div>
         </Section>,
         '#slaughter': <Section id="slaughter" title="ذبح" description="سجّل الذبح: عدد الرؤوس والوزن. اللحوم بتتوزّع على الحجوزات بالترتيب.">
@@ -237,16 +385,45 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
             </ul>}
           </div>
         </Section>,
-        '#register': <Section id="register" title="سجل الحيوانات" description="ابحث برقم الحيوان وهيظهر فورًا.">
+        '#register': <Section id="register" title="سجل الحيوانات" description="ابحث بالرقم أو اختار فلتر بضغطة. النتائج بتتحسب في قاعدة البيانات.">
           <div className="stack-lg">
-            <form method="get" action={`/projects/${projectId}/livestock/animals#register`} className="animals-search" role="search">
-              <label className="sr-only" htmlFor="animal-search">رقم الحيوان</label>
-              <input id="animal-search" name="q" defaultValue={search} placeholder="رقم الحيوان" inputMode="search"
-                autoComplete="off" />
-              <button type="submit" className="animals-big-button">بحث</button>
-              {search ? <Link className="button secondary" href={`/projects/${projectId}/livestock/animals#register`}>مسح</Link> : null}
-            </form>
-            <RegisterTable rows={register} />
+            <AnimalFilters projectId={projectId} search={animalSearch} summary={animalSummary} />
+            <details className="animals-new">
+              <summary>فلترة أكتر (النوع والدفعة والحالة)</summary>
+              <form method="get" action={base} className="animals-form" role="search" aria-label="فلترة الحيوانات">
+                {animalSearch.q ? <input type="hidden" name="q" value={animalSearch.q} /> : null}
+                {animalSearch.filter !== 'all' ? <input type="hidden" name="filter" value={animalSearch.filter} /> : null}
+                <label className="full">
+                  <span>النوع</span>
+                  <select name="species" defaultValue={animalSearch.species}>
+                    <option value="">كل الأنواع</option>
+                    {Object.entries(SPECIES_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <label className="full">
+                  <span>الدفعة</span>
+                  <select name="cohort" defaultValue={animalSearch.cohortId}>
+                    <option value="">كل الدفعات</option>
+                    {options.map((cohort) => <option key={cohort.id} value={cohort.id}>
+                      {cohort.reference} ({SPECIES_LABEL[cohort.species] ?? cohort.species})
+                    </option>)}
+                  </select>
+                </label>
+                <label className="full">
+                  <span>الحالة</span>
+                  <select name="status" defaultValue={animalSearch.status}>
+                    <option value="">كل الحالات</option>
+                    {(Object.keys(ANIMAL_STATUS_LABEL) as (keyof typeof ANIMAL_STATUS_LABEL)[]).map((status) =>
+                      <option key={status} value={status}>{ANIMAL_STATUS_LABEL[status]}</option>)}
+                  </select>
+                </label>
+                <div className="filter-chips full">
+                  <button type="submit" className="button">طبّق</button>
+                </div>
+              </form>
+            </details>
+            <ResultLine shown={animals.rows.length} total={animals.total} noun="حيوان" />
+            <RegisterTable rows={animals.rows} />
             <details className="animals-new">
               <summary>حيوان جديد</summary>
               <RegisterAnimalForm {...context} commandNonce={newCommandNonce()} cohorts={options} />

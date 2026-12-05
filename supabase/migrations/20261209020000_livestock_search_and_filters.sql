@@ -1,0 +1,139 @@
+-- Search and one-tap filters for the animal register and the customer bookings.
+--
+-- Two problems this closes:
+--   1. The register search scanned every animal in the project (no index on the
+--      normalized owner number) and returned up to 500 rows to the screen.
+--   2. The bookings screen read up to 1000 whole booking rows and counted the
+--      buckets in the browser, so the numbers stopped being the truth once a
+--      farm passed 1000 bookings, and the screen had nothing to search with.
+--
+-- Everything here is additive: no column, function or existing view changes.
+-- The register/booking read models keep their shape for every other screen.
+
+create extension if not exists pg_trgm;
+
+-- ---------------------------------------------------------------------------
+-- 1. Indexes that carry the search and the filters.
+-- ---------------------------------------------------------------------------
+
+-- Owner number search: exact/prefix (btree) and "in the middle" (trigram).
+create index if not exists livestock_animals_number_search_idx
+  on public.livestock_animals (organization_id, project_id, identifier_normalized);
+create index if not exists livestock_animals_number_trgm_idx
+  on public.livestock_animals using gin (identifier_normalized gin_trgm_ops);
+create index if not exists livestock_animals_cohort_search_idx
+  on public.livestock_animals (organization_id, project_id, identification_cohort_id);
+
+-- Customer name search and the date/status filters on bookings.
+create index if not exists livestock_slaughter_bookings_name_trgm_idx
+  on public.livestock_slaughter_bookings using gin (lower(customer_name) gin_trgm_ops);
+create index if not exists livestock_slaughter_bookings_booked_idx
+  on public.livestock_slaughter_bookings (organization_id, project_id, booked_on desc);
+create index if not exists livestock_slaughter_bookings_status_idx
+  on public.livestock_slaughter_bookings (organization_id, project_id, status, booked_on desc);
+
+-- "تحت علاج" reads the medicine withdrawal window per animal.
+create index if not exists livestock_health_events_withdrawal_search_idx
+  on public.livestock_health_events (organization_id, project_id, animal_id, withdrawal_ends_at desc);
+
+-- ---------------------------------------------------------------------------
+-- 2. Which heads are still inside a medicine withdrawal window, one row per
+--    animal. This is the fact behind the "تحت علاج" filter: a head is under
+--    treatment while a recorded medicine's withdrawal period has not ended.
+-- ---------------------------------------------------------------------------
+
+create or replace view public.livestock_under_treatment_read with (security_invoker=on) as
+select e.organization_id, e.project_id, e.animal_id, max(e.withdrawal_ends_at) as withdrawal_ends_at
+from public.livestock_health_events e
+where e.animal_id is not null and e.withdrawal_ends_at > now()
+group by e.organization_id, e.project_id, e.animal_id;
+
+-- ---------------------------------------------------------------------------
+-- 3. Animal register + the treatment fact, one row per head.
+-- ---------------------------------------------------------------------------
+
+create or replace view public.livestock_animal_search_read with (security_invoker=on) as
+select r.animal_id, r.organization_id, r.project_id, r.cohort_id, r.cohort_reference, r.species,
+       r.owner_number, r.identifier_normalized, r.sex, r.entry_date, r.entry_weight_kg, r.status,
+       r.exit_on, r.slaughter_event_id,
+       w.withdrawal_ends_at,
+       (w.animal_id is not null) as under_treatment
+from public.livestock_animal_register_read r
+left join public.livestock_under_treatment_read w
+  on (w.organization_id, w.project_id, w.animal_id) = (r.organization_id, r.project_id, r.animal_id);
+
+-- Counts per status for the filter chips, counted in the database.
+create or replace view public.livestock_animal_summary_read with (security_invoker=on) as
+select r.organization_id, r.project_id,
+       count(*)::integer as total_count,
+       count(*) filter (where r.status = 'ACTIVE')::integer as active_count,
+       count(*) filter (where r.status = 'SLAUGHTERED')::integer as slaughtered_count,
+       count(*) filter (where r.status = 'SOLD')::integer as sold_count,
+       count(*) filter (where r.status = 'DEAD')::integer as dead_count
+from public.livestock_animal_register_read r
+group by r.organization_id, r.project_id;
+
+-- ---------------------------------------------------------------------------
+-- 4. Bookings: the same rows the screen already reads, plus a search key and
+--    one honest lateness fact.
+--
+--    A booking is late when the customer is still waiting for it (OPEN,
+--    PARTIAL or ALLOCATED) and the booking date is 7 days old or more. The farm
+--    keeps no promised delivery date, so this is the only lateness its recorded
+--    facts support; the screen prints the 7 so the owner sees the rule.
+-- ---------------------------------------------------------------------------
+
+create or replace view public.livestock_booking_search_read with (security_invoker=on) as
+select b.id, b.organization_id, b.project_id, b.customer_name,
+       lower(b.customer_name) as customer_search_key,
+       b.portion, b.booked_on, b.pricing_basis, b.price_minor_units, b.deposit_minor_units, b.currency,
+       b.status, b.slaughter_event_id, b.target_weight_kg, b.remaining_weight_kg, b.allocated_events,
+       b.allocated_weight_kg, b.allocated_at, b.delivered_on, b.delivered_weight_kg,
+       b.total_minor_units, b.remaining_minor_units, b.canceled_on, b.cancel_reason,
+       b.deposit_disposition, b.deposit_disposition_note, b.notes, b.created_at,
+       (b.booked_on = t.today) as booked_today,
+       (b.status in ('OPEN', 'PARTIAL', 'ALLOCATED') and b.booked_on <= t.today - 7) as is_late
+from public.livestock_slaughter_bookings_read b
+join (
+  select o.id as organization_id, public.local_date_at(now(), o.timezone) as today
+  from public.organizations o
+) t on t.organization_id = b.organization_id;
+
+-- ---------------------------------------------------------------------------
+-- 5. Booking counts for the day summary, counted in the database so the numbers
+--    stay exact when the project has thousands of bookings.
+-- ---------------------------------------------------------------------------
+
+create or replace view public.livestock_booking_summary_read with (security_invoker=on) as
+select b.organization_id, b.project_id,
+       count(*)::integer as total_count,
+       count(*) filter (where b.booked_on = t.today)::integer as today_count,
+       count(*) filter (where b.status = 'OPEN')::integer as waiting_count,
+       count(*) filter (where b.status = 'PARTIAL')::integer as partial_count,
+       count(*) filter (where b.status = 'ALLOCATED')::integer as ready_count,
+       count(*) filter (where b.status = 'DELIVERED')::integer as delivered_count,
+       count(*) filter (where b.status = 'CANCELED')::integer as canceled_count,
+       count(*) filter (where b.status in ('OPEN', 'PARTIAL', 'ALLOCATED')
+                          and b.booked_on <= t.today - 7)::integer as late_count,
+       coalesce(sum((b.remaining_weight_kg)::numeric) filter (where b.status = 'PARTIAL'), 0)::text as needed_weight_kg
+from public.livestock_slaughter_bookings_read b
+join (
+  select o.id as organization_id, public.local_date_at(now(), o.timezone) as today
+  from public.organizations o
+) t on t.organization_id = b.organization_id
+group by b.organization_id, b.project_id, t.today;
+
+-- ---------------------------------------------------------------------------
+-- 6. Default-deny grants for the new read models.
+-- ---------------------------------------------------------------------------
+
+revoke all on public.livestock_under_treatment_read from public, anon;
+revoke all on public.livestock_animal_search_read from public, anon;
+revoke all on public.livestock_animal_summary_read from public, anon;
+revoke all on public.livestock_booking_search_read from public, anon;
+revoke all on public.livestock_booking_summary_read from public, anon;
+grant select on public.livestock_under_treatment_read to authenticated;
+grant select on public.livestock_animal_search_read to authenticated;
+grant select on public.livestock_animal_summary_read to authenticated;
+grant select on public.livestock_booking_search_read to authenticated;
+grant select on public.livestock_booking_summary_read to authenticated;
