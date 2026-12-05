@@ -29,12 +29,11 @@ function phoneLinks(): { main: ReadonlyArray<PhoneLink>; more: ReadonlyArray<Pho
     agriculture: isSectorEnabled('AGRICULTURE'),
     livestock: isSectorEnabled('LIVESTOCK'),
   });
+  // `visibleAppLinks` already carries «الأطراف» in the livestock fold, so the
+  // phone menu and the desktop sidebar show the same list.
   return {
     main: main.map(({ href, label, match }) => ({ href, label, match })),
-    more: [
-      { href: '/parties', label: 'الأطراف', match: (p: string) => p.startsWith('/parties') },
-      ...more.map(({ href, label, match }) => ({ href, label, match })),
-    ],
+    more: more.map(({ href, label, match }) => ({ href, label, match })),
   };
 }
 

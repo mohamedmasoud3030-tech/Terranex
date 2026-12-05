@@ -27,13 +27,13 @@ has drifted from the code is worse than no count at all.
 | `/invite/[token]` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/invoices` | 225 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/journal` | 54 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/livestock` | 637 | 5 | 5 | 0 | 7 | 0 | 0 | 0 | 7 | ✓ | ✓ |
+| `/livestock` | 646 | 5 | 5 | 1 | 7 | 0 | 0 | 0 | 7 | ✓ | ✓ |
 | `/missing-project` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
 | `/onboarding` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | — | ✓ |
 | `/owner/ask` | 70 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/owner/bank-import` | 114 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/owner` | 198 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/` (home) | 409 | 1 | 1 | 0 | 2 | 0 | 0 | 1 | 0 | ✓ | ✓ |
+| `/` (home) | 410 | 1 | 1 | 0 | 2 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/parties/[partyId]` | 196 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/parties` | 247 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 2 | ✗ | ✓ |
 | `/portfolios/[portfolioId]` | 424 | 3 | 3 | 0 | 6 | 0 | 2 | 2 | 0 | ✓ | ✓ |
@@ -113,7 +113,7 @@ Applied to every route, and verified rather than asserted:
    content cards carrying a table inside a logical section. The counter itself was also
    order-blind — `<section id="x" className="card stack">` escaped it entirely, hiding
    twelve sections in close and pilot — and now reads attributes in any order.
-2. **17 bare `<h2>`** rely on a global style rule rather than `<Section>`'s
+2. **18 bare `<h2>`** rely on a global style rule rather than `<Section>`'s
    `aria-labelledby` association. Correct today, weaker than it should be.
 3. **14 inline empty notes** remain, and they are the deliberate form:
    `<p className="empty">` centred one-liners inside sections that simply have no rows
