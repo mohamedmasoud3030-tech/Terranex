@@ -42,11 +42,13 @@ export const ROUTES = [
   `/projects/${RE}/governance`, `/projects/${RE}/procurement`,
   `/projects/${AG}`, `/projects/${AG}/agriculture`, `/projects/${LS}`, `/projects/${LS}/livestock`, `/projects/${LS}/livestock/operations`, `/projects/${LS}/livestock/report`,
   `/projects/${LS}/livestock/report?from=2026-12-01&to=2026-12-31`,
+  `/projects/${LS}/livestock/cycle`,
   '/projects/does-not-exist',
 ];
 
 const VIEWPORTS = [
   { name: 'mobile', width: 360, height: 780 },
+  { name: 'mobile390', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'laptop', width: 1280, height: 800 },
   { name: 'wide', width: 1600, height: 900 },
