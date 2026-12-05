@@ -6,6 +6,11 @@ import { buildLivestockDashboard, dayOf } from './dashboard';
 import { FARM_ACTIONS, farmActionHref, farmToday } from './farm-today';
 import { inventoryAlerts, type InventoryAlert } from './inventory';
 import { getInventoryItems } from './inventory-queries';
+import { FirstRunCard } from './first-run-card';
+import { DemoShowcaseCard } from './demo-showcase-card';
+import { isDemoProjectReference } from './demo-showcase';
+import { getFirstRunCounts } from './animals-queries';
+import { newCommandNonce } from './idempotency';
 
 /**
  * Farm home (livestock edition): today's numbers and the three buttons a
@@ -34,6 +39,7 @@ export async function FarmHome() {
           description="أضف مشروع المزرعة مرة واحدة، وبعدها تسجّل البيع والولادة والنفوق بضغطة."
           action={<Link className="button" href="/intake">إضافة المزرعة</Link>}
         />
+        <DemoShowcaseCard mode="fill" organizationId={org.id} nonce={newCommandNonce()} />
       </section>
     );
   }
@@ -47,6 +53,8 @@ export async function FarmHome() {
   } catch {
     stockUnreadable = true;
   }
+  const firstRun = await getFirstRunCounts(project.id).catch(() => ({ animals: 0, bookings: 0, slaughter: 0 }));
+  const isDemo = isDemoProjectReference(project.internal_reference);
   return (
     <section className="stack-lg farm-home">
       <PageHeader
@@ -54,6 +62,8 @@ export async function FarmHome() {
         title="مزرعتك اليوم"
         description={input.projects.length > 1 ? `الأزرار تفتح مشروع «${project.name}». باقي المشاريع من «المشاريع».` : project.name}
       />
+      <FirstRunCard projectId={project.id} counts={firstRun} hasBatch={input.cohorts.length > 0} />
+      {isDemo ? <DemoShowcaseCard mode="clear" organizationId={org.id} projectId={project.id} nonce={newCommandNonce()} /> : null}
       <StatGrid label="أرقام اليوم">
         <Stat label="عدد الرؤوس الآن" value={numbers.headsNow} />
         <Stat label="مبيعات اليوم" value={numbers.salesToday} />
