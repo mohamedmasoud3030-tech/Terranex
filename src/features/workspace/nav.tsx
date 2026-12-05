@@ -101,6 +101,7 @@ const AGRICULTURE_SECTIONS: ReadonlyArray<SectionDef> = [
 /** Livestock screens that live inside a tab, not in the tab strip. */
 const LIVESTOCK_NESTED_SECTIONS: ReadonlyArray<SectionDef> = [
   { id: 'livestock-operations', label: 'العمليات الحيوانية', description: 'العمليات اليومية على القطيع: الصحة والتغذية والتكاثر والأوزان', href: (p) => `/projects/${p}/livestock/operations` },
+  { id: 'livestock-batch-money', label: 'فلوس الدفعة والشركاء', description: 'فلوس الشركاء ومصروفات الدفعة وتكلفة الرأس ونصيب كل شريك', href: (p) => `/projects/${p}/livestock/batch-money` },
   { id: 'livestock-report', label: 'تقرير المزرعة', description: 'أعداد القطيع ووزنه وتكلفته ونتيجته في فترة تختارها', href: (p) => `/projects/${p}/livestock/report` },
   ...REAL_ESTATE_SECTIONS.filter((section) =>
     ['capital', 'costs-cash', 'revenue', 'close', 'statements', 'opening', 'controls'].includes(section.id),

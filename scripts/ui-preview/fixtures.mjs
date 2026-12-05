@@ -384,6 +384,33 @@ const populated = {
     { id: 'lq5', organization_id: ORG, project_id: LS, cohort_id: COH1, cohort_reference: 'DEMO-UI-LS-B1', event_type: 'SLAUGHTER', event_label: 'ذبح', direction: -1, quantity: 2, signed_quantity: -2, effective_at: '2026-12-04T08:00:00.000Z', is_effective_as_of_now: true, operation_id: null, cause_category: null, cause_detail: null, disposal_method: null, evidence_reference: 'DEMO-UI-EV-5', notes: null, recorded_by: USER, recorded_at: '2026-12-04T08:30:00.000Z' },
     { id: 'lq4', organization_id: ORG, project_id: LS, cohort_id: COH1, cohort_reference: 'DEMO-UI-LS-B1', event_type: 'PURCHASE_IN', event_label: 'شراء / إضافة خارجية', direction: 1, quantity: 22, signed_quantity: 22, effective_at: '2026-10-05T07:00:00.000Z', is_effective_as_of_now: true, operation_id: null, cause_category: null, cause_detail: null, disposal_method: null, evidence_reference: 'DEMO-UI-EV-4', notes: null, recorded_by: USER, recorded_at: '2026-10-05T08:00:00.000Z' },
   ],
+  // ---- GF-030 preview: batch money (synthetic; same shape as the read models) ----
+  livestock_batch_money_read: [
+    { cohort_id: 'ls-cohort-1', organization_id: ORG, project_id: LS, cohort_reference: 'DEMO-UI-C-001', currency: 'EGP',
+      money_in_minor_units: '15000000', withdrawals_minor_units: '2000000', partner_count: 2,
+      expenses_minor_units: '30000000', revenue_recognized_minor_units: '54000000', revenue_collected_minor_units: '48000000',
+      receivable_minor_units: '6000000', bookings_delivered_minor_units: '4500000', booking_revenue_minor_units: '4500000',
+      open_bookings: 2, cash_balance_minor_units: '33000000', result_minor_units: '24000000', return_bps: 16000, margin_bps: 4444,
+      live_heads: 18, sold_heads: 9, animal_kind: 'CATTLE', opened_on: '2026-08-01', planned_close_on: '2027-01-15',
+      cycle_status: 'RUNNING', closed_at: null, sold_weight_kg: 230, cost_per_kg_sold_minor_units: 7200, price_per_kg_minor_units: 19565 },
+  ],
+  livestock_batch_partners_read: [
+    { partner_id: 'bp1', organization_id: ORG, project_id: LS, cohort_id: 'ls-cohort-1', legal_name: 'DEMO-UI شريك ممول', partner_role: 'FINANCIER', share_basis: 'PRO_RATA', share_bps: null, joined_on: '2026-09-01', currency: 'EGP', paid_in_minor_units: '10000000', drawn_minor_units: '2000000', money_entries: 2, share_minor_units: null, net_due_minor_units: null, closed_at: null },
+    { partner_id: 'bp2', organization_id: ORG, project_id: LS, cohort_id: 'ls-cohort-1', legal_name: 'DEMO-UI شريك مشغّل', partner_role: 'OPERATOR', share_basis: 'FIXED_REVENUE', share_bps: 1000, joined_on: '2026-09-03', currency: 'EGP', paid_in_minor_units: '5000000', drawn_minor_units: '0', money_entries: 1, share_minor_units: null, net_due_minor_units: null, closed_at: null },
+  ],
+  livestock_batch_expenses_read: [
+    { organization_id: ORG, project_id: LS, cohort_id: 'ls-cohort-1', currency: 'EGP', cost_category: 'ACQUISITION', amount_minor_units: '15000000', attribution_count: 1 },
+    { organization_id: ORG, project_id: LS, cohort_id: 'ls-cohort-1', currency: 'EGP', cost_category: 'FEED', amount_minor_units: '10000000', attribution_count: 3 },
+    { organization_id: ORG, project_id: LS, cohort_id: 'ls-cohort-1', currency: 'EGP', cost_category: 'HEALTH', amount_minor_units: '1500000', attribution_count: 1 },
+    { organization_id: ORG, project_id: LS, cohort_id: 'ls-cohort-1', currency: 'EGP', cost_category: 'LABOR', amount_minor_units: '3500000', attribution_count: 2 },
+  ],
+  livestock_animal_cost_read: [
+    { animal_id: 'an1', organization_id: ORG, project_id: LS, cohort_id: 'ls-cohort-1', owner_number: '101', animal_status: 'ACTIVE', total_heads: 28, productive_heads: 27, dead_heads: 1,
+      batch_cost_minor_units: '30000000', acquisition_cost_minor_units: '15000000', feed_cost_minor_units: '10000000', health_cost_minor_units: '1500000',
+      labour_utilities_cost_minor_units: '3500000', other_cost_minor_units: '0', head_cost_minor_units: 1111111, loss_share_minor_units: 41152,
+      carcass_weight_per_head_kg: '230', selling_price_per_head_minor_units: 6000000, margin_per_head_minor_units: 4888889 },
+  ],
+  livestock_booking_recognitions: [],
   // ---- GF-029 preview: animal register, slaughter, bookings ------------
   livestock_animal_register_read: [
     { animal_id: 'an1', project_id: LS, cohort_id: 'ls-cohort-1', cohort_reference: 'DEMO-UI-C-001', species: 'CATTLE', owner_number: '101', identifier_normalized: '101', sex: 'MALE', entry_date: '2026-07-01', entry_weight_kg: '220', status: 'ACTIVE', exit_on: null, slaughter_event_id: null },

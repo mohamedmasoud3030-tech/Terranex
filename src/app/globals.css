@@ -2342,3 +2342,13 @@ table { font-size: 0.875rem; }
   .animals-booking-list, .animals-register { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print { .animals-form, .animals-search, .animals-new, .animals-cancel { display: none; } }
+
+/* GF-030 batch money */
+.batch-money-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.batch-money-switch { display: flex; gap: 0.5rem; overflow-x: auto; }
+.batch-money-switch a { padding: 0.4rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; }
+.batch-money-switch a[aria-current='page'] { font-weight: 700; }
+.batch-money-page .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.batch-money-page .stat-grid .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.batch-money-page .stat { padding: 0.6rem 0.7rem; }
+.batch-money-page .stat-value { font-size: 1.15rem; overflow-wrap: anywhere; }

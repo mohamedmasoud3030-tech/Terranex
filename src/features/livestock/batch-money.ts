@@ -1,0 +1,74 @@
+import type { AnimalKind, PartnerRole, ShareBasis } from './batch-money-schema';
+
+export const ANIMAL_KIND_LABEL: Record<AnimalKind, string> = {
+  CATTLE: 'أبقار', BUFFALO: 'جاموس', SHEEP: 'خرفان', OTHER: 'أخرى',
+};
+export const PARTNER_ROLE_LABEL: Record<PartnerRole, string> = {
+  FINANCIER: 'ممول', OPERATOR: 'مشغّل', BOTH: 'ممول ومشغّل',
+};
+export const CYCLE_STATUS_LABEL = { OPEN: 'مفتوحة', RUNNING: 'شغّالة', CLOSED: 'مقفولة' } as const;
+export const COST_CATEGORY_LABEL: Record<string, string> = {
+  ACQUISITION: 'شراء', FEED: 'علف', HEALTH: 'تحصين وعلاج', LABOR: 'عمالة', FACILITIES: 'كهرباء ومياه',
+  TRANSPORT: 'نقل', OTHER: 'أخرى',
+};
+
+/** Basis points to a readable percentage: 16000 -> "160%", 4444 -> "44.44%". */
+export function formatBps(bps: number | string | null | undefined): string {
+  if (bps === null || bps === undefined) return '-';
+  const value = Number(bps) / 100;
+  return `${Number.isInteger(value) ? value : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}%`;
+}
+
+/** The method used for one investor, in words the owner reads on the partner card. */
+export function shareMethodLabel(basis: ShareBasis, bps: number | null): string {
+  if (basis === 'PRO_RATA') return 'نسبة مساهمته من إجمالي المساهمات';
+  const percent = formatBps(bps);
+  return basis === 'FIXED_PROFIT' ? `نسبة ثابتة ${percent} من الربح` : `نسبة ثابتة ${percent} من الإيراد`;
+}
+
+/**
+ * Reference implementation of the close-time split, used by the tests to pin
+ * the owner's rules: fixed percentages first, the remainder pro-rata over the
+ * contributions, drawings deducted. The screens never call this: they show
+ * the amounts the close recorded in the database.
+ */
+export type SharePartner = {
+  id: string; basis: ShareBasis; bps: number | null; contribution: bigint; drawn: bigint;
+};
+export type ShareResult = { id: string; share: bigint; netDue: bigint };
+
+export function splitShares(revenue: bigint, cost: bigint, partners: readonly SharePartner[]): ShareResult[] {
+  const profit = revenue - cost;
+  const fixedProfit = (p: SharePartner) => (p.basis === 'FIXED_PROFIT' ? (profit * BigInt(p.bps ?? 0)) / 10000n : 0n);
+  const fixedRevenue = (p: SharePartner) => (p.basis === 'FIXED_REVENUE' ? (revenue * BigInt(p.bps ?? 0)) / 10000n : 0n);
+  const fixedTotal = partners.reduce((sum, p) => sum + fixedProfit(p) + fixedRevenue(p), 0n);
+  const remainder = profit - fixedTotal;
+  const pool = partners.filter((p) => p.basis === 'PRO_RATA');
+  const totalContribution = pool.reduce((sum, p) => sum + p.contribution, 0n);
+  return partners.map((p) => {
+    const share = p.basis === 'PRO_RATA'
+      ? (totalContribution > 0n ? (remainder * p.contribution) / totalContribution : 0n)
+      : fixedProfit(p) + fixedRevenue(p);
+    return { id: p.id, share, netDue: share - p.drawn };
+  });
+}
+
+const RULES: ReadonlyArray<readonly [string, string]> = [
+  ['open slaughter booking', 'فيه حجوزات لسه مفتوحة. سلّمها أو الغيها الأول.'],
+  ['not yet recognized', 'فيه حجز اتسلّم ومتسجّلش إيراده. سجّل إيراد الحجز الأول.'],
+  ['sale(s) are not transferred', 'فيه بيع لسه مش مكتمل على الدفعة.'],
+  ['uncollected', 'فيه فلوس لسه ما اتحصّلتش. حصّلها الأول.'],
+  ['no recorded contribution', 'فيه شريك مفيش له مساهمة مسجلة.'],
+  ['already closed', 'الدفعة اتقفلت قبل كده.'],
+  ['frozen', 'الاتفاق اتجمّد بعد تسجيل فلوس أو الإقفال.'],
+  ['already recognized', 'إيراد الحجز ده اتسجّل قبل كده.'],
+  ['revenue is recognized when the booking is delivered', 'الإيراد بيتسجّل بعد التسليم.'],
+  ['forbidden', 'لا تملك صلاحية تنفيذ هذا الإجراء.'],
+  ['authentication required', 'انتهت جلسة الدخول. سجّل الدخول ثم أعد المحاولة.'],
+  ['idempotency key payload mismatch', 'حدّث الصفحة وأعد المحاولة.'],
+];
+
+export function batchMoneyErrorMessage(raw: string): string {
+  const lower = raw.toLowerCase();
+  return RULES.find(([needle]) => lower.includes(needle))?.[1] ?? 'تعذر الحفظ. راجع البيانات وحاول مجددًا.';
+}
