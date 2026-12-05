@@ -482,8 +482,8 @@ export const livestockCostAttributionReversalSchema = z.object({
 export const livestockCloseoutSchema = z.object({
   ...context,
   cohortId: uuid,
-  closeReason: z.string().trim().min(3, 'سبب الإقفال مطلوب').max(500),
-  evidenceReference: z.string().trim().min(3, 'مرجع دليل الإقفال مطلوب').max(200),
+  closeReason: z.string().trim().min(3, 'سبب الإغلاق مطلوب').max(500),
+  evidenceReference: z.string().trim().min(3, 'مرجع دليل الإغلاق مطلوب').max(200),
 });
 
 export type LivestockPurchaseInput = z.infer<typeof livestockPurchaseSchema>;

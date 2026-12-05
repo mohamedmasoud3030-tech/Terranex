@@ -83,7 +83,7 @@ export default async function ControlsPage({ params }: { params: Promise<{ proje
         </p>
         <p className="muted">
           {isOwner
-            ? 'أنت مالك المنظمة: يمكنك تنفيذ الموافقات الحصرية للمالك (اعتماد الفترات، استيراد مفتوح، استثناءات مطابقة، إلغاء وصول). تبقى آليات التخصيص والتوزيع محجوبة حتى تُعتمد سياسة الشركة المستهدفة.'
+            ? 'أنت مالك المنظمة: يمكنك تنفيذ الموافقات الحصرية للمالك (اعتماد الفترات، استيراد مفتوح، استثناءات مراجعة، إلغاء وصول). تبقى آليات التخصيص والتوزيع محجوبة حتى تُعتمد سياسة الشركة المستهدفة.'
             : 'أنت عضو: يمكنك تنفيذ الإجراءات التشغيلية العادية، لكن لا يمكنك تنفيذ الموافقات الحصرية للمالك. العزل بين المنظمات محفوظ عبر أذونات الصفوف.'}
         </p>
       </Section>
@@ -95,14 +95,14 @@ export default async function ControlsPage({ params }: { params: Promise<{ proje
         <div className="panel-grid">
           <div className="panel">
             <h3>السلامة المالية</h3>
-            <Gate label="قيود متوازنة" satisfied={financialIntegrityOk} note={`قيود غير متوازنة: ${report?.unbalanced_journal_batches ?? 0}`} />
-            <Gate label="سطور بنكية مطابقة" satisfied={(report?.unreconciled_bank_statement_lines ?? 0) === 0} note={`غير مطابقة: ${report?.unreconciled_bank_statement_lines ?? 0}`} />
+            <Gate label="تسجيلات متوازنة" satisfied={financialIntegrityOk} note={`تسجيلات غير متوازنة: ${report?.unbalanced_journal_batches ?? 0}`} />
+            <Gate label="سطور بنكية مراجعة" satisfied={(report?.unreconciled_bank_statement_lines ?? 0) === 0} note={`غير مراجعة: ${report?.unreconciled_bank_statement_lines ?? 0}`} />
           </div>
           <div className="panel">
-            <h3>قدرة الاستيراد والمطابقة</h3>
-            <Gate label="استيراد افتتاحي مُرحَّل" satisfied={(report?.posted_opening_imports ?? 0) > 0} note={`استيرادات مرحلة: ${report?.posted_opening_imports ?? 0}`} />
-            <Gate label="مجاميع رقابة مطابقة" satisfied={report?.opening_control_totals_match === true} note={report?.opening_control_totals_match == null ? 'لم تُسجَّل' : report.opening_control_totals_match ? 'مطابقة' : 'غير مطابقة'} />
-            <Gate label="مطابقة صفرية الفروق" satisfied={(report?.reconciliation_non_zero_variances ?? 0) === 0 && signedCheckpoints > 0} note={`${signedCheckpoints} نقطة موقّعة · ${zeroVarianceSigned} صفرية الفرق`} />
+            <h3>قدرة الاستيراد والمراجعة</h3>
+            <Gate label="استيراد افتتاحي مثبّت" satisfied={(report?.posted_opening_imports ?? 0) > 0} note={`استيرادات مرحلة: ${report?.posted_opening_imports ?? 0}`} />
+            <Gate label="مجاميع رقابة مراجعة" satisfied={report?.opening_control_totals_match === true} note={report?.opening_control_totals_match == null ? 'لم تُسجَّل' : report.opening_control_totals_match ? 'مراجعة' : 'غير مراجعة'} />
+            <Gate label="مراجعة صفرية الفروق" satisfied={(report?.reconciliation_non_zero_variances ?? 0) === 0 && signedCheckpoints > 0} note={`${signedCheckpoints} نقطة موقّعة · ${zeroVarianceSigned} صفرية الفرق`} />
             <Gate label="لا استثناءات حرجة مفتوحة" satisfied={(report?.unresolved_critical_exceptions ?? 0) === 0} note={`حرجة: ${report?.unresolved_critical_exceptions ?? 0}`} />
           </div>
           <div className="panel">
@@ -132,7 +132,7 @@ export default async function ControlsPage({ params }: { params: Promise<{ proje
             <Gate label="استلام بيانات مصدر حقيقية" satisfied={false} note="بيانات العميل الفعلية غير واردة بعد" />
             <Gate label="مجاميع رقابة موقّعة من المصدر" satisfied={false} note="تتطلب توقيعًا خارجيًا على مجاميع المصدر" />
             <Gate label="استيراد افتتاحي حقيقي" satisfied={false} note="استيراد بيانات عميل حقيقية" />
-            <Gate label="مطابقة افتتاحية صفرية الفروق" satisfied={false} note="إعادة إنتاج مجاميع المصدر بلا فروق غير مفسرة" />
+            <Gate label="مراجعة افتتاحية صفرية الفروق" satisfied={false} note="إعادة إنتاج مجاميع المصدر بلا فروق غير مفسرة" />
           </div>
           <div className="panel">
             <h3>تشغيل وقبول</h3>
@@ -167,7 +167,7 @@ export default async function ControlsPage({ params }: { params: Promise<{ proje
           </div>
         )}
         <p className="muted">
-          إدارة الوصول وإلغاؤه من <Link href={`/projects/${projectId}/pilot`}>الاستيراد والمطابقة → الوصول</Link>.
+          إدارة الوصول وإلغاؤه من <Link href={`/projects/${projectId}/pilot`}>الاستيراد والمراجعة → الوصول</Link>.
           رقابة الصفوف (RLS) مفروضة على مستوى المنظمة؛ لا يمكن لأي عضو قراءة سجلات منظمة أخرى.
         </p>
       </Section>

@@ -58,7 +58,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('الفترة المغلقة ثابتة. أعد الفتح لإنشاء فترة جديدة.');
   }
   if (text.includes('no open accounting period covers')) {
-    return fail('لا توجد فترة محاسبية مفتوحة لتاريخ الترحيل هذا.');
+    return fail('لا توجد فترة مالية مفتوحة لتاريخ التثبيت هذا.');
   }
   if (text.includes('an open period already exists')) {
     return fail('توجد فترة مفتوحة بالفعل لهذا المشروع. أغلقها أو استخدمها.');
@@ -70,7 +70,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('حدود الفترة غير صحيحة.');
   }
   if (text.includes('organization owner required')) {
-    return fail('إنشاء الفترة المحاسبية يتطلب صلاحية مالك المنظمة.');
+    return fail('إنشاء الفترة المالية يتطلب صلاحية مالك المنظمة.');
   }
   return fail(fallback);
 }
@@ -92,7 +92,7 @@ export async function createAccountingPeriodAction(_: ActionState, formData: For
     p_end_date: input.endDate,
     p_idempotency_key: input.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذّر إنشاء الفترة المحاسبية');
+  if (error) return domainError(error.message, 'تعذّر إنشاء الفترة المالية');
   refreshProject(input.projectId);
   return {};
 }

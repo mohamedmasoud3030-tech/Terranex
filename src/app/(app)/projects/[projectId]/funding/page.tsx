@@ -97,7 +97,7 @@ export default async function FundingPage({ params }: { params: Promise<{ projec
         {capital.hasCapitalStructure ? (
           capital.positions.map((p) => (
             <div className="grid" key={p.currency}>
-              <Metric label={`الالتزام — ${p.currency}`} value={presentCapitalAmount(p.committed)} />
+              <Metric label={`التعهد — ${p.currency}`} value={presentCapitalAmount(p.committed)} />
               <Metric label={`المطلوب — ${p.currency}`} value={presentCapitalAmount(p.called)} />
               <Metric label={`المستلم — ${p.currency}`} value={presentCapitalAmount(p.contributed)} />
               <Metric label={`المتبقي استلامه — ${p.currency}`} value={presentCapitalAmount(p.receivable)} />
@@ -108,13 +108,13 @@ export default async function FundingPage({ params }: { params: Promise<{ projec
         )}
         <div className="table-wrap">
           <table className="table-stackable">
-              <caption className="sr-only">جدول: المستثمر · الالتزام · المطلوب · المستلم · المتبقي</caption>
-            <thead><tr><th scope="col">المستثمر</th><th scope="col" className="num">الالتزام</th><th scope="col">المطلوب</th><th scope="col">المستلم</th><th scope="col" className="num">المتبقي</th></tr></thead>
+              <caption className="sr-only">جدول: المستثمر · التعهد · المطلوب · المستلم · المتبقي</caption>
+            <thead><tr><th scope="col">المستثمر</th><th scope="col" className="num">التعهد</th><th scope="col">المطلوب</th><th scope="col">المستلم</th><th scope="col" className="num">المتبقي</th></tr></thead>
             <tbody>
               {partnerPositions.map((partner) => (
                 <tr key={partner.participant_id}>
                   <td data-label="المستثمر">{participantName.get(partner.participant_id) ?? '—'}</td>
-                  <td className="num" data-label="الالتزام">{formatMinorUnits(partner.commitment_minor_units, partner.currency)}</td>
+                  <td className="num" data-label="التعهد">{formatMinorUnits(partner.commitment_minor_units, partner.currency)}</td>
                   <td data-label="المطلوب">{formatMinorUnits(partner.called_minor_units, partner.currency)}</td>
                   <td data-label="المستلم">{formatMinorUnits(partner.contributed_minor_units, partner.currency)}</td>
                   <td className="num" data-label="المتبقي">{formatMinorUnits(partner.receivable_minor_units, partner.currency)}</td>

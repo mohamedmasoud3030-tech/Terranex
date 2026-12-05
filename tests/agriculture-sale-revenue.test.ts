@@ -129,7 +129,7 @@ describe('GF-018 Arabic/RTL operator experience', () => {
       'collect_agriculture_sale_receivable',
     ]) expect(actions).toContain(`'${command}'`);
     expect(actions).toContain('الرصيد المتاح لا يكفي لتسليم هذا البيع');
-    expect(actions).toContain('مبلغ التحصيل يتجاوز الذمة المدينة المتبقية');
+    expect(actions).toContain('مبلغ التحصيل يتجاوز المبلغ المتبقي على العميل');
   });
 
   it('uses invoker read models and exposes lot-to-sale traceability', () => {
@@ -143,9 +143,9 @@ describe('GF-018 Arabic/RTL operator experience', () => {
   it('keeps operational and financial wording separate and derives the line unit from lot stock', () => {
     expect(forms).toContain('حفظ المسودة لا يصرف مخزونًا ولا يعترف بإيراد');
     expect(forms).toContain('وحدة البيع تأتي من تشغيلة الحصاد');
-    expect(forms).toContain('صرف SALE_ISSUE من المخزون + إثبات البيع + إيراد وذمة مدينة');
+    expect(forms).toContain('صرف SALE_ISSUE من المخزون + إثبات البيع + إيراد ومبلغ مستحق على العميل');
     expect(page).toContain('النقد المحصل ليس هو الإيراد');
-    expect(page).toContain('الذمة المتبقية');
+    expect(page).toContain('المبلغ المتبقي');
     expect(page).toContain('خطوة واحدة للأمام من التشغيلة');
   });
 
@@ -154,6 +154,6 @@ describe('GF-018 Arabic/RTL operator experience', () => {
     expect(nav).toContain('/agriculture#sales');
     expect(formatHarvestMovementType('SALE_ISSUE')).toBe('صرف بيع/تسليم');
     expect(formatAgricultureSaleState('DRAFT')).toBe('مسودة — لا مخزون ولا إيراد');
-    expect(formatAgricultureSaleState('CONTROL_TRANSFERRED')).toBe('تم التسليم والاعتراف بالإيراد');
+    expect(formatAgricultureSaleState('CONTROL_TRANSFERRED')).toBe('تم التسليم وتسجيل الإيراد');
   });
 });

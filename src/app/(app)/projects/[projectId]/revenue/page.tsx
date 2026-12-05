@@ -118,7 +118,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
           ...(project.sector === 'REAL_ESTATE' ? [{ href: '#rentals', label: 'الإيجار' }] : []),
           { href: '#result', label: 'النتيجة المحققة' },
           { href: '#collections', label: 'التحصيل' },
-          { href: '#bank', label: 'المطابقة البنكية' },
+          { href: '#bank', label: 'مراجعة حركات البنك' },
         ]}
       />
 
@@ -128,14 +128,14 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
             <article className="overview-kpi">
               <span>إيراد البيع المعترف به</span>
               <strong>—</strong>
-              <small>لا يوجد اعتراف مسجل؛ لا نعرض صفرًا</small>
+              <small>لا يوجد تسجيل مسجل؛ لا نعرض صفرًا</small>
             </article>
           ) : (
             recognizedRevenue.totals.map((total) => (
               <article className="overview-kpi" key={`revenue-${total.currency}`}>
                 <span>إيراد البيع المعترف به — {total.currency || 'بلا عملة'}</span>
                 <strong>{presentRollup(total)}</strong>
-                <small>{total.rowCount} اعتراف · عبر قيود الاعتراف المتوازنة فقط</small>
+                <small>{total.rowCount} تسجيل · عبر تسجيلات التسجيل المتوازنة فقط</small>
               </article>
             ))
           )}
@@ -165,14 +165,14 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
               <article className="overview-kpi" key={`collected-${total.currency}`}>
                 <span>النقد المحصل من المبيعات — {total.currency || 'بلا عملة'}</span>
                 <strong>{presentRollup(total)}</strong>
-                <small>{total.rowCount} تحصيل مرحّل</small>
+                <small>{total.rowCount} تحصيل مثبّت</small>
               </article>
             ))
           )}
           <article className="overview-kpi">
-            <span>سطور بنكية موجبة غير مطابقة</span>
+            <span>سطور بنكية موجبة غير مراجعة</span>
             <strong>{unreconciledLines.length}</strong>
-            <small>مرشحة لمطابقة تحصيلات</small>
+            <small>مرشحة لمراجعة تحصيلات</small>
           </article>
         </div>
       </Section>
@@ -183,13 +183,13 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
             <div>
               <h2 id="rentals-title">إيراد الإيجار</h2>
               <p className="muted">
-                اعتراف ← ذمة مدينة ← تحصيل ← مطابقة بنكية، مع بقاء كل مرحلة واقعة مستقلة.
+                تسجيل ← مبلغ مستحق على العميل ← تحصيل ← مراجعة بنكية، مع بقاء كل مرحلة واقعة مستقلة.
               </p>
             </div>
           </div>
           {membership.role === 'OWNER' ? (
             <details className="card" open={rentals.length === 0}>
-              <summary>الاعتراف بإيراد إيجار</summary>
+              <summary>التسجيل بإيراد إيجار</summary>
               <RentalRecognitionForm
                 organizationId={organizationId}
                 projectId={projectId}
@@ -211,7 +211,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
               <div className="table-wrap">
                 <table className="table-stackable">
                   <caption className="sr-only">
-                    جدول: العقد / الفترة · الأصل / المستأجر · المعترف · المحصل · الذمة المتبقية ·
+                    جدول: العقد / الفترة · الأصل / المستأجر · المعترف · المحصل · المبلغ المتبقي ·
                     الحالة / الإجراء
                   </caption>
                   <thead>
@@ -221,7 +221,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
                       <th scope="col">المعترف</th>
                       <th scope="col">المحصل</th>
                       <th scope="col" className="num">
-                        الذمة المتبقية
+                        المبلغ المتبقي
                       </th>
                       <th scope="col">الحالة / الإجراء</th>
                     </tr>
@@ -247,7 +247,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
                         <td data-label="المحصل">
                           {formatMinorUnits(r.collected_minor_units, r.currency)}
                         </td>
-                        <td className="num" data-label="الذمة المتبقية">
+                        <td className="num" data-label="المبلغ المتبقي">
                           {formatMinorUnits(r.outstanding_receivable_minor_units, r.currency)}
                         </td>
                         <td data-label="الحالة / الإجراء">
@@ -277,14 +277,14 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
               </div>
             )}
           </section>
-          <Section title="تحصيلات الإيجار والمطابقة" headingLevel={3}>
+          <Section title="تحصيلات الإيجار والمراجعة" headingLevel={3}>
             {rentalCollections.length === 0 ? (
               <p className="muted">لا توجد تحصيلات إيجار.</p>
             ) : (
               <div className="table-wrap">
                 <table className="table-stackable">
                   <caption className="sr-only">
-                    جدول: التاريخ · المبلغ · الحساب · الدليل · المطابقة
+                    جدول: التاريخ · المبلغ · الحساب · الدليل · المراجعة
                   </caption>
                   <thead>
                     <tr>
@@ -294,7 +294,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
                       </th>
                       <th scope="col">الحساب</th>
                       <th scope="col">الدليل</th>
-                      <th scope="col">المطابقة</th>
+                      <th scope="col">المراجعة</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -308,7 +308,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
                           {cashName.get(c.cash_account_id) ?? c.cash_account_id}
                         </td>
                         <td data-label="الدليل">{c.evidence_reference}</td>
-                        <td data-label="المطابقة">
+                        <td data-label="المراجعة">
                           {c.is_reversed ? (
                             <span className="status">معكوس</span>
                           ) : membership.role === 'OWNER' ? (
@@ -379,14 +379,14 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
           </div>
         )}
         <p className="muted">
-          تسجيل تصرف جديد، اعتماد، انتقال سيطرة واعتراف البيع من{' '}
+          تسجيل تصرف جديد، اعتماد، انتقال سيطرة وتسجيل البيع من{' '}
           <Link href={`/projects/${projectId}/operations`}>الأصول العقارية</Link>.
         </p>
       </Section>
 
       <Section id="result" title="النتيجة المحققة">
         {results.length === 0 ? (
-          <p className="empty">لا توجد نتيجة محققة بعد. تظهر فقط بعد قيد اعتراف متوازن.</p>
+          <p className="empty">لا توجد نتيجة محققة بعد. تظهر فقط بعد تسجيل تسجيل متوازن.</p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
@@ -448,7 +448,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
           <div className="table-wrap">
             <table className="table-stackable">
               <caption className="sr-only">
-                جدول: التاريخ · المبلغ · الحساب النقدي · الدليل · المطابقة
+                جدول: التاريخ · المبلغ · الحساب النقدي · الدليل · المراجعة
               </caption>
               <thead>
                 <tr>
@@ -458,7 +458,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
                   </th>
                   <th scope="col">الحساب النقدي</th>
                   <th scope="col">الدليل</th>
-                  <th scope="col">المطابقة</th>
+                  <th scope="col">المراجعة</th>
                 </tr>
               </thead>
               <tbody>
@@ -470,7 +470,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
                     </td>
                     <td data-label="الحساب النقدي">{collection.cash_account_id}</td>
                     <td data-label="الدليل">{collection.evidence_reference}</td>
-                    <td data-label="المطابقة">
+                    <td data-label="المراجعة">
                       {collection.is_reconciled ? (
                         <span className="status">مطابق بنكيًا</span>
                       ) : (
@@ -485,9 +485,9 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
         )}
       </Section>
 
-      <Section id="bank" title="المطابقة البنكية للتحصيلات">
+      <Section id="bank" title="مراجعة حركات البنك للتحصيلات">
         {unreconciledLines.length === 0 ? (
-          <p className="muted">لا توجد سطور بنكية موجبة غير مطابقة.</p>
+          <p className="muted">لا توجد سطور بنكية موجبة غير مراجعة.</p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
@@ -518,9 +518,9 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
           </div>
         )}
         <p className="muted">
-          مطابقة التحصيلات وسطور البنك تتم من{' '}
+          مراجعة التحصيلات وسطور البنك تتم من{' '}
           <Link href={`/projects/${projectId}/operations`}>الأصول العقارية</Link> و
-          <Link href={`/projects/${projectId}/cash`}>النقدية والبنك</Link>.
+          <Link href={`/projects/${projectId}/cash`}>الخزنة والبنك</Link>.
         </p>
       </Section>
     </section>

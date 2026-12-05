@@ -6,7 +6,7 @@ export default function PilotError({ reset }: { reset: () => void }) {
   return (
     <RouteError
       surface="لوحة التشغيل التجريبي"
-      detail="حدث خطأ أثناء قراءة مجاميع الرقابة وفروق المطابقة."
+      detail="حدث خطأ أثناء قراءة مجاميع الرقابة وفروق المراجعة."
       reset={reset}
       backHref="/projects"
       backLabel="العودة إلى المشاريع"

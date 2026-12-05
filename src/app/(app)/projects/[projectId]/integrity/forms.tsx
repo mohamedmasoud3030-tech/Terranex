@@ -18,7 +18,7 @@ import {
 const initialState: ActionState = {};
 
 const POLICY_DOMAIN_LABEL: Record<string, string> = {
-  OBLIGATION_AUTHORIZATION: 'اعتماد الالتزامات',
+  OBLIGATION_AUTHORIZATION: 'اعتماد المستحقات',
   PAYMENT_APPROVAL: 'اعتماد المدفوعات',
   BUDGET_APPROVAL: 'اعتماد الموازنة',
   BUDGET_EXCEPTION: 'استثناء الموازنة',
@@ -30,7 +30,7 @@ const EXCEPTION_DOMAIN_LABEL: Record<string, string> = {
   BUDGET_CEILING: 'سقف الموازنة',
   PAYMENT_BLOCKED: 'دفع محظور',
   INVOICE_TOLERANCE: 'تجاوز فاتورة مورد',
-  CLOSE_GATE: 'بوابة إقفال',
+  CLOSE_GATE: 'بوابة إغلاق',
   DISPUTE_HOLD: 'حجز نزاع',
   OTHER_DISCLOSED: 'إفصاح آخر',
 };
@@ -393,7 +393,7 @@ export function FxConversionForm({
           <select name="purpose" required>
             <option value="REPORTING_ROLLUP">تجميع تقارير</option>
             <option value="DISCLOSURE">إفصاح</option>
-            <option value="RECONCILIATION">مطابقة</option>
+            <option value="RECONCILIATION">مراجعة</option>
           </select>
         </label>
       </div>
@@ -498,7 +498,7 @@ export function TaxTreatmentForm({
       </div>
       <label>
         ملاحظات المعالجة
-        <textarea name="notes" required minLength={3} maxLength={1000} placeholder="مثال: تتطلب اعتماد مستشار ضريبي قبل أي ترحيل" />
+        <textarea name="notes" required minLength={3} maxLength={1000} placeholder="مثال: تتطلب اعتماد مستشار ضريبي قبل أي تثبيت" />
       </label>
       <p className="muted">
         Terranex يسجل عقد المعالجة الضريبية صراحةً ولا يحسب أي ضريبة من تلقاء نفسه.

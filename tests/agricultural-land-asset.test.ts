@@ -110,7 +110,7 @@ describe('GF-017 Arabic/RTL operator experience', () => {
   it('uses non-ownership wording for leased and managed control', () => {
     expect(formatLandControlBasis('LEASED')).toContain('ليست مملوكة');
     expect(formatLandControlBasis('MANAGED_FOR_OWNER')).toContain('ليست مملوكة');
-    expect(forms).toContain('لن ننشئ مساهمة نقدية أو دفعة وهمية');
+    expect(forms).toContain('لن ننشئ مساهمة مالية أو دفعة وهمية');
   });
 
   it('uses the command and security-invoker read models without raw database errors', () => {

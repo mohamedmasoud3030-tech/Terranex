@@ -64,7 +64,7 @@ export default async function GovernancePage({ params }: { params: Promise<{ pro
       </div>
 
       <div className="banner info">
-        هذه الصفحة تعرض حقائق حوكمة المشروع فقط. تسجيل خطر أو قرار لا ينشئ قيدًا ماليًا ولا يغيّر ملكية أصل أو استحقاق مستثمر.
+        هذه الصفحة تعرض حقائق حوكمة المشروع فقط. تسجيل خطر أو قرار لا ينشئ تسجيلًا ماليًا ولا يغيّر ملكية أصل أو استحقاق مستثمر.
       </div>
 
       <details className="card" open={openRisks.length === 0}>

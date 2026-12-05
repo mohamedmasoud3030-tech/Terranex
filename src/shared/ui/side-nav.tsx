@@ -30,7 +30,7 @@ const LINKS: ReadonlyArray<{ href: string; label: string; icon: keyof typeof ICO
   { href: '/portfolios', label: 'المحافظ', icon: 'portfolios', match: (p) => p.startsWith('/portfolios') },
   { href: '/assets', label: 'الأصول والأداء', icon: 'assets', match: (p) => p.startsWith('/assets') },
   { href: '/invoices', label: 'الفواتير', icon: 'invoices', match: (p) => p.startsWith('/invoices') },
-  { href: '/journal', label: 'دفتر القيود', icon: 'journal', match: (p) => p.startsWith('/journal') },
+  { href: '/journal', label: 'دفتر التسجيلات', icon: 'journal', match: (p) => p.startsWith('/journal') },
   { href: '/transactions', label: 'حركات البنك', icon: 'transactions', match: (p) => p.startsWith('/transactions') },
   { href: '/documents', label: 'المستندات', icon: 'documents', match: (p) => p.startsWith('/documents') },
   { href: '/inventory', label: 'المخزون', icon: 'inventory', match: (p) => p.startsWith('/inventory') },

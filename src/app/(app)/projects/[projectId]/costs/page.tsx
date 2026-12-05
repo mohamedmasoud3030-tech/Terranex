@@ -158,24 +158,24 @@ export default async function CostsPage({ params }: { params: Promise<{ projectI
       <WorkspaceChrome
         projectId={projectId}
         active="costs-cash"
-        title="التكاليف والنقدية"
+        title="التكاليف والخزنة"
         subtitle={`${project.name} · ${project.reporting_currency}`}
         internalReference={project.internal_reference}
         sector={project.sector}
         lifecycleState={project.lifecycle_state}
       />
       <SectionTabs
-        label="التكاليف والنقدية"
+        label="التكاليف والخزنة"
         items={[
-          { href: `/projects/${projectId}/costs`, label: 'التكاليف والالتزامات', current: true },
-          { href: `/projects/${projectId}/cash`, label: 'النقدية والبنك' },
-          { href: `/projects/${projectId}/adjustments`, label: 'قيود التسوية' },
+          { href: `/projects/${projectId}/costs`, label: 'التكاليف والمستحقات', current: true },
+          { href: `/projects/${projectId}/cash`, label: 'الخزنة والبنك' },
+          { href: `/projects/${projectId}/adjustments`, label: 'تسجيلات التسوية' },
         ]}
       />
 
       <section className="grid">
         <div className="card">
-          <p className="muted">إجمالي الالتزامات</p>
+          <p className="muted">إجمالي المستحقات</p>
           {rollupLines(totalAmount)}
         </div>
         <div className="card">
@@ -195,13 +195,13 @@ export default async function CostsPage({ params }: { params: Promise<{ projectI
           {rollupLines(retentionHeld)}
         </div>
         <div className="card">
-          <p className="muted">التزامات متنازع عليها</p>
+          <p className="muted">مستحقات متنازع عليها</p>
           <strong>{disputedCount}</strong>
         </div>
       </section>
 
             <Section
-        title="تسجيل التزام جديد"
+        title="تسجيل مستحق جديد"
       >
         <ObligationForm
           organizationId={organizationId}
@@ -213,10 +213,10 @@ export default async function CostsPage({ params }: { params: Promise<{ projectI
       </Section>
 
             <Section
-        title="التزامات المشروع"
+        title="مستحقات المشروع"
       >
         {obligations.length === 0 ? (
-          <p className="muted">لا توجد التزامات مسجلة بعد. سجّل أول التزام ثم اعتمده وادفعه من الحساب النقدي.</p>
+          <p className="muted">لا توجد مستحقات مسجلة بعد. سجّل أول مستحق ثم اعتمده وادفعه من الحساب النقدي.</p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
@@ -378,13 +378,13 @@ export default async function CostsPage({ params }: { params: Promise<{ projectI
                           ))}
                           {obligation.is_posted && !obligation.is_reversed && isOwner && obligation.authorization_batch_id && (
                             <details className="stack">
-                              <summary>عكس القيد</summary>
+                              <summary>عكس التسجيل</summary>
                               <ReverseBatchForm
                                 organizationId={organizationId}
                                 projectId={projectId}
                                 batchId={obligation.authorization_batch_id}
                                 commandNonce={newCommandNonce()}
-                                label="عكس اعتماد الالتزام"
+                                label="عكس اعتماد المستحق"
                               />
                             </details>
                           )}
@@ -452,17 +452,17 @@ export default async function CostsPage({ params }: { params: Promise<{ projectI
       </Section>
 
             <Section
-        title="الأثر المحاسبي ومصدر القيد"
+        title="الأثر المالي ومصدر التسجيل"
       >
         {obligations.length === 0 ? (
-          <p className="muted">لا توجد قيود بعد.</p>
+          <p className="muted">لا توجد تسجيلات بعد.</p>
         ) : (
           obligations.map((obligation) => {
             const lines = ledgerByObligation.get(obligation.obligation_id);
             if (!lines || lines.length === 0) {
               return (
                 <details key={obligation.obligation_id} className="stack">
-                  <summary>{obligation.description} — لم يُرحَّل قيد بعد</summary>
+                  <summary>{obligation.description} — لم يُرحَّل تسجيل بعد</summary>
                 </details>
               );
             }

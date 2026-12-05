@@ -136,9 +136,9 @@ describe('post-R14 policy-safety hotfix: the intake policy leak is closed while 
     // AgreementDraftForm still records the explicit commitmentAmount fact.
     expect(termsForms).toContain('commitmentAmount');
     // DS05 wording keeps the load-bearing concept separation.
-    expect(intakeReadiness).toContain('الالتزام ≠ المطلوب ≠ المساهمة');
+    expect(intakeReadiness).toContain('التعهد ≠ المطلوب ≠ المساهمة');
     // The dormant S5 rules form keeps the "commitment does not define ownership" guard.
-    expect(investorsForms).toContain('مبالغ الالتزام أو المساهمات لا تحدد الملكية ولا حصة الربح');
+    expect(investorsForms).toContain('مبالغ التعهد أو المساهمات لا تحدد الملكية ولا حصة الربح');
   });
 
   it('Proof 7 — dormant S5 allocation mechanics are unreachable from live runtime outside the dormant allowlist', () => {

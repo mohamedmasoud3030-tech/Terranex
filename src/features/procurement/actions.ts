@@ -69,7 +69,7 @@ function domainError(prev: ActionState, message: string | undefined, fallback: s
   if (text.includes('supplier invoice requires an approved')) return fail(prev, 'لا تُسجَّل الفاتورة إلا على أمر شراء معتمد.');
   if (text.includes('payment exceeds remaining payable') || text.includes('current outstanding payable')) return fail(prev, 'الدفعة أو التسوية تتجاوز المتبقي المستحق للفاتورة.');
   if (text.includes('payment exceeds available cash')) return fail(prev, 'الرصيد المتاح في الحساب النقدي لا يكفي لهذه الدفعة.');
-  if (text.includes('cash account must belong') || text.includes('payment currency')) return fail(prev, 'حساب النقدية يجب أن ينتمي إلى نفس المشروع والعملة.');
+  if (text.includes('cash account must belong') || text.includes('payment currency')) return fail(prev, 'حساب الخزنة يجب أن ينتمي إلى نفس المشروع والعملة.');
   if (text.includes('already exists') || text.includes('duplicate key')) return fail(prev, 'يوجد سجل بنفس المرجع في هذا النطاق.');
   if (text.includes('at least one') && text.includes('line')) return fail(prev, 'أضف سطرًا واحدًا على الأقل.');
   if (text.includes('project not found')) return fail(prev, 'المشروع غير موجود في هذه المنظمة.');

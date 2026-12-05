@@ -131,7 +131,7 @@ describe('row parsing', () => {
     });
     expect(view.unclassifiedMinorUnits).toBe('90000');
     expect(view.costClassificationStatus).toBe('PARTIAL');
-    expect(view.policyNotesAr).toContain('تكلفة المبيعات غير معترف بها محاسبيًا لهذا القطاع');
+    expect(view.policyNotesAr).toContain('تكلفة المبيعات غير معترف بها ماليًا لهذا القطاع');
   });
 
   it('refuses a row whose object is not the qualified contract', () => {

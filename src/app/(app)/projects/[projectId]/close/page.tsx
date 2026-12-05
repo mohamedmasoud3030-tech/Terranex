@@ -54,7 +54,7 @@ function snapshotTotals(snapshot: CloseRunSnapshot) {
   if (t.selling_costs_minor_units !== undefined) lines.push(['تكاليف بيع مرحلة', formatMinorUnits(t.selling_costs_minor_units, currency)]);
   if (t.realized_result_minor_units !== undefined) lines.push(['النتيجة المحققة', formatMinorUnits(t.realized_result_minor_units, currency)]);
   if (t.collected_cash_minor_units !== undefined) lines.push(['المحصل نقدًا', formatMinorUnits(t.collected_cash_minor_units, currency)]);
-  if (t.outstanding_receivable_minor_units !== undefined) lines.push(['ذمم مدينة متبقية', formatMinorUnits(t.outstanding_receivable_minor_units, currency)]);
+  if (t.outstanding_receivable_minor_units !== undefined) lines.push(['مبالغ مستحقة على العملاء متبقية', formatMinorUnits(t.outstanding_receivable_minor_units, currency)]);
   return lines;
 }
 
@@ -120,10 +120,10 @@ export default async function ClosePage({ params }: { params: Promise<{ projectI
 
             <Section
         id="periods"
-        title="الفترات المحاسبية"
+        title="الفترات المالية"
       >
         {periods.length === 0 && (
-          <p className="muted">لا توجد فترات محاسبية بعد. أنشئ فترة محاسبية مفتوحة لتبدأ.</p>
+          <p className="muted">لا توجد فترات مالية بعد. أنشئ فترة مالية مفتوحة لتبدأ.</p>
         )}
         {openPeriods.length > 0 && (
           <div className="stack">
@@ -156,7 +156,7 @@ export default async function ClosePage({ params }: { params: Promise<{ projectI
           </div>
         )}
         <details open={periods.length === 0}>
-          <summary>فتح فترة محاسبية جديدة (مالك المنظمة فقط)</summary>
+          <summary>فتح فترة مالية جديدة (مالك المنظمة فقط)</summary>
           <CreateAccountingPeriodForm
             organizationId={organizationId}
             projectId={projectId}

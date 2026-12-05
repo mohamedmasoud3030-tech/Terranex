@@ -253,7 +253,7 @@ function CostTable({ report }: Readonly<{ report: FarmReport }>) {
       </table>
       <p className="muted">
         الفئات المتاحة: {Object.values(LIVESTOCK_COST_CATEGORY_LABEL).join(' · ')}. كل مبلغ من سطر يومية مرحَّل في
-        النواة المالية، ولا يُنشئ هذا التقرير أي قيد.
+        النواة المالية، ولا يُنشئ هذا التقرير أي تسجيل.
       </p>
     </div>
       <ShowAllRows count={report.batches.length} limit={6} />
@@ -394,7 +394,7 @@ function Limits({ report }: Readonly<{ report: FarmReport }>) {
         <strong>لا تكلفة بضاعة مباعة في هذا التقرير.</strong>
         <p className="muted">
           حالة تكلفة البضاعة في النموذج: {statuses.map((status) => formatMetricStatus(status)).join(' · ') || NO_VALUE}.
-          النتيجة هنا تشغيلية (إيراد معترف به ناقص تكلفة محمَّلة)، وليست ربحًا قابلًا للتوزيع.
+          النتيجة هنا تشغيلية (إيراد مسجّل ناقص تكلفة محمَّلة)، وليست ربحًا قابلًا للتوزيع.
         </p>
       </li>
       <li>
@@ -407,7 +407,7 @@ function Limits({ report }: Readonly<{ report: FarmReport }>) {
       <li>
         <strong>العملات لا تُجمع معًا.</strong>
         <p className="muted">
-          كل مبلغ يظهر بعملته. عند وجود عملتين في نفس الخلية يظهران منفصلين بعلامة +، ولا يوجد سعر صرف في النظام.
+          كل مبلغ يظهر بعملته. عند وجود عملتين في نفس الخلية يظهران منفصلين بعلامة +، ولا يوجد سعر تحويل العملة في النظام.
         </p>
       </li>
       <li>

@@ -59,7 +59,7 @@ function PartyRow({ row }: { row: PartyDirectoryRow }) {
         ) : <span className="muted">بلا تصنيف</span>}
       </td>
       <td data-label="أدواره في المال">{partyRolesAr(row)}</td>
-      <td className="num" data-label="التزامات مفتوحة عليه">
+      <td className="num" data-label="مستحقات مفتوحة عليه">
         {outstanding.length > 0
           ? outstanding.map(([currency, total]) => (
               <div key={currency}>{formatMinorUnits(total, currency)}</div>
@@ -211,7 +211,7 @@ export default async function PartiesPage({
                             <th scope="col">الطرف</th>
                             <th scope="col">تصنيفه</th>
                             <th scope="col">أدواره في المال</th>
-                            <th scope="col" className="num">التزامات مفتوحة عليه</th>
+                            <th scope="col" className="num">مستحقات مفتوحة عليه</th>
                           </tr>
                         </thead>
                         <tbody>

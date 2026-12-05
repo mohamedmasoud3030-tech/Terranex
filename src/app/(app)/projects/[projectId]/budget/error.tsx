@@ -6,7 +6,7 @@ export default function BudgetError({ reset }: { reset: () => void }) {
   return (
     <RouteError
       surface="مساحة الموازنة"
-      detail="حدث خطأ أثناء قراءة بنود الموازنة والالتزام والفعلي."
+      detail="حدث خطأ أثناء قراءة بنود الموازنة والمستحق والفعلي."
       reset={reset}
       backHref={"/projects"}
       backLabel="العودة إلى المشاريع"

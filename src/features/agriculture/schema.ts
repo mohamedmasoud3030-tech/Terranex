@@ -429,7 +429,7 @@ export const agriculturalLandAssetSchema = z.object({
   if (data.considerationObligationId != null && !hasConsideration) {
     ctx.addIssue({
       code: 'custom', path: ['considerationObligationId'],
-      message: 'ربط الالتزام يتطلب تسجيل المقابل الشرائي',
+      message: 'ربط المستحق يتطلب تسجيل المقابل الشرائي',
     });
   }
 });

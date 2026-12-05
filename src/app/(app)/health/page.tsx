@@ -81,7 +81,7 @@ export default async function HealthPage() {
         {issues.length === 0 ? (
           <EmptyState
             title="كل شيء سليم"
-            description="لا التزامات متأخرة، لا حركات بنكية غير مطابَقة، ولا إشارات سلامة مفتوحة."
+            description="لا مستحقات متأخرة، لا حركات بنكية غير مطابَقة، ولا إشارات سلامة مفتوحة."
           />
         ) : (
           <ul className="health-issues">

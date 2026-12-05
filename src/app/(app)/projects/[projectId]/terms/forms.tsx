@@ -94,11 +94,11 @@ export function AgreementDraftForm({
         تاريخ السريان
         <input type="date" name="effectiveDate" required />
       </label>
-      <p className="muted">أدخل الالتزام بالمبلغ المعتاد في {currency}، ويمكن استخدام خانتين عشريتين.</p>
+      <p className="muted">أدخل التعهد بالمبلغ المعتاد في {currency}، ويمكن استخدام خانتين عشريتين.</p>
       <div className="table-wrap">
-        <table><caption className="sr-only">جدول: المستثمر · الالتزام</caption>
+        <table><caption className="sr-only">جدول: المستثمر · التعهد</caption>
           <thead>
-            <tr><th scope="col">المستثمر</th><th scope="col" className="num">الالتزام ({currency})</th></tr>
+            <tr><th scope="col">المستثمر</th><th scope="col" className="num">التعهد ({currency})</th></tr>
           </thead>
           <tbody>
             {participants.map((participant) => (

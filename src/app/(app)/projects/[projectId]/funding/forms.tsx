@@ -57,9 +57,9 @@ export function CapitalCallForm({
       </label>
       <p className="muted">أدخل المبلغ المطلوب في {currency}. اترك المستثمر فارغًا إذا لم يشمله هذا الطلب.</p>
       <div className="table-wrap">
-        <table><caption className="sr-only">جدول: المستثمر · المبلغ المطلوب · الالتزام</caption>
+        <table><caption className="sr-only">جدول: المستثمر · المبلغ المطلوب · التعهد</caption>
           <thead>
-            <tr><th scope="col">المستثمر</th><th scope="col" className="num">المبلغ المطلوب ({currency})</th><th scope="col" className="num">الالتزام</th></tr>
+            <tr><th scope="col">المستثمر</th><th scope="col" className="num">المبلغ المطلوب ({currency})</th><th scope="col" className="num">التعهد</th></tr>
           </thead>
           <tbody>
             {participants.map((participant) => {
