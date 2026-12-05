@@ -18,9 +18,11 @@ export const BOOKING_PORTIONS = ['QUARTER', 'HALF', 'WHOLE'] as const;
 export type BookingPortion = (typeof BOOKING_PORTIONS)[number];
 export const BOOKING_PRICING = ['PER_PORTION', 'PER_KG'] as const;
 export type BookingPricing = (typeof BOOKING_PRICING)[number];
-export const BOOKING_STATUSES = ['OPEN', 'ALLOCATED', 'DELIVERED', 'CANCELED'] as const;
+export const BOOKING_STATUSES = ['OPEN', 'PARTIAL', 'ALLOCATED', 'DELIVERED', 'CANCELED'] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 export const SLAUGHTER_WEIGHT_BASES = ['LIVE', 'CARCASS'] as const;
+export const DEPOSIT_DISPOSITIONS = ['RETURN_TO_CUSTOMER', 'KEPT_BY_FARM', 'UNDECIDED'] as const;
+export type DepositDisposition = (typeof DEPOSIT_DISPOSITIONS)[number];
 export const ANIMAL_SEX_CHOICES = ['UNKNOWN', 'MALE', 'FEMALE'] as const;
 export const ANIMAL_EXIT_TYPES = ['SOLD', 'DEAD'] as const;
 export const ANIMAL_DEATH_CAUSES = ['DISEASE', 'INJURY', 'PREDATION', 'WEATHER', 'UNKNOWN', 'OTHER'] as const;
@@ -58,7 +60,8 @@ export const slaughterSchema = z.object({
   slaughterDate: date('اختر تاريخ الذبح'),
   openedAt: z.string().min(10),
   totalWeightKg: weight('اكتب الوزن الكلي بالكيلو'),
-  weightBasis: z.enum(SLAUGHTER_WEIGHT_BASES),
+  liveWeightKg: optionalWeight,
+  weightBasis: z.enum(SLAUGHTER_WEIGHT_BASES).default('CARCASS'),
   animalNumbers: optionalText(4000),
   notes: optionalText(2000),
 }).superRefine((data, ctx) => {
@@ -94,6 +97,8 @@ export const cancelBookingSchema = z.object({
   ...context,
   bookingId: uuid,
   reason: z.string().trim().min(2, 'اكتب سبب الإلغاء').max(500),
+  depositDisposition: z.enum(DEPOSIT_DISPOSITIONS).default('KEPT_BY_FARM'),
+  depositNote: optionalText(500),
 });
 
 export const animalExitSchema = z.object({

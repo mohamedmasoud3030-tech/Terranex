@@ -16,15 +16,15 @@ import {
   ANIMAL_EXIT_TYPES,
   BOOKING_PORTIONS,
   BOOKING_PRICING,
-  SLAUGHTER_WEIGHT_BASES,
+  DEPOSIT_DISPOSITIONS,
 } from '@/features/livestock/animals-schema';
 import {
   ANIMAL_SEX_LABEL,
   DEATH_CAUSE_LABEL,
+  DEPOSIT_DISPOSITION_LABEL,
   PORTION_LABEL,
   PRICING_LABEL,
   SPECIES_LABEL,
-  WEIGHT_BASIS_LABEL,
 } from '@/features/livestock/animals-labels';
 
 const initialState: ActionState = {};
@@ -66,17 +66,20 @@ export function SlaughterForm({ cohorts, commandNonce, today, openedAt, ...conte
   return <form action={action} className="form-grid animals-form">
     <Hidden {...context} idempotencyKey={key} />
     <input type="hidden" name="openedAt" value={openedAt} />
+    <input type="hidden" name="weightBasis" value="CARCASS" />
     <label><span>الدفعة</span><CohortSelect cohorts={cohorts} /></label>
     <label><span>عدد الرؤوس</span><input name="heads" inputMode="numeric" pattern="[0-9]+" required /></label>
-    <label><span>الوزن الكلي بالكيلو</span><input name="totalWeightKg" inputMode="decimal" required /></label>
-    <label><span>الوزن ده</span><select name="weightBasis" defaultValue="CARCASS">
-      {SLAUGHTER_WEIGHT_BASES.map((v) => <option key={v} value={v}>{WEIGHT_BASIS_LABEL[v]}</option>)}
-    </select></label>
+    <label><span>الوزن بعد الذبح بالكيلو</span><input name="totalWeightKg" inputMode="decimal" required /></label>
+    <label><span>الوزن الحي قبل الذبح <span className="muted">(اختياري)</span></span>
+      <input name="liveWeightKg" inputMode="decimal" /></label>
     <label><span>تاريخ الذبح</span><input name="slaughterDate" type="date" defaultValue={today} max={today} required /></label>
     <label className="full"><span>أرقام الحيوانات <span className="muted">(اختياري، افصل بينهم بمسافة أو فاصلة)</span></span>
       <textarea name="animalNumbers" rows={2} inputMode="text" /></label>
     <Submit state={state} pending={pending} label="سجّل الذبح" />
-    <p className="muted full">الذبح بينقص عدد الرؤوس ومش بيتحسب نفوق. الحجوزات المفتوحة بتتوزّع بالترتيب.</p>
+    <p className="muted full">
+      الوزن الافتراضي هو وزن اللحوم بعد الذبح، والوزن الحي بيتحفظ لوحده. الذبح بينقص عدد الرؤوس ومش بيتحسب نفوق.
+      اللحوم بتتوزّع على الحجوزات بالترتيب، واللي ميتوزّعش يفضل متاح للبيع.
+    </p>
   </form>;
 }
 
@@ -118,15 +121,23 @@ export function DeliverForm({ commandNonce, bookingId, today, perKg, allocatedWe
   </form>;
 }
 
-export function CancelBookingForm({ commandNonce, bookingId, ...context }: Context & Readonly<{ bookingId: string }>) {
+export function CancelBookingForm({ commandNonce, bookingId, hasDeposit, ...context }: Context & Readonly<{
+  bookingId: string; hasDeposit: boolean;
+}>) {
   const [state, action, pending] = useActionState(cancelBooking, initialState);
   const key = useCommandIdempotencyKey(`ls29-cancel-${bookingId.slice(0, 8)}`, state, commandNonce);
   return <details className="animals-cancel">
     <summary>إلغاء الحجز</summary>
-    <form action={action} className="form-grid animals-form animals-inline">
+    <form action={action} className="form-grid animals-form">
       <Hidden {...context} idempotencyKey={key} />
       <input type="hidden" name="bookingId" value={bookingId} />
       <label><span>السبب</span><input name="reason" required minLength={2} maxLength={500} /></label>
+      {hasDeposit ? <label><span>مصير العربون</span><select name="depositDisposition" defaultValue="KEPT_BY_FARM">
+        {DEPOSIT_DISPOSITIONS.map((v) => <option key={v} value={v}>{DEPOSIT_DISPOSITION_LABEL[v]}</option>)}
+      </select></label> : null}
+      {hasDeposit ? <label><span>ملاحظة على العربون <span className="muted">(اختياري)</span></span>
+        <input name="depositNote" maxLength={500} /></label> : null}
+      <p className="muted full">الإلغاء بيسجّل الحالة ومصير العربون، ومش بيعمل أي حركة فلوس. اللحوم اللي كانت على الحجز بترجع متاحة للبيع.</p>
       <Submit state={state} pending={pending} label="أكّد الإلغاء" />
     </form>
   </details>;

@@ -11,23 +11,21 @@ import { formatMinorUnits } from '@/shared/money';
 import { getLivestockCohorts, getLivestockQuantityRollforward } from '@/features/livestock/queries';
 import {
   getAnimalRegister,
+  getMeatStock,
   getSlaughterBookings,
   getSlaughterEvents,
   type AnimalRegisterRow,
   type BookingRow,
 } from '@/features/livestock/animals-queries';
-import {
-  bookingAmountMinor,
-  bucketBookings,
-  headsToCover,
-  waitingUnits,
-} from '@/features/livestock/slaughter-bookings';
+import { bookingActions, formatKg } from '@/features/livestock/booking-workflow';
+import { bookingAmountMinor, bucketBookings, neededWeightKg } from '@/features/livestock/slaughter-bookings';
 import {
   ANIMAL_STATUS_LABEL,
   ANIMAL_STATUS_TONE,
   ANIMAL_SEX_LABEL,
   BOOKING_STATUS_LABEL,
   BOOKING_STATUS_TONE,
+  DEPOSIT_DISPOSITION_LABEL,
   PORTION_LABEL,
   PRICING_LABEL,
   SPECIES_LABEL,
@@ -61,6 +59,7 @@ function BookingCard({ row, mode, context }: Readonly<{
   const remaining = row.remaining_minor_units
     ? BigInt(row.remaining_minor_units)
     : total === null ? null : total - deposit;
+  const actions = bookingActions(row.status);
   return <li className="animals-booking">
     <div className="animals-booking-head">
       <strong>{row.customer_name}</strong>
@@ -71,8 +70,15 @@ function BookingCard({ row, mode, context }: Readonly<{
       السعر {formatMinorUnits(priceMinor, row.currency)} {PRICING_LABEL[row.pricing_basis]}
       {deposit > 0n ? ` · عربون ${formatMinorUnits(deposit, row.currency)}` : ''}
     </p>
-    {row.allocated_weight_kg ? <p className="muted">
-      نصيبه من الذبح {row.delivered_weight_kg ?? row.allocated_weight_kg} كجم
+    {row.status === 'PARTIAL' ? <p className="animals-need">
+      <b>محتاج {formatKg(row.remaining_weight_kg)} كجم كمان</b>
+      <span className="muted"> · خد {formatKg(row.allocated_weight_kg)} من {formatKg(row.target_weight_kg)} كجم</span>
+    </p> : null}
+    {row.status === 'ALLOCATED' ? <p>
+      نصيبه من الرأس <b>{formatKg(row.target_weight_kg)} كجم</b>، جاهز للتسليم
+    </p> : null}
+    {row.status === 'DELIVERED' && row.delivered_weight_kg ? <p className="muted">
+      اتسلّم {formatKg(row.delivered_weight_kg)} كجم
     </p> : null}
     {total !== null ? <p>
       {row.status === 'DELIVERED' ? 'الإجمالي' : 'الإجمالي المتوقع'} {formatMinorUnits(total, row.currency)}
@@ -80,12 +86,16 @@ function BookingCard({ row, mode, context }: Readonly<{
     </p> : null}
     {row.status === 'DELIVERED' && row.delivered_on ? <p className="muted">اتسلّم {dateOnly(row.delivered_on)}</p> : null}
     {row.status === 'CANCELED' ? <p className="muted">اتلغى: {row.cancel_reason}</p> : null}
-    {mode === 'action' && row.status === 'ALLOCATED'
+    {row.status === 'CANCELED' && row.deposit_disposition ? <p className="muted">
+      {DEPOSIT_DISPOSITION_LABEL[row.deposit_disposition]}
+      {row.deposit_disposition_note ? ` · ${row.deposit_disposition_note}` : ''}
+    </p> : null}
+    {mode === 'action' && actions.deliver
       ? <DeliverForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} perKg={perKg}
           allocatedWeight={row.allocated_weight_kg} />
       : null}
-    {mode === 'action' && (row.status === 'OPEN' || row.status === 'ALLOCATED')
-      ? <CancelBookingForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} />
+    {mode === 'action' && actions.cancel
+      ? <CancelBookingForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} hasDeposit={deposit > 0n} />
       : null}
   </li>;
 }
@@ -129,13 +139,14 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
   const search = ((await searchParams).q ?? '').slice(0, 100);
   const project = await getProject(projectId);
   if (project?.sector !== 'LIVESTOCK') notFound();
-  const [membership, cohorts, rollforward, bookings, slaughters, register] = await Promise.all([
+  const [membership, cohorts, rollforward, bookings, slaughters, register, stock] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockCohorts(projectId),
     getLivestockQuantityRollforward(projectId),
     getSlaughterBookings(projectId),
     getSlaughterEvents(projectId),
     getAnimalRegister(projectId, search),
+    getMeatStock(projectId),
   ]);
   if (!membership) {
     return <ForbiddenCard projectId={projectId} message="لا تسمح عضويتك الحالية بقراءة الحيوانات والحجوزات." />;
@@ -151,7 +162,7 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
     }));
   const context = { organizationId: project.organization_id, projectId, today };
   const buckets = bucketBookings(bookings, today);
-  const waitingShares = waitingUnits(bookings);
+  const stillNeeded = neededWeightKg(bookings);
   const slaughterToday = slaughters.filter((event) => event.effective_at.slice(0, 10) === today || new Date(event.effective_at).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) === today);
   const slaughterHeadsToday = slaughterToday.reduce((total, event) => total + event.heads, 0);
 
@@ -161,13 +172,15 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
       internalReference={project.internal_reference} lifecycleState={project.lifecycle_state} />
     <StatGrid label="ملخص اليوم" density="compact">
       <Stat label="ذبح النهاردة (رأس)" value={slaughterHeadsToday} href="#slaughter" />
-      <Stat label="حجوزات مستنية" value={buckets.waiting.length}
-        hint={waitingShares > 0 ? `محتاجة ${headsToCover(waitingShares)} رأس تقريبًا` : undefined} href="#bookings" />
-      <Stat label="جاهزة للتسليم" value={buckets.waiting.filter((row) => row.status === 'ALLOCATED').length} href="#bookings" />
-      <Stat label="اتسلّمت" value={buckets.delivered.length} href="#bookings" />
+      <Stat label="مستنية ذبح" value={buckets.waiting.length} href="#bookings" />
+      <Stat label="ناقصة كيلو" value={buckets.partial.length}
+        hint={stillNeeded > 0 ? `محتاجة ${formatKg(stillNeeded)} كجم كمان` : undefined} href="#bookings" />
+      <Stat label="جاهزة للتسليم" value={buckets.ready.length} href="#bookings" />
+      <Stat label="لحوم متاحة للبيع (كجم)" value={formatKg(stock?.available_weight_kg ?? 0)} href="#slaughter" />
     </StatGrid>
     <Banner tone="info" role="note">
-      الحجز بيسجّل العميل والسعر والعربون والمتبقي. تسليم الحجز مش بيعمل قيد محاسبي لوحده، والبيع بيتحسب هنا بس.
+      الذبح بيوزّع اللحوم على الحجوزات بالترتيب: كل حجز ياخد نصيبه، واللي ميكملش يفضل مستني الذبح اللي بعده.
+      اللي ميتوزّعش يفضل متاح للبيع. التسليم مش بيعمل قيد محاسبي لوحده.
     </Banner>
     <CompactTabs
       label="أقسام الحيوانات والذبح"
@@ -177,32 +190,37 @@ export default async function LivestockAnimalsPage({ params, searchParams }: Rea
         { href: '#register', label: 'سجل الحيوانات' },
       ]}
       panels={{
-        '#bookings': <Section id="bookings" title="الحجوزات" description="الحجوزات النهاردة، اللي مستني، واللي اتسلّم.">
+        '#bookings': <Section id="bookings" title="الحجوزات" description="المستني، الناقص، الجاهز، واللي اتسلّم.">
           <div className="stack-lg">
             <details className="animals-new" open={bookings.length === 0}>
               <summary>حجز جديد</summary>
               <BookingForm {...context} commandNonce={newCommandNonce()} />
             </details>
             <BookingList title="النهاردة" rows={buckets.today} empty="مفيش حجوزات النهاردة." mode="action" context={context} />
-            <BookingList title="مستني" rows={buckets.waiting} empty="مفيش حجوزات مستنية." mode="action" context={context} />
+            <BookingList title="جاهزة للتسليم" rows={buckets.ready} empty="مفيش حجوزات جاهزة." mode="action" context={context} />
+            <BookingList title="ناقصة كيلو" rows={buckets.partial} empty="مفيش حجوزات ناقصة." mode="action" context={context} />
+            <BookingList title="مستنية ذبح" rows={buckets.waiting} empty="مفيش حجوزات مستنية." mode="action" context={context} />
             <BookingList title="اتسلّم" rows={buckets.delivered.slice(0, 50)} empty="لسه مفيش حجز اتسلّم." mode="read" context={context} />
             {buckets.canceled.length > 0
               ? <BookingList title="ملغي" rows={buckets.canceled.slice(0, 20)} empty="" mode="read" context={context} />
               : null}
           </div>
         </Section>,
-        '#slaughter': <Section id="slaughter" title="ذبح" description="سجّل الذبح: عدد الرؤوس والوزن. الحجوزات المفتوحة بتتوزّع بالترتيب.">
+        '#slaughter': <Section id="slaughter" title="ذبح" description="سجّل الذبح: عدد الرؤوس والوزن. اللحوم بتتوزّع على الحجوزات بالترتيب.">
           <div className="stack-lg">
             <SlaughterForm {...context} commandNonce={newCommandNonce()} cohorts={options} openedAt={openedAt} />
             <h3>آخر عمليات الذبح</h3>
             {slaughters.length === 0 ? <EmptyState compact title="لسه مفيش ذبح مسجل" /> : <ul className="animals-booking-list">
               {slaughters.slice(0, 30).map((event) => <li key={event.id} className="animals-booking">
-                <div className="animals-booking-head"><strong>{event.heads} رأس · {event.total_weight_kg} كجم</strong>
+                <div className="animals-booking-head"><strong>{event.heads} رأس · {formatKg(event.total_weight_kg)} كجم</strong>
                   <span className="muted">{WEIGHT_BASIS_LABEL[event.weight_basis]}</span></div>
-                <p className="muted">{dateTime(event.effective_at)} · الدفعة {event.cohort_reference}</p>
+                <p className="muted">{dateTime(event.effective_at)} · الدفعة {event.cohort_reference}
+                  {event.live_weight_kg ? ` · الوزن الحي ${formatKg(event.live_weight_kg)} كجم` : ''}</p>
                 <p className="muted">
-                  موزّع على الحجوزات {event.allocated_units} من {event.capacity_units} أرباع
-                  {event.unallocated_units > 0 ? ` · فاضل ${event.unallocated_units} بدون حجز` : ''}
+                  اتوزّع على الحجوزات {formatKg(event.allocated_weight_kg)} كجم
+                  {Number(event.available_weight_kg) > 0
+                    ? ` · متاح للبيع ${formatKg(event.available_weight_kg)} كجم`
+                    : ' · كله محجوز'}
                   {event.animal_count > 0 ? ` · ${event.animal_count} حيوان برقم` : ''}
                 </p>
               </li>)}
