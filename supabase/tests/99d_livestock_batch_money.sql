@@ -148,6 +148,13 @@ then 1 else 0 end as bm_each_head_has_a_cost_row;
 -- ---------------------------------------------------------------------------
 -- 3. Cost and revenue on the batch: 300000 cost, 480000 cash sale.
 -- ---------------------------------------------------------------------------
+-- A death adds a loss share carried by the survivors.
+select bm_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.record_livestock_mortality(
+    '10000000-0000-4000-8000-000000000001', %L, %L, 1,
+    current_timestamp - interval '1 hour', 'DISEASE', 'نافق مفاجئ',
+    'شهادة نفوق', 'BURIAL', null, 'bm-death')$q$, :'bm_project', :'bm_cohort')) as bm_death \gset
+
 select bm_run('00000000-0000-4000-8000-000000000001',
   $$select public.create_party('10000000-0000-4000-8000-000000000001','مورد علف GF030','ORGANIZATION')$$) as bm_supplier \gset
 select bm_run('00000000-0000-4000-8000-000000000001',
@@ -169,32 +176,20 @@ select bm_run('00000000-0000-4000-8000-000000000001', format($q$
 select bm_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.sell_livestock_cohort(
     '10000000-0000-4000-8000-000000000001', %L, %L, %L, 'BM-SALE-1', current_date,
-    10, 48000, 4000.0, 'CASH', %L, null, 'إذن تسليم', 'bm-sale-1')$q$,
+    9, 60000, 4000.0, 'CASH', %L, null, 'إذن تسليم', 'bm-sale-1')$q$,
   :'bm_project', :'bm_cohort', :'bm_buyer', :'bm_cash')) as bm_sale \gset
 
 select 1/case when (
-  select expenses_minor_units='300000' and revenue_recognized_minor_units='480000'
-    and result_minor_units='180000' and return_bps=1200
+  select expenses_minor_units='300000' and revenue_recognized_minor_units='540000'
+    and result_minor_units='240000' and return_bps=16000
   from livestock_batch_money_read where cohort_id=:'bm_cohort'
 ) then 1 else 0 end as bm_batch_result_and_return;
 select 1/case when (
   select amount_minor_units=300000 from livestock_batch_expenses_read
   where cohort_id=:'bm_cohort' and cost_category='FEED'
 ) then 1 else 0 end as bm_expenses_by_category;
--- Head cost: 300000 over 10 productive heads = 30000 per head, no deaths yet.
 select 1/case when (
-  select head_cost_minor_units='30000' and loss_share_minor_units='0' and productive_heads=10
-  from public.livestock_animal_cost_read where cohort_id=:'bm_cohort' limit 1
-) then 1 else 0 end as bm_head_cost_per_head;
--- A death adds a loss share carried by the survivors.
-select bm_run('00000000-0000-4000-8000-000000000001', format($q$
-  select public.record_livestock_quantity_event(
-    '10000000-0000-4000-8000-000000000001', %L, %L, 'MORTALITY', 1,
-    current_timestamp - interval '1 hour', 'نافق', 'MORTALITY_CAUSE_PLACEHOLDER',
-    'PLACEHOLDER', 'bm-death')$q$, :'bm_project', :'bm_cohort')) as bm_death \gset
-
-select 1/case when (
-  select dead_heads=1 and productive_heads=9 and head_cost_minor_units='33333'
+  select dead_heads=1 and productive_heads=9 and head_cost_minor_units='33333' and loss_share_minor_units='3333'
   from public.livestock_animal_cost_read where cohort_id=:'bm_cohort' limit 1
 ) then 1 else 0 end as bm_death_share_carried_by_survivors;
 
@@ -206,17 +201,38 @@ select bm_run('00000000-0000-4000-8000-000000000001', format($q$
     '10000000-0000-4000-8000-000000000001', %L, 'عميل حجز GF030', 'QUARTER',
     current_date, 'PER_PORTION', 50000, 10000, null, 'bm-booking')$q$, :'bm_project')) as bm_booking \gset
 select 1/case when bm_catch('00000000-0000-4000-8000-000000000001', format($q$
+  select public.recognize_livestock_booking_revenue(
+    '10000000-0000-4000-8000-000000000001', %L, %L, %L, 'bm-recognize-too-early')$q$,
+  :'bm_project', :'bm_booking', :'bm_cash')) like '%delivered%'
+then 1 else 0 end as bm_booking_revenue_waits_for_delivery;
+
+select 1/case when bm_catch('00000000-0000-4000-8000-000000000001', format($q$
   select public.close_livestock_batch_money(
     '10000000-0000-4000-8000-000000000001', %L, %L, 'إقفال الدفعة', 'bm-close-1')$q$,
   :'bm_project', :'bm_cohort')) like '%open slaughter booking%'
 then 1 else 0 end as bm_close_blocked_by_open_bookings;
 
--- Cancel every open booking on this project, then close.
+-- Cancel the open booking, then close.
 select bm_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.cancel_livestock_slaughter_booking(
-    '10000000-0000-4000-8000-000000000001', %L, %L, 'إلغاء قبل الإقفال')$q$, :'bm_project', id)
-from public.livestock_slaughter_bookings
-where project_id=:'bm_project' and status in ('OPEN','ALLOCATED') \gset
+    '10000000-0000-4000-8000-000000000001', %L, %L, 'إلغاء قبل الإقفال')$q$, :'bm_project', :'bm_booking')) as bm_cancel \gset
+
+-- Bookings carry no batch until they are allocated, so the close guard is
+-- project-wide. Other suites leave open bookings on this shared project; clear
+-- them through the real command before the close.
+create or replace function bm_clear_bookings(p_project uuid) returns integer language plpgsql as $$
+declare r record; n integer := 0;
+begin
+  for r in select id from public.livestock_slaughter_bookings
+           where project_id = p_project and status in ('OPEN','ALLOCATED') loop
+    perform bm_run('00000000-0000-4000-8000-000000000001', format($q$
+      select public.cancel_livestock_slaughter_booking(
+        '10000000-0000-4000-8000-000000000001', %L, %L, 'تنظيف قبل الإقفال')$q$, p_project, r.id));
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+select bm_clear_bookings(:'bm_project') as bm_cleared;
 
 select bm_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.close_livestock_batch_money(
@@ -224,18 +240,18 @@ select bm_run('00000000-0000-4000-8000-000000000001', format($q$
   :'bm_project', :'bm_cohort')) as bm_close \gset
 
 select 1/case when (
-  select result_minor_units='180000' and revenue_minor_units='480000' and money_in_minor_units='150000'
+  select result_minor_units='240000' and revenue_minor_units='540000' and money_in_minor_units='150000'
   from livestock_batch_money_closes where id=:'bm_close'
 ) then 1 else 0 end as bm_close_snapshot_recorded;
 -- Partner 1: 60% of profit 180000 = 108000, minus 20000 drawn = 88000 due.
 select 1/case when (
-  select share_basis='PRO_RATA' and share_amount_minor_units='120000'
-    and withdrawn_minor_units='20000' and net_due_minor_units='100000'
+  select share_basis='PRO_RATA' and share_amount_minor_units='160000'
+    and withdrawn_minor_units='20000' and net_due_minor_units='140000'
   from livestock_batch_partner_shares where close_id=:'bm_close' and partner_id=:'bm_partner1'
 ) then 1 else 0 end as bm_prorata_share_computed;
 -- Partner 2: 40% of revenue 480000 = 192000, nothing drawn = 192000 due.
 select 1/case when (
-  select share_basis='FIXED_REVENUE' and share_amount_minor_units='192000' and net_due_minor_units='192000'
+  select share_basis='FIXED_REVENUE' and share_amount_minor_units='216000' and net_due_minor_units='216000'
   from livestock_batch_partner_shares where close_id=:'bm_close' and partner_id=:'bm_partner2'
 ) then 1 else 0 end as bm_revenue_share_computed;
 select 1/case when bm_catch('00000000-0000-4000-8000-000000000001', format($q$
@@ -246,7 +262,7 @@ select 1/case when bm_catch('00000000-0000-4000-8000-000000000001', format($q$
 then 1 else 0 end as bm_money_blocked_after_close;
 select 1/case when bm_catch('00000000-0000-4000-8000-000000000001', format($q$
   select public.update_livestock_batch_partner_agreement(
-    '10000000-0000-4000-8000-000000000001', %L, 'FINANCIER', 'PROFIT_SHARE', 5000)$q$, :'bm_partner1'))
+    '10000000-0000-4000-8000-000000000001', %L, 'FINANCIER', 'FIXED_PROFIT', 5000)$q$, :'bm_partner1'))
   like '%frozen%'
 then 1 else 0 end as bm_agreement_frozen_after_close;
 

@@ -61,7 +61,8 @@ alter table public.journal_batches add constraint journal_batches_source_type_ch
   'SUPPLIER_CREDIT_NOTE','UNAPPLIED_PAYMENT','PAYMENT_ALLOCATION','SUPPLIER_ADVANCE_APPLICATION',
   'PROPERTY_RENTAL_RECOGNITION','PROPERTY_RENTAL_COLLECTION',
   'MANUAL_ADJUSTMENT','CUSTOMER_INVOICE_ISSUE','CUSTOMER_INVOICE_COLLECTION',
-  'LIVESTOCK_BATCH_PARTNER_FUNDING','LIVESTOCK_BATCH_PARTNER_WITHDRAWAL'
+  'LIVESTOCK_BATCH_PARTNER_FUNDING','LIVESTOCK_BATCH_PARTNER_WITHDRAWAL',
+  'LIVESTOCK_BOOKING_REVENUE'
 ));
 
 -- ===========================================================================
@@ -165,6 +166,41 @@ create index livestock_batch_partner_money_cohort_idx
   on public.livestock_batch_partner_money(cohort_id, occurred_on);
 
 -- ===========================================================================
+-- 3b. Slaughter booking revenue at delivery (owner decision 2026-12-05).
+--     Delivery fixes the amount; this command posts the accounting effect once:
+--     revenue at delivery, and the deposit already received as cash against the
+--     receivable. Nothing here changes the booking row, so no double counting.
+-- ===========================================================================
+create table public.livestock_booking_recognitions (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null,
+  project_id uuid not null,
+  cohort_id uuid not null,
+  booking_id uuid not null,
+  journal_batch_id uuid not null,
+  recognized_revenue_minor_units bigint not null check (recognized_revenue_minor_units > 0),
+  deposit_collected_minor_units bigint not null check (deposit_collected_minor_units >= 0),
+  currency text not null check (currency ~ '^[A-Z]{3}$'),
+  recognized_on date not null,
+  recognized_by uuid not null references auth.users(id) on delete restrict,
+  recognized_at timestamptz not null default now(),
+  idempotency_key text not null check (char_length(idempotency_key) between 8 and 120),
+  request_hash text not null check (char_length(request_hash) = 64),
+  unique (booking_id),
+  unique (journal_batch_id),
+  unique (organization_id, idempotency_key),
+  unique (id, organization_id, project_id),
+  foreign key (project_id, organization_id)
+    references public.investment_projects(id, organization_id) on delete restrict,
+  foreign key (cohort_id, organization_id, project_id)
+    references public.livestock_cohorts(id, organization_id, project_id) on delete restrict,
+  foreign key (booking_id, organization_id, project_id)
+    references public.livestock_slaughter_bookings(id, organization_id, project_id) on delete restrict,
+  foreign key (journal_batch_id, organization_id)
+    references public.journal_batches(id, organization_id) on delete restrict
+);
+
+-- ===========================================================================
 -- 4. Batch money close: the recorded moment the shares are settled.
 -- ===========================================================================
 create table public.livestock_batch_money_closes (
@@ -231,6 +267,10 @@ for each row execute function public.gf030_immutable();
 
 create trigger livestock_batch_money_closes_immutable
 before update or delete on public.livestock_batch_money_closes
+for each row execute function public.gf030_immutable();
+
+create trigger livestock_booking_recognitions_immutable
+before update or delete on public.livestock_booking_recognitions
 for each row execute function public.gf030_immutable();
 
 create trigger livestock_batch_partner_shares_immutable
@@ -381,6 +421,107 @@ begin
      set partner_role = p_partner_role, share_basis = p_share_basis, share_bps = p_share_bps
    where id = p_partner_id;
   return p_partner_id;
+end $$;
+
+create function public.recognize_livestock_booking_revenue(
+  p_organization_id uuid,
+  p_project_id uuid,
+  p_booking_id uuid,
+  p_cash_account_id uuid,
+  p_idempotency_key text
+) returns uuid language plpgsql security definer set search_path=pg_catalog,public as $$
+declare
+  v_actor uuid := auth.uid();
+  v_key text := trim(p_idempotency_key);
+  v_hash text;
+  v_row public.livestock_booking_recognitions%rowtype;
+  v_booking public.livestock_slaughter_bookings%rowtype;
+  v_cohort uuid;
+  v_currency text;
+  v_cash public.project_cash_accounts%rowtype;
+  v_total bigint;
+  v_deposit bigint;
+  v_id uuid := gen_random_uuid();
+  v_receivable uuid;
+  v_revenue uuid;
+  v_cash_role uuid;
+begin
+  if v_actor is null then raise exception 'authentication required'; end if;
+  if not public.is_active_member(p_organization_id) then raise exception 'forbidden'; end if;
+  if v_key is null or char_length(v_key) not between 8 and 120 then
+    raise exception 'idempotency key must be 8-120 characters';
+  end if;
+  v_hash := public.gf020_hash(p_project_id::text || '|' || p_booking_id::text || '|' || p_cash_account_id::text);
+  perform pg_advisory_xact_lock(hashtextextended(
+    p_organization_id::text || ':gf030-booking:' || v_key, 0
+  ));
+  select * into v_row from public.livestock_booking_recognitions
+   where organization_id = p_organization_id and idempotency_key = v_key;
+  if found then
+    if v_row.request_hash <> v_hash then raise exception 'idempotency key payload mismatch'; end if;
+    return v_row.id;
+  end if;
+
+  perform public.gf020_require_project(p_organization_id, p_project_id);
+  select * into v_booking from public.livestock_slaughter_bookings
+   where id = p_booking_id and organization_id = p_organization_id and project_id = p_project_id
+   for update;
+  if not found then raise exception 'booking not found'; end if;
+  if v_booking.status <> 'DELIVERED' then
+    raise exception 'revenue is recognized when the booking is delivered (status %)', v_booking.status;
+  end if;
+  if exists (select 1 from public.livestock_booking_recognitions where booking_id = p_booking_id) then
+    raise exception 'this booking is already recognized';
+  end if;
+  select cohort_id into v_cohort from public.livestock_slaughter_events where id = v_booking.slaughter_event_id;
+  if v_cohort is null then raise exception 'booking has no slaughter event'; end if;
+
+  select reporting_currency into v_currency from public.investment_projects
+   where id = p_project_id and organization_id = p_organization_id;
+  if v_booking.currency <> v_currency then
+    raise exception 'booking currency does not match the project currency';
+  end if;
+  select * into v_cash from public.project_cash_accounts
+   where id = p_cash_account_id and organization_id = p_organization_id;
+  if not found or v_cash.project_id <> p_project_id or v_cash.currency <> v_currency then
+    raise exception 'cash account does not belong to this project currency';
+  end if;
+
+  v_total := coalesce(v_booking.total_minor_units, 0);
+  v_deposit := coalesce(v_booking.deposit_minor_units, 0);
+  if v_total <= 0 then raise exception 'delivery total must be positive'; end if;
+  if v_deposit > v_total then raise exception 'deposit exceeds the delivery total'; end if;
+
+  select id into v_receivable from public.semantic_accounts where role = 'CUSTOMER_RECEIVABLE';
+  select id into v_revenue from public.semantic_accounts where role = 'LIVESTOCK_SALE_REVENUE';
+  select id into v_cash_role from public.semantic_accounts where role = 'BANK_CASH';
+
+  insert into public.journal_batches(
+    id, organization_id, project_id, source_type, source_id, transaction_date,
+    idempotency_key, request_hash, posted_by
+  ) values (
+    v_id, p_organization_id, p_project_id, 'LIVESTOCK_BOOKING_REVENUE', v_id,
+    v_booking.delivered_on, 'gf030-booking-' || v_key, v_hash, v_actor
+  );
+
+  insert into public.journal_lines(
+    batch_id, organization_id, project_id, account_id, debit_minor_units, credit_minor_units,
+    currency, cash_account_id, transaction_date
+  ) values
+    (v_id, p_organization_id, p_project_id, v_receivable, v_total, 0, v_currency, null, v_booking.delivered_on),
+    (v_id, p_organization_id, p_project_id, v_revenue, 0, v_total, v_currency, null, v_booking.delivered_on),
+    (v_id, p_organization_id, p_project_id, v_cash_role, v_deposit, 0, v_currency, p_cash_account_id, v_booking.delivered_on),
+    (v_id, p_organization_id, p_project_id, v_receivable, 0, v_deposit, v_currency, null, v_booking.delivered_on);
+
+  insert into public.livestock_booking_recognitions(
+    id, organization_id, project_id, cohort_id, booking_id, journal_batch_id,
+    recognized_revenue_minor_units, deposit_collected_minor_units, currency, recognized_on,
+    recognized_by, idempotency_key, request_hash
+  ) values (
+    gen_random_uuid(), p_organization_id, p_project_id, v_cohort, p_booking_id, v_id,
+    v_total, v_deposit, v_currency, v_booking.delivered_on, v_actor, v_key, v_hash
+  );
+  return v_id;
 end $$;
 
 create function public.set_livestock_batch_cycle(
@@ -624,17 +765,21 @@ begin
     raise exception 'cannot close the batch: % open slaughter booking(s)', v_open_bookings;
   end if;
 
-  select coalesce(sum(remaining_minor_units), 0) into v_uncollected
-  from public.livestock_slaughter_bookings
-   where organization_id = p_organization_id and project_id = p_project_id
-     and status = 'DELIVERED' and coalesce(remaining_minor_units, 0) > 0;
+  select coalesce(sum(b.total_minor_units - b.deposit_minor_units), 0) into v_uncollected
+  from public.livestock_slaughter_bookings b
+  join public.livestock_slaughter_events e on e.id = b.slaughter_event_id
+   where b.organization_id = p_organization_id and b.project_id = p_project_id
+     and e.cohort_id = p_cohort_id and b.status = 'DELIVERED'
+     and not exists (select 1 from public.livestock_booking_recognitions r where r.booking_id = b.id);
   if v_uncollected > 0 then
-    raise exception 'cannot close the batch: % minor units of delivered booking money is uncollected', v_uncollected;
+    raise exception 'cannot close the batch: % minor units of delivered booking money is not yet recognized', v_uncollected;
   end if;
 
-  select count(*) into v_open_sales from public.livestock_sales
-   where organization_id = p_organization_id and project_id = p_project_id
-     and status in ('DRAFT','APPROVED');
+  select count(*) into v_open_sales from public.livestock_sales ls
+   where ls.organization_id = p_organization_id and ls.project_id = p_project_id
+     and ls.status in ('DRAFT','APPROVED')
+     and exists (select 1 from public.livestock_sale_lines sl
+                  where sl.sale_id = ls.id and sl.cohort_id = p_cohort_id);
   if v_open_sales > 0 then
     raise exception 'cannot close the batch: % sale(s) are not transferred', v_open_sales;
   end if;
@@ -642,12 +787,12 @@ begin
   select reporting_currency into v_currency from public.investment_projects
    where id = p_project_id and organization_id = p_organization_id;
 
-  select coalesce(sum(r.receivable_outstanding_minor_units::bigint), 0),
-         coalesce(sum(r.recognized_revenue_minor_units::bigint), 0),
-         coalesce(sum(r.attributed_operating_cost_minor_units::bigint), 0)
+  select coalesce(sum(v.receivable_minor_units::bigint), 0),
+         coalesce(sum(v.revenue_recognized_minor_units::bigint), 0),
+         coalesce(sum(v.expenses_minor_units::bigint), 0)
     into v_receivable, v_revenue, v_expenses
-  from public.livestock_cohort_results_read r
-  where r.cohort_id = p_cohort_id and r.currency = v_currency;
+  from public.livestock_batch_money_read v
+  where v.cohort_id = p_cohort_id and v.currency = v_currency;
   if v_receivable > 0 then
     raise exception 'cannot close the batch: % minor units of recognized revenue is uncollected', v_receivable;
   end if;
@@ -825,6 +970,12 @@ with cohorts as (
 ), closes as (
   select cohort_id, closed_at, result_minor_units, revenue_minor_units, expenses_minor_units
   from public.livestock_batch_money_closes
+), booking_revenue as (
+  select r.cohort_id, r.currency,
+    sum(r.recognized_revenue_minor_units)::bigint as recognized,
+    sum(r.deposit_collected_minor_units)::bigint as deposits
+  from public.livestock_booking_recognitions r
+  group by r.cohort_id, r.currency
 ), cycle as (
   select cy.cohort_id, cy.animal_kind, cy.opened_on, cy.planned_close_on
   from public.livestock_batch_cycles cy
@@ -839,17 +990,21 @@ select
   coalesce(a.attributed_cost, 0)::text as attributed_expenses_minor_units,
   coalesce(o.overhead_share, 0)::text as overhead_share_minor_units,
   (coalesce(a.attributed_cost, 0) + coalesce(o.overhead_share, 0))::text as expenses_minor_units,
-  coalesce(r.revenue, 0)::text as revenue_recognized_minor_units,
-  coalesce(r.collected, 0)::text as revenue_collected_minor_units,
-  coalesce(r.receivable, 0)::text as receivable_minor_units,
+  (coalesce(r.revenue, 0) + coalesce(br.recognized, 0))::text as revenue_recognized_minor_units,
+  (coalesce(r.collected, 0) + coalesce(br.deposits, 0))::text as revenue_collected_minor_units,
+  (coalesce(r.receivable, 0)
+   + coalesce(br.recognized, 0) - coalesce(br.deposits, 0))::text as receivable_minor_units,
+  coalesce(br.recognized, 0)::text as booking_revenue_minor_units,
   coalesce(bk.delivered_total, 0)::text as bookings_delivered_minor_units,
   coalesce(bk.delivered_uncollected, 0)::text as bookings_uncollected_minor_units,
   coalesce(bk.open_bookings, 0) as open_bookings,
   coalesce(cash.cash_balance_minor_units::text, '0') as cash_balance_minor_units,
-  (coalesce(r.revenue, 0) - coalesce(a.attributed_cost, 0) - coalesce(o.overhead_share, 0))::text
+  (coalesce(r.revenue, 0) + coalesce(br.recognized, 0)
+   - coalesce(a.attributed_cost, 0) - coalesce(o.overhead_share, 0))::text
     as result_minor_units,
   case when coalesce(m.funded, 0) > 0
-       then round((coalesce(r.revenue, 0) - coalesce(a.attributed_cost, 0) - coalesce(o.overhead_share, 0))::numeric
+       then round((coalesce(r.revenue, 0) + coalesce(br.recognized, 0)
+                   - coalesce(a.attributed_cost, 0) - coalesce(o.overhead_share, 0))::numeric
                   * 10000 / m.funded)::bigint
        else null end as return_bps,
   coalesce(r.live_heads, 0) as live_heads,
@@ -867,6 +1022,7 @@ left join money_in m on m.cohort_id = c.cohort_id and m.currency = c.currency
 left join attributed a on a.cohort_id = c.cohort_id and a.currency = c.currency
 left join overhead o on o.cohort_id = c.cohort_id and o.currency = c.currency
 left join results r on r.cohort_id = c.cohort_id and r.currency = c.currency
+left join booking_revenue br on br.cohort_id = c.cohort_id and br.currency = c.currency
 left join bookings bk on bk.cohort_id = c.cohort_id and bk.currency = c.currency
 left join cash on cash.project_id = c.project_id and cash.currency = c.currency
 left join closes cl on cl.cohort_id = c.cohort_id;
@@ -995,7 +1151,8 @@ declare t text;
 begin
   foreach t in array array[
     'livestock_batch_partners','livestock_batch_partner_money',
-    'livestock_batch_money_closes','livestock_batch_partner_shares','livestock_batch_cycles'
+    'livestock_batch_money_closes','livestock_batch_partner_shares','livestock_batch_cycles',
+    'livestock_booking_recognitions'
   ] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
@@ -1016,6 +1173,8 @@ revoke all on function public.add_livestock_batch_partner(uuid,uuid,uuid,uuid,te
   from public, anon, authenticated;
 revoke all on function public.set_livestock_batch_cycle(uuid,uuid,uuid,text,date,date,text)
   from public, anon, authenticated;
+revoke all on function public.recognize_livestock_booking_revenue(uuid,uuid,uuid,uuid,text)
+  from public, anon, authenticated;
 revoke all on function public.update_livestock_batch_partner_agreement(uuid,uuid,text,text,integer)
   from public, anon, authenticated;
 revoke all on function public.record_livestock_batch_partner_money(uuid,uuid,uuid,uuid,text,bigint,date,uuid,text,text)
@@ -1026,6 +1185,8 @@ revoke all on function public.close_livestock_batch_money(uuid,uuid,uuid,text,te
 grant execute on function public.add_livestock_batch_partner(uuid,uuid,uuid,uuid,text,text,integer,date,text)
   to authenticated;
 grant execute on function public.set_livestock_batch_cycle(uuid,uuid,uuid,text,date,date,text)
+  to authenticated;
+grant execute on function public.recognize_livestock_booking_revenue(uuid,uuid,uuid,uuid,text)
   to authenticated;
 grant execute on function public.update_livestock_batch_partner_agreement(uuid,uuid,text,text,integer)
   to authenticated;
