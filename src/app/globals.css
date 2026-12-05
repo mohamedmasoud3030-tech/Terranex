@@ -2352,3 +2352,38 @@ table { font-size: 0.875rem; }
 .batch-money-page .stat-grid .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .batch-money-page .stat { padding: 0.6rem 0.7rem; }
 .batch-money-page .stat-value { font-size: 1.15rem; overflow-wrap: anywhere; }
+/* ------------------------------------------------ HEAD CYCLE (دورة الرأس)
+   A numbered pipeline the owner reads top to bottom on a phone, and a head
+   picker with full-width touch rows. Nothing here needs sideways scrolling. */
+.hc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.hc-step { border: 1px solid var(--line); border-inline-start: 4px solid var(--brand); border-radius: var(--r-lg); padding: var(--sp-2) var(--sp-3); background: var(--surface); min-width: 0; }
+.hc-step p { margin: 0; }
+.hc-heads { border: 0; padding: 0; margin: 0; min-width: 0; }
+.hc-heads legend { font-weight: 600; margin-bottom: var(--sp-2); }
+.hc-head-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.hc-head-pick { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+/* The whole row is the control: the box is drawn, the input covers it. */
+.hc-head-pick input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.hc-head-pick span { display: flex; align-items: center; gap: var(--sp-3); overflow-wrap: anywhere; }
+.hc-head-pick span::before { content: ''; flex: none; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+.hc-head-pick input:checked + span::before { border-color: var(--brand); background: var(--brand); box-shadow: inset 0 0 0 4px var(--surface); }
+.hc-head-pick input:focus-visible + span::before { outline: 3px solid var(--brand-ink); outline-offset: 2px; }
+@media (min-width: 721px) {
+  .hc-head-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* The global checkbox-label rule (`label:has(> input[type="checkbox"])`) is one
+   step more specific than a single class and would shrink the row to 40px, so
+   the 52px touch target is restated here with a selector that wins. */
+.hc-heads label.hc-head-pick { min-height: 52px; }
+@media print { .hc-heads, .hc-head-pick { display: none; } }
+
+
+.hc-est { margin-inline-start: 0.35rem; padding: 0 0.4rem; border-radius: 0.5rem; background: var(--warning-wash); color: var(--warning-ink); font-size: 0.75rem; font-weight: 500; }
+.hc-card-more { margin-block-start: 0.5rem; }
+.hc-card-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.hc-facts { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.75rem; margin: 0; }
+.hc-facts dt { color: var(--muted); }
+.hc-facts dd { margin: 0; font-weight: 600; text-align: end; }
+.hc-log { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.25rem; }
+
+.hc-note { margin: 0; padding-inline-start: 0.6rem; border-inline-start: 3px solid var(--warning-edge); color: var(--ink); }
