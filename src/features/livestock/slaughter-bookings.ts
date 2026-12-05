@@ -1,9 +1,5 @@
 import type { BookingPortion, BookingStatus } from './animals-schema';
 
-/** A quarter is one share, a half two, a whole four. A slaughtered head holds four shares. */
-export const PORTION_UNITS: Record<BookingPortion, number> = { QUARTER: 1, HALF: 2, WHOLE: 4 };
-export const UNITS_PER_HEAD = 4;
-
 export type BookingLike = Readonly<{
   id: string;
   status: BookingStatus;
@@ -13,13 +9,18 @@ export type BookingLike = Readonly<{
   delivered_on: string | null;
   canceled_on: string | null;
   allocated_at: string | null;
+  remaining_weight_kg?: string | null;
 }>;
 
 export type BookingBuckets<T> = Readonly<{
-  /** Today: booked today, allocated today or delivered today. */
+  /** Today: booked today, or meat was allocated to it today, or delivered today. */
   today: T[];
-  /** Open or allocated, not yet handed to the customer. */
+  /** Booked and waiting for the first slaughter. */
   waiting: T[];
+  /** Got part of its share and still needs more. */
+  partial: T[];
+  /** The whole share is on hand, ready to hand over. */
+  ready: T[];
   delivered: T[];
   canceled: T[];
 }>;
@@ -27,9 +28,10 @@ export type BookingBuckets<T> = Readonly<{
 const dayPart = (value: string | null) => (value ? value.slice(0, 10) : null);
 
 /**
- * The three lists the owner reads: what happens today, what still waits, and
- * what was handed over. A booking can be in "today" and "waiting" at once.
- * `today` is a plain date (YYYY-MM-DD) in the farm's own timezone.
+ * The lists the owner reads: what happens today, what still waits, what is
+ * ready, and what was handed over. A booking can be in "today" and in one of
+ * the state lists at once. `today` is a plain date (YYYY-MM-DD) in the farm's
+ * own timezone.
  */
 export function bucketBookings<T extends BookingLike>(rows: readonly T[], today: string): BookingBuckets<T> {
   const byOrder = (a: T, b: T) =>
@@ -40,7 +42,9 @@ export function bucketBookings<T extends BookingLike>(rows: readonly T[], today:
       row.status !== 'CANCELED' && (
         row.booked_on === today || dayPart(row.delivered_on) === today || localDay(row.allocated_at) === today
       )),
-    waiting: sorted.filter((row) => row.status === 'OPEN' || row.status === 'ALLOCATED'),
+    waiting: sorted.filter((row) => row.status === 'OPEN'),
+    partial: sorted.filter((row) => row.status === 'PARTIAL'),
+    ready: sorted.filter((row) => row.status === 'ALLOCATED'),
     delivered: sorted.filter((row) => row.status === 'DELIVERED').reverse(),
     canceled: sorted.filter((row) => row.status === 'CANCELED').reverse(),
   };
@@ -53,13 +57,12 @@ function localDay(value: string | null): string | null {
   }).format(new Date(value));
 }
 
-/** Shares still waiting for a slaughter, so the owner knows how many heads cover them. */
-export function waitingUnits(rows: readonly Pick<BookingLike, 'status' | 'portion'>[]): number {
-  return rows.filter((row) => row.status === 'OPEN').reduce((total, row) => total + PORTION_UNITS[row.portion], 0);
-}
-
-export function headsToCover(units: number): number {
-  return Math.ceil(units / UNITS_PER_HEAD);
+/** Kilograms the partly served bookings still need from the next slaughters. */
+export function neededWeightKg(rows: readonly Pick<BookingLike, 'status' | 'remaining_weight_kg'>[]): number {
+  const total = rows
+    .filter((row) => row.status === 'PARTIAL')
+    .reduce((sum, row) => sum + Number(row.remaining_weight_kg ?? 0), 0);
+  return Math.round(total * 1000) / 1000;
 }
 
 /**

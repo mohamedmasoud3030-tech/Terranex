@@ -2331,6 +2331,7 @@ table { font-size: 0.875rem; }
 .animals-booking { border: 1px solid var(--line); border-radius: var(--r-xl); padding: var(--sp-3) var(--sp-4); background: var(--surface); display: grid; gap: var(--sp-1); min-width: 0; }
 .animals-booking p { margin: 0; }
 .animals-booking-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.animals-need { border-inline-start: 4px solid var(--warning); padding-inline-start: var(--sp-3); }
 .animals-search { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
 .animals-new > summary, .animals-cancel > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

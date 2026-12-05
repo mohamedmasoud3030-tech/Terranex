@@ -199,6 +199,18 @@ const ERROR_RULES: readonly ErrorRule[] = [
   { includes: 'booking cancel reason required', message: 'اكتب سبب الإلغاء.' },
   { includes: 'livestock slaughter booking not found', message: 'الحجز مش موجود.' },
   { includes: 'delivered weight must be positive', message: 'وزن التسليم لازم يكون أكبر من صفر.' },
+  // GF-030 — realistic slaughter-to-booking workflow.
+  { includes: 'live slaughter weight must be positive', message: 'الوزن الحي لازم يكون أكبر من صفر.' },
+  { includes: 'invalid deposit disposition', message: 'اختر مصير العربون: يرجع للعميل، يتحجز للمزرعة، أو لسه مش متقرر.' },
+  { includes: 'livestock booking cannot move from', message: 'الحجز مش في الحالة اللي تسمح بالخطوة دي. حدّث الصفحة وشوف حالته.' },
+  { includes: 'a livestock booking cannot be allocated without a slaughter', message: 'مينفعش يتوزّع على الحجز قبل ما تسجّل ذبح.' },
+  { includes: 'a livestock booking is ready only when its whole share is allocated', message: 'الحجز يبقى جاهز للتسليم لما نصيبه كله يتوفر.' },
+  { includes: 'a partial livestock booking must still be short of its share', message: 'الحجز الجزئي لازم يبقى لسه ناقصه كمية.' },
+  { includes: 'a livestock booking allocation cannot shrink', message: 'كمية الحجز مينفعش تقل. سجّل إلغاء لو الحجز اتلغى.' },
+  { includes: 'a livestock delivery needs a delivery date', message: 'تاريخ التسليم مطلوب.' },
+  { includes: 'a canceled livestock booking needs a cancel date', message: 'تاريخ الإلغاء مطلوب.' },
+  { includes: 'livestock booking allocations cannot be deleted', message: 'توزيع اللحوم على الحجوزات مينفعش يتمسح.' },
+  { includes: 'livestock booking allocations are immutable', message: 'توزيع اللحوم على الحجوزات ثابت بعد التسجيل.' },
 ];
 
 export function livestockErrorMessage(databaseMessage?: string): string {

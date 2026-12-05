@@ -25,9 +25,9 @@ begin
 end $$;
 
 select 1/case when not has_function_privilege('anon',
-  'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text)','execute')
+  'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text,numeric)','execute')
   and has_function_privilege('authenticated',
-  'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text)','execute')
+  'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text,numeric)','execute')
   and not has_function_privilege('anon',
   'public.deliver_livestock_slaughter_booking(uuid,uuid,uuid,date,numeric,text)','execute')
 then 1 else 0 end as sl_grants_authenticated_only;
@@ -100,10 +100,15 @@ select 1/case when (select mortality_quantity=0 and quantity_basis=20 and rate_s
   from livestock_cohort_mortality_rate_read where cohort_id=:'sl_cohort') then 1 else 0 end as sl_mortality_rate_ignores_slaughter;
 select 1/case when (select status='SLAUGHTERED' and slaughter_event_id=:'sl_s1' from livestock_animal_register_read where animal_id=:'sl_a1')
   then 1 else 0 end as sl_animal_marked_slaughtered;
+-- GF-030: the quarter and the half take their whole share, and the whole
+-- animal takes what is left (5 of 20 kg) instead of being skipped. It stays
+-- waiting as a partial booking for the next slaughter.
 select 1/case when (select status='ALLOCATED' and allocated_weight_kg='5.000' from livestock_slaughter_bookings_read where id=:'sl_b1')
   and (select status='ALLOCATED' and allocated_weight_kg='10.000' from livestock_slaughter_bookings_read where id=:'sl_b2')
-  and (select status='OPEN' from livestock_slaughter_bookings_read where id=:'sl_b3') then 1 else 0 end as sl_fifo_allocation;
-select 1/case when (select capacity_units=4 and allocated_units=3 and unallocated_units=1 and animal_count=1
+  and (select status='PARTIAL' and allocated_weight_kg='5.000' and target_weight_kg='20.000' and remaining_weight_kg='15.000'
+         from livestock_slaughter_bookings_read where id=:'sl_b3') then 1 else 0 end as sl_allocation_in_booking_order;
+select 1/case when (select capacity_units=4 and allocated_units=4 and unallocated_units=0 and animal_count=1
+  and allocated_weight_kg='20.000' and available_weight_kg='0.000'
   from livestock_slaughter_events_read where id=:'sl_s1') then 1 else 0 end as sl_event_allocation_counts;
 
 -- Replay posts nothing new.
@@ -188,9 +193,13 @@ select 1/case when (select count(*) from journal_batches)=:sl_jb_before then 1 e
 select sl_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.record_livestock_slaughter('10000000-0000-4000-8000-000000000001', %L, %L,
     2, now(), 41, 'CARCASS', null, null, 'sl-slaughter-2')$q$, :'sl_project', :'sl_cohort')) as sl_s2 \gset
-select 1/case when (select status='ALLOCATED' and slaughter_event_id=:'sl_s2' and allocated_weight_kg='20.500' from livestock_slaughter_bookings_read where id=:'sl_b3')
+-- The partial booking keeps its original share (20 kg) and is topped up from
+-- the next slaughter; the new quarter booking takes its own share.
+select 1/case when (select status='ALLOCATED' and target_weight_kg='20.000' and allocated_weight_kg='20.000'
+    from livestock_slaughter_bookings_read where id=:'sl_b3')
   and (select status='ALLOCATED' and slaughter_event_id=:'sl_s2' from livestock_slaughter_bookings_read where id=:'sl_b4')
-  and (select allocated_units=5 and unallocated_units=3 from livestock_slaughter_events_read where id=:'sl_s2')
+  and (select allocated_units=4 and unallocated_units=4 from livestock_slaughter_events_read where id=:'sl_s2')
+  and (select count(*)=2 from livestock_booking_allocations where booking_id=:'sl_b3')
   then 1 else 0 end as sl_second_slaughter_serves_waiting_bookings;
 
 -- Cancel an allocated booking; a delivered one cannot be canceled.
