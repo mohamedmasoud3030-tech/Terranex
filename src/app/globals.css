@@ -2366,3 +2366,11 @@ table { font-size: 0.875rem; }
 .hc-heads label.hc-head-pick { min-height: 52px; }
 @media print { .hc-heads, .hc-head-pick { display: none; } }
 
+
+.hc-est { margin-inline-start: 0.35rem; padding: 0 0.4rem; border-radius: 0.5rem; background: var(--warning-wash); color: var(--warning-ink); font-size: 0.75rem; font-weight: 500; }
+.hc-card-more { margin-block-start: 0.5rem; }
+.hc-card-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.hc-facts { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.75rem; margin: 0; }
+.hc-facts dt { color: var(--muted); }
+.hc-facts dd { margin: 0; font-weight: 600; text-align: end; }
+.hc-log { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.25rem; }

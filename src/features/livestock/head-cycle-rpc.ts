@@ -3,6 +3,9 @@ import { parseAnimalNumbers } from './animals-schema';
 import { slaughterEffectiveAt } from './animals-rpc';
 import type {
   CycleSettingsInput,
+  HeadBreedInput,
+  HeadDetailsInput,
+  MarketPriceInput,
   HeadCostInput,
   HeadEntryInput,
   HeadSlaughterInput,
@@ -78,4 +81,34 @@ export const cycleSettingsRpcArguments = (input: CycleSettingsInput) => ({
   ...context(input),
   p_target_weight_kg: input.targetWeightKg,
   p_yield_pct: input.yieldPct,
+});
+
+export const headDetailsRpcArguments = (input: HeadDetailsInput, today: string) => ({
+  ...context(input),
+  p_animal_id: input.animalId,
+  p_breed_code: input.breedCode ?? null,
+  p_sex: input.sex ?? null,
+  p_purpose: input.purpose ?? null,
+  p_age_months_estimate: input.ageMonths ? Number(input.ageMonths) : null,
+  p_age_as_of: input.ageMonths ? today : null,
+  p_reproductive_status: input.reproductiveStatus ?? null,
+  p_last_birth_on: input.lastBirthOn ?? null,
+});
+
+/** Arabic label to an upper-case code the database accepts: a new breed is stored by label, code is derived from a stable hash. */
+export const breedCodeFor = (label: string): string => {
+  let h = 5381;
+  for (const ch of label.trim()) h = ((h * 33) ^ ch.codePointAt(0)!) >>> 0;
+  return `B${h.toString(36).toUpperCase()}`.slice(0, 32);
+};
+
+export const headBreedRpcArguments = (input: HeadBreedInput) => ({
+  ...context(input),
+  p_code: breedCodeFor(input.label),
+  p_label: input.label,
+});
+
+export const marketPriceRpcArguments = (input: MarketPriceInput, currency: string) => ({
+  ...context(input),
+  p_price_per_kg_minor_units: minor(input.pricePerKg, currency),
 });

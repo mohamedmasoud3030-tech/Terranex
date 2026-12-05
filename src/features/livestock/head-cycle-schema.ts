@@ -89,6 +89,42 @@ export const cycleSettingsSchema = z.object({
   yieldPct: positive('اكتب نسبة التصافي'),
 });
 
+export const HEAD_BUILTIN_BREEDS = [
+  { code: 'BALADI', label: 'بلدي' }, { code: 'ROUMI', label: 'رومي' }, { code: 'BARQI', label: 'برقي' },
+] as const;
+export const HEAD_PURPOSE_LABEL = { FATTENING: 'تسمين', BREEDING: 'تربية', PRODUCTION: 'إنتاج' } as const;
+export const HEAD_SEX_LABEL = { MALE: 'ذكر', FEMALE: 'أنثى' } as const;
+export const HEAD_REPRO_LABEL = { PREGNANT: 'حامل', OPEN: 'فاضية', LACTATING: 'بترضّع', DRY: 'جافة' } as const;
+const optionalInt = z.preprocess(emptyToNull, z.string().trim().regex(/^\d{1,3}$/, 'اكتب العمر بالشهور كرقم').nullable().optional());
+
+export const headDetailsSchema = z.object({
+  ...context,
+  animalId: uuid,
+  breedCode: z.preprocess(emptyToNull, z.string().trim().regex(/^[A-Z0-9_]{2,32}$/, 'سلالة غير صالحة').nullable().optional()),
+  sex: z.preprocess(emptyToNull, z.enum(['MALE', 'FEMALE']).nullable().optional()),
+  purpose: z.preprocess(emptyToNull, z.enum(['FATTENING', 'BREEDING', 'PRODUCTION']).nullable().optional()),
+  ageMonths: optionalInt,
+  reproductiveStatus: z.preprocess(emptyToNull, z.enum(['PREGNANT', 'OPEN', 'LACTATING', 'DRY']).nullable().optional()),
+  lastBirthOn: z.preprocess(emptyToNull, date('اكتب تاريخ آخر ولادة').nullable().optional()),
+}).superRefine((data, ctx) => {
+  if (data.sex !== 'FEMALE' && (data.reproductiveStatus || data.lastBirthOn)) {
+    ctx.addIssue({ code: 'custom', path: ['reproductiveStatus'], message: 'الحالة التناسلية للإناث بس' });
+  }
+});
+
+export const headBreedSchema = z.object({
+  ...context,
+  label: z.string().trim().min(2, 'اكتب اسم السلالة').max(60),
+});
+
+export const marketPriceSchema = z.object({
+  ...context,
+  pricePerKg: money('اكتب سعر الكيلو'),
+});
+
+export type HeadDetailsInput = z.infer<typeof headDetailsSchema>;
+export type HeadBreedInput = z.infer<typeof headBreedSchema>;
+export type MarketPriceInput = z.infer<typeof marketPriceSchema>;
 export type HeadEntryInput = z.infer<typeof headEntrySchema>;
 export type HeadWeightInput = z.infer<typeof headWeightSchema>;
 export type HeadCostInput = z.infer<typeof headCostSchema>;

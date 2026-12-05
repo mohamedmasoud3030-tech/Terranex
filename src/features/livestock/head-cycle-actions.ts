@@ -7,7 +7,10 @@ import { getProject } from '@/features/projects/queries';
 import { createClient } from '@/shared/supabase/server';
 import {
   cycleSettingsRpcArguments,
+  headBreedRpcArguments,
   headCostRpcArguments,
+  headDetailsRpcArguments,
+  marketPriceRpcArguments,
   headEntryRpcArguments,
   headSlaughterRpcArguments,
   headWeightRpcArguments,
@@ -15,7 +18,10 @@ import {
 } from './head-cycle-rpc';
 import {
   cycleSettingsSchema,
+  headBreedSchema,
   headCostSchema,
+  headDetailsSchema,
+  marketPriceSchema,
   headEntrySchema,
   headSlaughterSchema,
   headWeightSchema,
@@ -87,4 +93,19 @@ export async function sellSurplus(prev: ActionState, form: FormData) {
 export async function saveCycleSettings(prev: ActionState, form: FormData) {
   return invoke(prev, cycleSettingsSchema, form, 'set_livestock_head_cycle_settings',
     async (input) => cycleSettingsRpcArguments(input));
+}
+
+export async function saveHeadDetails(prev: ActionState, form: FormData) {
+  return invoke(prev, headDetailsSchema, form, 'set_livestock_head_details',
+    async (input) => headDetailsRpcArguments(input, guidedToday()));
+}
+
+export async function addHeadBreed(prev: ActionState, form: FormData) {
+  return invoke(prev, headBreedSchema, form, 'add_livestock_head_breed',
+    async (input) => headBreedRpcArguments(input));
+}
+
+export async function saveMarketPrice(prev: ActionState, form: FormData) {
+  return invoke(prev, marketPriceSchema, form, 'set_livestock_head_market_price',
+    async (input) => marketPriceRpcArguments(input, await projectCurrency(input.projectId)));
 }

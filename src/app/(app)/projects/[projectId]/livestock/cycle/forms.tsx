@@ -17,6 +17,8 @@ import {
   HEAD_SOURCE_KINDS,
   HEAD_SOURCE_LABEL,
 } from '@/features/livestock/head-cycle-schema';
+import { addHeadBreed, saveHeadDetails, saveMarketPrice } from '@/features/livestock/head-cycle-actions';
+import { HEAD_PURPOSE_LABEL, HEAD_REPRO_LABEL, HEAD_SEX_LABEL } from '@/features/livestock/head-cycle-schema';
 import { ANIMAL_SEX_LABEL } from '@/features/livestock/animals-labels';
 
 const initialState: ActionState = {};
@@ -181,5 +183,63 @@ export function CycleSettingsForm({ targetWeightKg, yieldPct, ...context }: Cont
     <label><span>الوزن المستهدف (كجم)</span><input name="targetWeightKg" inputMode="decimal" defaultValue={targetWeightKg} required /></label>
     <label><span>نسبة التصافي %</span><input name="yieldPct" inputMode="decimal" defaultValue={yieldPct} required /></label>
     <Submit state={state} pending={pending} label="حفظ الإعدادات" />
+  </form>;
+}
+
+export function HeadDetailsForm({ animalId, breeds, current, ...context }: Context & Readonly<{
+  animalId: string;
+  breeds: readonly { code: string; label: string }[];
+  current: { breed: string | null; sex: string | null; purpose: string | null; ageMonths: number | null;
+    repro: string | null; lastBirthOn: string | null };
+}>) {
+  const [state, action, pending] = useActionState(saveHeadDetails, initialState);
+  const key = useCommandIdempotencyKey(`hc-details-${animalId}`, state, context.commandNonce);
+  const [sex, setSex] = useState(current.sex ?? '');
+  return <form action={action} className="form-grid animals-form">
+    <Hidden {...context} idempotencyKey={key} />
+    <input type="hidden" name="animalId" value={animalId} />
+    <label><span>السلالة</span><select name="breedCode" defaultValue={current.breed ?? ''}>
+      <option value="">غير محدد</option>
+      {breeds.map((b) => <option key={b.code} value={b.code}>{b.label}</option>)}
+    </select></label>
+    <label><span>الجنس</span><select name="sex" value={sex} onChange={(e) => setSex(e.target.value)}>
+      <option value="">غير محدد</option>
+      {Object.entries(HEAD_SEX_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+    </select></label>
+    <label><span>الغرض</span><select name="purpose" defaultValue={current.purpose ?? ''}>
+      <option value="">غير محدد</option>
+      {Object.entries(HEAD_PURPOSE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+    </select></label>
+    <label><span>العمر التقريبي (شهور)</span><input name="ageMonths" inputMode="numeric" defaultValue={current.ageMonths ?? ''} /></label>
+    {sex === 'FEMALE' ? <>
+      <label><span>الحالة</span><select name="reproductiveStatus" defaultValue={current.repro ?? ''}>
+        <option value="">غير محدد</option>
+        {Object.entries(HEAD_REPRO_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select></label>
+      <label><span>آخر ولادة</span><input name="lastBirthOn" type="date" max={context.today} defaultValue={current.lastBirthOn ?? ''} /></label>
+    </> : null}
+    <Submit state={state} pending={pending} label="حفظ بيانات الرأس" />
+    <p className="muted full">القيمة القديمة بتتسجل في سجل التغييرات ومبتتمسحش.</p>
+  </form>;
+}
+
+export function AddBreedForm(context: Context) {
+  const [state, action, pending] = useActionState(addHeadBreed, initialState);
+  const key = useCommandIdempotencyKey('hc-breed', state, context.commandNonce);
+  return <form action={action} className="form-grid animals-form">
+    <Hidden {...context} idempotencyKey={key} />
+    <label><span>سلالة جديدة</span><input name="label" required minLength={2} maxLength={60} /></label>
+    <Submit state={state} pending={pending} label="أضف السلالة" />
+  </form>;
+}
+
+export function MarketPriceForm({ current, ...context }: Context & Readonly<{ current: string }>) {
+  const [state, action, pending] = useActionState(saveMarketPrice, initialState);
+  const key = useCommandIdempotencyKey('hc-market', state, context.commandNonce);
+  return <form action={action} className="form-grid animals-form">
+    <Hidden {...context} idempotencyKey={key} />
+    <label><span>سعر كيلو اللحم في السوق <span className="muted">(للتقدير بس)</span></span>
+      <input name="pricePerKg" inputMode="decimal" defaultValue={current} required /></label>
+    <Submit state={state} pending={pending} label="حفظ سعر السوق" />
   </form>;
 }

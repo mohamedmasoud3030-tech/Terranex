@@ -89,6 +89,50 @@ export type CycleBookingRow = {
   remaining_minor_units: string | null;
 };
 
+export type HeadCardRow = {
+  animal_id: string; breed_code: string | null; breed_descriptor: string | null; sex: string | null;
+  purpose: string | null; age_months: number | null; reproductive_status: string | null; last_birth_on: string | null;
+  days_in_farm: number; daily_gain_kg: string | null;
+  purchase_minor_units: string; feed_minor_units: string; health_minor_units: string; transport_minor_units: string;
+  other_minor_units: string; labor_share_minor_units: string | null; facilities_share_minor_units: string | null;
+  loss_share_minor_units: string | null; total_cost_minor_units: string; cost_per_kg_minor_units: string | null;
+  expected_meat_kg: string | null; expected_ready_on: string | null; market_price_per_kg_minor_units: string | null;
+  expected_margin_minor_units: string | null; last_medicine_on: string | null; withdrawal_until: string | null;
+  booking_customer_name: string | null; booking_portion: BookingPortion | null;
+  booking_pricing_basis: 'PER_PORTION' | 'PER_KG' | null; booking_price_minor_units: string | null;
+  booking_count: number; currency: string;
+};
+export type HeadHealthRow = { animal_id: string; event_type: string; product_name: string | null; condition_name: string | null; effective_at: string; withdrawal_ends_at: string | null };
+export type HeadChangeRow = { animal_id: string; changed_at: string; field: string; old_value: string | null; new_value: string | null };
+export type HeadBreedRow = { code: string; label: string };
+
+export async function getHeadCards(projectId: string): Promise<Readonly<{
+  cards: HeadCardRow[]; health: HeadHealthRow[]; changes: HeadChangeRow[]; breeds: HeadBreedRow[];
+}>> {
+  const client = await createClient();
+  const [cards, health, changes, breeds] = await Promise.all([
+    client.from('livestock_head_card_read')
+      .select('animal_id,breed_code,breed_descriptor,sex,purpose,age_months,reproductive_status,last_birth_on,days_in_farm,daily_gain_kg,purchase_minor_units,feed_minor_units,health_minor_units,transport_minor_units,other_minor_units,labor_share_minor_units,facilities_share_minor_units,loss_share_minor_units,total_cost_minor_units,cost_per_kg_minor_units,expected_meat_kg,expected_ready_on,market_price_per_kg_minor_units,expected_margin_minor_units,last_medicine_on,withdrawal_until,booking_customer_name,booking_portion,booking_pricing_basis,booking_price_minor_units,booking_count,currency')
+      .eq('project_id', projectId).eq('exited', false).limit(500),
+    client.from('livestock_health_events_read')
+      .select('animal_id,event_type,product_name,condition_name,effective_at,withdrawal_ends_at')
+      .eq('project_id', projectId).not('animal_id', 'is', null).order('effective_at', { ascending: false }).limit(1000),
+    client.from('livestock_head_details_history')
+      .select('animal_id,changed_at,field,old_value,new_value')
+      .eq('project_id', projectId).order('changed_at', { ascending: false }).limit(1000),
+    client.from('livestock_head_breeds').select('code,label').eq('project_id', projectId).eq('is_active', true).limit(100),
+  ]);
+  for (const result of [cards, health, changes, breeds]) {
+    if (result.error) throwOperatorQuery(result.error);
+  }
+  return {
+    cards: (cards.data ?? []) as unknown as HeadCardRow[],
+    health: (health.data ?? []) as unknown as HeadHealthRow[],
+    changes: (changes.data ?? []) as unknown as HeadChangeRow[],
+    breeds: (breeds.data ?? []) as unknown as HeadBreedRow[],
+  };
+}
+
 export async function getHeadCycle(projectId: string): Promise<Readonly<{
   summary: HeadCycleSummary | null;
   heads: HeadReadinessRow[];

@@ -9,7 +9,7 @@ import { newCommandNonce } from '@/features/livestock/idempotency';
 import { guidedToday } from '@/features/livestock/guided-setup';
 import { formatMinorUnits } from '@/shared/money';
 import { getLivestockCohorts, getLivestockQuantityRollforward } from '@/features/livestock/queries';
-import { getHeadCycle, type HeadProfitRow, type HeadReadinessRow, type CycleBookingRow } from '@/features/livestock/head-cycle-queries';
+import { getHeadCards, getHeadCycle, type HeadCardRow, type HeadChangeRow, type HeadHealthRow, type HeadProfitRow, type HeadReadinessRow, type CycleBookingRow } from '@/features/livestock/head-cycle-queries';
 import {
   BOOKING_CYCLE_LABEL,
   BOOKING_CYCLE_TONE,
@@ -18,10 +18,14 @@ import {
   headProfit,
   headsToCover,
 } from '@/features/livestock/head-cycle';
+import { HEAD_BUILTIN_BREEDS, HEAD_PURPOSE_LABEL, HEAD_REPRO_LABEL, HEAD_SEX_LABEL } from '@/features/livestock/head-cycle-schema';
 import { PORTION_LABEL, PRICING_LABEL } from '@/features/livestock/animals-labels';
 import { CancelBookingForm, DeliverForm } from '../animals/forms';
 import {
+  AddBreedForm,
   CycleSettingsForm,
+  HeadDetailsForm,
+  MarketPriceForm,
   HeadCostForm,
   HeadEntryForm,
   HeadSlaughterForm,
@@ -34,22 +38,96 @@ export const dynamic = 'force-dynamic';
 const READINESS_TONE = { READY: 'success', WITHDRAWAL: 'warning', GROWING: 'neutral', EXITED: 'neutral' } as const;
 const dateOnly = (value: string | null) => (value ? new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString('ar-EG') : '-');
 
-function HeadRow({ row }: Readonly<{ row: HeadReadinessRow }>) {
+const EST = <span className="hc-est">تقدير</span>;
+const money = (v: string | null, currency: string) => (v === null ? '-' : formatMinorUnits(BigInt(v), currency));
+const FIELD_LABEL: Record<string, string> = {
+  breed_code: 'السلالة', sex: 'الجنس', purpose: 'الغرض', age_months_estimate: 'العمر',
+  reproductive_status: 'الحالة', last_birth_on: 'آخر ولادة', age_as_of: 'تاريخ العمر',
+};
+
+const VALUE_LABEL: Record<string, string> = {
+  ...HEAD_PURPOSE_LABEL, ...HEAD_SEX_LABEL, ...HEAD_REPRO_LABEL,
+  BALADI: 'بلدي', ROUMI: 'رومي', BARQI: 'برقي',
+};
+const shown = (v: string | null) => (v === null ? '-' : VALUE_LABEL[v] ?? v);
+
+function HeadRow({ row, card, health, changes, breeds, context }: Readonly<{
+  row: HeadReadinessRow; card: HeadCardRow | undefined; health: HeadHealthRow[]; changes: HeadChangeRow[];
+  breeds: { code: string; label: string }[];
+  context: { organizationId: string; projectId: string; today: string };
+}>) {
+  const cur = row.currency;
+  const breedLabel = (code: string | null) => breeds.find((b) => b.code === code)?.label ?? card?.breed_descriptor ?? 'غير محدد';
   return <li className="animals-booking">
     <div className="animals-booking-head">
       <strong>{row.owner_number}</strong>
       <StatusBadge tone={READINESS_TONE[row.readiness]}>{READINESS_LABEL[row.readiness]}</StatusBadge>
     </div>
     <p className="muted">
-      الوزن {row.current_weight_kg ?? '-'} كجم من {row.target_weight_kg} · الدفعة {row.cohort_reference}
+      {card ? `${breedLabel(card.breed_code)} · ${card.sex ? HEAD_SEX_LABEL[card.sex as keyof typeof HEAD_SEX_LABEL] ?? '' : 'جنس غير محدد'}` : 'بيانات غير مكتملة'}
     </p>
-    <p className="muted">
-      {row.purchased_on ? `شراء ${dateOnly(row.purchased_on)}` : 'مولود في المزرعة'}
-      {row.purchase_weight_kg ? ` بوزن ${row.purchase_weight_kg}` : ''}
-      {row.arrival_weight_kg ? ` · وصل ${row.arrival_weight_kg}` : ''}
-    </p>
-    <p>تكلفته لحد دلوقتي <b>{formatMinorUnits(BigInt(row.cost_so_far_minor_units), row.currency)}</b></p>
+    <p>الوزن <b>{row.current_weight_kg ?? '-'}</b> كجم من {row.target_weight_kg} المستهدف</p>
+    {card?.booking_customer_name
+      ? <p className="muted">محجوز لـ {card.booking_customer_name}{card.booking_count > 1 ? ` و${card.booking_count - 1} كمان` : ''}</p>
+      : <p className="muted">مفيش حجز مربوط</p>}
     {row.withdrawal_until ? <p className="muted">ممنوع يتذبح قبل {dateOnly(row.withdrawal_until)}</p> : null}
+    {card ? <details className="hc-card-more">
+      <summary>تفاصيل الرأس</summary>
+      <div className="stack-lg">
+        <dl className="hc-facts">
+          <dt>النمو اليومي</dt><dd>{card.daily_gain_kg ? `${card.daily_gain_kg} كجم` : '-'}</dd>
+          <dt>تكلفة الكيلو لحد دلوقتي</dt><dd>{money(card.cost_per_kg_minor_units, cur)}</dd>
+          <dt>إجمالي التكلفة</dt><dd>{money(card.total_cost_minor_units, cur)}</dd>
+          <dt>صافي اللحم المتوقع {EST}</dt><dd>{card.expected_meat_kg ? `${card.expected_meat_kg} كجم` : '-'}</dd>
+          <dt>تاريخ الجاهزية المتوقع {EST}</dt><dd>{card.expected_ready_on ? dateOnly(card.expected_ready_on) : '-'}</dd>
+          <dt>الهامش المتوقع {EST}</dt>
+          <dd>{card.expected_margin_minor_units === null ? 'اكتب سعر السوق الأول' : money(card.expected_margin_minor_units, cur)}</dd>
+        </dl>
+        <details className="hc-card-more">
+          <summary>تفصيل التكلفة</summary>
+          <dl className="hc-facts">
+            <dt>شراء</dt><dd>{money(card.purchase_minor_units, cur)}</dd>
+            <dt>علف</dt><dd>{money(card.feed_minor_units, cur)}</dd>
+            <dt>تحصين وعلاج</dt><dd>{money(card.health_minor_units, cur)}</dd>
+            <dt>نقل</dt><dd>{money(card.transport_minor_units, cur)}</dd>
+            <dt>نصيب العمالة {EST}</dt><dd>{money(card.labor_share_minor_units, cur)}</dd>
+            <dt>نصيب الكهرباء والمياه {EST}</dt><dd>{money(card.facilities_share_minor_units, cur)}</dd>
+            <dt>نصيب الفاقد {EST}</dt><dd>{money(card.loss_share_minor_units, cur)}</dd>
+          </dl>
+        </details>
+        <details className="hc-card-more">
+          <summary>التحصينات والعلاج ({health.length})</summary>
+          {card.last_medicine_on ? <p className="muted">آخر دواء {dateOnly(card.last_medicine_on)}{card.withdrawal_until ? ` · الفترة تخلص ${dateOnly(card.withdrawal_until)}` : ''}</p> : null}
+          {health.length === 0 ? <p className="muted">مفيش تحصين أو علاج متسجل.</p>
+            : <ul className="hc-log">{health.map((h, i) => <li key={`${h.effective_at}-${i}`}>
+              {dateOnly(h.effective_at)} · {h.product_name ?? h.condition_name ?? h.event_type}
+              {h.withdrawal_ends_at ? ` · سحب لحد ${dateOnly(h.withdrawal_ends_at)}` : ''}</li>)}</ul>}
+        </details>
+        <details className="hc-card-more">
+          <summary>الحجز المربوط</summary>
+          {card.booking_customer_name
+            ? <p>{card.booking_customer_name} · {card.booking_portion ? PORTION_LABEL[card.booking_portion] : ''} · {card.booking_pricing_basis === 'PER_KG' ? 'سعر الكيلو' : 'السعر'} {money(card.booking_price_minor_units, cur)}</p>
+            : <p className="muted">لسه مفيش حجز اتوزع عليه.</p>}
+        </details>
+        <details className="hc-card-more">
+          <summary>بيانات الرأس</summary>
+          <p className="muted">
+            {HEAD_PURPOSE_LABEL[card.purpose as keyof typeof HEAD_PURPOSE_LABEL] ?? 'الغرض غير محدد'}
+            {card.age_months !== null ? ` · العمر ${card.age_months} شهر` : ''}
+            {card.reproductive_status ? ` · ${HEAD_REPRO_LABEL[card.reproductive_status as keyof typeof HEAD_REPRO_LABEL] ?? ''}` : ''}
+            {card.last_birth_on ? ` · آخر ولادة ${dateOnly(card.last_birth_on)}` : ''}
+          </p>
+          <HeadDetailsForm {...context} commandNonce={newCommandNonce()} animalId={row.animal_id} breeds={breeds}
+            current={{ breed: card.breed_code, sex: card.sex, purpose: card.purpose, ageMonths: card.age_months,
+              repro: card.reproductive_status, lastBirthOn: card.last_birth_on }} />
+          {changes.length > 0 ? <>
+            <h4>سجل التغييرات</h4>
+            <ul className="hc-log">{changes.map((c, i) => <li key={`${c.changed_at}-${i}`}>
+              {dateOnly(c.changed_at)} · {FIELD_LABEL[c.field] ?? c.field}: من {shown(c.old_value)} إلى {shown(c.new_value)}</li>)}</ul>
+          </> : null}
+        </details>
+      </div>
+    </details> : null}
   </li>;
 }
 
@@ -128,11 +206,12 @@ export default async function HeadCyclePage({ params }: Readonly<{ params: Promi
   const { projectId } = await params;
   const project = await getProject(projectId);
   if (project?.sector !== 'LIVESTOCK') notFound();
-  const [membership, cohorts, rollforward, cycle] = await Promise.all([
+  const [membership, cohorts, rollforward, cycle, cards] = await Promise.all([
     getCurrentMembership(project.organization_id),
     getLivestockCohorts(projectId),
     getLivestockQuantityRollforward(projectId),
     getHeadCycle(projectId),
+    getHeadCards(projectId),
   ]);
   if (!membership) {
     return <ForbiddenCard projectId={projectId} message="لا تسمح عضويتك الحالية بقراءة دورة الرأس." />;
@@ -148,6 +227,9 @@ export default async function HeadCyclePage({ params }: Readonly<{ params: Promi
   const headOptions = heads.map((row) => ({ id: row.animal_id, number: row.owner_number, weightKg: row.current_weight_kg, readiness: row.readiness }));
   const readyHeads = headOptions.filter((row) => row.readiness === 'READY');
   const summary = cycle.summary;
+  const cardById = new Map(cards.cards.map((c) => [c.animal_id, c]));
+  const breedOptions = [...HEAD_BUILTIN_BREEDS, ...cards.breeds.filter((b) => !HEAD_BUILTIN_BREEDS.some((x) => x.code === b.code))];
+  const marketPrice = cards.cards.find((c) => c.market_price_per_kg_minor_units !== null);
   const context = { organizationId: project.organization_id, projectId, today };
   const steps = CYCLE_STEPS;
   const counts: Record<string, string> = {
@@ -213,9 +295,18 @@ export default async function HeadCyclePage({ params }: Readonly<{ params: Promi
               <CycleSettingsForm {...context} commandNonce={newCommandNonce()}
                 targetWeightKg={heads[0]?.target_weight_kg ?? '45'} yieldPct={heads[0]?.yield_pct ?? '50'} />
             </details>
+            <details className="animals-new">
+              <summary>سعر السوق وسلالات المزرعة</summary>
+              <MarketPriceForm {...context} commandNonce={newCommandNonce()}
+                current={marketPrice?.market_price_per_kg_minor_units ? String(Number(marketPrice.market_price_per_kg_minor_units) / 100) : ''} />
+              <AddBreedForm {...context} commandNonce={newCommandNonce()} />
+            </details>
             <h3 id="heads">الرؤوس <span className="muted">({heads.length})</span></h3>
             {heads.length === 0 ? <EmptyState compact title="لسه مفيش رؤوس" description="ابدأ بتسجيل رأس بالشراء." />
-              : <ul className="animals-booking-list">{heads.map((row) => <HeadRow key={row.animal_id} row={row} />)}</ul>}
+              : <ul className="animals-booking-list">{heads.map((row) => <HeadRow key={row.animal_id} row={row} card={cardById.get(row.animal_id)}
+                health={cards.health.filter((h) => h.animal_id === row.animal_id)}
+                changes={cards.changes.filter((c) => c.animal_id === row.animal_id)}
+                breeds={breedOptions} context={context} />)}</ul>}
           </div>
         </Section>,
         '#slaughter': <Section id="slaughter" title="ذبح وتوزيع" description="اختار الرؤوس الجاهزة، سجّل الوزن القائم والتصافي، والتوزيع بيمشي على الحجوزات بالترتيب.">
