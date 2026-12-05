@@ -22,7 +22,7 @@ begin
      and new.allocated_units < old.allocated_units then
     raise exception 'livestock booking received shares cannot decrease';
   end if;
-  if new.status = 'DELIVERED' and old.status <> 'DELIVERED'
+  if new.status = 'DELIVERED' and old.status = 'ALLOCATED'
      and new.slaughter_event_id is null then
     raise exception 'a booking cannot be delivered before a slaughter';
   end if;
