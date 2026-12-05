@@ -125,6 +125,9 @@ describe('money routes a farm role may not open', () => {
       '/projects/abc/budget',
       '/projects/abc/overview',
       '/projects/abc/livestock/report',
+      '/projects/abc/livestock/money',
+      '/projects/abc/livestock/batch-money',
+      '/projects/abc/livestock/tables',
     ]) {
       expect(isMoneyPath(path)).toBe(true);
     }
@@ -139,10 +142,14 @@ describe('money routes a farm role may not open', () => {
       '/parties',
       '/projects/abc/livestock',
       '/projects/abc/livestock/operations',
+      '/projects/abc/livestock/animals',
+      '/projects/abc/livestock/cycle',
+      '/projects/abc/livestock/inventory',
     ]) {
       expect(isMoneyPath(path)).toBe(false);
     }
   });
+
 
   it('sends a farm role entering a project to the farm, not the money summary', () => {
     expect(projectShellId('/projects/abc')).toBe('abc');

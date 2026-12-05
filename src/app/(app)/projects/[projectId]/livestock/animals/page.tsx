@@ -385,6 +385,8 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
       <Link className="button secondary" href={`/projects/${projectId}/livestock/inventory`}>مخزون الأعلاف والأدوية</Link>
       {' '}
       <Link className="button secondary" href={`/projects/${projectId}/livestock/inventory/issue`}>صرف سريع</Link>
+      {' '}
+      <Link className="button secondary" href={`/projects/${projectId}/livestock/tables`}>الجداول والرسوم</Link>
     </p>
     <CompactTabs
       label="أقسام الحيوانات والذبح"

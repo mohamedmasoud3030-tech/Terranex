@@ -18,7 +18,7 @@ const MONEY_ROUTE_PATTERNS: ReadonlyArray<RegExp> = [
   /^\/reports(\/|$)/,
   /^\/intake(\/|$)/,
   /^\/projects\/[^/]+\/(overview|costs|cash|adjustments|revenue|close|funding|terms|investors|budget|integrity|procurement|pilot|controls|governance)(\/|$)/,
-  /^\/projects\/[^/]+\/livestock\/report(\/|$)/,
+  /^\/projects\/[^/]+\/livestock\/(money|batch-money|report|tables)(\/|$)/,
 ];
 
 /** The project shell summarises capital, cash and result; it is money too. */
