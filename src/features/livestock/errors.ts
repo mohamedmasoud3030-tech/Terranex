@@ -187,6 +187,8 @@ const ERROR_RULES: readonly ErrorRule[] = [
   { includes: 'livestock animal already left the farm', message: 'فيه حيوان خرج من المزرعة قبل كده (مباع أو نافق أو مذبوح).' },
   { includes: 'livestock animal numbers required', message: 'اكتب رقم حيوان واحد على الأقل.' },
   { includes: 'booking customer name required', message: 'اكتب اسم العميل.' },
+  { includes: 'duplicate livestock booking', message: 'فيه حجز مفتوح بنفس العميل ونفس التاريخ ونفس الجزء. لو ده حجز تاني فعلًا، غيّر التاريخ أو الجزء.' },
+  { includes: 'livestock_slaughter_bookings_unique_open_slot', message: 'فيه حجز مفتوح بنفس العميل ونفس التاريخ ونفس الجزء. لو ده حجز تاني فعلًا، غيّر التاريخ أو الجزء.' },
   { includes: 'invalid booking portion', message: 'اختر ربع أو نصف أو كامل.' },
   { includes: 'invalid booking pricing basis', message: 'اختر التسعير بالجزء أو بالكيلو.' },
   { includes: 'booking price must be positive', message: 'السعر لازم يكون أكبر من صفر.' },

@@ -493,3 +493,33 @@ describe('the GF-029 migration', () => {
     expect(migrationSql).not.toContain('SALE_OUT');
   });
 });
+
+/* ----------------------------------------------------------------------- */
+/* Duplicate booking guard (GF-029 follow-up)                               */
+/* ----------------------------------------------------------------------- */
+
+describe('duplicate slaughter booking guard', () => {
+  const guard = readFileSync(
+    'supabase/migrations/20261208020000_livestock_slaughter_booking_duplicate_guard.sql',
+    'utf8',
+  );
+
+  it('rejects a second open booking for the same customer, date and portion', () => {
+    expect(guard).toContain('duplicate livestock booking');
+    expect(guard).toMatch(/before insert on public\.livestock_slaughter_bookings/i);
+    expect(guard).toMatch(/lower\(btrim\(customer_name\)\) = lower\(btrim\(new\.customer_name\)\)/i);
+    expect(guard).toMatch(/booked_on = new\.booked_on/i);
+    expect(guard).toMatch(/portion = new\.portion/i);
+  });
+
+  it('enforces the slot with a unique index that a canceled booking releases', () => {
+    expect(guard).toMatch(/create unique index if not exists livestock_slaughter_bookings_unique_open_slot/i);
+    expect(guard).toMatch(/where status <> 'CANCELED'/i);
+  });
+
+  it('tells the user in plain Arabic what to change', () => {
+    const message = livestockErrorMessage('duplicate livestock booking');
+    expect(message).toContain('نفس العميل');
+    expect(message).toContain('غيّر التاريخ أو الجزء');
+  });
+});
