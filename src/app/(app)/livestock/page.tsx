@@ -1,6 +1,7 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { getActiveOrganization } from '@/features/organizations/context';
-import { EmptyState, PageHeader, Section, Stat, StatGrid, StatusBadge } from '@/shared/ui';
+import { EmptyState, PageHeader, PageSkeleton, Section, Stat, StatGrid, StatusBadge } from '@/shared/ui';
 import { formatMinorUnits } from '@/shared/money';
 import { presentRollup } from '@/shared/money/by-currency';
 import { CompactTabs } from '@/shared/ui/compact-tabs';
@@ -30,6 +31,8 @@ import {
 } from '@/features/livestock/labels';
 import { FCR_STATUS_LABEL } from '@/features/livestock/operations-labels';
 import { FarmHome } from '@/features/livestock/farm-home';
+import { DemoShowcaseCard } from '@/features/livestock/demo-showcase-card';
+import { newCommandNonce } from '@/features/livestock/idempotency';
 import { PrintButton } from './print-button';
 
 export const dynamic = 'force-dynamic';
@@ -150,16 +153,55 @@ export default async function LivestockDashboardPage({
     );
   }
 
-  const input = await loadLivestockDashboardInput(org.id);
+  // The shell paints before the read models answer. Everything that needs them
+  // streams in behind one skeleton, and it reads them once: the dashboard input
+  // is loaded in `FarmScreen` and handed to both halves of the screen.
+  return (
+    <div className="stack-lg farm-screen">
+      <Suspense fallback={<PageSkeleton blocks={4} />}>
+        <FarmScreen orgId={org.id} orgName={org.name} range={range} />
+      </Suspense>
+    </div>
+  );
+}
+
+/** The whole farm body: today's numbers on top, the period summary below. */
+async function FarmScreen({
+  orgId,
+  orgName,
+  range,
+}: Readonly<{ orgId: string; orgName: string; range: ReturnType<typeof parseDateRange> }>) {
+  const input = await loadLivestockDashboardInput(orgId);
+  return (
+    <>
+      <FarmHome data={{ orgName, input }} />
+      <FarmSummary input={input} orgName={orgName} range={range} organizationId={orgId} />
+    </>
+  );
+}
+
+/** Everything below «مزرعتك اليوم»: the period summary and its tabs. */
+function FarmSummary({
+  input,
+  orgName,
+  range,
+  organizationId,
+}: Readonly<{
+  input: Awaited<ReturnType<typeof loadLivestockDashboardInput>>;
+  orgName: string;
+  range: ReturnType<typeof parseDateRange>;
+  organizationId: string;
+}>) {
   if (input.projects.length === 0) {
     return (
       <section className="stack-lg">
-        <PageHeader eyebrow={org.name} title="لوحة المزرعة" description="ملخص واحد لكل مشاريع الثروة الحيوانية." />
+        <PageHeader eyebrow={orgName} title="لوحة المزرعة" description="ملخص واحد لكل مشاريع الثروة الحيوانية." />
         <EmptyState
           title="لا توجد مشاريع ثروة حيوانية بعد"
           description="اللوحة تقرأ من مشاريع الثروة الحيوانية. أنشئ مشروعًا أولًا لتظهر الدفعات والأعداد والنتيجة."
           action={<Link className="button" href="/intake">إدخال مشروع</Link>}
         />
+        <DemoShowcaseCard mode="fill" organizationId={organizationId} nonce={newCommandNonce()} />
       </section>
     );
   }
@@ -185,15 +227,10 @@ export default async function LivestockDashboardPage({
   ];
 
   return (
-    <div className="stack-lg farm-screen">
-      {/* One screen for the farm: today's numbers and the three daily buttons
-          on top, the farm summary directly underneath. «الرئيسية» and
-          «لوحة المزرعة» both land here. */}
-      <FarmHome />
-      <section className="stack-lg" aria-labelledby="farm-summary-title">
+    <section className="stack-lg" aria-labelledby="farm-summary-title">
       <header className="page-header">
         <div className="page-header-main">
-          <p className="muted eyebrow">{`${org.name} · ${dashboard.projectCount} مشروع ثروة حيوانية`}</p>
+          <p className="muted eyebrow">{`${orgName} · ${dashboard.projectCount} مشروع ثروة حيوانية`}</p>
           <div className="page-title-row">
             <h2 id="farm-summary-title">ملخص المزرعة</h2>
           </div>
@@ -206,7 +243,7 @@ export default async function LivestockDashboardPage({
       </header>
 
       <div className="print-only">
-        <strong>{org.name} · لوحة المزرعة</strong>
+        <strong>{orgName} · لوحة المزرعة</strong>
         <p className="muted">الفترة: {describeRange(dashboard.range)}</p>
       </div>
 
@@ -229,6 +266,11 @@ export default async function LivestockDashboardPage({
           value={dashboard.periodMortalityHeads}
           hint={`${dashboard.periodMortalityEvents} واقعة`}
           tone={dashboard.periodMortalityHeads > 0 ? 'negative' : 'neutral'}
+        />
+        <Stat
+          label="الذبح في الفترة"
+          value={dashboard.periodSlaughterHeads}
+          hint={`${dashboard.periodSlaughterEvents} عملية ذبح · غير محسوب نفوق`}
         />
         <Stat
           label="المواليد في الفترة"
@@ -303,6 +345,8 @@ export default async function LivestockDashboardPage({
                         <th scope="col">معدل النفوق</th>
                         <th scope="col">نفوق الفترة</th>
                         <th scope="col">مواليد الفترة</th>
+                        <th scope="col">الذبح التراكمي</th>
+                        <th scope="col">ذبح الفترة</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -349,6 +393,8 @@ export default async function LivestockDashboardPage({
                       ) : null}
                     </td>
                     <td className="num" data-label="مواليد الفترة">{cohort.periodBirths}</td>
+                    <td className="num" data-label="الذبح التراكمي">{cohort.slaughteredHeads}</td>
+                    <td className="num" data-label="ذبح الفترة">{cohort.periodSlaughterHeads}</td>
                   </tr>
                 ))}
               </tbody>
@@ -639,7 +685,6 @@ export default async function LivestockDashboardPage({
           ),
         }}
       />
-      </section>
-    </div>
+    </section>
   );
 }

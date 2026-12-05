@@ -64,8 +64,10 @@ describe('livestock edition: home and the farm dashboard are one screen', () => 
   const home = readFileSync('src/app/(app)/page.tsx', 'utf8');
 
   it('renders the farm home above the farm summary', () => {
-    expect(farm).toContain('<FarmHome />');
-    expect(farm.indexOf('<FarmHome />')).toBeLessThan(farm.indexOf('farm-summary-title'));
+    // The farm screen passes the already-loaded dashboard input into FarmHome,
+    // so the assertion matches the element whatever props it carries.
+    expect(farm).toMatch(/<FarmHome\b/);
+    expect(farm.search(/<FarmHome\b/)).toBeLessThan(farm.indexOf('farm-summary-title'));
   });
 
   it('sends «الرئيسية» to the same screen in the livestock edition', () => {
@@ -80,11 +82,16 @@ describe('livestock edition: home and the farm dashboard are one screen', () => 
 });
 
 describe('livestock project sidebar', () => {
-  it('keeps the farm sections open and folds the control group', () => {
+  it('shows four farm tabs and folds nothing', () => {
     const { primary, more } = sidebarGroupsFor('LIVESTOCK');
-    expect(primary.map((g) => g.id)).toEqual(['sector']);
-    expect(primary[0].sections).toHaveLength(3);
-    expect(more.map((g) => g.id)).toEqual(['control']);
+    expect(primary.map((g) => g.label)).toEqual(['الرئيسية', 'الحيوانات', 'الحجوزات', 'الفلوس']);
+    expect(primary.map((g) => g.sections[0].href('p1'))).toEqual([
+      '/projects/p1/livestock',
+      '/projects/p1/livestock/animals',
+      '/projects/p1/livestock/bookings',
+      '/projects/p1/livestock/money',
+    ]);
+    expect(more).toEqual([]);
   });
 
   it('is a presentation of sectionGroupsFor: nothing added, nothing lost', () => {
@@ -101,15 +108,17 @@ describe('livestock project sidebar', () => {
 describe('farm home', () => {
   const page = readFileSync('src/app/(app)/projects/[projectId]/livestock/page.tsx', 'utf8');
 
-  it('has exactly the three daily buttons: sale, birth, death', () => {
-    expect(FARM_ACTIONS.map((a) => a.label)).toEqual(['بيع', 'ولادة', 'نفوق']);
+  it('has exactly the four daily buttons: sale, birth, death, slaughter', () => {
+    expect(FARM_ACTIONS.map((a) => a.label)).toEqual(['بيع', 'ولادة', 'نفوق', 'ذبح']);
   });
 
-  it('points every button at a real section of the project page', () => {
+  it('points every button at a real section: the farm page, or the animals page for slaughter', () => {
+    const animals = readFileSync('src/app/(app)/projects/[projectId]/livestock/animals/page.tsx', 'utf8');
     for (const action of FARM_ACTIONS) {
       const id = action.anchor.slice(1);
-      expect(page).toContain(`id="${id}"`);
-      expect(farmActionHref('p1', action)).toBe(`/projects/p1/livestock${action.anchor}`);
+      const host = action.path ? animals : page;
+      expect(host).toContain(`id="${id}"`);
+      expect(farmActionHref('p1', action)).toBe(`/projects/p1${action.path ?? '/livestock'}${action.anchor}`);
     }
   });
 
@@ -126,6 +135,7 @@ describe('farm home', () => {
         headsNow: 120,
         periodBirthsHeads: 3,
         periodMortalityHeads: 1,
+        periodSlaughterHeads: 2,
         activity: [
           { kind: 'SALE', at: '2026-12-05', projectName: '', cohortReference: '', label: '', detail: '' },
           { kind: 'SALE', at: '2026-12-04', projectName: '', cohortReference: '', label: '', detail: '' },
@@ -134,6 +144,6 @@ describe('farm home', () => {
       },
       today,
     );
-    expect(n).toEqual({ headsNow: 120, birthsToday: 3, deathsToday: 1, salesToday: 1 });
+    expect(n).toEqual({ headsNow: 120, birthsToday: 3, deathsToday: 1, slaughterToday: 2, salesToday: 1 });
   });
 });

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { isLivestockEdition, isSectorEnabled } from '@/features/workspace/edition';
+import { isFieldRole } from '@/features/roles';
 import { visibleAppLinks } from './nav-config';
 
 /**
@@ -23,12 +24,21 @@ export const PRIMARY_LINKS: ReadonlyArray<{ href: string; label: string; match: 
 type PhoneLink = { href: string; label: string; match: (path: string) => boolean };
 
 /** Livestock edition: three links in the open, the rest folded under "المزيد". */
-function phoneLinks(): { main: ReadonlyArray<PhoneLink>; more: ReadonlyArray<PhoneLink> } {
-  if (!isLivestockEdition()) return { main: PRIMARY_LINKS, more: [] };
-  const { main, more } = visibleAppLinks({
-    agriculture: isSectorEnabled('AGRICULTURE'),
-    livestock: isSectorEnabled('LIVESTOCK'),
-  });
+function phoneLinks(role?: string | null): { main: ReadonlyArray<PhoneLink>; more: ReadonlyArray<PhoneLink> } {
+  if (!isLivestockEdition()) {
+    const main = isFieldRole(role)
+      ? PRIMARY_LINKS.filter((link) => link.href !== '/portfolios' && link.href !== '/assets')
+      : PRIMARY_LINKS;
+    return { main, more: [] };
+  }
+  const { main, more } = visibleAppLinks(
+    {
+      agriculture: isSectorEnabled('AGRICULTURE'),
+      livestock: isSectorEnabled('LIVESTOCK'),
+    },
+    undefined,
+    role ?? null,
+  );
   // `visibleAppLinks` already carries «الأطراف» in the livestock fold, so the
   // phone menu and the desktop sidebar show the same list.
   return {
@@ -37,9 +47,9 @@ function phoneLinks(): { main: ReadonlyArray<PhoneLink>; more: ReadonlyArray<Pho
   };
 }
 
-export function AppNav({ tools }: { tools: ReactNode }) {
+export function AppNav({ tools, role }: { tools: ReactNode; role?: string | null }) {
   const pathname = usePathname() ?? '/';
-  const { main, more } = phoneLinks();
+  const { main, more } = phoneLinks(role);
   const render = (list: ReadonlyArray<PhoneLink>) =>
     list.map((link) => (
       <Link key={link.href} href={link.href} aria-current={link.match(pathname) ? 'page' : undefined}>

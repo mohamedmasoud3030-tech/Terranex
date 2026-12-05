@@ -18,6 +18,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Server PDF for booking papers launches a headless browser; keep it out of the bundle.
+  serverExternalPackages: ['puppeteer-core', '@sparticuz/chromium'],
   // The dev server is reached through the sandbox's preview proxy host
   // (`https://<port>-<sandbox>.e2b.app`), which is a different origin from the
   // server's own. Without this, Next treats the proxied `/_next/*` and HMR

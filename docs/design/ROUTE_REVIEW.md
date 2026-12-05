@@ -6,13 +6,13 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **53 route surfaces** (`page.tsx`) — the original brief assumed 25.
-- **101 data tables in page files, 101 with an accessible name**, plus
-  570 `scope="col"` header cells. Every table in `src` is named.
-- **269 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
-- **6 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **43 of 48 `force-dynamic` routes have a loading state.**
-- **49 of 50 workspace routes have a route-level `error.tsx`**; the one
+- **62 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **105 data tables in page files, 105 with an accessible name**, plus
+  587 `scope="col"` header cells. Every table in `src` is named.
+- **271 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
+- **7 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
+- **49 of 55 `force-dynamic` routes have a loading state.**
+- **57 of 58 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
 ## Per route
@@ -27,7 +27,7 @@ has drifted from the code is worse than no count at all.
 | `/invite/[token]` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/invoices` | 225 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/journal` | 54 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/livestock` | 646 | 5 | 5 | 1 | 7 | 0 | 0 | 0 | 7 | ✓ | ✓ |
+| `/livestock` | 691 | 5 | 5 | 1 | 7 | 0 | 0 | 0 | 7 | ✓ | ✓ |
 | `/missing-project` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
 | `/onboarding` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | — | ✓ |
 | `/owner/ask` | 70 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
@@ -51,9 +51,17 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/intake` | 1062 | 3 | 3 | 7 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/animals` | 510 | 0 | 0 | 0 | 3 | 0 | 0 | 1 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/batch-money` | 190 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/bookings` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/cycle` | 357 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/inventory/issue` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/inventory` | 130 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/money` | 84 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/operations` | 265 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 5 | ✓ | ✓ |
 | `/projects/[projectId]/livestock` | 1099 | 1 | 1 | 0 | 27 | 0 | 0 | 5 | 11 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/report` | 652 | 5 | 5 | 0 | 7 | 0 | 0 | 1 | 6 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/tables` | 218 | 4 | 4 | 0 | 5 | 0 | 0 | 0 | 5 | ✓ | ✓ |
 | `/projects/[projectId]/operations` | 1478 | 7 | 7 | 9 | 9 | 2 | 0 | 10 | 9 | ✓ | ✓ |
 | `/projects/[projectId]/overview` | 213 | 1 | 1 | 0 | 4 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]` | 161 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
@@ -63,7 +71,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/statements` | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
 | `/projects/[projectId]/terms` | 155 | 1 | 1 | 0 | 3 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/new` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
-| `/projects` | 139 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | ✓ | ✓ |
+| `/projects` | 142 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/reports` | 94 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/settings` | 71 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/setup` | 110 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✗ | ✓ |
@@ -71,6 +79,7 @@ has drifted from the code is worse than no count at all.
 | `/vat` | 45 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
+| `/print/booking/[bookingId]` | 81 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
 | `/reset-password` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 
 `loading` is `—` for routes that are not `force-dynamic` and so render synchronously.
@@ -106,7 +115,7 @@ Applied to every route, and verified rather than asserted:
 
 ## Where it is not done — the honest remainder
 
-1. **`<Section>` adoption is 181 against 7 hand-rolled
+1. **`<Section>` adoption is 199 against 7 hand-rolled
    `<section className="card stack">`.** Every titled card section in the workspace now
    composes the primitive. The six that remain are deliberate: three page shells
    (`shell-form*` — an h1 form surface, not a titled section) and three heading-less
@@ -123,7 +132,7 @@ Applied to every route, and verified rather than asserted:
 4. **No browser in the build sandbox.** Responsive behaviour, focus order and reduced-motion
    were checked by CSS inspection and tests, not by rendering. The 360px target is expressed
    in the breakpoints but has not been looked at on a phone.
-5. **`error.tsx` exists on 49 of the 50 workspace routes.** The one
+5. **`error.tsx` exists on 57 of the 58 workspace routes.** The one
    exception is `/statements`, which is a redirect to the participants page (statements
    wait on the R14 policy pack) and renders nothing of its own — a route-level boundary
    there would be dead weight, so the workspace boundary is the correct net.

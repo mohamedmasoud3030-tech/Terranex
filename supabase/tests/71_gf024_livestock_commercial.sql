@@ -59,7 +59,7 @@ select 1/case when (
   from livestock_quantity_event_types where code in ('PURCHASE_IN','SALE_OUT')
 ) then 1 else 0 end as gf24_commercial_classes_are_not_operation_legs;
 select 1/case when (
-  select count(*) = 8 from livestock_quantity_event_types
+  select count(*) = 9 from livestock_quantity_event_types
 ) then 1 else 0 end as gf24_registry_is_additive;
 
 -- ---------------------------------------------------------------------------
