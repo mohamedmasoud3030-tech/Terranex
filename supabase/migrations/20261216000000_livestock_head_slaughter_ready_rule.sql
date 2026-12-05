@@ -52,9 +52,10 @@ begin
       v_take, v_weight, v_amount, coalesce(v_currency, v_booking.currency)
     );
     update public.livestock_slaughter_bookings
-       set allocated_units = coalesce(allocated_units, 0) + v_take,
-           allocated_weight_total_kg = allocated_weight_total_kg + v_weight,
-           allocated_weight_kg = v_weight,
+       set target_weight_kg = coalesce(target_weight_kg, round(v_unit_weight * v_booking.needed_units, 3)),
+           allocated_units = coalesce(allocated_units, 0) + v_take,
+           allocated_weight_total_kg = coalesce(allocated_weight_total_kg, 0) + v_weight,
+           allocated_weight_kg = coalesce(allocated_weight_kg, 0) + v_weight,
            allocated_at = now(),
            slaughter_event_id = coalesce(slaughter_event_id, p_slaughter_event_id),
            status = case when coalesce(allocated_weight_kg, 0) + v_weight >= coalesce(target_weight_kg, 0)
