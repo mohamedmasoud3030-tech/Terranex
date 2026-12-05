@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { getActiveOrganization } from '@/features/organizations/context';
-import { EmptyState, PageHeader, Section, Stat, StatGrid } from '@/shared/ui';
+import { Banner, EmptyState, PageHeader, Section, Stat, StatGrid } from '@/shared/ui';
 import { loadLivestockDashboardInput } from './dashboard-queries';
 import { buildLivestockDashboard, dayOf } from './dashboard';
 import { FARM_ACTIONS, farmActionHref, farmToday } from './farm-today';
+import { inventoryAlerts, type InventoryAlert } from './inventory';
+import { getInventoryItems } from './inventory-queries';
 
 /**
  * Farm home (livestock edition): today's numbers and the three buttons a
@@ -38,6 +40,13 @@ export async function FarmHome() {
   const today = dayOf(new Date().toISOString()) ?? new Date().toISOString().slice(0, 10);
   const dashboard = buildLivestockDashboard(input, { from: today, to: today });
   const numbers = farmToday(dashboard, today);
+  let stockAlerts: InventoryAlert[] = [];
+  let stockUnreadable = false;
+  try {
+    stockAlerts = inventoryAlerts(await getInventoryItems(project.id)).slice(0, 3);
+  } catch {
+    stockUnreadable = true;
+  }
   return (
     <section className="stack-lg farm-home">
       <PageHeader
@@ -52,6 +61,10 @@ export async function FarmHome() {
         <Stat label="نفوق اليوم" value={numbers.deathsToday} tone={numbers.deathsToday > 0 ? 'negative' : 'neutral'} />
         <Stat label="ذبح اليوم" value={numbers.slaughterToday} href={`/projects/${project.id}/livestock/animals#slaughter`} />
       </StatGrid>
+      {stockAlerts.map((alert) => <Banner key={alert.itemId} tone={alert.tone === 'danger' ? 'danger' : 'warning'} role="alert">
+        <Link href={`/projects/${project.id}/livestock/inventory`}>{alert.message}</Link>
+      </Banner>)}
+      {stockUnreadable ? <Banner tone="warning" role="note">تعذّر قراءة تنبيهات المخزون الآن. افتح شاشة المخزون للتأكد.</Banner> : null}
       <Section title="سجّل الآن" description="اضغط على ما حدث اليوم." className="farm-actions-block">
         <div className="farm-actions" role="group" aria-label="التسجيل اليومي">
           {FARM_ACTIONS.map((action) => (
@@ -65,6 +78,10 @@ export async function FarmHome() {
           <Link className="button secondary" href={`/projects/${project.id}/livestock/animals#bookings`}>حجوزات الذبح</Link>
           {' '}
           <Link className="button secondary" href={`/projects/${project.id}/livestock/animals#register`}>سجل الحيوانات</Link>
+          {' '}
+          <Link className="button secondary" href={`/projects/${project.id}/livestock/inventory`}>مخزون الأعلاف</Link>
+          {' '}
+          <Link className="button secondary" href={`/projects/${project.id}/livestock/inventory/issue`}>صرف علف</Link>
         </p>
       </Section>
     </section>
