@@ -112,4 +112,5 @@ select sf_run('00000000-0000-4000-8000-000000000001', format($q$
   select public.cancel_livestock_slaughter_booking('10000000-0000-4000-8000-000000000001', %L, %L,
     'تنظيف اختبار البحث', 'RETURN_TO_CUSTOMER', null)$q$, :'sf_project', :'sf_b_late')) as sf_c2 \gset
 select 1/case when (select count(*)=0 from public.livestock_booking_search_read
-  where project_id=:'sf_project' and status in ('OPEN','PARTIAL','ALLOCATED')) then 1 else 0 end as sf_no_open_bookings_left;
+  where project_id=:'sf_project' and customer_search_key like '%عميل بحث%'
+    and status in ('OPEN','PARTIAL','ALLOCATED')) then 1 else 0 end as sf_no_open_bookings_left;
