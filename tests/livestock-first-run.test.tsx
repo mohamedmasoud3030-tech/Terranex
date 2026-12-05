@@ -21,42 +21,53 @@ import { FirstRunCard } from '@/features/livestock/first-run-card';
  */
 
 const PROJECT = '00000000-0000-4000-8000-000000000001';
-const EMPTY = { animals: 0, bookings: 0, slaughter: 0 };
+const EMPTY = { animals: 0, bookings: 0, slaughter: 0, delivered: 0 };
 
 const source = readFileSync('src/features/livestock/first-run.ts', 'utf8');
 const cardSource = readFileSync('src/features/livestock/first-run-card.tsx', 'utf8');
 
 describe('first-run steps', () => {
-  it('lists exactly the three steps, in the order a farm does them', () => {
-    expect(FIRST_RUN_DEFINITIONS.map((step) => step.id)).toEqual(['animal', 'booking', 'slaughter']);
-    expect(FIRST_RUN_DEFINITIONS.map((step) => step.anchor)).toEqual(['register', 'bookings', 'slaughter']);
+  it('lists exactly the four steps, in the order a farm does them', () => {
+    expect(FIRST_RUN_DEFINITIONS.map((step) => step.id)).toEqual(['animal', 'booking', 'slaughter', 'deliver']);
+    expect(FIRST_RUN_DEFINITIONS.map((step) => step.anchor)).toEqual(['register', 'bookings', 'slaughter', 'bookings']);
+  });
+
+  it('ends at the money: a slaughter alone does not finish the path', () => {
+    const afterSlaughter = firstRunProgress({ animals: 3, bookings: 2, slaughter: 1, delivered: 0 });
+    expect(afterSlaughter.complete).toBe(false);
+    expect(afterSlaughter.next?.id).toBe('deliver');
+    expect(firstRunProgress({ animals: 3, bookings: 2, slaughter: 1, delivered: 1 }).complete).toBe(true);
   });
 
   it('starts from nothing with every step open and the first one next', () => {
     const progress = firstRunProgress(EMPTY);
-    expect(progress.steps.map((step) => step.done)).toEqual([false, false, false]);
+    expect(progress.steps.map((step) => step.done)).toEqual([false, false, false, false]);
     expect(progress.done).toBe(0);
-    expect(progress.total).toBe(3);
+    expect(progress.total).toBe(4);
     expect(progress.next?.id).toBe('animal');
     expect(progress.complete).toBe(false);
   });
 
   it('marks a step done from the farm data alone', () => {
-    expect(firstRunSteps({ animals: 3, bookings: 0, slaughter: 0 }).map((s) => s.done)).toEqual([true, false, false]);
-    expect(firstRunSteps({ animals: 3, bookings: 2, slaughter: 0 }).map((s) => s.done)).toEqual([true, true, false]);
+    expect(firstRunSteps({ animals: 3, bookings: 0, slaughter: 0, delivered: 0 }).map((s) => s.done))
+      .toEqual([true, false, false, false]);
+    expect(firstRunSteps({ animals: 3, bookings: 2, slaughter: 0, delivered: 0 }).map((s) => s.done))
+      .toEqual([true, true, false, false]);
+    expect(firstRunSteps({ animals: 3, bookings: 2, slaughter: 1, delivered: 1 }).map((s) => s.done))
+      .toEqual([true, true, true, true]);
   });
 
   it('points at the first missing step even when a later one is already done', () => {
-    const progress = firstRunProgress({ animals: 0, bookings: 2, slaughter: 1 });
+    const progress = firstRunProgress({ animals: 0, bookings: 2, slaughter: 1, delivered: 1 });
     expect(progress.next?.id).toBe('animal');
-    expect(progress.done).toBe(2);
+    expect(progress.done).toBe(3);
   });
 
   it('is complete only when all three exist, and then offers no next step', () => {
-    const progress = firstRunProgress({ animals: 3, bookings: 2, slaughter: 1 });
+    const progress = firstRunProgress({ animals: 3, bookings: 2, slaughter: 1, delivered: 1 });
     expect(progress.complete).toBe(true);
     expect(progress.next).toBeNull();
-    expect(firstRunProgressLabel(progress)).toBe('3 من 3');
+    expect(firstRunProgressLabel(progress)).toBe('4 من 4');
   });
 
   it('links each step to the section of the animals screen that owns the form', () => {
@@ -91,18 +102,19 @@ describe('FirstRunCard', () => {
   afterEach(() => cleanup());
 
   it('renders the three steps with a progress count', () => {
-    render(<FirstRunCard projectId={PROJECT} counts={{ animals: 3, bookings: 0, slaughter: 0 }} hasBatch />);
+    render(<FirstRunCard projectId={PROJECT} counts={{ animals: 3, bookings: 0, slaughter: 0, delivered: 0 }} hasBatch />);
     expect(screen.getByRole('heading', { name: FIRST_RUN_TITLE })).toBeDefined();
-    expect(screen.getByText('1 من 3')).toBeDefined();
+    expect(screen.getByText('1 من 4')).toBeDefined();
     expect(screen.getByText('سجّل أول حيوان')).toBeDefined();
     expect(screen.getByText('سجّل أول حجز')).toBeDefined();
     expect(screen.getByText('سجّل أول ذبح')).toBeDefined();
+    expect(screen.getByText('سلّم الحجز')).toBeDefined();
   });
 
   it('offers one tap per step, and marks the finished one', () => {
-    const { container } = render(<FirstRunCard projectId={PROJECT} counts={{ animals: 3, bookings: 0, slaughter: 0 }} hasBatch />);
+    const { container } = render(<FirstRunCard projectId={PROJECT} counts={{ animals: 3, bookings: 0, slaughter: 0, delivered: 0 }} hasBatch />);
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(4);
     expect(links[0].getAttribute('href')).toBe(`/projects/${PROJECT}/livestock/animals#register`);
     expect(links[1].getAttribute('href')).toBe(`/projects/${PROJECT}/livestock/animals#bookings`);
     expect(container.querySelectorAll('.first-run-step.is-done')).toHaveLength(1);
@@ -116,9 +128,9 @@ describe('FirstRunCard', () => {
     );
   });
 
-  it('disappears once the three steps are done, so a working farm carries no onboarding', () => {
+  it('disappears once the four steps are done, so a working farm carries no onboarding', () => {
     const { container } = render(
-      <FirstRunCard projectId={PROJECT} counts={{ animals: 3, bookings: 2, slaughter: 1 }} hasBatch />,
+      <FirstRunCard projectId={PROJECT} counts={{ animals: 3, bookings: 2, slaughter: 1, delivered: 1 }} hasBatch />,
     );
     expect(container.innerHTML).toBe('');
   });

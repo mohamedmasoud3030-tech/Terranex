@@ -44,7 +44,8 @@ export async function FarmHome() {
   const today = dayOf(new Date().toISOString()) ?? new Date().toISOString().slice(0, 10);
   const dashboard = buildLivestockDashboard(input, { from: today, to: today });
   const numbers = farmToday(dashboard, today);
-  const firstRun = await getFirstRunCounts(project.id).catch(() => ({ animals: 0, bookings: 0, slaughter: 0 }));
+  const firstRun = await getFirstRunCounts(project.id)
+    .catch(() => ({ animals: 0, bookings: 0, slaughter: 0, delivered: 0 }));
   const isDemo = isDemoProjectReference(project.internal_reference);
   return (
     <section className="stack-lg farm-home">
