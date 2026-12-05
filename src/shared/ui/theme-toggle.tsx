@@ -1,16 +1,22 @@
 'use client';
 
 
-/** Light/dark switch. The initial theme is set before paint by the inline
- * script in the root layout; this control only flips and remembers it. */
+/** Light/dark switch. The initial mode is set before paint by the inline
+ * script in the root layout; this control only flips and remembers it.
+ *
+ * It writes `data-mode` and never `data-theme`: the direction the user chose
+ * is a separate axis, so switching back to light returns to that direction
+ * rather than dropping to the default one. */
 export function ThemeToggle() {
   // No React state: the DOM attribute is the single source of truth and CSS
   // picks the icon and label from it, so there is nothing to sync in an effect.
   function flip() {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    const next = root.dataset.mode === 'dark' ? 'light' : 'dark';
+    if (next === 'dark') root.dataset.mode = 'dark';
+    else delete root.dataset.mode;
     try {
-      localStorage.setItem('tx-theme', next);
+      localStorage.setItem('tx-mode', next);
     } catch {
       /* private mode: the choice just will not persist */
     }

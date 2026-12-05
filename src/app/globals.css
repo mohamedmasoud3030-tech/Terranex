@@ -140,6 +140,11 @@
   --shell-w: 1080px;
   --shell-wide: 1360px;
 
+  /* Auth screens keep the approved sign-in look in every direction: their own
+     font token, so a direction never lands as new type on the old navy. */
+  --auth-font: "Noto Sans Arabic", "Noto Kufi Arabic", "Segoe UI", Tahoma,
+    "Geeza Pro", "Helvetica Neue", system-ui, sans-serif;
+
   /* Auth reference palette — the approved dark sign-in build (template T5).
      Deep navy ground, hairline panel, dark inset fields, one light-blue
      action. Scoped to .auth-layout; every value sampled from the approved
@@ -1597,6 +1602,12 @@ form.inline button { flex: 0 0 auto; }
 /* --------------------------------------------------------- 21. AUTH SHELL
    ------------------------------------------------------------------------ */
 .auth-layout {
+  /* Local re-binding of the type tokens: every descendant that asks for
+     --font-ui or --font-display gets the approved auth face, whatever
+     direction the rest of the app is in. */
+  --font-ui: var(--auth-font);
+  --font-display: var(--auth-font);
+  font-family: var(--auth-font);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -1784,7 +1795,7 @@ form.inline button { flex: 0 0 auto; }
 /* Sector cards on the executive home: per sector and currency, bars compare
    figures within one card only (never across currencies). */
 .sector-cards { display: grid; gap: var(--space-4, 16px); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.sector-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 14px; box-shadow: 0 1px 2px rgba(16, 33, 27, 0.05); }
+.sector-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 14px; box-shadow: var(--sh-1); }
 .sector-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sector-card-counts { display: flex; gap: 24px; margin: 0; }
 .sector-card-counts div { display: grid; gap: 2px; }
@@ -1825,7 +1836,7 @@ form.inline button { flex: 0 0 auto; }
   transition: background 0.15s, color 0.15s;
 }
 .side-nav a:hover { background: var(--paper-2); color: var(--ink); }
-.side-nav a[aria-current="page"] { background: var(--brand); color: var(--on-brand-strong); box-shadow: 0 4px 12px rgba(14, 92, 70, 0.25); }
+.side-nav a[aria-current="page"] { background: var(--brand); color: var(--on-brand-strong); box-shadow: var(--sh-2); }
 .sidebar-foot { margin-top: auto; display: grid; gap: var(--sp-2); }
 .sidebar-foot .org-switcher { display: grid; gap: 4px; }
 .sidebar-foot .org-switcher select { max-width: none; width: 100%; }
@@ -1848,16 +1859,24 @@ form.inline button { flex: 0 0 auto; }
 
 /* Softer, richer cards across the app. */
 .card, .stat, .overview-kpi, .insight-panel, .sector-card, .link-list a {
-  box-shadow: 0 1px 2px rgba(16, 33, 27, 0.05), 0 6px 18px rgba(16, 33, 27, 0.04);
+  box-shadow: var(--sh-2);
 }
 .stat-link:hover, .link-list a:hover { transform: translateY(-1px); transition: transform 0.15s; }
 
 /* ============================================================ 10. DARK MODE
    Token override only: every component reads these variables. */
-:root[data-theme="dark"] {
+:root[data-mode="dark"] {
   color-scheme: dark;
-  --brand: #2f9f7e; --brand-strong: #6fd1b0; --brand-hover: #3bb48f;
+  --brand: #34a884; --brand-strong: #6fd1b0; --brand-hover: #3fb894;
   --brand-soft: #123329; --brand-softer: #0f2a22; --brand-ink: #bfeedd;
+  /* Solid brand in the dark build is a mid-tone green, so its label is dark
+     ink: white on it measures 3.3:1 and fails AA. */
+  --on-brand: #062a1f; --on-brand-strong: #02110b; --on-brand-muted: #0a2f23; --on-brand-faint: #0e382a;
+  --focus: #f0b354;
+  /* Depth in the dark build comes from black, not from a tinted shadow. */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-3: 0 10px 30px rgba(0, 0, 0, 0.5);
   --ink: #e8f0ec; --ink-2: #cdd9d3; --muted: #9db0a7; --muted-2: #93a79d;
   --line: #26372f; --line-strong: #33483e; --line-soft: #1f2e27;
   --paper: #0d1612; --paper-2: #16231d; --surface: #131f19; --surface-sunken: #101a15;
@@ -1870,12 +1889,168 @@ form.inline button { flex: 0 0 auto; }
   --sector-agriculture: #86c46f; --sector-agriculture-ink: #aedb9b; --sector-agriculture-wash: #162616; --sector-agriculture-edge: #2f5428;
   --sector-livestock: #d98a64; --sector-livestock-ink: #eaaa88; --sector-livestock-wash: #2a1a12; --sector-livestock-edge: #573623;
 }
-:root[data-theme="dark"] .card, :root[data-theme="dark"] .stat, :root[data-theme="dark"] .insight-panel,
-:root[data-theme="dark"] .sector-card { box-shadow: 0 1px 2px rgba(0,0,0,0.4); }
-:root[data-theme="dark"] .side-nav a[aria-current="page"] { color: var(--paper); background: var(--brand-strong); box-shadow: none; }
+:root[data-mode="dark"] .side-nav a[aria-current="page"] { color: var(--paper); background: var(--brand-strong); box-shadow: none; }
 .theme-icon-sun, .theme-label-to-light { display: none; }
-:root[data-theme="dark"] .theme-icon-sun, :root[data-theme="dark"] .theme-label-to-light { display: inline; }
-:root[data-theme="dark"] .theme-icon-moon, :root[data-theme="dark"] .theme-label-to-dark { display: none; }
+:root[data-mode="dark"] .theme-icon-sun, :root[data-mode="dark"] .theme-label-to-light { display: inline; }
+:root[data-mode="dark"] .theme-icon-moon, :root[data-mode="dark"] .theme-label-to-dark { display: none; }
+
+/* ================================================ 10b. THEME DIRECTIONS
+   Three reviewable directions for the same interface. Every value below is a
+   token override, so a screen changes direction by one attribute:
+
+       <html data-theme="calm">   |   "warm"   |   "graphic"
+
+   Nothing is duplicated per theme: the component layer above reads the same
+   tokens it always read. Type is loaded once per family in the root layout and
+   only the active direction's family is used, so an unused direction costs no
+   download. Colour pairs are checked for AA contrast on their own surfaces.
+   ------------------------------------------------------------------------ */
+
+/* --- calm · هادئ مؤسسي ------------------------------------------------
+   Steel-blue institutional. Neutral technical sans, restrained radii, quiet
+   shadows: reads like a bank's operations console, no decoration. */
+:root[data-theme="calm"] {
+  color-scheme: light;
+  font-synthesis-weight: none; /* the family ships 400-700; no faux bold */
+  --font-ui: var(--ff-calm), "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: var(--ff-calm), "Segoe UI", Tahoma, system-ui, sans-serif;
+
+  --brand: #1b4a6b; --brand-strong: #12344d; --brand-hover: #16405d;
+  --brand-soft: #e6eef5; --brand-softer: #f1f5f9; --brand-ink: #0d2739;
+  --on-brand: #eef4f9; --on-brand-strong: #ffffff; --on-brand-muted: #d3e1ec; --on-brand-faint: #b7cbdb;
+
+  --ink: #111c26; --ink-2: #2a3742; --muted: #55636f; --muted-2: #5c6a77;
+  --line: #dbe3ea; --line-strong: #c1ccd6; --line-soft: #e9eef3;
+  --paper: #f5f7fa; --paper-2: #eef2f6; --surface: #ffffff; --surface-sunken: #f8fafc;
+
+  --danger: #a02b2b; --danger-wash: #fbeded; --danger-edge: #e9c7c7; --danger-ink: #7f2020; --danger-hover: #f6dfdf;
+  --warning: #8a5c07; --warning-wash: #fdf4de; --warning-edge: #ecd9a6; --warning-ink: #6b4705;
+  --success: #0e6b4a; --success-wash: #e7f4ed; --success-edge: #b7dcc9; --success-ink: #0b5539;
+  --info: #1d4e8f; --info-wash: #e9eff8; --info-edge: #c6d6ea; --info-ink: #163b6b;
+  --neutral-wash: #edf1f5; --neutral-edge: #d6dee6; --neutral-ink: #54626f;
+  --focus: #b5761b;
+
+  --sector-real-estate: #7d6634; --sector-real-estate-ink: #614e26; --sector-real-estate-wash: #f7f2e5; --sector-real-estate-edge: #e3d8bd;
+  --sector-agriculture: #3a6b39; --sector-agriculture-ink: #2c522b; --sector-agriculture-wash: #edf3ea; --sector-agriculture-edge: #cddfc8;
+  --sector-livestock: #7b5340; --sector-livestock-ink: #5f3f30; --sector-livestock-wash: #f7f0ec; --sector-livestock-edge: #e3d2c8;
+
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 10px;
+  --sh-1: 0 1px 2px rgba(15, 28, 38, 0.05), 0 1px 3px rgba(15, 28, 38, 0.03);
+  --sh-2: 0 2px 6px rgba(15, 28, 38, 0.06), 0 1px 2px rgba(15, 28, 38, 0.04);
+  --sh-3: 0 8px 24px rgba(15, 28, 38, 0.10), 0 2px 6px rgba(15, 28, 38, 0.05);
+}
+
+/* --- warm · دافئ طبيعي ------------------------------------------------
+   Sand paper, deep olive brand, terracotta for livestock. Rounded geometry and
+   generous corners; warm-tinted shadows so the surface reads like daylight on
+   paper rather than a screen. */
+:root[data-theme="warm"] {
+  color-scheme: light;
+  --font-ui: var(--ff-warm), "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: var(--ff-warm), "Segoe UI", Tahoma, system-ui, sans-serif;
+
+  --brand: #4d5f24; --brand-strong: #3a4919; --brand-hover: #43531f;
+  --brand-soft: #eef1e0; --brand-softer: #f7f8ee; --brand-ink: #2f3b12;
+  --on-brand: #f7f9ee; --on-brand-strong: #ffffff; --on-brand-muted: #e1e7cd; --on-brand-faint: #cbd4b1;
+
+  --ink: #2b2318; --ink-2: #40372a; --muted: #6d6151; --muted-2: #6e6252;
+  --line: #e5dcc9; --line-strong: #d3c6ae; --line-soft: #efe8da;
+  --paper: #faf5ea; --paper-2: #f4ecdd; --surface: #fffdf8; --surface-sunken: #fbf6ec;
+
+  --danger: #9d2b2b; --danger-wash: #fbedeb; --danger-edge: #ebcac5; --danger-ink: #7d2020; --danger-hover: #f6e0dd;
+  --warning: #8a5c07; --warning-wash: #fdf2d9; --warning-edge: #edd9a2; --warning-ink: #6b4705;
+  --success: #4a6a1f; --success-wash: #eff3e2; --success-edge: #cbd9ab; --success-ink: #3a5418;
+  --info: #2a5b78; --info-wash: #e8f1f6; --info-edge: #c3d9e5; --info-ink: #204a62;
+  --neutral-wash: #f1e9da; --neutral-edge: #ded2bd; --neutral-ink: #6b6152;
+  --focus: #b4691f;
+
+  --sector-real-estate: #8a6a2f; --sector-real-estate-ink: #6a5020; --sector-real-estate-wash: #f8f1e0; --sector-real-estate-edge: #e6d7b3;
+  --sector-agriculture: #4a6b2f; --sector-agriculture-ink: #38521f; --sector-agriculture-wash: #eef3e4; --sector-agriculture-edge: #cfdfbd;
+  --sector-livestock: #a2542e; --sector-livestock-ink: #7f4023; --sector-livestock-wash: #faece4; --sector-livestock-edge: #eccfbe;
+
+  --r-sm: 8px; --r-md: 10px; --r-lg: 14px; --r-xl: 18px;
+  --sh-1: 0 1px 2px rgba(72, 55, 30, 0.06), 0 1px 3px rgba(72, 55, 30, 0.04);
+  --sh-2: 0 2px 6px rgba(72, 55, 30, 0.07), 0 1px 2px rgba(72, 55, 30, 0.05);
+  --sh-3: 0 10px 26px rgba(72, 55, 30, 0.12), 0 2px 6px rgba(72, 55, 30, 0.06);
+}
+
+/* --- graphic · حديث جرافيكي -------------------------------------------
+   Near-black ink, electric indigo as the only accent, sharp corners, flat
+   shadows. Weight does the work: heavy display, tight rhythm, no soft edges. */
+:root[data-theme="graphic"] {
+  color-scheme: light;
+  --font-ui: var(--ff-graphic), "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: var(--ff-graphic), "Segoe UI", Tahoma, system-ui, sans-serif;
+
+  --brand: #16161d; --brand-strong: #000000; --brand-hover: #26262f;
+  --brand-soft: #ecebff; --brand-softer: #f5f4ff; --brand-ink: #0b0b10;
+  --on-brand: #f6f5ff; --on-brand-strong: #ffffff; --on-brand-muted: #d8d7ea; --on-brand-faint: #bcbad6;
+
+  --ink: #0a0a0f; --ink-2: #26262e; --muted: #57596a; --muted-2: #5e6070;
+  --line: #e2e2ea; --line-strong: #c8c8d6; --line-soft: #eeedf4;
+  --paper: #f3f3f7; --paper-2: #e9e9f1; --surface: #ffffff; --surface-sunken: #f8f8fc;
+
+  --danger: #c02626; --danger-wash: #fdecec; --danger-edge: #f0c6c6; --danger-ink: #8f1c1c; --danger-hover: #f9dcdc;
+  --warning: #9a5b00; --warning-wash: #fff3d6; --warning-edge: #f0d79a; --warning-ink: #744500;
+  --success: #0f7a4d; --success-wash: #e6f7ef; --success-edge: #b3e3cc; --success-ink: #0b5c3a;
+  --info: #3a2fd4; --info-wash: #ecebff; --info-edge: #cdc9fb; --info-ink: #2c249f;
+  --neutral-wash: #eeeef4; --neutral-edge: #dcdce6; --neutral-ink: #55575f;
+  --focus: #5b3df5;
+
+  --sector-real-estate: #a06a00; --sector-real-estate-ink: #7a5100; --sector-real-estate-wash: #fff5e0; --sector-real-estate-edge: #f0dcaa;
+  --sector-agriculture: #1f7a4d; --sector-agriculture-ink: #175c3a; --sector-agriculture-wash: #e6f6ee; --sector-agriculture-edge: #b5e2cb;
+  --sector-livestock: #c2410c; --sector-livestock-ink: #9a3309; --sector-livestock-wash: #fdece4; --sector-livestock-edge: #f4c9b4;
+
+  --r-sm: 2px; --r-md: 4px; --r-lg: 6px; --r-xl: 8px;
+  --sh-1: 0 1px 0 rgba(10, 10, 20, 0.06), 0 1px 2px rgba(10, 10, 20, 0.05);
+  --sh-2: 0 2px 0 rgba(10, 10, 20, 0.06), 0 4px 10px rgba(10, 10, 20, 0.06);
+  --sh-3: 0 10px 30px rgba(10, 10, 20, 0.12);
+}
+
+/* --- warm · dark --------------------------------------------------------
+   The shipped direction in its dark build. This is not grey-dark with a warm
+   accent: the surfaces keep the paper's brown undertone, the olive brand
+   lightens until it can carry text, and terracotta stays the livestock accent.
+   Every colour token the light build defines is re-valued here, so no panel can
+   borrow a light-build colour. It is a mode on top of a direction
+   (`data-theme="warm"` + `data-mode="dark"`), which is why the selector names
+   both axes and wins over either one alone. */
+:root[data-theme="warm"][data-mode="dark"] {
+  color-scheme: dark;
+  --brand: #a9bf6a; --brand-strong: #c3d78c; --brand-hover: #b6cc79;
+  --brand-soft: #262c16; --brand-softer: #1e2213; --brand-ink: #d3e3a8;
+  /* Solid olive in the dark build is light, so its label is dark ink. */
+  --on-brand: #1a2109; --on-brand-strong: #0f1404; --on-brand-muted: #26300f; --on-brand-faint: #2f3b15;
+  --focus: #e2a45f;
+
+  --ink: #f1e9dc; --ink-2: #d9cebb; --muted: #b5a894; --muted-2: #ada08c;
+  --line: #332b21; --line-strong: #463c2d; --line-soft: #28211a;
+  --paper: #17130e; --paper-2: #201a13; --surface: #1d1811; --surface-sunken: #14100b;
+
+  --danger: #e39188; --danger-wash: #2b1614; --danger-edge: #5a2c27; --danger-ink: #f2b6af; --danger-hover: #3a1e1b;
+  --warning: #e3b662; --warning-wash: #2a2210; --warning-edge: #57431a; --warning-ink: #f2d29c;
+  --success: #96c168; --success-wash: #1a2412; --success-edge: #33461f; --success-ink: #bbdc92;
+  --info: #92b8d8; --info-wash: #14202a; --info-edge: #2a4152; --info-ink: #bcd7ea;
+  --neutral-wash: #241d15; --neutral-edge: #3a3025; --neutral-ink: #c4b7a3;
+
+  --sector-real-estate: #cba65e; --sector-real-estate-ink: #e5c78f; --sector-real-estate-wash: #241d10; --sector-real-estate-edge: #4a3b1d;
+  --sector-agriculture: #a6c46c; --sector-agriculture-ink: #c6e09a; --sector-agriculture-wash: #1a2312; --sector-agriculture-edge: #35471f;
+  --sector-livestock: #d98d62; --sector-livestock-ink: #efb896; --sector-livestock-wash: #2a1a12; --sector-livestock-edge: #55321f;
+
+  /* Depth in a dark warm room comes from black, not from a tinted shadow. */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --sh-3: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+
+/* Direction-specific finish, still token-only: the graphic direction keeps its
+   headline tight and its stat stripe flat; the warm direction softens the
+   hero wash so the sand paper does not turn cream. */
+:root[data-theme="graphic"] h1,
+:root[data-theme="graphic"] h2 { letter-spacing: -0.02em; }
+:root[data-theme="graphic"] .stat::before { background: var(--brand); opacity: 1; }
+:root[data-theme="warm"] .page-header.card { background: linear-gradient(135deg, var(--brand-softer) 0%, var(--surface) 65%); }
 
 /* ===================================================== 11. POLISH (stage 2)
    Richer surfaces without touching markup: accent stripe on KPI tiles, a soft
@@ -1895,10 +2070,9 @@ form.inline button { flex: 0 0 auto; }
   border-radius: var(--r-xl);
 }
 .table-wrap th { position: sticky; top: 0; z-index: 1; }
-.table-wrap { box-shadow: 0 1px 2px rgba(16, 33, 27, 0.05), 0 6px 18px rgba(16, 33, 27, 0.04); }
+.table-wrap { box-shadow: var(--sh-2); }
 .button { border-radius: var(--r-lg); }
 body { background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%) fixed; }
-:root[data-theme="dark"] .table-wrap { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
 
 /* ===================================================== 12. DENSITY
    The owner wants no wasted space: tighter rhythm, wider content, two columns
@@ -2279,10 +2453,10 @@ table { font-size: 0.875rem; }
 .farm-action-slaughter { background: var(--surface); color: var(--ink); border: 2px solid var(--brand); }
 .farm-action-death { background: var(--surface); color: var(--ink); border: 2px solid var(--line); }
 .farm-action-birth { background: var(--brand-soft); color: var(--brand-ink); border: 1px solid var(--brand); }
-:root[data-theme="dark"] .farm-action-sale { color: var(--paper); background: var(--brand-strong); border-color: var(--brand-strong); }
-:root[data-theme="dark"] .farm-action-birth,
-:root[data-theme="dark"] .farm-action-death { background: var(--surface); color: var(--ink); }
-:root[data-theme="dark"] .farm-action-birth { border-color: var(--brand); }
+:root[data-mode="dark"] .farm-action-sale { color: var(--paper); background: var(--brand-strong); border-color: var(--brand-strong); }
+:root[data-mode="dark"] .farm-action-birth,
+:root[data-mode="dark"] .farm-action-death { background: var(--surface); color: var(--ink); }
+:root[data-mode="dark"] .farm-action-birth { border-color: var(--brand); }
 @media (max-width: 720px) {
   .farm-actions { grid-template-columns: 1fr; gap: var(--sp-3); }
   .farm-action { min-height: 84px; padding-block: var(--sp-3); }

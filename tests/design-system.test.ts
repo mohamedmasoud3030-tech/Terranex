@@ -22,15 +22,28 @@ function extractTokenBlock(source: string, marker = ':root {'): string {
 }
 
 const tokenBlock = extractTokenBlock(css);
-// The dark theme is the same tokens re-valued, so it is a token block too.
-const darkTokenBlock = extractTokenBlock(css, ':root[data-theme="dark"] {');
-const outsideTokens = css.replace(tokenBlock, '').replace(darkTokenBlock, '');
+// Every direction is the same tokens re-valued, so each one is a token block
+// too: a literal colour may live in the base block or in a direction, and
+// nowhere else.
+const DIRECTIONS = ['dark', 'calm', 'warm', 'graphic'] as const;
+// The dark build is a mode (`data-mode`), the directions are `data-theme`;
+// both are token blocks and both must stay free of component-level literals.
+const directionSelector = (name: (typeof DIRECTIONS)[number]) =>
+  name === 'dark' ? ':root[data-mode="dark"] {' : `:root[data-theme="${name}"] {`;
+const directionBlocks = Object.fromEntries(
+  DIRECTIONS.map((name) => [name, extractTokenBlock(css, directionSelector(name))]),
+) as Record<(typeof DIRECTIONS)[number], string>;
+// The warm dark build is a token block too: a mode on the shipped direction.
+const warmDarkBlock = extractTokenBlock(css, ':root[data-theme="warm"][data-mode="dark"] {');
+const outsideTokens = DIRECTIONS
+  .reduce((rest, name) => rest.replace(directionBlocks[name], ''), css.replace(tokenBlock, ''))
+  .replace(warmDarkBlock, '');
 
 describe('design system tokens', () => {
-  it('keeps every literal colour inside the :root token block', () => {
-    // rgb()/rgba()/hsl() are allowed outside the block only for elevation,
-    // where a translucent shadow has no token and must not be themed.
-    const literals = [...outsideTokens.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0]);
+  it('keeps every literal colour inside a token block', () => {
+    // Elevation is a token too (--sh-1..3), so a translucent shadow is no
+    // longer an exception: hex and rgb()/hsl() both have to live in a block.
+    const literals = [...outsideTokens.matchAll(/#[0-9a-fA-F]{3,8}\b|(?:rgba?|hsla?)\(/g)].map((m) => m[0]);
     expect(literals).toEqual([]);
   });
 
@@ -72,6 +85,23 @@ describe('design system tokens', () => {
     expect(css).toContain('@media print');
   });
 
+  it('keeps the auth screens on their own approved type', () => {
+    // The sign-in build keeps its navy palette in every direction, so it must
+    // keep its type as well: otherwise a direction lands as new type on old
+    // colours.
+    expect(css).toContain('--auth-font:');
+    expect(css).toMatch(/\.auth-layout\s*\{[^}]*--font-ui:\s*var\(--auth-font\)/);
+    expect(css).toMatch(/\.auth-layout\s*\{[^}]*--font-display:\s*var\(--auth-font\)/);
+  });
+
+  it('keeps the light/dark switch off the direction attribute', () => {
+    // The switch owns `data-mode` only. Writing `data-theme` there is what
+    // dropped the chosen direction when the user went back to light.
+    const toggle = readFileSync('src/shared/ui/theme-toggle.tsx', 'utf8');
+    expect(toggle).toContain('dataset.mode');
+    expect(toggle).not.toMatch(/dataset\.theme\s*=/);
+  });
+
   it('has a visible focus ring that is not the brand colour', () => {
     expect(css).toContain('--focus:');
     expect(css).toContain(':focus-visible');
@@ -89,6 +119,58 @@ describe('design system tokens', () => {
     const body = css.replace(/@media print \{[\s\S]*?\n\}/, '');
     expect(body).not.toMatch(/(^|[^-\w])(margin|padding|border|inset)-(left|right)\s*:/);
     expect(body).not.toMatch(/(^|[^-\w])(left|right)\s*:(?!.*auto)/m);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Design directions                                                          */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The interface can be re-skinned by one attribute (`data-theme`). That only
+ * holds if each direction re-values *every* colour token: a token left behind
+ * silently borrows the base theme's colour, which is how a "new direction"
+ * ships with one panel in the old palette.
+ */
+describe('design directions', () => {
+  const ROOT_COLOURS = [...tokenBlock.matchAll(/(--[\w-]+):\s*#[0-9a-fA-F]{6}/g)]
+    .map((m) => m[1])
+    // The auth screen keeps its own approved palette in every direction.
+    .filter((name) => !name.startsWith('--auth-'));
+
+  function directionTokens(name: (typeof DIRECTIONS)[number]): Record<string, string> {
+    return Object.fromEntries(
+      [...directionBlocks[name].matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]),
+    );
+  }
+
+  it('parses a token block for every direction', () => {
+    for (const name of DIRECTIONS) {
+      expect(directionBlocks[name].length, name).toBeGreaterThan(500);
+      expect(directionBlocks[name]).toContain('--brand:');
+    }
+  });
+
+  it.each(DIRECTIONS)('%s re-values every colour token the base theme defines', (name) => {
+    const tokens = directionTokens(name);
+    expect(ROOT_COLOURS.filter((token) => !(token in tokens))).toEqual([]);
+  });
+
+  it.each(DIRECTIONS)('%s clears 4.5:1 on every text pair', (name) => {
+    const tokens = { ...TOKEN, ...directionTokens(name) };
+    for (const [fg, bgs] of TEXT_TOKENS) {
+      for (const bg of bgs) {
+        expect(tokens[fg], `${name}: ${fg} is missing`).toBeTruthy();
+        expect(tokens[bg], `${name}: ${bg} is missing`).toBeTruthy();
+        expect(contrastRatio(tokens[fg], tokens[bg]), `${name}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it.each(DIRECTIONS)('%s keeps the focus ring off the brand colour', (name) => {
+    const tokens = directionTokens(name);
+    expect(tokens['--focus']).toBeTruthy();
+    expect(tokens['--focus']).not.toBe(tokens['--brand']);
   });
 });
 
@@ -190,6 +272,10 @@ const TEXT_TOKENS: [string, string[]][] = [
   ['--warning-ink', ['--warning-wash']],
   ['--danger-ink', ['--danger-wash']],
   ['--info-ink', ['--info-wash']],
+  // A solid-brand button's label. White on the dark build's mid-tone green is
+  // 3.3:1, so the label token itself has to be checked, not assumed.
+  ['--on-brand', ['--brand']],
+  ['--on-brand-strong', ['--brand', '--brand-strong']],
 ];
 
 describe('text contrast (WCAG 2.2 AA)', () => {
@@ -259,5 +345,60 @@ describe('design gallery references only real classes', () => {
     // the spec made an unbuilt pattern look shipped.
     expect(gallery).not.toContain('confirm-panel');
     expect(css).not.toContain('.confirm-panel');
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* The warm dark build                                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Warm is the shipped direction, so its dark build is the one most people will
+ * actually see after they flip the switch. It is a mode on a direction
+ * (`data-theme="warm"` + `data-mode="dark"`), not a fourth direction, so it has
+ * to re-value every colour token the light build defines - otherwise a panel
+ * keeps a light colour on a dark page - and it has to clear AA on the same text
+ * pairs the other builds do.
+ */
+describe('warm dark build', () => {
+  const WARM_DARK = extractTokenBlock(css, ':root[data-theme="warm"][data-mode="dark"] {');
+  const tokens: Record<string, string> = Object.fromEntries(
+    [...WARM_DARK.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]),
+  );
+  const lightColours = [...tokenBlock.matchAll(/(--[\w-]+):\s*#[0-9a-fA-F]{6}/g)]
+    .map((m) => m[1])
+    .filter((name) => !name.startsWith('--auth-'));
+
+  it('re-values every colour token the light build defines', () => {
+    expect(WARM_DARK.length).toBeGreaterThan(500);
+    expect(lightColours.filter((token) => !(token in tokens))).toEqual([]);
+  });
+
+  it('clears 4.5:1 on every text pair', () => {
+    for (const [fg, bgs] of TEXT_TOKENS) {
+      for (const bg of bgs) {
+        expect(tokens[fg], `${fg} is missing`).toBeTruthy();
+        expect(tokens[bg], `${bg} is missing`).toBeTruthy();
+        expect(contrastRatio(tokens[fg], tokens[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('keeps the focus ring off the brand colour', () => {
+    expect(tokens['--focus']).toBeTruthy();
+    expect(tokens['--focus']).not.toBe(tokens['--brand']);
+  });
+
+  it('names both axes, so it outranks the warm light block', () => {
+    // Same specificity as the warm light block would let source order decide;
+    // naming the mode too is what makes dark win over light.
+    expect(WARM_DARK.startsWith(':root[data-theme="warm"][data-mode="dark"]')).toBe(true);
+    expect(css.indexOf(':root[data-theme="warm"][data-mode="dark"]'))
+      .toBeGreaterThan(css.indexOf(':root[data-theme="warm"] {'));
+  });
+
+  it('ships warm in the server markup, so it is the default before any script', () => {
+    const layout = readFileSync('src/app/layout.tsx', 'utf8');
+    expect(layout).toContain('data-theme="warm"');
   });
 });
