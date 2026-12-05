@@ -1038,11 +1038,17 @@ export default async function LivestockPage({
               </details>
               <Sales sales={sales} lines={saleLines} collections={collections} />
             </Section>
-      <Section title="اعتماد البيع">
+      <Section
+              title="للمحاسب"
+              description="اعتماد البيع ونقل السيطرة وتسجيل الإيراد — خطوات المحاسب، مش محتاجة في البيع اليومي."
+              collapsible
+            >
+      <Section title="اعتماد البيع" headingLevel={3}>
               <SaleApprovalForm {...context} commandNonce={newCommandNonce()} sales={draftSales} />
             </Section>
-      <Section title="نقل السيطرة وتسجيل الإيراد">
+      <Section title="نقل السيطرة وتسجيل الإيراد" headingLevel={3}>
               <SaleRecognitionForm {...context} commandNonce={newCommandNonce()} sales={approvedSales} />
+            </Section>
             </Section>
       <Section title="التحصيل">
               <SaleCollectionForm
