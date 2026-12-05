@@ -6,13 +6,13 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **57 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **58 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **101 data tables in page files, 101 with an accessible name**, plus
   572 `scope="col"` header cells. Every table in `src` is named.
 - **271 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **7 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **45 of 50 `force-dynamic` routes have a loading state.**
-- **53 of 54 workspace routes have a route-level `error.tsx`**; the one
+- **46 of 51 `force-dynamic` routes have a loading state.**
+- **54 of 55 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
 ## Per route
@@ -54,6 +54,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/livestock/animals` | 262 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/batch-money` | 188 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/bookings` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/cycle` | 357 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/money` | 84 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/operations` | 265 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 5 | ✓ | ✓ |
 | `/projects/[projectId]/livestock` | 1099 | 1 | 1 | 0 | 27 | 0 | 0 | 5 | 11 | ✓ | ✓ |
@@ -110,7 +111,7 @@ Applied to every route, and verified rather than asserted:
 
 ## Where it is not done — the honest remainder
 
-1. **`<Section>` adoption is 188 against 7 hand-rolled
+1. **`<Section>` adoption is 191 against 7 hand-rolled
    `<section className="card stack">`.** Every titled card section in the workspace now
    composes the primitive. The six that remain are deliberate: three page shells
    (`shell-form*` — an h1 form surface, not a titled section) and three heading-less
@@ -127,7 +128,7 @@ Applied to every route, and verified rather than asserted:
 4. **No browser in the build sandbox.** Responsive behaviour, focus order and reduced-motion
    were checked by CSS inspection and tests, not by rendering. The 360px target is expressed
    in the breakpoints but has not been looked at on a phone.
-5. **`error.tsx` exists on 53 of the 54 workspace routes.** The one
+5. **`error.tsx` exists on 54 of the 55 workspace routes.** The one
    exception is `/statements`, which is a redirect to the participants page (statements
    wait on the R14 policy pack) and renders nothing of its own — a route-level boundary
    there would be dead weight, so the workspace boundary is the correct net.

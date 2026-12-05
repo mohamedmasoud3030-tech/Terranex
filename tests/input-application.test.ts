@@ -372,12 +372,16 @@ describe('GF-015 database verification coverage', () => {
       expect(source).not.toContain('for file in "$ROOT"/supabase/migrations/*.sql; do');
     }
 
-    for (const file of [
-      'supabase/tests/40_gf013_agriculture_forward_upgrade.sh',
-      'supabase/tests/43_gf014_field_activity_forward_upgrade.sh',
-    ]) {
-      expect(readFileSync(file, 'utf8')).toContain('20260814001600*.sql');
-    }
+    // GF-013 pins its boundary lexically and replays its own family from an
+    // explicit allowlist instead of an ever-growing skip list.
+    const gf013 = readFileSync('supabase/tests/40_gf013_agriculture_forward_upgrade.sh', 'utf8');
+    expect(gf013).toContain('gf013_migrations=(');
+    expect(gf013).toContain('"$base" < "20260813000900_sector_aware_project.sql"');
+
+    // GF-014 keeps the last GF-014 migration and every later family out.
+    expect(
+      readFileSync('supabase/tests/43_gf014_field_activity_forward_upgrade.sh', 'utf8'),
+    ).toContain('20260814001600*.sql');
   });
 });
 
