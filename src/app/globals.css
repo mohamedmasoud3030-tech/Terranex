@@ -2335,6 +2335,8 @@ table { font-size: 0.875rem; }
 .animals-search { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
 .animals-late { color: var(--warning-ink); font-weight: 600; }
 .animals-result-line { margin: 0; }
+.animals-page .tab-strip { flex-wrap: wrap; row-gap: var(--sp-1); }
+.animals-page .tab-strip .tab { flex: 0 1 auto; min-height: 40px; }
 .animals-page .filter-bar { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
 .animals-page .filter-bar > label { display: grid; gap: 4px; }
 .animals-page .filter-bar .filter-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
