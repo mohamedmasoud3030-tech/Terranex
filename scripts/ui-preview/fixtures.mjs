@@ -94,6 +94,28 @@ const populated = {
     { id: 'prol3', organization_id: ORG, party_id: 'p2', role: 'VET', created_at: NOW },
     { id: 'prol4', organization_id: ORG, party_id: 'p3', role: 'CUSTOMER', created_at: NOW },
   ],
+  // GF-031 feed and medicine stock. Three items: healthy cover, low cover and
+  // one already out, so the balance, the days-of-cover alert and the movement
+  // log all have something to show. Synthetic, DEMO-UI only.
+  livestock_inventory_balance_read: [
+    { project_id: LS, item_id: '66666666-6666-4666-8666-666666666661', name: 'علف مركز تسمين 14%', kind: 'CONCENTRATE', unit: 'BAG', unit_price_minor_units: 42000, currency: 'EGP', supplier_name: 'شركة أعلاف الدلتا', reorder_level: '20', received_quantity: '120', issued_quantity: '78', balance: '42', average_cost_minor_units: 42000, stock_value_minor_units: 1764000, stock_status: 'OK' },
+    { project_id: LS, item_id: '66666666-6666-4666-8666-666666666662', name: 'تبن برسيم', kind: 'ROUGHAGE', unit: 'KG', unit_price_minor_units: 9500, currency: 'EGP', supplier_name: 'مزارع الوادي', reorder_level: '15', received_quantity: '60', issued_quantity: '49', balance: '11', average_cost_minor_units: 9500, stock_value_minor_units: 104500, stock_status: 'LOW' },
+    { project_id: LS, item_id: '66666666-6666-4666-8666-666666666663', name: 'مضاد حيوي واسع المدى', kind: 'MEDICINE', unit: 'BOTTLE', unit_price_minor_units: 18000, currency: 'EGP', supplier_name: 'صيدلية بيطرية', reorder_level: '10', received_quantity: '30', issued_quantity: '30', balance: '0', average_cost_minor_units: 18000, stock_value_minor_units: 0, stock_status: 'OUT' },
+  ],
+  livestock_inventory_coverage_read: [
+    { project_id: LS, item_id: '66666666-6666-4666-8666-666666666661', name: 'علف مركز تسمين 14%', kind: 'CONCENTRATE', unit: 'BAG', balance: '42', reorder_level: '20', stock_status: 'OK', daily_use: '2.4', days_left: 17 },
+    { project_id: LS, item_id: '66666666-6666-4666-8666-666666666662', name: 'تبن برسيم', kind: 'ROUGHAGE', unit: 'KG', balance: '11', reorder_level: '15', stock_status: 'LOW', daily_use: '0.9', days_left: 12 },
+    { project_id: LS, item_id: '66666666-6666-4666-8666-666666666663', name: 'مضاد حيوي واسع المدى', kind: 'MEDICINE', unit: 'BOTTLE', balance: '0', reorder_level: '10', stock_status: 'OUT', daily_use: '0.2', days_left: 0 },
+  ],
+  livestock_inventory_movements_read: [
+    { project_id: LS, id: '67777777-7777-4777-8777-777777777771', item_name: 'علف مركز تسمين 14%', kind: 'CONCENTRATE', unit: 'BAG', movement_kind: 'PURCHASE', quantity: '120', unit_price_minor_units: 42000, value_minor_units: 5040000, currency: 'EGP', cohort_reference: null, animal_number: null, supplier_name: 'شركة أعلاف الدلتا', effective_at: '2026-11-20T08:00:00.000Z', note: 'دفعة أعلاف أول الشهر' },
+    { project_id: LS, id: '67777777-7777-4777-8777-777777777772', item_name: 'علف مركز تسمين 14%', kind: 'CONCENTRATE', unit: 'BAG', movement_kind: 'CONSUMPTION', quantity: '42', unit_price_minor_units: 42000, value_minor_units: 1764000, currency: 'EGP', cohort_reference: 'DEMO-UI-COH-001', animal_number: null, supplier_name: null, effective_at: '2026-11-28T06:30:00.000Z', note: 'صرف أسبوعي للدفعة' },
+    { project_id: LS, id: '67777777-7777-4777-8777-777777777773', item_name: 'تبن برسيم', kind: 'ROUGHAGE', unit: 'KG', movement_kind: 'CONSUMPTION', quantity: '36', unit_price_minor_units: 9500, value_minor_units: 342000, currency: 'EGP', cohort_reference: 'DEMO-UI-COH-001', animal_number: null, supplier_name: null, effective_at: '2026-12-01T06:30:00.000Z', note: null },
+    { project_id: LS, id: '67777777-7777-4777-8777-777777777774', item_name: 'مضاد حيوي واسع المدى', kind: 'MEDICINE', unit: 'BOTTLE', movement_kind: 'CONSUMPTION', quantity: '30', unit_price_minor_units: 18000, value_minor_units: 540000, currency: 'EGP', cohort_reference: 'DEMO-UI-COH-001', animal_number: 'EG-0007', supplier_name: null, effective_at: '2026-12-02T09:15:00.000Z', note: 'علاج حالة تنفسية' },
+  ],
+  livestock_head_inventory_cost_read: [
+    { project_id: LS, animal_id: '68888888-8888-4888-8888-888888888881', owner_number: 'EG-0007', cohort_id: COH1, feed_direct_minor_units: 0, feed_batch_share_minor_units: 126000, medicine_direct_minor_units: 540000, medicine_batch_share_minor_units: 0, total_inventory_cost_minor_units: 666000, currency: 'EGP' },
+  ],
   livestock_purchases_read: [
     { purchase_id: 'lp1', organization_id: ORG, project_id: LS, supplier_party_id: 'p1', supplier_name: 'شركة البناء الحديث', purchase_reference: 'DEMO-UI-PUR-014', agreement_reference: 'اتفاق توريد', effective_at: '2026-09-12', evidence_reference: null, notes: null, prepared_by: USER, prepared_at: NOW, line_count: 2, total_quantity: 40, agreed_total_minor_units: '4800000' },
   ],

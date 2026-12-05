@@ -43,6 +43,8 @@ export const ROUTES = [
   `/projects/${AG}`, `/projects/${AG}/agriculture`, `/projects/${LS}`, `/projects/${LS}/livestock`, `/projects/${LS}/livestock/animals`, `/projects/${LS}/livestock/operations`, `/projects/${LS}/livestock/report`,
   `/projects/${LS}/livestock/report?from=2026-12-01&to=2026-12-31`,
   `/projects/${LS}/livestock/cycle`,
+  `/projects/${LS}/livestock/inventory`,
+  `/projects/${LS}/livestock/inventory/issue`,
   '/projects/does-not-exist',
 ];
 
