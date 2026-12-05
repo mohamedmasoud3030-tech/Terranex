@@ -2333,6 +2333,16 @@ table { font-size: 0.875rem; }
 .animals-booking-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .animals-need { border-inline-start: 4px solid var(--warning); padding-inline-start: var(--sp-3); }
 .animals-search { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
+.animals-late { color: var(--warning-ink); font-weight: 600; }
+.animals-result-line { margin: 0; }
+.animals-page .filter-bar { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
+.animals-page .filter-bar > label { display: grid; gap: 4px; }
+.animals-page .filter-bar .filter-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+@media (min-width: 720px) {
+  .animals-page .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .animals-page .filter-bar .filter-chips { grid-column: 1 / -1; }
+}
+
 .animals-new > summary, .animals-cancel > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (min-width: 721px) {
