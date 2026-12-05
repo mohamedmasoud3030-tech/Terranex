@@ -80,14 +80,19 @@ function matches(row, key, { op, raw }) {
 
 function handleRest(req, res, url) {
   const table = url.pathname.replace('/rest/v1/', '');
+  // Read-only functions are called with POST by the Supabase client; answer
+  // them from fixtures too. Table writes stay rejected.
+  if (table.startsWith('rpc/')) {
+    const source = fixtures[SCENARIO]?.[table] ?? fixtures.populated[table];
+    let rows = Array.isArray(source) ? [...source] : [];
+    if (SCENARIO === 'empty' && !fixtures.empty[table]) rows = [];
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(rows));
+    return;
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ message: 'UI preview mock is read-only' }));
-    return;
-  }
-  if (table.startsWith('rpc/')) {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end('null');
     return;
   }
   const source = fixtures[SCENARIO]?.[table] ?? fixtures.populated[table];
