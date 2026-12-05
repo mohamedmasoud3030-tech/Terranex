@@ -27,7 +27,7 @@ has drifted from the code is worse than no count at all.
 | `/invite/[token]` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/invoices` | 225 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/journal` | 54 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/livestock` | 658 | 5 | 5 | 1 | 7 | 0 | 0 | 0 | 7 | ✓ | ✓ |
+| `/livestock` | 691 | 5 | 5 | 1 | 7 | 0 | 0 | 0 | 7 | ✓ | ✓ |
 | `/missing-project` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
 | `/onboarding` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | — | ✓ |
 | `/owner/ask` | 70 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |

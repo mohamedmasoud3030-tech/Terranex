@@ -24,22 +24,18 @@ export async function FarmHome({
   /** Passed by the farm screen so the read models are loaded once per request. */
   data?: { orgName: string; input: DashboardInput };
 } = {}) {
-  let orgName = data?.orgName;
-  let input = data?.input;
-  if (!input) {
-    const { organization: org } = await getActiveOrganization();
-    if (!org) {
-      return (
-        <EmptyState
-          title="لنبدأ بإنشاء منظمتك"
-          description="المنظمة هي الحساب الذي تُسجَّل فيه مزرعتك."
-          action={<Link className="button" href="/onboarding">إنشاء منظمة</Link>}
-        />
-      );
-    }
-    orgName = org.name;
-    input = await loadLivestockDashboardInput(org.id);
+  const { organization: org } = await getActiveOrganization();
+  if (!org) {
+    return (
+      <EmptyState
+        title="لنبدأ بإنشاء منظمتك"
+        description="المنظمة هي الحساب الذي تُسجَّل فيه مزرعتك."
+        action={<Link className="button" href="/onboarding">إنشاء منظمة</Link>}
+      />
+    );
   }
+  const orgName = data?.orgName ?? org.name;
+  const input = data?.input ?? (await loadLivestockDashboardInput(org.id));
   const project = input.projects.at(0);
   if (!project) {
     return (

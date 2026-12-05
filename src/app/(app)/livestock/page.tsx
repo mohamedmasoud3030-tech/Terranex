@@ -175,7 +175,7 @@ async function FarmScreen({
   return (
     <>
       <FarmHome data={{ orgName, input }} />
-      <FarmSummary input={input} orgName={orgName} range={range} />
+      <FarmSummary input={input} orgName={orgName} range={range} organizationId={orgId} />
     </>
   );
 }
@@ -185,10 +185,12 @@ function FarmSummary({
   input,
   orgName,
   range,
+  organizationId,
 }: Readonly<{
   input: Awaited<ReturnType<typeof loadLivestockDashboardInput>>;
   orgName: string;
   range: ReturnType<typeof parseDateRange>;
+  organizationId: string;
 }>) {
   if (input.projects.length === 0) {
     return (
@@ -199,7 +201,7 @@ function FarmSummary({
           description="اللوحة تقرأ من مشاريع الثروة الحيوانية. أنشئ مشروعًا أولًا لتظهر الدفعات والأعداد والنتيجة."
           action={<Link className="button" href="/intake">إدخال مشروع</Link>}
         />
-        <DemoShowcaseCard mode="fill" organizationId={org.id} nonce={newCommandNonce()} />
+        <DemoShowcaseCard mode="fill" organizationId={organizationId} nonce={newCommandNonce()} />
       </section>
     );
   }
