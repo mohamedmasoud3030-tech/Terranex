@@ -37,6 +37,7 @@ export type SlaughterEventRow = {
 
 export type BookingRow = {
   id: string;
+  project_id: string;
   customer_name: string;
   portion: BookingPortion;
   booked_on: string;
@@ -101,7 +102,7 @@ export async function getSlaughterBookings(projectId: string): Promise<BookingRo
   const client = await createClient();
   const { data, error } = await client
     .from('livestock_slaughter_bookings_read')
-    .select('id,customer_name,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at')
+    .select('id,project_id,customer_name,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at')
     .eq('project_id', projectId)
     .order('booked_on', { ascending: true })
     .order('created_at', { ascending: true })
@@ -120,4 +121,16 @@ export async function getMeatStock(projectId: string): Promise<MeatStockRow | nu
     .maybeSingle();
   if (error) throwOperatorQuery(error);
   return (data as unknown as MeatStockRow | null) ?? null;
+}
+
+/** One booking by id, through the signed-in client so row-level security decides who can read it. */
+export async function getSlaughterBooking(bookingId: string): Promise<BookingRow | null> {
+  const client = await createClient();
+  const { data, error } = await client
+    .from('livestock_slaughter_bookings_read')
+    .select('id,project_id,customer_name,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at')
+    .eq('id', bookingId)
+    .maybeSingle();
+  if (error) throwOperatorQuery(error);
+  return (data as unknown as BookingRow | null) ?? null;
 }

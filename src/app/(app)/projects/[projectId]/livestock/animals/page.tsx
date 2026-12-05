@@ -17,6 +17,7 @@ import {
   type AnimalRegisterRow,
   type BookingRow,
 } from '@/features/livestock/animals-queries';
+import { availableDocuments } from '@/features/livestock/booking-documents';
 import { bookingActions, formatKg } from '@/features/livestock/booking-workflow';
 import { bookingAmountMinor, bucketBookings, neededWeightKg } from '@/features/livestock/slaughter-bookings';
 import {
@@ -89,6 +90,12 @@ function BookingCard({ row, mode, context }: Readonly<{
     {row.status === 'CANCELED' && row.deposit_disposition ? <p className="muted">
       {DEPOSIT_DISPOSITION_LABEL[row.deposit_disposition]}
       {row.deposit_disposition_note ? ` · ${row.deposit_disposition_note}` : ''}
+    </p> : null}
+    {availableDocuments(row.status).length > 0 ? <p className="animals-docs">
+      {availableDocuments(row.status).map((type) =>
+        <a key={type} className="button secondary sm" href={`/print/booking/${row.id}?type=${type}`}>
+          {type === 'invoice' ? 'فاتورة الحجز' : 'إيصال التسليم'}
+        </a>)}
     </p> : null}
     {mode === 'action' && actions.deliver
       ? <DeliverForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} perKg={perKg}
