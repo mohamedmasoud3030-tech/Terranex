@@ -162,6 +162,10 @@ begin
     update public.livestock_slaughter_bookings
        set target_weight_kg = v_target,
            allocated_weight_kg = v_total,
+           -- The recorded allocation, kept beside the promise: one row is one
+           -- head, and the weight is what actually left.
+           allocated_units = coalesce(allocated_units, 0) + 1,
+           allocated_weight_total_kg = coalesce(allocated_weight_total_kg, 0) + v_give,
            status = case when v_total >= v_target then 'ALLOCATED' else 'PARTIAL' end,
            slaughter_event_id = coalesce(slaughter_event_id, v_id),
            allocated_at = coalesce(allocated_at, now())

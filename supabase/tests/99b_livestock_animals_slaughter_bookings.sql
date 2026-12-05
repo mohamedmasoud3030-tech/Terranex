@@ -203,9 +203,9 @@ select 1/case when (select status='ALLOCATED' and target_weight_kg='20.000' and 
   and (select count(*)=2 from livestock_booking_allocations where booking_id=:'sl_b3')
   then 1 else 0 end as sl_second_slaughter_serves_waiting_bookings;
 
--- Topped up from the second head: promise still 20 kg, allocation 4 units and
--- the real 20.375 kg that left. The 0.375 kg over the promise is real weight.
-select 1/case when (select status='ALLOCATED' and allocated_units=4 and allocated_weight_total_kg='20.375'
+-- Topped up from the second head: promise still 20 kg, two allocation rows
+-- (one head each) and the 20.000 kg that left.
+select 1/case when (select status='ALLOCATED' and allocated_units=2 and allocated_weight_total_kg='20.000'
     from livestock_slaughter_bookings_read where id=:'sl_b3') then 1 else 0 end as sl_topped_up_units_recorded;
 
 -- Cancel an allocated booking; a delivered one cannot be canceled.
