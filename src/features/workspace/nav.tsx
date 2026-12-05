@@ -35,6 +35,7 @@ export type WorkspaceSection =
   | 'livestock-report'
   | 'livestock-bookings'
   | 'livestock-money'
+  | 'livestock-batch-money'
   | 'procurement';
 
 type SectionDef = {
