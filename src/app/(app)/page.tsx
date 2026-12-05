@@ -15,6 +15,7 @@ import {
 } from '@/features/result/qualified-result';
 import { sectorLandingHref } from '@/features/workspace/nav';
 import { isLivestockEdition, isSectorEnabled } from '@/features/workspace/edition';
+import { FarmHome } from '@/features/livestock/farm-home';
 import { PlainIntro } from '@/features/plain-language/plain-intro';
 import { FocusHero } from '@/features/mobile-focus/focus-hero';
 import { MobileFold } from '@/features/mobile-focus/mobile-fold';
@@ -50,7 +51,12 @@ const FX_STATUS_AR: Record<string, string> = {
  * Every figure keeps its basis visible. No total is shown without saying what
  * it was computed from and in which currency.
  */
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: Readonly<{ searchParams: Promise<{ full?: string }> }>) {
+  // Livestock edition: the first screen is the farm (today's numbers and three
+  // buttons). The executive dashboard stays at /?full=1 under "المزيد".
+  if (isLivestockEdition() && (await searchParams).full !== '1') return <FarmHome />;
   const { organization: org } = await getActiveOrganization();
   if (!org) {
     return (

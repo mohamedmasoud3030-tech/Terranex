@@ -28,11 +28,15 @@ export function CompactTabs({
   label,
   items,
   panels,
+  aliases,
   className = '',
 }: {
   label: string;
   items: readonly CompactTabItem[];
   panels: Readonly<Record<string, ReactNode>>;
+  /** Extra `#hash` targets that live inside a panel: `{ '#births': '#headcount' }`
+   * opens the `#headcount` panel and scrolls to the element with that id. */
+  aliases?: Readonly<Record<string, string>>;
   className?: string;
 }) {
   const first = items[0]?.href ?? '';
@@ -42,7 +46,17 @@ export function CompactTabs({
   useEffect(() => {
     const applyHash = () => {
       const hash = window.location.hash;
-      if (hash && items.some((item) => item.href === hash)) setActive(hash);
+      if (!hash) return;
+      if (items.some((item) => item.href === hash)) {
+        setActive(hash);
+        return;
+      }
+      const target = aliases?.[hash];
+      if (target && items.some((item) => item.href === target)) {
+        setActive(target);
+        // The panel is un-hidden after React commits; scroll once it is.
+        window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 80);
+      }
     };
     applyHash();
     window.addEventListener('hashchange', applyHash);

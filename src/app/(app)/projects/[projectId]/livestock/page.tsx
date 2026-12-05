@@ -847,6 +847,7 @@ export default async function LivestockPage({
       </p>
       <CompactTabs
         label="أقسام الثروة الحيوانية"
+        aliases={{ '#births': '#headcount', '#deaths': '#headcount', '#sales': '#trade' }}
         items={[
           { href: '#health-due', label: 'المواعيد الصحية' },
           { href: '#setup', label: 'التهيئة والمواقع' },
@@ -1045,7 +1046,7 @@ export default async function LivestockPage({
               />
               <Purchases purchases={purchases} lines={purchaseLines} currency={project.reporting_currency} />
             </Section>
-      <Section title="المبيعات">
+      <Section id="sales" title="المبيعات">
               <SaleForm
                 {...context}
                 commandNonce={newCommandNonce()}

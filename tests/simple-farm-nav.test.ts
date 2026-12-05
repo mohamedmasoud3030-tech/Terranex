@@ -1,0 +1,94 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { APP_LINKS, FULL_DASHBOARD_LINK, visibleAppLinks } from '@/shared/ui/nav-config';
+import { sectionGroupsFor, sidebarGroupsFor } from '@/features/workspace/nav';
+import { FARM_ACTIONS, farmActionHref, farmToday } from '@/features/livestock/farm-today';
+
+const ALL = { agriculture: true, livestock: true };
+
+describe('livestock edition: app navigation', () => {
+  it('shows three links in the open and folds the rest under المزيد', () => {
+    const { main, more } = visibleAppLinks({ agriculture: false, livestock: true }, true);
+    expect(main.map((l) => l.href)).toEqual(['/', '/livestock', '/projects']);
+    expect(main[0].label).toBe('الرئيسية');
+    expect(more.map((l) => l.href)).toContain('/vat');
+    expect(more.map((l) => l.href)).toContain('/journal');
+    expect(more.map((l) => l.href)).toContain('/assets');
+    expect(more[0]).toBe(FULL_DASHBOARD_LINK);
+  });
+
+  it('never drops a destination: main + more cover every visible link', () => {
+    const { main, more } = visibleAppLinks({ agriculture: false, livestock: true }, true);
+    const reached = new Set([...main, ...more].map((l) => l.href));
+    for (const link of APP_LINKS) {
+      if (link.href === '/inventory') continue; // agriculture-only, hidden by the edition as before
+      expect(reached.has(link.href)).toBe(true);
+    }
+  });
+
+  it('keeps the full product flat and unchanged', () => {
+    const { main, more } = visibleAppLinks(ALL, false);
+    expect(more).toEqual([]);
+    expect(main).toHaveLength(APP_LINKS.length);
+    expect(main[0].label).toBe('لوحة الإدارة');
+  });
+});
+
+describe('livestock project sidebar', () => {
+  it('keeps the farm sections open and folds the control group', () => {
+    const { primary, more } = sidebarGroupsFor('LIVESTOCK');
+    expect(primary.map((g) => g.id)).toEqual(['sector']);
+    expect(primary[0].sections).toHaveLength(3);
+    expect(more.map((g) => g.id)).toEqual(['control']);
+  });
+
+  it('is a presentation of sectionGroupsFor: nothing added, nothing lost', () => {
+    for (const sector of ['REAL_ESTATE', 'AGRICULTURE', 'LIVESTOCK'] as const) {
+      const { primary, more } = sidebarGroupsFor(sector);
+      const shown = [...primary, ...more].flatMap((g) => g.sections.map((s) => s.id)).sort();
+      const all = sectionGroupsFor(sector).flatMap((g) => g.sections.map((s) => s.id)).sort();
+      expect(shown).toEqual(all);
+    }
+    expect(sidebarGroupsFor('REAL_ESTATE').more).toEqual([]);
+  });
+});
+
+describe('farm home', () => {
+  const page = readFileSync('src/app/(app)/projects/[projectId]/livestock/page.tsx', 'utf8');
+
+  it('has exactly the three daily buttons: sale, birth, death', () => {
+    expect(FARM_ACTIONS.map((a) => a.label)).toEqual(['بيع', 'ولادة', 'نفوق']);
+  });
+
+  it('points every button at a real section of the project page', () => {
+    for (const action of FARM_ACTIONS) {
+      const id = action.anchor.slice(1);
+      expect(page).toContain(`id="${id}"`);
+      expect(farmActionHref('p1', action)).toBe(`/projects/p1/livestock${action.anchor}`);
+    }
+  });
+
+  it('opens the panel that holds each section', () => {
+    expect(page).toContain("'#births': '#headcount'");
+    expect(page).toContain("'#deaths': '#headcount'");
+    expect(page).toContain("'#sales': '#trade'");
+  });
+
+  it('counts only today: heads now, births, deaths and sales of the day', () => {
+    const today = '2026-12-05';
+    const n = farmToday(
+      {
+        headsNow: 120,
+        periodBirthsHeads: 3,
+        periodMortalityHeads: 1,
+        activity: [
+          { kind: 'SALE', at: '2026-12-05', projectName: '', cohortReference: '', label: '', detail: '' },
+          { kind: 'SALE', at: '2026-12-04', projectName: '', cohortReference: '', label: '', detail: '' },
+          { kind: 'FEED', at: '2026-12-05', projectName: '', cohortReference: '', label: '', detail: '' },
+        ],
+      },
+      today,
+    );
+    expect(n).toEqual({ headsNow: 120, birthsToday: 3, deathsToday: 1, salesToday: 1 });
+  });
+});

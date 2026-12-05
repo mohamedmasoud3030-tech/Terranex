@@ -187,6 +187,25 @@ export function sectionGroupsFor(sector: WorkspaceSector): ReadonlyArray<Workspa
   })).filter((group) => group.sections.length > 0);
 }
 
+/**
+ * Sidebar view of the grouping. Livestock is a working farm, not an
+ * accounting desk: its daily groups stay in the open and every other group
+ * (procurement, budget, integrity, governance) folds under one "المزيد"
+ * entry. Other sectors keep every group visible. Same sections, same hrefs:
+ * this only decides what is folded.
+ */
+export function sidebarGroupsFor(sector: WorkspaceSector): {
+  primary: ReadonlyArray<WorkspaceSectionGroup>;
+  more: ReadonlyArray<WorkspaceSectionGroup>;
+} {
+  const groups = sectionGroupsFor(sector);
+  if (sector !== 'LIVESTOCK') return { primary: groups, more: [] };
+  return {
+    primary: groups.filter((group) => group.id === 'sector'),
+    more: groups.filter((group) => group.id !== 'sector'),
+  };
+}
+
 /** Every section must be claimed by exactly one group, for every sector. A
  * section in two groups renders twice; in none, it disappears. */
 export function assertSectionGroupingIsExact(sector: WorkspaceSector): void {

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { isSectorEnabled } from '@/features/workspace/edition';
+import { visibleAppLinks, type AppLink } from './nav-config';
 
 const ICONS: Record<string, string> = {
   home: 'M2.5 7.5 8 2.5l5.5 5v6h-3.8V9.6H6.3v3.9H2.5z',
@@ -22,40 +23,36 @@ const ICONS: Record<string, string> = {
   livestock: 'M2 12.2h12M3.4 12.2V6.6M8 12.2V6.6M12.6 12.2V6.6M2.6 8.9h10.8',
 };
 
-const LINKS: ReadonlyArray<{ href: string; label: string; icon: keyof typeof ICONS; match: (p: string) => boolean }> = [
-  { href: '/', label: 'لوحة الإدارة', icon: 'home', match: (p) => p === '/' },
-  { href: '/owner', label: 'للمالك', icon: 'owner', match: (p) => p.startsWith('/owner') },
-  { href: '/projects', label: 'المشاريع', icon: 'projects', match: (p) => p.startsWith('/projects') },
-  { href: '/livestock', label: 'لوحة المزرعة', icon: 'livestock', match: (p) => p === '/livestock' || p.startsWith('/livestock/') },
-  { href: '/portfolios', label: 'المحافظ', icon: 'portfolios', match: (p) => p.startsWith('/portfolios') },
-  { href: '/assets', label: 'الأصول والأداء', icon: 'assets', match: (p) => p.startsWith('/assets') },
-  { href: '/invoices', label: 'الفواتير', icon: 'invoices', match: (p) => p.startsWith('/invoices') },
-  { href: '/journal', label: 'دفتر التسجيلات', icon: 'journal', match: (p) => p.startsWith('/journal') },
-  { href: '/transactions', label: 'حركات البنك', icon: 'transactions', match: (p) => p.startsWith('/transactions') },
-  { href: '/documents', label: 'المستندات', icon: 'documents', match: (p) => p.startsWith('/documents') },
-  { href: '/inventory', label: 'المخزون', icon: 'inventory', match: (p) => p.startsWith('/inventory') },
-  { href: '/vat', label: 'الضريبة', icon: 'vat', match: (p) => p.startsWith('/vat') },
-  { href: '/reports', label: 'التقارير', icon: 'reports', match: (p) => p.startsWith('/reports') },
-  { href: '/settings', label: 'الإعدادات', icon: 'settings', match: (p) => p.startsWith('/settings') },
-  { href: '/intake', label: 'إدخال مشروع', icon: 'intake', match: (p) => p.startsWith('/intake') },
-];
+function NavLink({ link, pathname }: { link: AppLink; pathname: string }) {
+  return (
+    <Link href={link.href} aria-current={link.match(pathname) ? 'page' : undefined}>
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={ICONS[link.icon]} />
+      </svg>
+      <span>{link.label}</span>
+    </Link>
+  );
+}
 
 export function SideNav() {
   const pathname = usePathname() ?? '/';
+  const { main, more } = visibleAppLinks({
+    agriculture: isSectorEnabled('AGRICULTURE'),
+    livestock: isSectorEnabled('LIVESTOCK'),
+  });
   return (
     <nav className="side-nav" aria-label="التنقل الرئيسي">
-      {LINKS.filter(
-        (link) =>
-          (link.href !== '/inventory' || isSectorEnabled('AGRICULTURE')) &&
-          (link.href !== '/livestock' || isSectorEnabled('LIVESTOCK')),
-      ).map((link) => (
-        <Link key={link.href} href={link.href} aria-current={link.match(pathname) ? 'page' : undefined}>
-          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={ICONS[link.icon]} />
-          </svg>
-          <span>{link.label}</span>
-        </Link>
+      {main.map((link) => (
+        <NavLink key={link.href} link={link} pathname={pathname} />
       ))}
+      {more.length ? (
+        <details className="side-more" open={more.some((link) => link.match(pathname)) || undefined}>
+          <summary>المزيد</summary>
+          {more.map((link) => (
+            <NavLink key={link.href} link={link} pathname={pathname} />
+          ))}
+        </details>
+      ) : null}
     </nav>
   );
 }
