@@ -2266,7 +2266,7 @@ table { font-size: 0.875rem; }
 .side-more > summary:hover { background: var(--paper-2); color: var(--ink); }
 .side-more[open] { border-top: 1px solid var(--line); padding-top: 4px; }
 
-.farm-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+.farm-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
 .farm-action {
   display: grid; align-content: center; justify-items: center; gap: var(--sp-2); text-align: center;
   min-height: 140px; padding: var(--sp-5) var(--sp-3); border-radius: var(--r-xl); text-decoration: none;
@@ -2276,6 +2276,7 @@ table { font-size: 0.875rem; }
 .farm-action span { font-size: var(--fs-300); opacity: 0.9; }
 .farm-action:hover { filter: brightness(1.06); }
 .farm-action:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 3px; }
+.farm-action-slaughter { background: var(--surface); color: var(--ink); border: 2px solid var(--brand); }
 .farm-action-death { background: var(--surface); color: var(--ink); border: 2px solid var(--line); }
 .farm-action-birth { background: var(--brand-soft); color: var(--brand-ink); border: 1px solid var(--brand); }
 :root[data-theme="dark"] .farm-action-sale { color: var(--paper); background: var(--brand-strong); border-color: var(--brand-strong); }
@@ -2308,3 +2309,36 @@ table { font-size: 0.875rem; }
   .period-filter > button,
   .period-filter .filter-chips a { display: none !important; }
 }
+
+/* ------------------------------------------------ ANIMALS, SLAUGHTER, BOOKINGS
+   Mobile first: one column, big touch targets, no sideways scroll. */
+.farm-more-link { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
+.farm-more-link .button { min-height: 48px; display: inline-flex; align-items: center; }
+.animals-page { min-width: 0; overflow-wrap: anywhere; }
+.animals-page input, .animals-page select, .animals-page textarea { min-height: 48px; font-size: 1rem; width: 100%; box-sizing: border-box; }
+.animals-big-button { min-height: 52px; width: 100%; font-size: 1.05rem; }
+.animals-form { display: grid; grid-template-columns: 1fr; gap: var(--sp-3); }
+.animals-form .full { grid-column: 1 / -1; }
+.animals-inline { margin-top: var(--sp-2); }
+.animals-portions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); border: 0; padding: 0; margin: 0; }
+.animals-portions legend { margin-bottom: var(--sp-2); font-weight: 600; }
+.animals-portion { position: relative; display: block; }
+.animals-portion input { position: absolute; opacity: 0; inset: 0; min-height: 0; }
+.animals-portion span { display: grid; place-items: center; min-height: 56px; border: 2px solid var(--line); border-radius: var(--r-xl); font-size: 1.15rem; font-weight: 600; background: var(--surface); }
+.animals-portion input:checked + span { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
+.animals-portion input:focus-visible + span { outline: 3px solid var(--brand-ink); outline-offset: 2px; }
+.animals-booking-list, .animals-register { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.animals-booking { border: 1px solid var(--line); border-radius: var(--r-xl); padding: var(--sp-3) var(--sp-4); background: var(--surface); display: grid; gap: var(--sp-1); min-width: 0; }
+.animals-booking p { margin: 0; }
+.animals-booking-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.animals-need { border-inline-start: 4px solid var(--warning); padding-inline-start: var(--sp-3); }
+.animals-search { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
+.animals-new > summary, .animals-cancel > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 721px) {
+  .animals-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .animals-search { grid-template-columns: 1fr auto auto; align-items: center; }
+  .animals-big-button { width: auto; min-width: 180px; }
+  .animals-booking-list, .animals-register { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print { .animals-form, .animals-search, .animals-new, .animals-cancel { display: none; } }

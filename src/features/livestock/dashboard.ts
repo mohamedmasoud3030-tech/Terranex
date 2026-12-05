@@ -262,6 +262,9 @@ export type CohortSummary = {
   /** Births recorded against the cohort, cumulative and inside the period. */
   readonly births: number;
   readonly periodBirths: number;
+  /** Slaughter is its own class: it leaves the headcount but is never counted as mortality. */
+  readonly slaughteredHeads: number;
+  readonly periodSlaughterHeads: number;
   readonly latestWeight: {
     readonly value: string;
     readonly unit: string;
@@ -334,6 +337,8 @@ export type LivestockDashboard = {
   /** Births inside the period. A birth is a head that entered the cohort. */
   readonly periodBirthsHeads: number;
   readonly periodBirthEvents: number;
+  readonly periodSlaughterHeads: number;
+  readonly periodSlaughterEvents: number;
   readonly periodFeedKg: string;
   readonly periodFeedLiters: string;
   readonly periodFeedIssueCount: number;
@@ -357,6 +362,7 @@ export type LivestockDashboard = {
 };
 
 const MORTALITY = 'MORTALITY';
+const SLAUGHTER = 'SLAUGHTER';
 
 function sumQuantity(rows: readonly { quantity: string | null }[]): { scaled: bigint; count: number } {
   let scaled = 0n;
@@ -505,6 +511,12 @@ export function buildLivestockDashboard(input: DashboardInput, range: DateRange)
       periodBirths: cohortPeriodEvents
         .filter((event) => event.event_type === 'BIRTH')
         .reduce((total, event) => total + event.quantity, 0),
+      slaughteredHeads: input.quantityEvents
+        .filter((event) => event.cohort_id === cohort.id && event.event_type === SLAUGHTER && event.is_effective_as_of_now)
+        .reduce((total, event) => total + event.quantity, 0),
+      periodSlaughterHeads: cohortPeriodEvents
+        .filter((event) => event.event_type === SLAUGHTER)
+        .reduce((total, event) => total + event.quantity, 0),
       latestWeight: weight
         ? {
             value: weight.weight_value,
@@ -642,6 +654,10 @@ export function buildLivestockDashboard(input: DashboardInput, range: DateRange)
       .filter((event) => event.event_type === 'BIRTH')
       .reduce((total, event) => total + event.quantity, 0),
     periodBirthEvents: periodQuantityEvents.filter((event) => event.event_type === 'BIRTH').length,
+    periodSlaughterHeads: periodQuantityEvents
+      .filter((event) => event.event_type === SLAUGHTER)
+      .reduce((total, event) => total + event.quantity, 0),
+    periodSlaughterEvents: periodQuantityEvents.filter((event) => event.event_type === SLAUGHTER).length,
     periodFeedKg: formatScaledDecimal(periodFeed.scaled, QUANTITY_SCALE),
     periodFeedLiters: formatScaledDecimal(periodFeedLiters.scaled, QUANTITY_SCALE),
     periodFeedIssueCount: periodFeedIssues.length,
@@ -680,6 +696,7 @@ export const DASHBOARD_DISCLOSURES: ReadonlyArray<string> = [
   'لا جمع بين العملات: كل رقم معروض بعملته، ولا يُحوَّل ولا يُجمع عبر العملات (سياسة سعر الصرف غير محسومة).',
   'العلف كمية لا مبلغ: يُعرض بالكجم واللتر؛ وتكلفته تظهر فقط إن وُجدت منسوبة في التكاليف، فلا تُحتسب مرتين.',
   '«حتى الآن» ليست داخل الفترة: الأعداد والنتيجة التشغيلية حالة حالية، بينما التكلفة والعلف والنفوق والحركات تتبع الفترة المختارة.',
+  'الذبح عملية مستقلة عن النفوق: بينقص عدد الرؤوس ويظهر في خانته، ولا يدخل في عدد النفوق ولا في معدل النفوق.',
   'معدل النفوق محسوب من مجموع ما دخل الدفعة (افتتاحي + ولادات + شراء + تقسيم/دمج داخل)، لا من العدد الحالي.',
   'الولادة تُسجَّل واقعة عدد على الدفعة، والدفعة المولودة تُفتح أو تُربط من شاشة المواقع والقطعان؛ هذه اللوحة تعرض الوقائع ولا تنشئ دفعات.',
 ];

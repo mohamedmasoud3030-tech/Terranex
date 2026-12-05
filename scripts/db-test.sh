@@ -80,6 +80,12 @@ for file in "${migrations[@]}"; do
   run_file "$DB" "$file"
 done
 
+# Default-deny gate for the exposed schema: nothing in public may be reachable
+# by anon, and trigger guards must not be executable by members. It runs here,
+# on a freshly migrated database and before any test fixture creates its own
+# helper functions in public.
+run_file "$DB" "$ROOT/supabase/checks/anon_surface.sql"
+
 sql_tests=("$ROOT"/supabase/tests/*.sql)
 for file in "${sql_tests[@]}"; do
   [[ "$(basename "$file")" == "00_supabase_shim.sql" ]] && continue

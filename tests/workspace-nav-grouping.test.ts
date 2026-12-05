@@ -29,15 +29,20 @@ const FLAT_IDS: Record<(typeof SECTORS)[number], ReadonlyArray<string>> = {
 };
 
 describe('workspace navigation grouping', () => {
-  it.each(SECTORS)('groups exactly the sections %s already exposes', (sector) => {
+  // The livestock sector is four tabs; every other livestock screen is reached
+  // from inside the tab that owns it, so the group strip is exactly these four.
+  const LIVESTOCK_TABS = ['livestock', 'livestock-animals', 'livestock-bookings', 'livestock-money'];
+
+  it.each(SECTORS)('groups exactly what the %s tab strip shows', (sector) => {
     const flat = sectionsFor(sector).map((section) => section.id);
     const grouped = sectionGroupsFor(sector).flatMap((group) =>
       group.sections.map((section) => section.id),
     );
+    const expected = sector === 'LIVESTOCK' ? LIVESTOCK_TABS : flat;
 
-    expect(grouped).toHaveLength(flat.length);
-    expect([...grouped].sort()).toEqual([...flat].sort());
+    expect([...grouped].sort()).toEqual([...expected].sort());
     expect(new Set(grouped).size).toBe(grouped.length);
+    for (const id of grouped) expect(flat).toContain(id);
   });
 
   it.each(SECTORS)('never widens %s beyond its declared section ids', (sector) => {
@@ -67,11 +72,13 @@ describe('workspace navigation grouping', () => {
   });
 
   it('names the first group after the sector', () => {
-    const first = (sector: 'REAL_ESTATE' | 'AGRICULTURE' | 'LIVESTOCK') =>
+    const first = (sector: 'REAL_ESTATE' | 'AGRICULTURE') =>
       sectionGroupsFor(sector).find((group) => group.id === 'sector')?.label;
     expect(first('REAL_ESTATE')).toBe('الأصول العقارية');
     expect(first('AGRICULTURE')).toBe('مساحة الزراعة');
-    expect(first('LIVESTOCK')).toBe('مساحة الثروة الحيوانية');
+    // The farm strip is its four tabs, in the order the farm works.
+    expect(sectionGroupsFor('LIVESTOCK').map((group) => group.label))
+      .toEqual(['الرئيسية', 'الحيوانات', 'الحجوزات', 'الفلوس']);
   });
 
   it.each(SECTORS)('passes the runtime exactness assertion for %s', (sector) => {
@@ -83,7 +90,12 @@ describe('workspace navigation grouping', () => {
       sectionGroupsFor(sector).map((group) => group.id);
     expect(ids('REAL_ESTATE')).toEqual(['overview', 'sector', 'money', 'transparency', 'control']);
     expect(ids('AGRICULTURE')).toEqual(['sector', 'control']);
-    expect(ids('LIVESTOCK')).toEqual(['sector', 'control']);
+    expect(ids('LIVESTOCK')).toEqual([
+      'tab-livestock',
+      'tab-livestock-animals',
+      'tab-livestock-bookings',
+      'tab-livestock-money',
+    ]);
   });
 
   it('keeps livestock out of the real-estate money sections', () => {
