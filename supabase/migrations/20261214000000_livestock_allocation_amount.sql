@@ -37,8 +37,8 @@ declare
   v_total numeric(14,3);
   v_booking record;
   v_animal record;
-  v_allocated integer := 0;,
-  v_amount bigint
+  v_allocated integer := 0;
+  v_amount bigint;
 begin
   if v_actor is null then raise exception 'authentication required'; end if;
   if not public.is_active_member(p_organization_id) then raise exception 'forbidden'; end if;
