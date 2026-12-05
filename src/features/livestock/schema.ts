@@ -525,4 +525,40 @@ export const livestockSellCohortSchema = z.object({
     }
   }
 });
+const optionalDay = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'التاريخ غير صحيح').optional(),
+);
+const optionalUuid = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  uuid.optional(),
+);
+
+/** One-screen sale: only the farm facts are required, the rest is filled by the action. */
+export const livestockQuickSaleSchema = z.object({
+  ...context,
+  cohortId: uuid,
+  quantity: positiveCount('اكتب عدد الرؤوس المباعة'),
+  unitPrice: majorMoney('اكتب سعر الرأس بالأرقام'),
+  totalWeightKg: z.string().trim().regex(
+    /^(?:[1-9]\d{0,14}|0)(?:\.\d{1,3})?$/,
+    'اكتب الوزن الكلي بالكيلو (حتى 3 خانات عشرية)',
+  ).refine((value) => Number(value) > 0, 'اكتب الوزن الكلي بالكيلو'),
+  received: z.enum(['ALL', 'PART', 'NONE'], { message: 'اختر هل استلمت الفلوس' }),
+  collectedAmount: optionalText(40),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  buyerPartyId: optionalUuid,
+  cashAccountId: optionalUuid,
+  saleDate: optionalDay,
+  saleReference: optionalText(120),
+  evidenceReference: optionalText(200),
+}).superRefine((data, ctx) => {
+  if (data.received === 'PART') {
+    if (!data.collectedAmount || !isValidMajorMoney(data.collectedAmount, data.currency)) {
+      ctx.addIssue({ code: 'custom', path: ['collectedAmount'], message: 'اكتب المبلغ اللي استلمته' });
+    }
+  }
+});
+export type LivestockQuickSaleInput = z.infer<typeof livestockQuickSaleSchema>;
+
 export type LivestockSellCohortInput = z.infer<typeof livestockSellCohortSchema>;

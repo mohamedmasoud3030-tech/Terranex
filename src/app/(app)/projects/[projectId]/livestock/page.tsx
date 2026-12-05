@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { pickDefaultCohortId } from '@/features/livestock/sale-flow';
 import { notFound } from 'next/navigation';
 import { formatMinorUnits } from '@/shared/money';
 import { getCurrentMembership, getCashAccountPositions } from '@/features/finance/queries';
@@ -90,7 +91,7 @@ import {
   SaleCollectionForm,
   SaleForm,
   SaleRecognitionForm,
-  SellCohortForm,
+  QuickSaleForm,
   SiteForm,
   SplitForm,
   WeightEventForm,
@@ -164,20 +165,12 @@ function CohortTimeline({
   );
 }
 
-type SaleOptions = Readonly<{
-  quantityByCohort: ReadonlyMap<string, number>;
-  parties: ReadonlyArray<Readonly<{ id: string; legal_name: string }>>;
-  cashAccounts: ReadonlyArray<Readonly<{ cash_account_id: string; name: string; currency: string }>>;
-  currency: string;
-}>;
-
 function CohortCard({
   cohort,
   timeline,
   organizationId,
   projectId,
   commandNonce,
-  sale,
   overdueDue,
 }: Readonly<{
   cohort: CohortRead;
@@ -185,7 +178,6 @@ function CohortCard({
   organizationId: string;
   projectId: string;
   commandNonce: string;
-  sale?: SaleOptions;
   overdueDue?: number;
 }>) {
   return (
@@ -220,20 +212,6 @@ function CohortCard({
           cohort={cohort}
         />
       ) : null}
-      {sale && (sale.quantityByCohort.get(cohort.id) ?? 0) > 0 && cohort.is_operational_as_of_now
-        && cohort.lifecycle_state === 'ACTIVE' ? (
-        <SellCohortForm
-          organizationId={organizationId}
-          projectId={projectId}
-          commandNonce={commandNonce}
-          cohortId={cohort.id}
-          cohortReference={cohort.cohort_reference}
-          currentQuantity={sale.quantityByCohort.get(cohort.id) ?? 0}
-          parties={sale.parties}
-          cashAccounts={sale.cashAccounts}
-          currency={sale.currency}
-        />
-      ) : null}
       <CohortTimeline cohortId={cohort.id} timeline={timeline} />
     </article>
   );
@@ -244,14 +222,12 @@ function Cohorts({
   timeline,
   organizationId,
   projectId,
-  sale,
   overdueByCohortId,
 }: Readonly<{
   cohorts: readonly CohortRead[];
   timeline: readonly CohortTimelineRead[];
   organizationId: string;
   projectId: string;
-  sale?: SaleOptions;
   overdueByCohortId?: ReadonlyMap<string, number>;
 }>) {
   if (cohorts.length === 0) {
@@ -267,7 +243,6 @@ function Cohorts({
           organizationId={organizationId}
           projectId={projectId}
           commandNonce={newCommandNonce()}
-          sale={sale}
           overdueDue={overdueByCohortId?.get(cohort.id)}
         />
       ))}
@@ -948,12 +923,6 @@ export default async function LivestockPage({
                 {...context}
                 cohorts={cohorts}
                 timeline={timeline}
-                sale={{
-                  quantityByCohort: currentQuantityByCohort,
-                  parties: partyOptions,
-                  cashAccounts: cashAccountOptions,
-                  currency: project.reporting_currency,
-                }}
                 overdueByCohortId={overdueMap}
               />
             </Section>
@@ -1046,14 +1015,27 @@ export default async function LivestockPage({
               />
               <Purchases purchases={purchases} lines={purchaseLines} currency={project.reporting_currency} />
             </Section>
-      <Section id="sales" title="المبيعات">
-              <SaleForm
+      <Section id="sales" title="تسجيل بيع">
+              <QuickSaleForm
                 {...context}
                 commandNonce={newCommandNonce()}
                 cohorts={positiveQuantityCohorts}
+                quantityByCohort={currentQuantityByCohort}
+                defaultCohortId={pickDefaultCohortId(positiveQuantityCohorts)}
                 parties={partyOptions}
+                cashAccounts={cashAccountOptions}
                 currency={project.reporting_currency}
               />
+              <details>
+                <summary>بيع بمسودة واعتماد (تفاصيل إضافية)</summary>
+                <SaleForm
+                  {...context}
+                  commandNonce={newCommandNonce()}
+                  cohorts={positiveQuantityCohorts}
+                  parties={partyOptions}
+                  currency={project.reporting_currency}
+                />
+              </details>
               <Sales sales={sales} lines={saleLines} collections={collections} />
             </Section>
       <Section title="اعتماد البيع">
