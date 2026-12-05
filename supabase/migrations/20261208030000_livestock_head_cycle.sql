@@ -259,6 +259,14 @@ create table public.livestock_booking_allocations (
   amount_minor_units bigint not null check (amount_minor_units >= 0),
   currency text not null check (currency ~ '^[A-Z]{3}$'),
   created_at timestamptz not null default now(),
+  -- The booking workflow owns release: an allocation can be released back to
+  -- the head, and a release always names why. Both columns live here so the
+  -- table has one shape whichever migration reads it first.
+  allocated_at timestamptz not null default now(),
+  released_at timestamptz,
+  release_reason text check (release_reason is null or char_length(trim(release_reason)) between 2 and 500),
+  recorded_by uuid references auth.users(id) on delete restrict,
+  check ((released_at is null) = (release_reason is null)),
   unique (booking_id, slaughter_event_id),
   unique (id, organization_id, project_id),
   foreign key (booking_id, organization_id, project_id)
@@ -267,7 +275,9 @@ create table public.livestock_booking_allocations (
     references public.livestock_slaughter_events(id, organization_id, project_id) on delete restrict
 );
 create index livestock_booking_allocations_event_idx
-  on public.livestock_booking_allocations(slaughter_event_id);
+  on public.livestock_booking_allocations(slaughter_event_id, released_at);
+create index livestock_booking_allocations_booking_idx
+  on public.livestock_booking_allocations(booking_id, released_at);
 
 -- ---------------------------------------------------------------------------
 -- 8. Meat that no booking took: sold later, on its own record.
