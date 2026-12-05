@@ -40,7 +40,7 @@ export function bucketBookings<T extends BookingLike>(rows: readonly T[], today:
       row.status !== 'CANCELED' && (
         row.booked_on === today || dayPart(row.delivered_on) === today || localDay(row.allocated_at) === today
       )),
-    waiting: sorted.filter((row) => row.status === 'OPEN' || row.status === 'ALLOCATED'),
+    waiting: sorted.filter((row) => row.status === 'OPEN' || row.status === 'PARTIAL' || row.status === 'ALLOCATED'),
     delivered: sorted.filter((row) => row.status === 'DELIVERED').reverse(),
     canceled: sorted.filter((row) => row.status === 'CANCELED').reverse(),
   };
@@ -55,7 +55,9 @@ function localDay(value: string | null): string | null {
 
 /** Shares still waiting for a slaughter, so the owner knows how many heads cover them. */
 export function waitingUnits(rows: readonly Pick<BookingLike, 'status' | 'portion'>[]): number {
-  return rows.filter((row) => row.status === 'OPEN').reduce((total, row) => total + PORTION_UNITS[row.portion], 0);
+  return rows
+    .filter((row) => row.status === 'OPEN' || row.status === 'PARTIAL')
+    .reduce((total, row) => total + PORTION_UNITS[row.portion], 0);
 }
 
 export function headsToCover(units: number): number {

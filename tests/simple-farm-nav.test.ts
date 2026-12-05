@@ -83,7 +83,7 @@ describe('livestock project sidebar', () => {
   it('keeps the farm sections open and folds the control group', () => {
     const { primary, more } = sidebarGroupsFor('LIVESTOCK');
     expect(primary.map((g) => g.id)).toEqual(['sector']);
-    expect(primary[0].sections).toHaveLength(4);
+    expect(primary[0].sections).toHaveLength(5);
     expect(more.map((g) => g.id)).toEqual(['control']);
   });
 
