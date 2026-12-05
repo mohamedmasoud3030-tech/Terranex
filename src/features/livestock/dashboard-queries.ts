@@ -1,29 +1,59 @@
 // Loads every read model the farm dashboard needs, for every LIVESTOCK
 // project in one organization.
 //
-// The project-scoped read functions stay authoritative: the dashboard asks
-// each project for its own rows and concatenates them, rather than growing a
-// second, org-scoped query surface with its own filters. Nothing is written
-// here, and no figure is computed here — see `./dashboard`.
+// One read per view, not one per project: each read is scoped to the
+// organization *and* to the ids of its own livestock projects, so a project
+// from another organization cannot appear even if an id were wrong, and row
+// level security stays in force underneath. Nothing is written here, and no
+// figure is computed here — see `./dashboard`.
 
 import { getProjects } from '@/features/projects/queries';
 import { isSectorEnabled } from '@/features/workspace/edition';
 import {
-  getLivestockCohortResults,
-  getLivestockCohorts,
-  getLivestockCostAttributions,
-  getLivestockMovements,
-  getLivestockQuantityEvents,
-  getLivestockQuantityRollforward,
-  getLivestockSales,
-  getLivestockWeightEvents,
+  getLivestockCohortResultsForProjects,
+  getLivestockCohortsForProjects,
+  getLivestockCostAttributionsForProjects,
+  getLivestockMovementsForProjects,
+  getLivestockQuantityEventsForProjects,
+  getLivestockQuantityRollforwardForProjects,
+  getLivestockSalesForProjects,
+  getLivestockWeightEventsForProjects,
 } from './queries';
-import { getFcrMetrics, getFeedIssues } from './operations-queries';
+import { getFcrMetricsForProjects, getFeedIssuesForProjects } from './operations-queries';
 import type { DashboardInput } from './dashboard';
 
-type PerProject = Omit<DashboardInput, 'projects'>;
+/**
+ * Every livestock project in the organization, with its read-model rows.
+ *
+ * A farm that lives in one project is the common case; several projects are
+ * supported because a breeding herd and a fattening cycle are separate
+ * projects in this product, not separate farms.
+ *
+ * The farm screen loads this once and hands the result to both halves, so a
+ * phone never waits on the same read models twice.
+ */
+export async function loadLivestockDashboardInput(organizationId: string): Promise<DashboardInput> {
+  const allProjects = await getProjects(organizationId);
+  const projects = allProjects.filter(
+    (project) => project.sector === 'LIVESTOCK' && isSectorEnabled(project.sector),
+  );
+  if (projects.length === 0) {
+    return {
+      projects,
+      cohorts: [],
+      rollforward: [],
+      quantityEvents: [],
+      weightEvents: [],
+      movements: [],
+      feedIssues: [],
+      fcr: [],
+      costAttributions: [],
+      results: [],
+      sales: [],
+    };
+  }
 
-async function loadProject(projectId: string): Promise<PerProject> {
+  const projectIds = projects.map((project) => project.id);
   const [
     cohorts,
     rollforward,
@@ -36,18 +66,22 @@ async function loadProject(projectId: string): Promise<PerProject> {
     results,
     sales,
   ] = await Promise.all([
-    getLivestockCohorts(projectId),
-    getLivestockQuantityRollforward(projectId),
-    getLivestockQuantityEvents(projectId),
-    getLivestockWeightEvents(projectId),
-    getLivestockMovements(projectId),
-    getFeedIssues(projectId),
-    getFcrMetrics(projectId),
-    getLivestockCostAttributions(projectId),
-    getLivestockCohortResults(projectId),
-    getLivestockSales(projectId),
+    getLivestockCohortsForProjects(organizationId, projectIds),
+    getLivestockQuantityRollforwardForProjects(organizationId, projectIds),
+    getLivestockQuantityEventsForProjects(organizationId, projectIds),
+    getLivestockWeightEventsForProjects(organizationId, projectIds),
+    getLivestockMovementsForProjects(organizationId, projectIds),
+    getFeedIssuesForProjects(organizationId, projectIds),
+    getFcrMetricsForProjects(organizationId, projectIds),
+    getLivestockCostAttributionsForProjects(organizationId, projectIds),
+    getLivestockCohortResultsForProjects(organizationId, projectIds),
+    getLivestockSalesForProjects(organizationId, projectIds),
   ]);
+
+  // Each row keeps its own project_id, which is what the builder uses to
+  // label the row and to keep its currency.
   return {
+    projects,
     cohorts,
     rollforward,
     quantityEvents,
@@ -58,39 +92,5 @@ async function loadProject(projectId: string): Promise<PerProject> {
     costAttributions,
     results,
     sales,
-  };
-}
-
-/**
- * Every livestock project in the organization, with its read-model rows.
- *
- * A farm that lives in one project is the common case; several projects are
- * supported because a breeding herd and a fattening cycle are separate
- * projects in this product, not separate farms.
- */
-export async function loadLivestockDashboardInput(organizationId: string): Promise<DashboardInput> {
-  const allProjects = await getProjects(organizationId);
-  const projects = allProjects.filter(
-    (project) => project.sector === 'LIVESTOCK' && isSectorEnabled(project.sector),
-  );
-  const perProject = await Promise.all(projects.map((project) => loadProject(project.id)));
-
-  // One flat row set: each row keeps its own project_id, which is what the
-  // builder uses to label the row and to keep its currency.
-  const flat = <T,>(pick: (slice: PerProject) => readonly T[]): T[] =>
-    perProject.flatMap((slice) => [...pick(slice)]);
-
-  return {
-    projects,
-    cohorts: flat((slice) => slice.cohorts),
-    rollforward: flat((slice) => slice.rollforward),
-    quantityEvents: flat((slice) => slice.quantityEvents),
-    weightEvents: flat((slice) => slice.weightEvents),
-    movements: flat((slice) => slice.movements),
-    feedIssues: flat((slice) => slice.feedIssues),
-    fcr: flat((slice) => slice.fcr),
-    costAttributions: flat((slice) => slice.costAttributions),
-    results: flat((slice) => slice.results),
-    sales: flat((slice) => slice.sales),
   };
 }
