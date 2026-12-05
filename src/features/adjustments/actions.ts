@@ -8,13 +8,13 @@ import { createClient } from '@/shared/supabase/server';
 import { adjustmentSchema } from './schema';
 
 function domainMessage(text: string): string {
-  if (text.includes('organization owner required')) return 'قيد التسوية اليدوي يتطلب صلاحية مالك المنظمة.';
+  if (text.includes('organization owner required')) return 'تسوية اليدوي يتطلب صلاحية مالك المنظمة.';
   if (text.includes('idempotency key payload mismatch')) return 'مفتاح العملية استُخدم لبيانات مختلفة. حدّث الصفحة وأعد المحاولة.';
-  if (text.includes('entry must balance')) return 'القيد غير متوازن.';
-  if (text.includes('currency must match')) return 'عملة القيد يجب أن تطابق عملة المشروع.';
+  if (text.includes('entry must balance')) return 'التسجيل غير متوازن.';
+  if (text.includes('currency must match')) return 'عملة التسجيل يجب أن تطابق عملة المشروع.';
   if (text.includes('closed') || text.includes('period')) return 'الفترة المحاسبية لهذا التاريخ مقفلة؛ اختر تاريخًا في فترة مفتوحة.';
   if (text.includes('forbidden')) return 'لا تملك صلاحية تنفيذ هذا الإجراء.';
-  return 'تعذر ترحيل قيد التسوية.';
+  return 'تعذر تثبيت تسوية.';
 }
 
 /** Posts one balanced reclassification: debit `toRole`, credit `fromRole`, same amount. */

@@ -37,7 +37,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
   const text = message ?? '';
   if (text.includes('idempotency key payload mismatch')) return fail('مفتاح العملية استُخدم لبيانات مختلفة. حدّث الصفحة وأعد المحاولة.');
   if (text.includes('organization owner required')) return fail('هذا الإجراء المالي المادي يتطلب صلاحية مالك المنظمة.');
-  if (text.includes('active rental recognition already exists')) return fail('يوجد اعتراف إيجار نشط بالفعل لنفس العقد والفترة. صحّح القيد بالعكس قبل إنشاء نسخة بديلة.');
+  if (text.includes('active rental recognition already exists')) return fail('يوجد اعتراف إيجار نشط بالفعل لنفس العقد والفترة. صحّح التسجيل بالعكس قبل إنشاء نسخة بديلة.');
   if (text.includes('rental income requires a property in HELD state')) return fail('لا يُعترف بإيراد الإيجار إلا لأصل في حالة «مُحتفظ به / تحت السيطرة».');
   if (text.includes('rental collection exceeds outstanding receivable')) return fail('مبلغ تحصيل الإيجار يتجاوز الذمة المدينة المتبقية.');
   if (text.includes('cannot collect a reversed rental recognition')) return fail('تم عكس اعتراف الإيجار؛ لا يمكن تحصيله.');
@@ -109,7 +109,7 @@ export async function collectReceivable(_: ActionState, form: FormData): Promise
     p_amount_minor_units:parseMajorUnitsToMinor(value.amount,value.currency),
     p_collection_date:value.collectionDate,p_evidence_reference:value.evidenceReference,
     p_idempotency_key:value.idempotencyKey,
-  }, 'تعذر ترحيل التحصيل.', value.projectId);
+  }, 'تعذر تثبيت التحصيل.', value.projectId);
 }
 
 export async function reconcileCollection(_: ActionState, form: FormData): Promise<ActionState> {
@@ -153,7 +153,7 @@ export async function collectRentalReceivable(prev: ActionState, form: FormData)
     p_collection_date:value.collectionDate,
     p_evidence_reference:value.evidenceReference,
     p_idempotency_key:value.idempotencyKey,
-  }, 'تعذر ترحيل تحصيل الإيجار.', value.projectId);
+  }, 'تعذر تثبيت تحصيل الإيجار.', value.projectId);
   return result.error ? commandFailureState(prev, result.error) : commandSuccessState(prev);
 }
 

@@ -237,7 +237,7 @@ export function AgriculturalLandAssetForm({
       {basis === 'CONTRIBUTED_IN_KIND' ? (
         <p className="muted full">
           يسجل هذا أساس السيطرة والدليل فقط.
-          النواة الحالية تدعم مساهمات نقدية؛ لن ننشئ مساهمة نقدية أو دفعة وهمية للأرض العينية.
+          النواة الحالية تدعم مساهمات فلوس؛ لن ننشئ مساهمة فلوس أو دفعة وهمية للأرض العينية.
         </p>
       ) : null}
       {basis === 'LEASED' || basis === 'MANAGED_FOR_OWNER' ? (
@@ -695,7 +695,7 @@ export function FieldActivityForm({
         <input name="evidenceReference" maxLength={200} />
       </label>
       <p className="muted full">
-        تسجيل النشاط لا يحرّك دورة حياة المحصول ولا ينشئ مخزونًا أو قيدًا محاسبيًا.
+        تسجيل النشاط لا يحرّك دورة حياة المحصول ولا ينشئ مخزونًا أو تسجيلًا محاسبيًا.
       </p>
       <div className="full">
         <Result state={state} pending={pending} label="تسجيل نشاط الحقل" />
@@ -1089,7 +1089,7 @@ export function InputApplicationForm({
       <p className="muted full">
         المساحة المعالجة يجب ألا تتجاوز المساحة المخصصة لهذا التخصيص، والتشغيلة يجب أن تكون سارية في
         تاريخ التطبيق. النظام لا يتحقق من توفر رصيد مخزون: لا توجد حركات مخزون في هذه الشريحة.
-        التسجيل لا يغيّر حالة دورة المحصول ولا ينشئ قيدًا محاسبيًا.
+        التسجيل لا يغيّر حالة دورة المحصول ولا ينشئ تسجيلًا محاسبيًا.
       </p>
       <div className="full">
         <Result state={state} pending={pending} label="تسجيل تطبيق المدخل" />
@@ -1318,7 +1318,7 @@ export function HarvestEventForm({
       <p className="muted full">
         الكمية الصافية يجب ألا تتجاوز الإجمالية، والفاقد (الإجمالي − الصافي) يُشتق تلقائيًا ولا
         يُخزَّن مرتين. تسجيل الحصاد ينشئ تشغيلة المحصول ويستلم كميتها الصافية في موقع التخزين
-        المختار كحركة واحدة. لا يغيّر حالة دورة المحصول ولا ينشئ قيدًا محاسبيًا.
+        المختار كحركة واحدة. لا يغيّر حالة دورة المحصول ولا ينشئ تسجيلًا محاسبيًا.
       </p>
       <div className="full">
         <Result state={state} pending={pending} label="تسجيل حدث الحصاد" />
@@ -1761,7 +1761,7 @@ export function RecognizeAgricultureSaleForm({
           state={state}
           pending={pending}
           label="تسجيل التسليم والإيراد"
-          pendingLabel="جارٍ الصرف والترحيل…"
+          pendingLabel="جارٍ الصرف والتثبيت…"
         />
       </div>
       <p className="muted full">
@@ -1787,7 +1787,7 @@ export function AgricultureSaleCollectionForm({
   if (!sale.recognition_id || BigInt(sale.outstanding_receivable_minor_units) <= 0n) return null;
   const accounts = cashAccounts.filter((account) => account.currency === sale.currency);
   if (accounts.length === 0)
-    return <p className="muted">لا يوجد حساب نقدية للمشروع بنفس عملة البيع.</p>;
+    return <p className="muted">لا يوجد حساب فلوس للمشروع بنفس عملة البيع.</p>;
   return (
     <form action={action} className="form-grid compact">
       <Context organizationId={organizationId} projectId={projectId} />
@@ -1795,7 +1795,7 @@ export function AgricultureSaleCollectionForm({
       <input type="hidden" name="recognitionId" value={sale.recognition_id} />
       <input type="hidden" name="currency" value={sale.currency} />
       <label>
-        حساب النقدية
+        حساب الفلوس
         <select name="cashAccountId" required>
           {accounts.map((account) => (
             <option key={account.cash_account_id} value={account.cash_account_id}>
@@ -1850,7 +1850,7 @@ export function CropCycleCostAttributionForm({
   if (available.length === 0) {
     return (
       <p className="muted">
-        لا يوجد مصروف تشغيل مُرحّل في النواة المالية برصيد متاح للتحميل. أنشئ واعتمد التزام تكلفة
+        لا يوجد مصروف تشغيل مُرحّل في النواة المالية برصيد متاح للتحميل. أنشئ واعتمد مستحق تكلفة
         تشغيل من قسم التكاليف أولًا.
       </p>
     );
@@ -1913,7 +1913,7 @@ export function CropCycleCostAttributionForm({
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full">
-        هذا الربط لا ينشئ مصروفًا جديدًا: المبلغ مصدره قيد Finance Core المرحّل، ولا يمكن أن تتجاوز
+        هذا الربط لا ينشئ مصروفًا جديدًا: المبلغ مصدره تسجيل Finance Core المرحّل، ولا يمكن أن تتجاوز
         مجموع التحميلات قيمة المصدر. مقابل شراء الأرض غير مؤهل.
       </p>
       <div className="full">

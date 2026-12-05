@@ -11,7 +11,7 @@ import type { OwnerBankSuggestionKind } from '@/features/owner-insights/queries'
 export const dynamic = 'force-dynamic';
 
 const KIND_LABEL: Record<OwnerBankSuggestionKind, string> = {
-  PAY_OBLIGATION: 'سداد التزام معروف',
+  PAY_OBLIGATION: 'سداد مستحق معروف',
   RECORD_OUTFLOW: 'مصروف يحتاج تسجيل',
   RECORD_INFLOW: 'وارد يحتاج تسجيل',
 };
@@ -47,7 +47,7 @@ export default async function OwnerBankImportPage() {
       <PageHeader
         eyebrow={org.name}
         title="استيراد كشف البنك"
-        description="ارفع كشف الحساب من Excel أو CSV، راجع المعاينة، وبعد الاستيراد تشوف اقتراح تلقائي لكل حركة. مفيش قيد بيتسجل غير بمراجعة منك."
+        description="ارفع كشف الحساب من Excel أو CSV، راجع المعاينة، وبعد الاستيراد تشوف اقتراح تلقائي لكل حركة. مفيش تسجيل بيتسجل غير بمراجعة منك."
         actions={<Link className="button secondary sm" href="/owner">الملخص الأسبوعي</Link>}
       />
 

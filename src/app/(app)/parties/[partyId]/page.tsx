@@ -95,9 +95,9 @@ export default async function PartyDetailPage({ params }: { params: Promise<{ pa
         <Stat label="فواتير عملاء مفتوحة" value={row.openCustomerInvoiceCount} tone={row.openCustomerInvoiceCount > 0 ? 'negative' : 'neutral'} />
         {outstanding.length > 0
           ? outstanding.map(([currency, total]) => (
-              <Stat key={currency} label={`التزامات مفتوحة (${currency})`} value={formatMinorUnits(total, currency)} tone="negative" />
+              <Stat key={currency} label={`مستحقات مفتوحة (${currency})`} value={formatMinorUnits(total, currency)} tone="negative" />
             ))
-          : <Stat label="التزامات مفتوحة" value="—" hint="لا التزامات مسجّلة عليه" />}
+          : <Stat label="مستحقات مفتوحة" value="—" hint="لا مستحقات مسجّلة عليه" />}
       </StatGrid>
 
       <Section

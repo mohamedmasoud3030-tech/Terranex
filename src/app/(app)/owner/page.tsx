@@ -40,7 +40,7 @@ export default async function OwnerSummaryPage() {
       <PageHeader
         eyebrow={org.name}
         title="الملخص الأسبوعي للمالك"
-        description="الفلوس اللي دخلت واللي خرجت الأسبوع ده، وإيه اللي محتاج قرارك. الأرقام من دفتر القيود مباشرة، وكل عملة تُعرض منفصلة."
+        description="الفلوس اللي دخلت واللي خرجت الأسبوع ده، وإيه اللي محتاج قرارك. الأرقام من دفتر التسجيلات مباشرة، وكل عملة تُعرض منفصلة."
         actions={
           <>
             <Link className="button secondary sm" href="/owner/ask">اسأل أرقامك</Link>
@@ -57,7 +57,7 @@ export default async function OwnerSummaryPage() {
       {hiddenSectorProjects ? null : (
       <StatGrid label="حركة الأسبوع">
         {summary.current.length === 0 ? (
-          <Stat label="الأسبوع ده" value="مفيش حركة لسه" hint="أول قيد هيتسجل هيظهر هنا" />
+          <Stat label="الأسبوع ده" value="مفيش حركة لسه" hint="أول تسجيل هيتسجل هيظهر هنا" />
         ) : (
           summary.current.map((t) => {
             const prev = summary.previous.find((p) => p.currency === t.currency);
@@ -94,12 +94,12 @@ export default async function OwnerSummaryPage() {
 
       <Section title="محتاج قرارك" description="حاجات مفتوحة متسجلة في الدفاتر ومستنياك">
         {overdue.length === 0 && suggestions.length === 0 ? (
-          <EmptyState title="مفيش حاجة متأخرة" description="كل الالتزامات في معادها وكل حركات البنك متطابقة." />
+          <EmptyState title="مفيش حاجة متأخرة" description="كل المستحقات في معادها وكل حركات البنك متطابقة." />
         ) : (
           <StatGrid label="بنود تحتاج قرار">
             {overdue.length > 0 ? (
               <Stat
-                label="التزامات متأخرة"
+                label="مستحقات متأخرة"
                 value={overdue.length}
                 hint={[...overdueByCurrency.entries()]
                   .map(([currency, total]) => formatMinorUnits(total.toString(), currency))
@@ -111,7 +111,7 @@ export default async function OwnerSummaryPage() {
               <Stat
                 label="حركات بنك مستنية مراجعة"
                 value={suggestions.length}
-                hint={`${suggestions.filter((s) => s.suggestion_kind === 'PAY_OBLIGATION').length} منها شكلها سداد التزام معروف`}
+                hint={`${suggestions.filter((s) => s.suggestion_kind === 'PAY_OBLIGATION').length} منها شكلها سداد مستحق معروف`}
                 href="/owner/bank-import"
                 tone="neutral"
               />
@@ -121,10 +121,10 @@ export default async function OwnerSummaryPage() {
         {overdue.length > 0 ? (
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">الالتزامات المتأخرة</caption>
+              <caption className="sr-only">المستحقات المتأخرة</caption>
               <thead>
                 <tr>
-                  <th scope="col">الالتزام</th>
+                  <th scope="col">المستحق</th>
                   <th scope="col">المشروع</th>
                   <th scope="col">المتبقي</th>
                   <th scope="col">التأخير</th>
@@ -148,7 +148,7 @@ export default async function OwnerSummaryPage() {
       {hiddenSectorProjects ? null : (
       <Section title="آخر ٨ أسابيع" description="صافي الحركة الأسبوعية لكل عملة">
         {summary.recentWeeks.length === 0 ? (
-          <EmptyState title="مفيش حركة بعد" description="الأسابيع هتظهر هنا أول ما القيود تتسجل." />
+          <EmptyState title="مفيش حركة بعد" description="الأسابيع هتظهر هنا أول ما التسجيلات تتسجل." />
         ) : (
           <BarList
             items={summary.recentWeeks.map((t) => ({
@@ -163,19 +163,19 @@ export default async function OwnerSummaryPage() {
       </Section>
       )}
 
-      <Section title="أرصدة الحسابات النقدية">
+      <Section title="أرصدة الحسابات الفلوس">
         {cashPositions.length === 0 ? (
-          <EmptyState title="مفيش حسابات نقدية" description="الأرصدة تظهر بعد إنشاء حساب نقدي في مشروع." />
+          <EmptyState title="مفيش حسابات الفلوس" description="الأرصدة تظهر بعد إنشاء حساب نقدي في مشروع." />
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">أرصدة الحسابات النقدية</caption>
+              <caption className="sr-only">أرصدة الحسابات الفلوس</caption>
               <thead>
                 <tr>
                   <th scope="col">الحساب</th>
                   <th scope="col">المشروع</th>
                   <th scope="col">الرصيد</th>
-                  <th scope="col">آخر قيد</th>
+                  <th scope="col">آخر تسجيل</th>
                 </tr>
               </thead>
               <tbody>

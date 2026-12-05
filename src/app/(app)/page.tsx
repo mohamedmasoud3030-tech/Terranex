@@ -137,7 +137,7 @@ export default async function Home() {
         numbers={[
           { label: 'مشاريع', value: projects.length },
           { label: 'أصول مسجلة', value: assets.length },
-          { label: 'النقدية', value: focusCash },
+          { label: 'الفلوس', value: focusCash },
         ]}
         action={focusAction}
       />
@@ -200,10 +200,10 @@ export default async function Home() {
       ) : null}
 
       {cashLines.length ? (
-        <Section title="نقدية المزرعة" description="من حركات النقدية المسجلة لمشاريع الثروة الحيوانية فقط. كل عملة في سطر مستقل.">
+        <Section title="فلوس المزرعة" description="من حركات الفلوس المسجلة لمشاريع الثروة الحيوانية فقط. كل عملة في سطر مستقل.">
           <StatGrid>
             {cashLines.map((l) => (
-              <Stat key={l.key} label={`النقدية (${l.currency})`} value={l.value} />
+              <Stat key={l.key} label={`الفلوس (${l.currency})`} value={l.value} />
             ))}
           </StatGrid>
         </Section>
@@ -219,14 +219,14 @@ export default async function Home() {
           {canShowConsolidatedMoney && reportingCurrency ? (
             <div className="overview-kpis">
               <Figure
-                basis="النقدية"
+                basis="الفلوس"
                 value={consolidated.converted_cash_balance_minor_units === null ? '—' : formatMinorUnits(consolidated.converted_cash_balance_minor_units, reportingCurrency)}
                 asOf="بعد التحويل المعتمد"
               />
               <Figure
-                basis="الموردون / الالتزامات المفتوحة"
+                basis="الموردون / المستحقات المفتوحة"
                 value={consolidated.converted_payable_open_minor_units === null ? '—' : formatMinorUnits(consolidated.converted_payable_open_minor_units, reportingCurrency)}
-                asOf={`${consolidated.overdue_obligations} التزامات متأخرة`}
+                asOf={`${consolidated.overdue_obligations} مستحقات متأخرة`}
                 negative={consolidated.overdue_obligations > 0}
               />
               <Figure
@@ -272,14 +272,14 @@ export default async function Home() {
           <div className="table-wrap">
             <table className="table-stackable">
               <caption className="sr-only">
-                أداء القطاعات: عدد المشاريع والأصول والنقدية والإيراد المعترف به وتكلفة المبيعات والمصروفات والنتيجة المحققة، لكل قطاع بعملته الأصلية
+                أداء القطاعات: عدد المشاريع والأصول والفلوس والإيراد المعترف به وتكلفة المبيعات والمصروفات والنتيجة المحققة، لكل قطاع بعملته الأصلية
               </caption>
               <thead>
                 <tr>
                   <th scope="col">القطاع</th>
                   <th scope="col" className="num">المشاريع</th>
                   <th scope="col" className="num">الأصول</th>
-                  <th scope="col" className="num">النقدية</th>
+                  <th scope="col" className="num">الفلوس</th>
                   <th scope="col" className="num">الإيراد المعترف به</th>
                   <th scope="col" className="num">التكلفة المخصومة في النتيجة</th>
                   <th scope="col" className="num">تكلفة تشغيل غير مُصنَّفة</th>
@@ -301,7 +301,7 @@ export default async function Home() {
                       </td>
                       <td className="num" data-label="المشاريع">{row.project_count}</td>
                       <td className="num" data-label="الأصول">{row.asset_count}</td>
-                      <td className="num" data-label="النقدية">{formatMinorUnits(row.cash_balance_minor_units, row.currency)}</td>
+                      <td className="num" data-label="الفلوس">{formatMinorUnits(row.cash_balance_minor_units, row.currency)}</td>
                       <td className="num" data-label="الإيراد المعترف به">{formatMinorUnits(row.revenue_recognized_minor_units, row.currency)}</td>
                       <td className="num" data-label="التكلفة المخصومة في النتيجة">
                         {(() => {

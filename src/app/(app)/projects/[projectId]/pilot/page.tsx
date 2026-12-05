@@ -52,7 +52,7 @@ const IMPORT_STATUS_AR: Record<string, string> = {
   VALIDATED: 'تم التحقق',
   READY_FOR_APPROVAL: 'بانتظار الاعتماد',
   APPROVED: 'معتمد',
-  POSTED: 'مُرحَّل',
+  POSTED: 'مثبّت',
   REJECTED: 'مرفوض',
   FAILED: 'فشل',
 };
@@ -75,8 +75,8 @@ const REJECT_REASON_AR: Record<string, string> = {
 };
 
 const CHECKPOINT_AR: Record<string, string> = {
-  PROJECT_CASH: 'نقدية المشروع',
-  SUPPLIER_OBLIGATION_POSITION: 'مركز التزامات الموردين',
+  PROJECT_CASH: 'فلوس المشروع',
+  SUPPLIER_OBLIGATION_POSITION: 'مركز مستحقات الموردين',
   CUSTOMER_RECEIVABLE_POSITION: 'مركز ذمم العملاء',
   REALIZED_RESULT: 'النتيجة المحققة',
   CONTRIBUTED_CAPITAL: 'رأس المال المساهم به',
@@ -247,7 +247,7 @@ export default async function PilotPage({
               <article className="metric"><span className="muted">استثناءات غير معالجة</span><strong>{report.unresolved_exceptions}</strong></article>
               <article className="metric"><span className="muted">منها حرجة</span><strong>{report.unresolved_critical_exceptions}</strong></article>
               <article className="metric"><span className="muted">سطور بنكية غير مطابقة</span><strong>{report.unreconciled_bank_statement_lines}</strong></article>
-              <article className="metric"><span className="muted">دفعات قيود غير متوازنة</span><strong>{report.unbalanced_journal_batches}</strong></article>
+              <article className="metric"><span className="muted">دفعات تسجيلات غير متوازنة</span><strong>{report.unbalanced_journal_batches}</strong></article>
             </div>
             <div className="metric-grid">
               <article className="metric"><span className="muted">بروفة الدورة الكاملة</span><strong>{report.end_to_end_result ?? 'لم تُنفَّذ'}</strong></article>
@@ -294,7 +294,7 @@ export default async function PilotPage({
             <Section
         id="import"
         title="الاستيراد الافتتاحي المضبوط"
-        description="مسار واحد فقط: مسودة ← تحقق ← ترشيح للاعتماد ← اعتماد وترحيل. مُعِدّ الملف لا يعتمده. الترحيل ينتج قيدًا متوازنًا عبر سجل الحسابات الدلالية القائم؛ لا تُكتب أرصدة مباشرة أبدًا، والتصحيح بعد الترحيل يكون بالعكس المرتبط لا بالتعديل."
+        description="مسار واحد فقط: مسودة ← تحقق ← ترشيح للاعتماد ← اعتماد وتثبيت. مُعِدّ الملف لا يعتمده. التثبيت ينتج تسجيلًا متوازنًا عبر سجل الحسابات الدلالية القائم؛ لا تُكتب أرصدة مباشرة أبدًا، والتصحيح بعد التثبيت يكون بالعكس المرتبط لا بالتعديل."
       >
 
         {imports.length === 0 ? (
@@ -302,12 +302,12 @@ export default async function PilotPage({
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
-              <caption className="sr-only">جدول: الملف · الحالة · البصمة · سطور مقبولة/مرفوضة · مدين محسوب · دائن محسوب · فرق المدين · فرق الدائن · أعدّه · اعتمده · تاريخ الترحيل · القيد</caption>
+              <caption className="sr-only">جدول: الملف · الحالة · البصمة · سطور مقبولة/مرفوضة · مدين محسوب · دائن محسوب · فرق المدين · فرق الدائن · أعدّه · اعتمده · تاريخ التثبيت · التسجيل</caption>
               <thead>
                 <tr>
                   <th scope="col">الملف</th><th scope="col">الحالة</th><th scope="col">البصمة</th><th scope="col">سطور مقبولة/مرفوضة</th>
                   <th scope="col">مدين محسوب</th><th scope="col">دائن محسوب</th><th scope="col">فرق المدين</th><th scope="col">فرق الدائن</th>
-                  <th scope="col">أعدّه</th><th scope="col">اعتمده</th><th scope="col">تاريخ الترحيل</th><th scope="col">القيد</th>
+                  <th scope="col">أعدّه</th><th scope="col">اعتمده</th><th scope="col">تاريخ التثبيت</th><th scope="col">التسجيل</th>
                 </tr>
               </thead>
               <tbody>
@@ -326,8 +326,8 @@ export default async function PilotPage({
                     <td data-label="فرق الدائن" className={BigInt(row.credit_variance_minor_units) === 0n ? undefined : 'error'}>{money(row.credit_variance_minor_units)}</td>
                     <td data-label="أعدّه">مُعِدّ مسجّل</td>
                     <td data-label="اعتمده">{row.approved_by ? 'مالك معتمد' : '—'}</td>
-                    <td data-label="تاريخ الترحيل">{d(row.posting_date)}</td>
-                    <td data-label="القيد">{row.journal_batch_id ? <Link href={`/projects/${projectId}/cash`}>عرض المصدر</Link> : '—'}</td>
+                    <td data-label="تاريخ التثبيت">{d(row.posting_date)}</td>
+                    <td data-label="التسجيل">{row.journal_batch_id ? <Link href={`/projects/${projectId}/cash`}>عرض المصدر</Link> : '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -451,7 +451,7 @@ export default async function PilotPage({
             <Section
         id="reconciliation"
         title="نقاط المطابقة مع الأدلة الخارجية"
-        description="القيمة الخارجية دليل يُسجَّل كما هو؛ القيمة المعتمدة يشتقها PostgreSQL من القيود المرحّلة. الفرق عدد صحيح تام، والصفر يُعلن صراحة. لا يوجد دفتر ثانٍ."
+        description="القيمة الخارجية دليل يُسجَّل كما هو؛ القيمة المعتمدة يشتقها PostgreSQL من التسجيلات المرحّلة. الفرق عدد صحيح تام، والصفر يُعلن صراحة. لا يوجد دفتر ثانٍ."
       >
         {checkpoints.length === 0 ? (
           <p className="empty">لم تُسجَّل نقاط مطابقة بعد.</p>

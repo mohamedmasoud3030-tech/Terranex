@@ -45,13 +45,13 @@ function domainError(message: string | undefined, fallback: string): ActionState
   if (text.includes('only a VALIDATED opening import')) return fail('لا يمكن ترشيح الاستيراد للاعتماد قبل نجاح التحقق.');
   if (text.includes('ready for approval can be approved')) return fail('يجب مراجعة الاستيراد وترشيحه للاعتماد أولًا.');
   if (text.includes('s7_opening_import_maker_checker_check')) return fail('من أعدّ الاستيراد لا يمكنه اعتماده. يلزم معتمد مختلف.');
-  if (text.includes('already has an active posted opening import')) return fail('المشروع لديه استيراد افتتاحي مُرحَّل نشط. اعكسه أولًا قبل استيراد بديل.');
-  if (text.includes('OPEN accounting period')) return fail('الترحيل يتطلب فترة محاسبية مفتوحة واحدة تغطي التاريخ المختار.');
+  if (text.includes('already has an active posted opening import')) return fail('المشروع لديه استيراد افتتاحي مثبّت نشط. اعكسه أولًا قبل استيراد بديل.');
+  if (text.includes('OPEN accounting period')) return fail('التثبيت يتطلب فترة محاسبية مفتوحة واحدة تغطي التاريخ المختار.');
   if (text.includes('does not reconcile exactly')) return fail('الاستيراد لا يوازن تمامًا. لا يمكن الاعتماد.');
   if (text.includes('control totals changed since validation')) return fail('تغيّرت مجاميع الرقابة بعد التحقق. أعد التحقق.');
   if (text.includes('still has rejected rows')) return fail('لا يمكن الاعتماد وبالاستيراد سطور مرفوضة. صحّحها في المصدر وأعد الاستيراد.');
   if (text.includes('use linked reversal')) return fail('الاستيراد المُرحَّل يُصحَّح بالعكس المرتبط فقط.');
-  if (text.includes('dependent later postings')) return fail('توجد قيود لاحقة تعتمد على الرصيد الافتتاحي. اعكسها أولًا.');
+  if (text.includes('dependent later postings')) return fail('توجد تسجيلات لاحقة تعتمد على الرصيد الافتتاحي. اعكسها أولًا.');
   if (text.includes('frozen once the import leaves DRAFT')) return fail('سطور الاستيراد مجمدة بعد مغادرة حالة المسودة.');
   if (text.includes('unsupported reconciliation checkpoint')) return fail('نقطة المطابقة غير مدعومة.');
   if (text.includes('requires an explicit exception severity')) return fail('أي فرق غير صفري يتطلب تحديد درجة خطورة ومالك للاستثناء.');
@@ -166,7 +166,7 @@ export async function approveOpeningImportAction(_: ActionState, form: FormData)
     p_posting_date: input.postingDate,
     p_idempotency_key: input.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر اعتماد وترحيل الاستيراد الافتتاحي.');
+  if (error) return domainError(error.message, 'تعذر اعتماد وتثبيت الاستيراد الافتتاحي.');
   refresh(input.projectId);
   return {};
 }

@@ -481,7 +481,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
           <div>
             <h2 id="investors-title">المستثمرون والشروط</h2>
             <p className="muted">
-              طرف واحد لكل شخص أو جهة. الالتزام ليس ملكية، والملكية ليست مساهمة.
+              طرف واحد لكل شخص أو جهة. التعهد ليس ملكية، والملكية ليست مساهمة.
             </p>
           </div>
         </div>
@@ -539,16 +539,16 @@ export default async function IntakePage({ params }: { params: Promise<{ project
         </SectionCard>
         <SectionCard item={byCode.get('DS05_COMMITMENTS')!}>
           {commitments.length === 0 ? (
-            <p className="muted">الالتزامات تُحفظ داخل مسودة الاتفاقية ثم تُجمَّد عند التفعيل.</p>
+            <p className="muted">التعهدات تُحفظ داخل مسودة الاتفاقية ثم تُجمَّد عند التفعيل.</p>
           ) : (
             <div className="table-wrap">
               <table className="table-stackable">
-                <caption className="sr-only">جدول: المستثمر · الالتزام</caption>
+                <caption className="sr-only">جدول: المستثمر · التعهد</caption>
                 <thead>
                   <tr>
                     <th scope="col">المستثمر</th>
                     <th scope="col" className="num">
-                      الالتزام
+                      التعهد
                     </th>
                   </tr>
                 </thead>
@@ -560,7 +560,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
                     return (
                       <tr key={commitment.id}>
                         <td data-label="المستثمر">{name ?? '—'}</td>
-                        <td className="num" data-label="الالتزام">
+                        <td className="num" data-label="التعهد">
                           {formatMinorUnits(commitment.commitment_minor_units, commitment.currency)}
                         </td>
                       </tr>
@@ -617,7 +617,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
               />
               <p className="muted">
                 إن كان الأثر النقدي جزءًا من رصيد البنك الافتتاحي فلا تُسند المساهمة نقديًا هنا.
-                المسار البديل: رأس مال مساهم افتتاحي + نقدية افتتاحية.
+                المسار البديل: رأس مال مساهم افتتاحي + فلوس افتتاحية.
               </p>
               <ApplicabilityBlock
                 organizationId={organizationId}
@@ -634,9 +634,9 @@ export default async function IntakePage({ params }: { params: Promise<{ project
       <section id="cash" className="stack scroll-target" aria-labelledby="cash-title">
         <div className="section-heading">
           <div>
-            <h2 id="cash-title">البنك والنقدية</h2>
+            <h2 id="cash-title">البنك والفلوس</h2>
             <p className="muted">
-              الرصيد الدفتري يُشتق من القيود فقط. رقم الحساب البنكي دليل خارجي.
+              الرصيد الدفتري يُشتق من التسجيلات فقط. رقم الحساب البنكي دليل خارجي.
             </p>
           </div>
         </div>
@@ -894,7 +894,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
         </SectionCard>
         <SectionCard item={byCode.get('DS14_SALES')!}>
           <p className="muted">
-            المبيعات المكتملة قبل التجميد لا تُعاد. المتبقي فقط: ذمم عملاء أو نقدية افتتاحية.
+            المبيعات المكتملة قبل التجميد لا تُعاد. المتبقي فقط: ذمم عملاء أو فلوس افتتاحية.
           </p>
           <ApplicabilityBlock
             organizationId={organizationId}
@@ -921,7 +921,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
           <div>
             <h2 id="validation-title">التحقق والمطابقة</h2>
             <p className="muted">
-              مسودة → تحقق → ترشيح → اعتماد وترحيل → مطابقة بفرق صفر. المعدّ لا يعتمد.
+              مسودة → تحقق → ترشيح → اعتماد وتثبيت → مطابقة بفرق صفر. المعدّ لا يعتمد.
             </p>
           </div>
         </div>
@@ -963,7 +963,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
         </SectionCard>
         <SectionCard item={byCode.get('OPENING_POSTING')!}>
           {latestImport?.status === 'POSTED' && !latestImport.is_reversed ? (
-            <p>قيد مُرحَّل في {latestImport.posting_date}. التصحيح بعكس مرتبط فقط.</p>
+            <p>تسجيل مُرحَّل في {latestImport.posting_date}. التصحيح بعكس مرتبط فقط.</p>
           ) : (
             <p className="muted">لا يُكتب رصيد مباشرة أبدًا.</p>
           )}
@@ -971,7 +971,7 @@ export default async function IntakePage({ params }: { params: Promise<{ project
         <SectionCard item={byCode.get('OPENING_RECONCILIATION')!}>
           {checkpoints.length === 0 ? (
             <p className="muted">
-              بعد الترحيل، سجّل نقاط المطابقة من{' '}
+              بعد التثبيت، سجّل نقاط المطابقة من{' '}
               <Link href={`/projects/${projectId}/pilot#reconciliation`}>
                 لوحة التشغيل التجريبي
               </Link>

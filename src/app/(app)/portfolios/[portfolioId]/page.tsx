@@ -119,7 +119,7 @@ export default async function PortfolioDetailPage({
               <div key={row.currency} className="stack">
                 <p className="eyebrow">عملة {row.currency} · {row.project_count} مشروع</p>
                 <div className="overview-kpis">
-                  <Figure basis="النقدية" value={formatMinorUnits(row.cash_balance_minor_units, row.currency)} />
+                  <Figure basis="الفلوس" value={formatMinorUnits(row.cash_balance_minor_units, row.currency)} />
                   <Figure
                     basis="مستحقات مفتوحة"
                     value={formatMinorUnits(row.payable_open_minor_units, row.currency)}
@@ -141,29 +141,29 @@ export default async function PortfolioDetailPage({
               headingLevel={3}
               collapsible
               title="التفصيل الكامل لكل عملة"
-              description="حجز الضمان، الالتزامات المفتوحة، FAC، تركّز النقدية، وحالة التحويل"
+              description="حجز الضمان، المستحقات المفتوحة، FAC، تركّز الفلوس، وحالة التحويل"
             >
               <div className="table-wrap">
                 <table className="table-stackable">
                   <caption className="sr-only">
-                    التجميع المالي للمحفظة لكل عملة: المشاريع والنقدية والمستحقات والمدفوع وحجز الضمان والنتيجة المحققة والالتزامات المفتوحة
+                    التجميع المالي للمحفظة لكل عملة: المشاريع والفلوس والمستحقات والمدفوع وحجز الضمان والنتيجة المحققة والمستحقات المفتوحة
                   </caption>
                   <thead>
                     <tr>
                       <th scope="col">العملة</th>
                       <th scope="col" className="num">المشاريع</th>
-                      <th scope="col" className="num">النقدية</th>
+                      <th scope="col" className="num">الفلوس</th>
                       <th scope="col" className="num">مستحقات مفتوحة</th>
                       <th scope="col" className="num">المدفوع</th>
                       <th scope="col" className="num">حجز ضمان</th>
                       <th scope="col" className="num">النتيجة المحققة</th>
-                      <th scope="col" className="num">التزامات PO مفتوحة</th>
+                      <th scope="col" className="num">مستحقات PO مفتوحة</th>
                       <th scope="col" className="num">FAC</th>
                       <th scope="col" className="num">نزاعات / متأخرات</th>
                       <th scope="col" className="num">استثناءات مفتوحة</th>
-                      <th scope="col" className="num">تركّز النقدية</th>
+                      <th scope="col" className="num">تركّز الفلوس</th>
                       <th scope="col">حالة التحويل</th>
-                      <th scope="col" className="num">النقدية بعملة التقارير</th>
+                      <th scope="col" className="num">الفلوس بعملة التقارير</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -171,18 +171,18 @@ export default async function PortfolioDetailPage({
                       <tr key={row.currency}>
                         <td data-label="العملة">{row.currency}</td>
                         <td className="num" data-label="المشاريع">{row.project_count}</td>
-                        <td className="num" data-label="النقدية">{formatMinorUnits(row.cash_balance_minor_units, row.currency)}</td>
+                        <td className="num" data-label="الفلوس">{formatMinorUnits(row.cash_balance_minor_units, row.currency)}</td>
                         <td className="num" data-label="مستحقات مفتوحة">{formatMinorUnits(row.payable_open_minor_units, row.currency)}</td>
                         <td className="num" data-label="المدفوع">{formatMinorUnits(row.paid_minor_units, row.currency)}</td>
                         <td className="num" data-label="حجز ضمان">{formatMinorUnits(row.retention_held_minor_units, row.currency)}</td>
                         <td className="num" data-label="النتيجة المحققة">{formatMinorUnits(row.realized_result_minor_units, row.currency)}</td>
-                        <td className="num" data-label="التزامات PO مفتوحة">{formatMinorUnits(row.open_commitment_minor_units, row.currency)}</td>
+                        <td className="num" data-label="مستحقات PO مفتوحة">{formatMinorUnits(row.open_commitment_minor_units, row.currency)}</td>
                         <td className="num" data-label="FAC">{formatMinorUnits(row.fac_minor_units, row.currency)}</td>
                         <td className="num" data-label="نزاعات / متأخرات">{row.disputed_obligations} / {row.overdue_obligations}</td>
                         <td className="num" data-label="استثناءات مفتوحة">{row.open_exception_count}</td>
-                        <td className="num" data-label="تركّز النقدية">{row.cash_concentration_ratio ?? '—'}</td>
+                        <td className="num" data-label="تركّز الفلوس">{row.cash_concentration_ratio ?? '—'}</td>
                         <td data-label="حالة التحويل">{row.fx_status}</td>
-                        <td className="num" data-label="النقدية بعملة التقارير">
+                        <td className="num" data-label="الفلوس بعملة التقارير">
                           {row.converted_cash_balance_minor_units && row.org_reporting_currency
                             ? formatMinorUnits(row.converted_cash_balance_minor_units, row.org_reporting_currency)
                             : '—'}
@@ -200,7 +200,7 @@ export default async function PortfolioDetailPage({
             headingLevel={3}
             collapsible
             title="التعرض القطاعي"
-            description="توزيع المشاريع والنقدية على القطاعات، داخل كل عملة على حدة"
+            description="توزيع المشاريع والفلوس على القطاعات، داخل كل عملة على حدة"
           >
             <ul className="stack">
               {rollup.flatMap((row) =>
@@ -212,7 +212,7 @@ export default async function PortfolioDetailPage({
                       <span className="status">{sector}</span>
                     )}
                     <span className="muted">{stats.project_count} مشروع</span>
-                    <span>نقدية {formatMinorUnits(stats.cash_balance_minor_units, row.currency)}</span>
+                    <span>فلوس {formatMinorUnits(stats.cash_balance_minor_units, row.currency)}</span>
                   </li>
                 )),
               )}
@@ -228,7 +228,7 @@ export default async function PortfolioDetailPage({
             <>
               <p className="muted">
                 التنشيط يجعل المحفظة جاهزة لإسناد المشاريع. لا ينشئ التنشيط أي حقوق
-                ملكية أو رأس مال أو قيود محاسبية.
+                ملكية أو رأس مال أو تسجيلات محاسبية.
               </p>
               <TransitionForm
                 organizationId={portfolio.organization_id}

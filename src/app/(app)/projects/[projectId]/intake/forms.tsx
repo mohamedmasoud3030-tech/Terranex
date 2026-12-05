@@ -117,7 +117,7 @@ export function ControlTotalsForm({
         مرجع المجاميع الموقعة
         <input name="evidenceReference" required minLength={3} maxLength={200} placeholder="مثال: TB-SIGNED-2026-03-31" />
       </label>
-      <p className="muted">1,250.00 جنيه = 125000 وحدة صغرى. المدين يجب أن يساوي الدائن. لا قيد تسوية.</p>
+      <p className="muted">1,250.00 جنيه = 125000 وحدة صغرى. المدين يجب أن يساوي الدائن. لا تسوية.</p>
       <ErrorBanner state={state} />
       <Submit disabled={disabled}>تثبيت المجاميع الرقابية</Submit>
     </form>
@@ -129,7 +129,7 @@ const SECTION_LABEL: Record<ConditionalSectionCode, string> = {
   HISTORICAL_CONTRIBUTIONS: 'المساهمات التاريخية عبر مسار التمويل',
   ACQUISITION_BASIS: 'أساس الاستحواذ',
   DEVELOPMENT_BASELINE: 'ميزانية التطوير',
-  UNPAID_SUPPLIERS: 'التزامات موردين غير مسددة',
+  UNPAID_SUPPLIERS: 'مستحقات موردين غير مسددة',
   SALES_DISPOSITIONS: 'مبيعات أو تصرفات قبل التجميد',
   HISTORICAL_DISTRIBUTIONS: 'توزيعات معتمدة غير مدفوعة',
   BANK_STATEMENTS: 'كشوف البنك من التشغيل الحي',
@@ -202,9 +202,9 @@ export function ModellingGapForm({
       </label>
       <label>
         لماذا لا يناسب أي ترميز افتتاحي معتمد؟
-        <textarea name="whyUnmappable" required minLength={3} maxLength={1000} placeholder="مثال: قرض شريك — لا يوجد ترميز افتتاحي لالتزامات القروض في الإصدار الحالي." />
+        <textarea name="whyUnmappable" required minLength={3} maxLength={1000} placeholder="مثال: قرض شريك — لا يوجد ترميز افتتاحي لتعهدات القروض في الإصدار الحالي." />
       </label>
-      <p className="muted">لا تُجبر الرصيد على أقرب ترميز. الفجوة قرار تجاري لا مسار ترحيل.</p>
+      <p className="muted">لا تُجبر الرصيد على أقرب ترميز. الفجوة قرار تجاري لا مسار تثبيت.</p>
       <ErrorBanner state={state} />
       <Submit disabled={disabled}>إيقاف السطر وتسجيل الفجوة</Submit>
     </form>
@@ -230,7 +230,7 @@ export function AcceptModellingGapForm({
         <input name="resolutionEvidenceReference" required minLength={3} maxLength={200} />
       </label>
       <ErrorBanner state={state} />
-      <Submit disabled={disabled}>قبول الفجوة تجاريًا دون ترحيل</Submit>
+      <Submit disabled={disabled}>قبول الفجوة تجاريًا دون تثبيت</Submit>
     </form>
   );
 }

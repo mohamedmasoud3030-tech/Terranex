@@ -58,7 +58,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('الفترة المغلقة ثابتة. أعد الفتح لإنشاء فترة جديدة.');
   }
   if (text.includes('no open accounting period covers')) {
-    return fail('لا توجد فترة محاسبية مفتوحة لتاريخ الترحيل هذا.');
+    return fail('لا توجد فترة محاسبية مفتوحة لتاريخ التثبيت هذا.');
   }
   if (text.includes('an open period already exists')) {
     return fail('توجد فترة مفتوحة بالفعل لهذا المشروع. أغلقها أو استخدمها.');

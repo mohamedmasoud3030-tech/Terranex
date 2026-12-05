@@ -330,7 +330,7 @@ export function CohortForm({
         <textarea name="notes" maxLength={2000} />
       </label>
       <p className="muted full">
-        الشراء هنا يثبت دخول العدد تشغيليًا فقط؛ لا ينشئ دفعة أو التزامًا أو قيدًا أو تقييمًا.
+        الشراء هنا يثبت دخول العدد تشغيليًا فقط؛ لا ينشئ دفعة أو مستحقًا أو تسجيلًا أو تقييمًا.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="إنشاء الدفعة المخططة" />
@@ -729,7 +729,7 @@ export function MortalityForm({
         <textarea name="notes" maxLength={2000} />
       </label>
       <p className="muted full">
-        واقعة تشغيلية تقلل العدد المشتق فقط؛ طريقة التخلص محفوظة كحقيقة تشغيلية ولا ينشأ عنها أي قيد محاسبي أو تكلفة أو تقييم.
+        واقعة تشغيلية تقلل العدد المشتق فقط؛ طريقة التخلص محفوظة كحقيقة تشغيلية ولا ينشأ عنها أي تسجيل محاسبي أو تكلفة أو تقييم.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تسجيل نفوق" />
@@ -1069,7 +1069,7 @@ export function PurchaseForm({
       </label>
       <PurchaseLinesEditor cohorts={cohorts} />
       <p className="muted full">
-        إضافة شراء تزيد الرصيد العددي المشتق فقط. لا ينشئ عنها قيد محاسبي أو مستحق أو تقييم.
+        إضافة شراء تزيد الرصيد العددي المشتق فقط. لا ينشئ عنها تسجيل محاسبي أو مستحق أو تقييم.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تسجيل الشراء" />
@@ -1232,7 +1232,7 @@ export function SaleCollectionForm({
         </select>
       </label>
       <label>
-        <span>حساب النقدية</span>
+        <span>حساب الفلوس</span>
         <select name="cashAccountId">
           {cashAccounts.map((account) => (
             <option key={account.cash_account_id} value={account.cash_account_id}>{account.name}</option>
@@ -1251,7 +1251,7 @@ export function SaleCollectionForm({
         <span>مرجع دليل التحصيل</span>
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
-      <p className="muted full">التحصيل نقدية مقابل ذمة مدينة؛ لا يُعاد تصنيفه كإيراد. السقف محسوب من الحقائق الثابتة.</p>
+      <p className="muted full">التحصيل فلوس مقابل ذمة مدينة؛ لا يُعاد تصنيفه كإيراد. السقف محسوب من الحقائق الثابتة.</p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تسجيل التحصيل" />
       </div>
@@ -1272,7 +1272,7 @@ export function CostAttributionForm({
   const [state, action, pending] = useActionState(attributeLivestockCohortCost, initialState);
   const idempotencyKey = useCommandIdempotencyKey('ls-cost', state, commandNonce);
   const [sourceId, setSourceId] = useState(sources[0]?.source_journal_line_id ?? '');
-  if (sources.length === 0) return <p className="muted">لا يوجد مصدر مصروف تشغيلي مرحّل قابل للتحميل.</p>;
+  if (sources.length === 0) return <p className="muted">لا يوجد مصدر مصروف تشغيلي مثبّت قابل للتحميل.</p>;
   const selectedSource = sources.find((source) => source.source_journal_line_id === sourceId) ?? sources[0];
   return (
     <form action={action} className="form-grid">
@@ -1317,7 +1317,7 @@ export function CostAttributionForm({
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full">
-        التحمل بُعد تحليلي فوق قيد مالي مرحّل قائم؛ لا ينشئ قيدًا ولا قيمة مستقلة ولا ربحًا قابلًا للتحرير.
+        التحمل بُعد تحليلي فوق تسجيل مالي مثبّت قائم؛ لا ينشئ تسجيلًا ولا قيمة مستقلة ولا ربحًا قابلًا للتحرير.
       </p>
       <div className="full">
         <SubmitResult state={state} pending={pending} label="تحميل التكلفة على الدفعة" />

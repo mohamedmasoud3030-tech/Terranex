@@ -6,7 +6,7 @@ export default function FundingError({ reset }: { reset: () => void }) {
   return (
     <RouteError
       surface="مساحة التمويل"
-      detail="حدث خطأ أثناء قراءة الالتزامات والمقبوضات."
+      detail="حدث خطأ أثناء قراءة التعهدات والمقبوضات."
       reset={reset}
       backHref={"/projects"}
       backLabel="العودة إلى المشاريع"

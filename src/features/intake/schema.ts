@@ -39,7 +39,7 @@ export const declareControlTotalsSchema = z.object({
     ctx.addIssue({
       code: 'custom',
       path: ['declaredCreditTotal'],
-      message: 'إجمالي المدين المعلن يجب أن يساوي إجمالي الدائن. تيرانكس لا تقبل قيد تسوية.',
+      message: 'إجمالي المدين المعلن يجب أن يساوي إجمالي الدائن. تيرانكس لا تقبل تسوية.',
     });
   }
 });

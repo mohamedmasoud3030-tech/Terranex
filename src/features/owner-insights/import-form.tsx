@@ -127,7 +127,7 @@ export function OwnerBankImportForm({
           </table>
         </div>
         {parsed.lines.length > 8 ? <p className="muted">… و{parsed.lines.length - 8} حركة أخرى.</p> : null}
-        <p className="muted">الاستيراد يسجّل حركات البنك فقط ولا ينشئ أي قيد محاسبي. بعدها تشوف الاقتراحات تحت وتراجعها.</p>
+        <p className="muted">الاستيراد يسجّل حركات البنك فقط ولا ينشئ أي تسجيل محاسبي. بعدها تشوف الاقتراحات تحت وتراجعها.</p>
         {state.error && <p className="error" role="alert">{state.error}</p>}
         <div className="actions">
           <button disabled={pending}>{pending ? 'جارٍ الاستيراد…' : `استيراد ${parsed.lines.length} حركة`}</button>

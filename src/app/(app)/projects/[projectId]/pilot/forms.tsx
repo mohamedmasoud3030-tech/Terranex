@@ -206,9 +206,9 @@ export function ApproveOpeningImportForm({ organizationId, projectId, importId, 
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="importId" value={importId} />
       <input type="hidden" name="idempotencyKey" value={key('s7-approve', id)} />
-      <label><span>تاريخ الترحيل</span><input type="date" name="postingDate" required defaultValue={postingDate} /></label>
+      <label><span>تاريخ التثبيت</span><input type="date" name="postingDate" required defaultValue={postingDate} /></label>
       <ErrorBanner state={state} />
-      <Submit disabled={disabled}>اعتماد الاستيراد وترحيل القيد الافتتاحي</Submit>
+      <Submit disabled={disabled}>اعتماد الاستيراد وتثبيت الأرصدة الافتتاحية</Submit>
     </form>
   );
 }
@@ -294,7 +294,7 @@ export function RecordCheckpointForm({
         </label>
       </div>
       <p className="muted">
-        القيمة الخارجية دليل لا حقيقة محاسبية. الرصيد المعتمد يُشتق داخل PostgreSQL من القيود المرحّلة،
+        القيمة الخارجية دليل لا حقيقة محاسبية. الرصيد المعتمد يُشتق داخل PostgreSQL من التسجيلات المرحّلة،
         والفرق يُحسب كعدد صحيح تام؛ أي فرق غير صفري يفتح استثناءً ظاهرًا بمالك ودرجة خطورة.
       </p>
       <ErrorBanner state={state} />

@@ -63,7 +63,7 @@ describe('intake declaration schemas', () => {
       sourceReference: 'TB-LINE-240',
       description: 'قرض شريك',
       amountMinorUnits: '500000',
-      whyUnmappable: 'لا يوجد ترميز افتتاحي لالتزامات القروض',
+      whyUnmappable: 'لا يوجد ترميز افتتاحي لتعهدات القروض',
     });
     expect(parsed.success).toBe(true);
   });
@@ -212,7 +212,7 @@ describe('intake readiness derivation', () => {
     }));
     const commitments = result.sections.find((section) => section.code === 'DS05_COMMITMENTS')!;
     expect(commitments.status).toBe('COMPLETE');
-    expect(commitments.summaryAr).toContain('الالتزام ≠ المطلوب ≠ المساهمة');
+    expect(commitments.summaryAr).toContain('التعهد ≠ المطلوب ≠ المساهمة');
     expect(commitments.summaryAr).not.toMatch(/ملكية|حصة|استحقاق/);
     // Commitment ratios never contribute ownership; DS04 completes on agreement facts alone.
     expect(result.sections.find((section) => section.code === 'DS04_AGREEMENT')?.status).toBe('COMPLETE');

@@ -118,7 +118,7 @@ export function partyRolesAr(row: PartyDirectoryRow): string {
     roles.push(row.investorProjectCount === 1 ? 'مستثمر في مشروع واحد' : `مستثمر في ${row.investorProjectCount} مشاريع`);
   }
   if (row.openObligationCount > 0) {
-    roles.push(row.openObligationCount === 1 ? 'مورد عليه التزام مفتوح' : `مورد عليه ${row.openObligationCount} التزامات مفتوحة`);
+    roles.push(row.openObligationCount === 1 ? 'مورد عليه مستحق مفتوح' : `مورد عليه ${row.openObligationCount} مستحقات مفتوحة`);
   }
   if (row.openCustomerInvoiceCount > 0) {
     roles.push(row.openCustomerInvoiceCount === 1 ? 'عميل عليه فاتورة مفتوحة' : `عميل عليه ${row.openCustomerInvoiceCount} فواتير مفتوحة`);

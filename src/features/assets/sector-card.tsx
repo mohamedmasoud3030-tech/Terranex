@@ -20,7 +20,7 @@ export function SectorCard({ row }: Readonly<{ row: SectorPerformance }>) {
       </p>
 
       <div className="gate">
-        <span>النقدية</span>
+        <span>الفلوس</span>
         <strong>{money(row.cash_balance_minor_units)}</strong>
       </div>
       <div className="gate">

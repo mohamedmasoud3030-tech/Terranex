@@ -135,7 +135,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
               <article className="overview-kpi" key={`revenue-${total.currency}`}>
                 <span>إيراد البيع المعترف به — {total.currency || 'بلا عملة'}</span>
                 <strong>{presentRollup(total)}</strong>
-                <small>{total.rowCount} اعتراف · عبر قيود الاعتراف المتوازنة فقط</small>
+                <small>{total.rowCount} اعتراف · عبر تسجيلات الاعتراف المتوازنة فقط</small>
               </article>
             ))
           )}
@@ -165,7 +165,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
               <article className="overview-kpi" key={`collected-${total.currency}`}>
                 <span>النقد المحصل من المبيعات — {total.currency || 'بلا عملة'}</span>
                 <strong>{presentRollup(total)}</strong>
-                <small>{total.rowCount} تحصيل مرحّل</small>
+                <small>{total.rowCount} تحصيل مثبّت</small>
               </article>
             ))
           )}
@@ -386,7 +386,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
 
       <Section id="result" title="النتيجة المحققة">
         {results.length === 0 ? (
-          <p className="empty">لا توجد نتيجة محققة بعد. تظهر فقط بعد قيد اعتراف متوازن.</p>
+          <p className="empty">لا توجد نتيجة محققة بعد. تظهر فقط بعد تسجيل اعتراف متوازن.</p>
         ) : (
           <div className="table-wrap">
             <table className="table-stackable">
@@ -520,7 +520,7 @@ export default async function RevenuePage({ params }: { params: Promise<{ projec
         <p className="muted">
           مطابقة التحصيلات وسطور البنك تتم من{' '}
           <Link href={`/projects/${projectId}/operations`}>الأصول العقارية</Link> و
-          <Link href={`/projects/${projectId}/cash`}>النقدية والبنك</Link>.
+          <Link href={`/projects/${projectId}/cash`}>الفلوس والبنك</Link>.
         </p>
       </Section>
     </section>

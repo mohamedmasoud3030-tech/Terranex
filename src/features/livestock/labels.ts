@@ -21,7 +21,7 @@ export const PURPOSE_LABEL: Record<string, string> = {
 export const ORIGIN_LABEL: Record<string, string> = {
   PURCHASED: 'شراء — دون إثبات سداد أو قيمة محاسبية',
   BORN: 'مولودة داخل التشغيل',
-  CONTRIBUTED_IN_KIND: 'مساهمة عينية — دون مساهمة نقدية',
+  CONTRIBUTED_IN_KIND: 'مساهمة عينية — دون مساهمة فلوس',
   TRANSFERRED_IN: 'محولة إلى التشغيل',
   OPENING_BALANCE: 'رصيد تشغيلي افتتاحي',
   SPLIT_FROM_COHORT: 'ناتجة عن تقسيم دفعة — لا يوجد عدد افتتاحي',

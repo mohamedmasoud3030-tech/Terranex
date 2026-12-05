@@ -112,14 +112,14 @@ export default async function ProjectShell({
         <div className="overview-kpis">
           {cashByCurrency.length === 0 ? (
             <article className="overview-kpi">
-              <span>النقدية الحالية</span>
+              <span>الفلوس الحالية</span>
               <strong>—</strong>
-              <small>لا توجد حسابات نقدية مسجلة؛ لا نعرض صفرًا مفترضًا</small>
+              <small>لا توجد حسابات الفلوس مسجلة؛ لا نعرض صفرًا مفترضًا</small>
             </article>
           ) : (
             cashByCurrency.map((cash) => (
               <article className="overview-kpi" key={cash.currency}>
-                <span>النقدية — {cash.currency}</span>
+                <span>الفلوس — {cash.currency}</span>
                 <strong>{formatMinorUnits(cash.cash_balance_minor_units, cash.currency)}</strong>
                 <small>
                   {cash.account_count} حساب

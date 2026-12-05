@@ -145,7 +145,7 @@ function DocumentAction({ organizationId, projectId, id, actionFn, label, server
 export const SubmitRequestAction = (p: { organizationId: string; projectId: string; requestId: string; serverNonce: string }) => <DocumentAction {...p} id={p.requestId} actionFn={submitPurchaseRequest} label="إرسال للاعتماد" />;
 export const ApproveRequestAction = (p: { organizationId: string; projectId: string; requestId: string; serverNonce: string }) => <DocumentAction {...p} id={p.requestId} actionFn={approvePurchaseRequest} label="اعتماد" />;
 export const SubmitOrderAction = (p: { organizationId: string; projectId: string; orderId: string; serverNonce: string }) => <DocumentAction {...p} id={p.orderId} actionFn={submitPurchaseOrder} label="إرسال للاعتماد" />;
-export const ApproveOrderAction = (p: { organizationId: string; projectId: string; orderId: string; serverNonce: string }) => <DocumentAction {...p} id={p.orderId} actionFn={approvePurchaseOrder} label="اعتماد وإنشاء التزام شراء" />;
+export const ApproveOrderAction = (p: { organizationId: string; projectId: string; orderId: string; serverNonce: string }) => <DocumentAction {...p} id={p.orderId} actionFn={approvePurchaseOrder} label="اعتماد وإنشاء مستحق شراء" />;
 export const ApproveInvoiceAction = (p: { organizationId: string; projectId: string; invoiceId: string; serverNonce: string }) => <DocumentAction {...p} id={p.invoiceId} actionFn={approveSupplierInvoice} label="اعتماد وإنشاء المستحق" invoice />;
 
 export function ReceiptForm({ organizationId, projectId, order, lines, serverNonce }: {
@@ -203,9 +203,9 @@ export function SupplierPaymentForm({ organizationId, projectId, invoice, cashAc
   return <form action={action} className="form-grid compact">
     <input type="hidden" name="organizationId" value={organizationId} /><input type="hidden" name="projectId" value={projectId} /><input type="hidden" name="obligationId" value={invoice.cost_obligation_id} /><input type="hidden" name="currency" value={invoice.currency} />
     <CommandKey prefix="r4-payment" state={state} serverNonce={serverNonce} />
-    <label>حساب نقدية المشروع<select name="cashAccountId" required><option value="">اختر الحساب</option>{accounts.map((account) => <option key={account.cash_account_id} value={account.cash_account_id}>{account.name} — {formatMinorUnits(account.balance_minor_units, account.currency)}</option>)}</select></label>
+    <label>حساب فلوس المشروع<select name="cashAccountId" required><option value="">اختر الحساب</option>{accounts.map((account) => <option key={account.cash_account_id} value={account.cash_account_id}>{account.name} — {formatMinorUnits(account.balance_minor_units, account.currency)}</option>)}</select></label>
     <label>مبلغ الدفعة ({invoice.currency})<input name="amount" inputMode="decimal" required /></label><label>تاريخ الدفعة<input type="date" name="paymentDate" required /></label>
-    <div><Result state={state} pending={pending} label="إعداد مقترح دفع المورد" pendingLabel="جارٍ فحص الرصيد والإعداد…" /></div><p className="muted full">هذا مقترح فقط: تُفحص النقدية الآن، ثم يلزم مالك مختلف لاعتماده وإعادة فحص الرصيد قبل الترحيل. المطابقة البنكية خطوة مستقلة.</p>
+    <div><Result state={state} pending={pending} label="إعداد مقترح دفع المورد" pendingLabel="جارٍ فحص الرصيد والإعداد…" /></div><p className="muted full">هذا مقترح فقط: تُفحص الفلوس الآن، ثم يلزم مالك مختلف لاعتماده وإعادة فحص الرصيد قبل التثبيت. المطابقة البنكية خطوة مستقلة.</p>
   </form>;
 }
 
@@ -251,6 +251,6 @@ export function SupplierPaymentApprovalForm({ organizationId, projectId, payment
     <input type="hidden" name="projectId" value={projectId} />
     <input type="hidden" name="paymentProposalId" value={paymentProposalId} />
     <CommandKey prefix="r4-payment-approval" state={state} serverNonce={serverNonce} />
-    <Result state={state} pending={pending} label="اعتماد المقترح وترحيل الدفع" pendingLabel="جارٍ إعادة فحص النقدية والترحيل…" />
+    <Result state={state} pending={pending} label="اعتماد المقترح وتثبيت الدفع" pendingLabel="جارٍ إعادة فحص الفلوس والتثبيت…" />
   </form>;
 }

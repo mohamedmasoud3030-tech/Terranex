@@ -30,7 +30,7 @@ export function SectorCards({ rows }: { rows: SectorPerformance[] }) {
     <div className="sector-cards" role="list" aria-label="بطاقات القطاعات">
       {rows.map((row) => {
         const bars = [
-          { key: 'cash', label: 'النقدية', value: toBig(row.cash_balance_minor_units), tone: 'cash' },
+          { key: 'cash', label: 'الفلوس', value: toBig(row.cash_balance_minor_units), tone: 'cash' },
           { key: 'rev', label: 'الإيراد المعترف به', value: toBig(row.revenue_recognized_minor_units), tone: 'rev' },
           { key: 'exp', label: 'المصروف المرحّل', value: toBig(row.expense_posted_minor_units), tone: 'exp' },
         ];

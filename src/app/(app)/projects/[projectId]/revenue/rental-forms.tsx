@@ -13,7 +13,7 @@ import { formatMinorUnits } from '@/shared/money';
 const initial: ActionState = {};
 type Context = { organizationId:string; projectId:string; commandNonce:string };
 function Hidden({organizationId,projectId,keyValue}:{organizationId:string;projectId:string;keyValue:string}) { return <><input type="hidden" name="organizationId" value={organizationId}/><input type="hidden" name="projectId" value={projectId}/><input type="hidden" name="idempotencyKey" value={keyValue}/></>; }
-function Result({state,pending,label}:{state:ActionState;pending:boolean;label:string}) { return <>{state.error?<p className="error" role="alert">{state.error}</p>:null}{!state.error&&(state.successCount??0)>0?<p className="status" role="status">تم ترحيل العملية بنجاح.</p>:null}<button disabled={pending}>{pending?'جارٍ الترحيل…':label}</button></>; }
+function Result({state,pending,label}:{state:ActionState;pending:boolean;label:string}) { return <>{state.error?<p className="error" role="alert">{state.error}</p>:null}{!state.error&&(state.successCount??0)>0?<p className="status" role="status">تم تثبيت العملية بنجاح.</p>:null}<button disabled={pending}>{pending?'جارٍ التثبيت…':label}</button></>; }
 
 export function RentalRecognitionForm(props: Context & { currency:string; assets:PropertyWorkspace[]; parties:Party[] }) {
   const [state,action,pending]=useActionState(recognizeRentalIncome,initial);
@@ -32,7 +32,7 @@ export function RentalCollectionForm(props: Context & { recognition:RentalIncome
   const [state,action,pending]=useActionState(collectRentalReceivable,initial);
   const key=useCommandIdempotencyKey(`r5-rent-collect-${props.recognition.recognition_id}`,state,props.commandNonce);
   return <form action={action} className="form-grid compact"><Hidden {...props} keyValue={key}/><input type="hidden" name="recognitionId" value={props.recognition.recognition_id}/><input type="hidden" name="currency" value={props.recognition.currency}/>
-    <label>الحساب النقدي<select name="cashAccountId" required>{props.cashAccounts.filter(a=>a.currency===props.recognition.currency).map(a=><option key={a.cash_account_id} value={a.cash_account_id}>{a.name} · {formatMinorUnits(a.balance_minor_units,a.currency)}</option>)}</select></label><label>المبلغ ({props.recognition.currency})<input name="amount" inputMode="decimal" required/></label><label>تاريخ التحصيل<input type="date" name="collectionDate" required/></label><label>مرجع الدليل<input name="evidenceReference" required minLength={3} maxLength={200}/></label><div><Result {...{state,pending}} label="ترحيل التحصيل"/></div>
+    <label>الحساب النقدي<select name="cashAccountId" required>{props.cashAccounts.filter(a=>a.currency===props.recognition.currency).map(a=><option key={a.cash_account_id} value={a.cash_account_id}>{a.name} · {formatMinorUnits(a.balance_minor_units,a.currency)}</option>)}</select></label><label>المبلغ ({props.recognition.currency})<input name="amount" inputMode="decimal" required/></label><label>تاريخ التحصيل<input type="date" name="collectionDate" required/></label><label>مرجع الدليل<input name="evidenceReference" required minLength={3} maxLength={200}/></label><div><Result {...{state,pending}} label="تثبيت التحصيل"/></div>
   </form>;
 }
 

@@ -87,8 +87,8 @@ export function answerOverdue(ctx: AskContext): AskAnswer {
   if (ctx.overdue.length === 0) {
     return {
       id: 'overdue',
-      question: 'فيه التزامات متأخرة علينا؟',
-      lines: ['لأ، مفيش أي التزام متأخر. كله في معاده.'],
+      question: 'فيه مستحقات متأخرة علينا؟',
+      lines: ['لأ، مفيش أي مستحق متأخر. كله في معاده.'],
       tone: 'good',
       href: null,
       hrefLabel: null,
@@ -104,8 +104,8 @@ export function answerOverdue(ctx: AskContext): AskAnswer {
   );
   return {
     id: 'overdue',
-    question: 'فيه التزامات متأخرة علينا؟',
-    lines: [`أيوه، ${ctx.overdue.length} التزام متأخر بإجمالي ${totals}.`, ...top],
+    question: 'فيه مستحقات متأخرة علينا؟',
+    lines: [`أيوه، ${ctx.overdue.length} مستحق متأخر بإجمالي ${totals}.`, ...top],
     tone: 'bad',
     href: '/owner',
     hrefLabel: 'روح لقائمة المتأخرات',
@@ -117,7 +117,7 @@ export function answerBalances(ctx: AskContext): AskAnswer {
     return {
       id: 'balances',
       question: 'رصيد البنك والخزنة دلوقتي كام؟',
-      lines: ['مفيش حسابات نقدية اتعملت لسه.'],
+      lines: ['مفيش حسابات الفلوس اتعملت لسه.'],
       tone: 'neutral',
       href: null,
       hrefLabel: null,
@@ -154,7 +154,7 @@ export function answerBankReview(ctx: AskContext): AskAnswer {
   }
   const payable = ctx.suggestions.filter((s) => s.suggestion_kind === 'PAY_OBLIGATION').length;
   const lines = [`أيوه، ${ctx.suggestions.length} حركة مستنية مراجعتك.`];
-  if (payable > 0) lines.push(`${payable} منهم شكلهم سداد التزامات معروفة بنفس المبلغ.`);
+  if (payable > 0) lines.push(`${payable} منهم شكلهم سداد مستحقات معروفة بنفس المبلغ.`);
   return {
     id: 'bank-review',
     question: 'فيه حركات بنك محتاجة مراجعة؟',

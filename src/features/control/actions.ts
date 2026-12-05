@@ -43,22 +43,22 @@ function domainError(prev: ActionState, message: string | undefined, fallback: s
     return commandFailureState(prev, 'تعذرت إعادة المحاولة لأن مفتاح العملية استُخدم سابقًا لبيانات مختلفة. حدّث الصفحة وحاول من جديد.');
   }
   if (text.includes('retention must be strictly less')) {
-    return commandFailureState(prev, 'قيمة الحجز يجب أن تكون أقل من إجمالي الالتزام.');
+    return commandFailureState(prev, 'قيمة الحجز يجب أن تكون أقل من إجمالي المستحق.');
   }
   if (text.includes('scheduled total exceeds')) {
-    return commandFailureState(prev, 'إجمالي بنود الجدولة يتجاوز مبلغ الالتزام.');
+    return commandFailureState(prev, 'إجمالي بنود الجدولة يتجاوز مبلغ المستحق.');
   }
   if (text.includes('scheduled retention exceeds')) {
     return commandFailureState(prev, 'بنود حجز الضمان تتجاوز الحجز المعلن في الشروط.');
   }
   if (text.includes('only be set while the obligation is a draft') || text.includes('only be set while')) {
-    return commandFailureState(prev, 'لا يمكن تعديل الشروط أو الجدولة بعد اعتماد الالتزام.');
+    return commandFailureState(prev, 'لا يمكن تعديل الشروط أو الجدولة بعد اعتماد المستحق.');
   }
   if (text.includes('an achieved milestone is immutable')) {
     return commandFailureState(prev, 'الإنجاز المعتمد حقيقة مقفلة ولا يمكن تعديله.');
   }
   if (text.includes('a dispute requires an authorized obligation')) {
-    return commandFailureState(prev, 'لا يمكن فتح نزاع إلا على التزام معتمد.');
+    return commandFailureState(prev, 'لا يمكن فتح نزاع إلا على مستحق معتمد.');
   }
   if (text.includes('tiered approval requires')) {
     return commandFailureState(prev, 'سياسة الاعتماد المتدرج تتطلب عددًا أكبر من المعتمدين المستقلين لهذا المبلغ.');
@@ -85,7 +85,7 @@ function domainError(prev: ActionState, message: string | undefined, fallback: s
     return commandFailureState(prev, 'عملة استثناء الموازنة يجب أن تطابق عملة الموازنة نفسها.');
   }
   if (text.includes('payment blocked: obligation is under an open dispute')) {
-    return commandFailureState(prev, 'الدفع محظور لوجود نزاع مفتوح على هذا الالتزام.');
+    return commandFailureState(prev, 'الدفع محظور لوجود نزاع مفتوح على هذا المستحق.');
   }
   if (text.includes('retention withheld')) {
     return commandFailureState(prev, 'المبلغ يتجاوز المستحق القابل للدفع؛ جزء منه محجوز كضمان لم يُفرج عنه بعد.');
@@ -94,7 +94,7 @@ function domainError(prev: ActionState, message: string | undefined, fallback: s
     return commandFailureState(prev, 'الإفراج يتجاوز قيمة الحجز المعلنة.');
   }
   if (text.includes('retention release milestone')) {
-    return commandFailureState(prev, 'إنجاز الإفراج يجب أن يكون محققًا وينتمي لنفس مشروع الالتزام.');
+    return commandFailureState(prev, 'إنجاز الإفراج يجب أن يكون محققًا وينتمي لنفس مشروع المستحق.');
   }
   if (text.includes('approval policy requires evidence')) {
     return commandFailureState(prev, 'سياسة الاعتماد تتطلب مستندًا مرجعيًا لهذا الإجراء.');
@@ -186,7 +186,7 @@ export async function setObligationTerms(prev: ActionState, form: FormData): Pro
     p_notes: parsed.data.notes || null,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
-  if (error) return domainError(prev, error.message, 'تعذر حفظ شروط الدفع. لا يمكن تعديل التزام معتمد.');
+  if (error) return domainError(prev, error.message, 'تعذر حفظ شروط الدفع. لا يمكن تعديل مستحق معتمد.');
   refreshProject(String(form.get('projectId') || ''));
   return commandSuccessState(prev);
 }
@@ -201,7 +201,7 @@ export async function setObligationSchedule(prev: ActionState, form: FormData): 
     p_lines: parsed.data.linesJson,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
-  if (error) return domainError(prev, error.message, 'تعذر حفظ جدولة الدفع. لا يمكن تعديل التزام معتمد.');
+  if (error) return domainError(prev, error.message, 'تعذر حفظ جدولة الدفع. لا يمكن تعديل مستحق معتمد.');
   refreshProject(String(form.get('projectId') || ''));
   return commandSuccessState(prev);
 }
@@ -267,7 +267,7 @@ export async function releaseRetention(prev: ActionState, form: FormData): Promi
     p_evidence_reference: parsed.data.evidenceReference || null,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
-  if (error) return domainError(prev, error.message, 'تعذر الإفراج عن الحجز. يلزم التزام معتمد وصلاحية مالك.');
+  if (error) return domainError(prev, error.message, 'تعذر الإفراج عن الحجز. يلزم مستحق معتمد وصلاحية مالك.');
   refreshProject(String(form.get('projectId') || ''));
   return commandSuccessState(prev);
 }

@@ -217,7 +217,7 @@ function ResultLandPosition({ result }: Readonly<{ result: CropCycleResultRead }
         </p>
       ) : null}
       <p className="muted">
-        هذا المركز منفصل دائمًا عن تكلفة تشغيل دورة المحصول؛ لا إهلاك أو استهلاك أو قيمة عادلة
+        هذا المركز منفصل دائمًا عن تكلفة تشغيل دورة المحصول؛ لا نقص في القيمة بالاستخدام أو استهلاك أو قيمة عادلة
         تلقائية.
       </p>
     </div>
@@ -908,7 +908,7 @@ export default async function AgriculturePage({
       <Section
         id="activities"
         title="أنشطة الحقل"
-        description="سجل تشغيلي لما حدث في الحقل على تخصيص دورة-حقل قائم. لا يغيّر حالة الدورة ولا ينشئ مخزونًا أو قيدًا."
+        description="سجل تشغيلي لما حدث في الحقل على تخصيص دورة-حقل قائم. لا يغيّر حالة الدورة ولا ينشئ مخزونًا أو تسجيلًا."
       >
         {activities.length === 0 ? (
           <EmptyState
@@ -977,7 +977,7 @@ export default async function AgriculturePage({
         <p className="muted">
           هذه الشريحة تُثبت الهوية والتتبّع والكمية والمساحة والصلاحية واتساق المشروع والتخصيص.
           لا يوجد رصيد مخزون للمدخلات ولا تحقق من توفر كمياتها؛ رصيد المخزون أدناه يخص محصول الحصاد
-          فقط. التسجيل هنا لا ينشئ التزامًا أو دفعة أو قيدًا محاسبيًا ولا يغيّر حالة دورة المحصول.
+          فقط. التسجيل هنا لا ينشئ مستحقًا أو دفعة أو تسجيلًا محاسبيًا ولا يغيّر حالة دورة المحصول.
         </p>
 
         <div className="overview-kpis">
@@ -1625,7 +1625,7 @@ export default async function AgriculturePage({
                     ) : null}
                     {!canPostSales && (sale.state === 'DRAFT' || sale.state === 'APPROVED') ? (
                       <p className="muted">
-                        الاعتماد والتسليم/الترحيل المالي يتطلبان صلاحية مالك المنظمة.
+                        الاعتماد والتسليم/التثبيت المالي يتطلبان صلاحية مالك المنظمة.
                       </p>
                     ) : null}
                     {sale.recognition_id ? (

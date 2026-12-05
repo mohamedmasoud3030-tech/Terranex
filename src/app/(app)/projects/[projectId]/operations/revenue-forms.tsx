@@ -213,11 +213,11 @@ export function RecognizeSaleForm({
         <Result
           {...{ state, pending }}
           label="الاعتراف بالبيع والتكلفة الدفترية"
-          pendingLabel="جارٍ الترحيل الذري…"
+          pendingLabel="جارٍ التثبيت الذري…"
         />
       </div>
       <p className="muted full">
-        سيُنشئ قيدًا واحدًا متوازنًا للإيراد والذمم وتكلفة البيع وإلغاء WIP. لا يمكن إدخال التكلفة
+        سيُنشئ تسجيلًا واحدًا متوازنًا للإيراد والذمم وتكلفة البيع وإلغاء WIP. لا يمكن إدخال التكلفة
         الدفترية يدويًا.
       </p>
     </form>
@@ -244,7 +244,7 @@ export function CollectionForm({
       <input type="hidden" name="recognitionId" value={disposition.recognition_id} />
       <input type="hidden" name="currency" value={disposition.currency} />
       <label>
-        حساب النقدية
+        حساب الفلوس
         <select name="cashAccountId" required>
           <option value="">اختر الحساب</option>
           {cashAccounts
@@ -272,7 +272,7 @@ export function CollectionForm({
         المتزامنة.
       </p>
       <div className="full">
-        <Result {...{ state, pending }} label="ترحيل التحصيل" pendingLabel="جارٍ ترحيل النقدية…" />
+        <Result {...{ state, pending }} label="تثبيت التحصيل" pendingLabel="جارٍ تثبيت الفلوس…" />
       </div>
     </form>
   );
@@ -333,13 +333,13 @@ export function SellingCostForm({
   const [state, action, pending] = useActionState(classifySellingCost, initial);
   const expenses = obligations.filter((o) => o.cost_treatment === 'EXPENSE' && !o.is_reversed);
   if (expenses.length === 0)
-    return <p className="muted">لا توجد التزامات مصروف متاحة لإسنادها كتكلفة بيع.</p>;
+    return <p className="muted">لا توجد مستحقات مصروف متاحة لإسنادها كتكلفة بيع.</p>;
   return (
     <form action={action} className="form-grid">
       <Context {...{ organizationId, projectId }} />
       <Key prefix="re-selling-cost" state={state} />
       <label>
-        التزام المصروف
+        مستحق المصروف
         <select name="obligationId">
           {expenses.map((o) => (
             <option key={o.obligation_id} value={o.obligation_id}>
@@ -385,7 +385,7 @@ export function SellingCostForm({
         <input name="policyReference" required minLength={3} maxLength={200} />
       </label>
       <p className="muted full">
-        المبلغ يأتي من قيد المصروف؛ هذا الإسناد لا ينشئ قيدًا أو يضيفه إلى التكلفة الدفترية.
+        المبلغ يأتي من قيد المصروف؛ هذا الإسناد لا ينشئ تسجيلًا أو يضيفه إلى التكلفة الدفترية.
       </p>
       <div className="full">
         <Result {...{ state, pending }} label="إسناد تكلفة البيع" />

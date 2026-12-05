@@ -146,13 +146,13 @@ export type CorrectionRequest = {
 };
 
 const GATE_LABEL_AR: Record<CloseRunGate['gate_code'], string> = {
-  JOURNAL_BATCHES_BALANCED: 'توازن القيود اليومية',
+  JOURNAL_BATCHES_BALANCED: 'توازن التسجيلات اليومية',
   BANK_RECONCILIATION_COVERAGE: 'تغطية مطابقة البنك',
   SUSPENSE_CONTROL_ACCOUNTS: 'حسابات المعلقة والرقابة',
   RECEIVABLE_PAYABLE_AGING: 'تقادم الذمم',
   ASSET_SECTOR_ROLLFORWARDS: 'تطابق سجل الأصول/القطاع',
   EVIDENCE_AND_APPROVALS: 'الأدلة والاعتمادات',
-  POSTING_CURRENCY_RULES: 'قواعد الترحيل والعملات',
+  POSTING_CURRENCY_RULES: 'قواعد التثبيت والعملات',
   SECTOR_CUT_OFF: 'قطع الفترة القطاعي',
   PARTNER_CAPITAL_ROLLFORWARD: 'تطابق سجل رأس مال الشركاء',
   CLOSE_REPORT_AND_EXCEPTIONS: 'تقرير الإغلاق والاستثناءات',

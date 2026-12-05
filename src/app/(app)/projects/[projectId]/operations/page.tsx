@@ -81,16 +81,16 @@ const EVENT_LABEL: Record<string, string> = {
   OTHER: 'واقعة أخرى',
 };
 const PAYMENT: Record<string, string> = {
-  NOT_LINKED: 'غير مربوط بالتزام',
-  OBLIGATION_DRAFT: 'التزام مسودة',
+  NOT_LINKED: 'غير مربوط بمستحق',
+  OBLIGATION_DRAFT: 'مستحق مسودة',
   UNPAID: 'غير مدفوع',
   PARTIALLY_PAID: 'مدفوع جزئيًا',
   PAID: 'مدفوع',
-  OBLIGATION_REVERSED: 'التزام معكوس',
+  OBLIGATION_REVERSED: 'مستحق معكوس',
 };
 const FACT_LABEL: Record<string, string> = {
   SALE_RECOGNITION: 'قيد الاعتراف بالبيع',
-  CARRYING_COST_DERECOGNITION: 'قيد إلغاء التكلفة الدفترية',
+  CARRYING_COST_DERECOGNITION: 'تسجيل إلغاء التكلفة الدفترية',
   CARRYING_COST_SOURCE: 'مصدر التكلفة الدفترية',
   COLLECTION: 'قيد التحصيل',
   SELLING_COST: 'تكلفة بيع مرحلة',
@@ -202,8 +202,8 @@ export default async function OperationsPage({
   // و`totalsByCurrency` تجعل الجمع عبر العملات غير قابل للتعبير أصلًا.
   const COST_METRICS = [
     { field: 'budget_minor_units', label: 'الميزانية', hint: 'افتح التفصيل' },
-    { field: 'committed_minor_units', label: 'الملتزم المفتوح', hint: 'من التزامات التكلفة' },
-    { field: 'actual_minor_units', label: 'الفعلي / حتى تاريخه', hint: 'من القيود المنشورة' },
+    { field: 'committed_minor_units', label: 'الملتزم المفتوح', hint: 'من مستحقات التكلفة' },
+    { field: 'actual_minor_units', label: 'الفعلي / حتى تاريخه', hint: 'من التسجيلات المنشورة' },
     { field: 'variance_minor_units', label: 'الانحراف (ميزانية − فعلي)', hint: 'افتح المصدر' },
   ] as const;
   const costRollups = COST_METRICS.map((metric) => ({
@@ -610,8 +610,8 @@ export default async function OperationsPage({
                   <div>
                     <h2 id="cost-control-title">الميزانية مقابل الملتزم والفعلي</h2>
                     <p className="muted">
-                      الميزانية آخر نسخة معتمدة؛ الملتزم هو المتبقي في التزامات التكلفة المعتمدة
-                      والمفتوحة؛ الفعلي من القيود المنشورة. لا تُجمع القيمتان لأنهما قد تتداخلان.
+                      الميزانية آخر نسخة معتمدة؛ الملتزم هو المتبقي في مستحقات التكلفة المعتمدة
+                      والمفتوحة؛ الفعلي من التسجيلات المنشورة. لا تُجمع القيمتان لأنهما قد تتداخلان.
                     </p>
                   </div>
                   <span className="status">
@@ -668,9 +668,9 @@ export default async function OperationsPage({
                     />
                   </details>
                   <details className="card" open={unclassified.length > 0}>
-                    <summary>إسناد التزام تكلفة إلى بُعد عقاري ({unclassified.length})</summary>
+                    <summary>إسناد مستحق تكلفة إلى بُعد عقاري ({unclassified.length})</summary>
                     {unclassified.length === 0 ? (
-                      <p className="muted">كل التزامات التكلفة الحالية مصنفة أو معكوسة.</p>
+                      <p className="muted">كل مستحقات التكلفة الحالية مصنفة أو معكوسة.</p>
                     ) : (
                       <CostClassificationForm
                         {...{
@@ -811,7 +811,7 @@ export default async function OperationsPage({
                   )}
                   <h4>السجلات المالية الأصلية</h4>
                   {drilldown.length === 0 ? (
-                    <p className="muted">لا توجد التزامات مالية مصنفة للتفصيل.</p>
+                    <p className="muted">لا توجد مستحقات مالية مصنفة للتفصيل.</p>
                   ) : (
                     drilldown.map((d) => (
                       <details key={d.property_cost_item_id}>
@@ -821,10 +821,10 @@ export default async function OperationsPage({
                         </summary>
                         <dl className="facts">
                           <div>
-                            <dt>التزام التكلفة</dt>
+                            <dt>مستحق التكلفة</dt>
                             <dd>
                               <Link href={`/projects/${projectId}/costs`}>
-                                عرض في التكاليف والنقدية
+                                عرض في التكاليف والفلوس
                               </Link>
                             </dd>
                           </div>
@@ -944,7 +944,7 @@ export default async function OperationsPage({
                           ) : (
                             <p className="muted">
                               أكد انتقال حالة الأصل إلى «قيد التخارج» من بطاقة الأصل أولًا. تغيير
-                              الحالة لا ينشئ قيدًا.
+                              الحالة لا ينشئ تسجيلًا.
                             </p>
                           )
                         ) : (
@@ -965,7 +965,7 @@ export default async function OperationsPage({
                         ))}
                       {d.recognition_id && (
                         <p className="muted">
-                          تم الاعتراف في {date(d.recognition_date)} · قيد{' '}
+                          تم الاعتراف في {date(d.recognition_date)} · تسجيل{' '}
                           <code>{d.recognition_batch_id}</code>
                         </p>
                       )}
@@ -1152,7 +1152,7 @@ export default async function OperationsPage({
                   <EmptyState
                     headingLevel={3}
                     title="لا توجد نتيجة محققة بعد"
-                    description="تظهر النتيجة فقط بعد قيد اعتراف مكتمل ومتوازن. المسودات وانتقال الحالة دون ترحيل مستبعدة."
+                    description="تظهر النتيجة فقط بعد تسجيل اعتراف مكتمل ومتوازن. المسودات وانتقال الحالة دون تثبيت مستبعدة."
                   />
                 ) : (
                   results.map((r) => (
@@ -1233,16 +1233,16 @@ export default async function OperationsPage({
                 )}
                 <Section
                   id="result-drilldown"
-                  title="التفصيل إلى القيد والدليل والمصدر"
+                  title="التفصيل إلى التسجيل والدليل والمصدر"
                   headingLevel={3}
                 >
                   {resultDrilldown.length === 0 ? (
-                    <p className="muted">لا توجد قيود نتيجة قابلة للتفصيل بعد.</p>
+                    <p className="muted">لا توجد تسجيلات نتيجة قابلة للتفصيل بعد.</p>
                   ) : (
                     <div className="table-wrap">
                       <table className="table-stackable">
                         <caption className="sr-only">
-                          جدول: الحقيقة · الحساب · مدين · دائن · القيد / المصدر · الدليل
+                          جدول: الحقيقة · الحساب · مدين · دائن · السجل / المصدر · الدليل
                         </caption>
                         <thead>
                           <tr>
@@ -1250,7 +1250,7 @@ export default async function OperationsPage({
                             <th scope="col">الحساب</th>
                             <th scope="col">مدين</th>
                             <th scope="col">دائن</th>
-                            <th scope="col">القيد / المصدر</th>
+                            <th scope="col">السجل / المصدر</th>
                             <th scope="col">الدليل</th>
                           </tr>
                         </thead>
@@ -1269,7 +1269,7 @@ export default async function OperationsPage({
                               <td data-label="دائن">
                                 {formatMinorUnits(row.credit_minor_units, row.currency)}
                               </td>
-                              <td data-label="القيد / المصدر">
+                              <td data-label="السجل / المصدر">
                                 <code>{row.journal_batch_id}</code>
                                 <br />
                                 <small>مصدر: {row.source_entity_id}</small>

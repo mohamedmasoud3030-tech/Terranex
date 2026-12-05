@@ -2,7 +2,7 @@ export const MEDICINE_PRODUCT_KIND_LABEL: Record<string, string> = {
   MEDICINE: 'دواء/علاج', VACCINE: 'لقاح',
 };
 export const ANIMAL_IDENTIFIER_TYPE_LABEL: Record<string, string> = {
-  EAR_TAG: 'قرط أذن', RFID: 'معرّف RFID', OTHER: 'معرّف آخر',
+  EAR_TAG: 'قرط أذن', RFID: 'شريحة إلكترونية', OTHER: 'معرّف آخر',
 };
 export const ANIMAL_SEX_LABEL: Record<string, string> = {
   MALE: 'ذكر', FEMALE: 'أنثى', UNKNOWN: 'غير محدد',

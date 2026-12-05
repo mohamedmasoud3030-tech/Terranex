@@ -26,21 +26,21 @@ export default async function AdjustmentsPage({ params }: { params: Promise<{ pr
       <WorkspaceChrome
         projectId={projectId}
         active="costs-cash"
-        title="قيود التسوية اليدوية"
+        title="تسجيلات التسوية اليدوية"
         subtitle={`${project.name} · ${project.reporting_currency}`}
         internalReference={project.internal_reference}
         sector={project.sector}
         lifecycleState={project.lifecycle_state}
       />
       <SectionTabs
-        label="التكاليف والنقدية"
+        label="التكاليف والفلوس"
         items={[
-          { href: `/projects/${projectId}/costs`, label: 'التكاليف والالتزامات' },
-          { href: `/projects/${projectId}/cash`, label: 'النقدية والبنك' },
-          { href: `/projects/${projectId}/adjustments`, label: 'قيود التسوية', current: true },
+          { href: `/projects/${projectId}/costs`, label: 'التكاليف والمستحقات' },
+          { href: `/projects/${projectId}/cash`, label: 'الفلوس والبنك' },
+          { href: `/projects/${projectId}/adjustments`, label: 'تسجيلات التسوية', current: true },
         ]}
       />
-      <Section title="قيد تسوية جديد" description="إعادة تصنيف مبلغ بين حسابات التكلفة بقيد متوازن وبدليل موثق.">
+      <Section title="تسوية جديد" description="إعادة تصنيف مبلغ بين حسابات التكلفة بقيد متوازن وبدليل موثق.">
         {isOwner ? (
           <AdjustmentForm
             organizationId={organizationId}
@@ -49,10 +49,10 @@ export default async function AdjustmentsPage({ params }: { params: Promise<{ pr
             commandNonce={newCommandNonce()}
           />
         ) : (
-          <p className="muted">ترحيل قيود التسوية متاح لمالك المنظمة فقط.</p>
+          <p className="muted">تثبيت تسجيلات التسوية متاح لمالك المنظمة فقط.</p>
         )}
       </Section>
-      <Section title="القيود المرحّلة">
+      <Section title="التسجيلات المرحّلة">
         <JournalTrace lines={lines} />
       </Section>
     </section>

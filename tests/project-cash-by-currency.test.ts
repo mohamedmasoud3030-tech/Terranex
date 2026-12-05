@@ -101,7 +101,7 @@ describe('H1 cash by currency — the project page no longer sums accounts', () 
   });
 
   it('says so explicitly rather than showing an invented zero when there are no accounts', () => {
-    expect(projectPage).toContain('لا توجد حسابات نقدية مسجلة');
+    expect(projectPage).toContain('لا توجد حسابات الفلوس مسجلة');
     expect(projectPage).toContain('لا نعرض صفرًا مفترضًا');
   });
 });

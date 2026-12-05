@@ -95,12 +95,12 @@ export default async function ControlsPage({ params }: { params: Promise<{ proje
         <div className="panel-grid">
           <div className="panel">
             <h3>السلامة المالية</h3>
-            <Gate label="قيود متوازنة" satisfied={financialIntegrityOk} note={`قيود غير متوازنة: ${report?.unbalanced_journal_batches ?? 0}`} />
+            <Gate label="تسجيلات متوازنة" satisfied={financialIntegrityOk} note={`تسجيلات غير متوازنة: ${report?.unbalanced_journal_batches ?? 0}`} />
             <Gate label="سطور بنكية مطابقة" satisfied={(report?.unreconciled_bank_statement_lines ?? 0) === 0} note={`غير مطابقة: ${report?.unreconciled_bank_statement_lines ?? 0}`} />
           </div>
           <div className="panel">
             <h3>قدرة الاستيراد والمطابقة</h3>
-            <Gate label="استيراد افتتاحي مُرحَّل" satisfied={(report?.posted_opening_imports ?? 0) > 0} note={`استيرادات مرحلة: ${report?.posted_opening_imports ?? 0}`} />
+            <Gate label="استيراد افتتاحي مثبّت" satisfied={(report?.posted_opening_imports ?? 0) > 0} note={`استيرادات مرحلة: ${report?.posted_opening_imports ?? 0}`} />
             <Gate label="مجاميع رقابة مطابقة" satisfied={report?.opening_control_totals_match === true} note={report?.opening_control_totals_match == null ? 'لم تُسجَّل' : report.opening_control_totals_match ? 'مطابقة' : 'غير مطابقة'} />
             <Gate label="مطابقة صفرية الفروق" satisfied={(report?.reconciliation_non_zero_variances ?? 0) === 0 && signedCheckpoints > 0} note={`${signedCheckpoints} نقطة موقّعة · ${zeroVarianceSigned} صفرية الفرق`} />
             <Gate label="لا استثناءات حرجة مفتوحة" satisfied={(report?.unresolved_critical_exceptions ?? 0) === 0} note={`حرجة: ${report?.unresolved_critical_exceptions ?? 0}`} />

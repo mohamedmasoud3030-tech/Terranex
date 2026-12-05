@@ -74,7 +74,7 @@ export function CapitalPanel({ view }: { view: ProjectCapitalView }) {
 
       {!view.hasCapitalStructure ? (
         <p className="muted" data-testid="capital-empty">
-          لا يوجد هيكل رأس مال مسجل لهذا المشروع: لا التزام ولا استدعاء ولا مساهمة. لا نعرض أصفارًا
+          لا يوجد هيكل رأس مال مسجل لهذا المشروع: لا تعهد ولا استدعاء ولا مساهمة. لا نعرض أصفارًا
           مفترضة.
         </p>
       ) : (

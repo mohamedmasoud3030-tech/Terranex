@@ -41,7 +41,7 @@ export function AdjustmentForm(props: {
       <Field label={`المبلغ (${props.currency})`}>
         <input name="amount" inputMode="decimal" required />
       </Field>
-      <Field label="تاريخ القيد">
+      <Field label="تاريخ التسجيل">
         <input type="date" name="entryDate" required />
       </Field>
       <Field label="البيان" className="full">
@@ -51,15 +51,15 @@ export function AdjustmentForm(props: {
         <input name="evidenceReference" required minLength={3} maxLength={200} />
       </Field>
       <p className="muted full">
-        قيد تسوية متوازن بين حسابات التكلفة فقط. النقدية والإيرادات والذمم لها مساراتها المستقلة.
+        تسوية متوازن بين حسابات التكلفة فقط. الفلوس والإيرادات والذمم لها مساراتها المستقلة.
       </p>
       <div className="full">
         <FormError error={state.error} />
         {!state.error && (state.successCount ?? 0) > 0 ? (
-          <p className="status" role="status">تم ترحيل القيد بنجاح.</p>
+          <p className="status" role="status">تم تثبيت التسجيل بنجاح.</p>
         ) : null}
         <FormActions>
-          <button type="submit" disabled={pending}>{pending ? 'جارٍ الترحيل…' : 'ترحيل قيد التسوية'}</button>
+          <button type="submit" disabled={pending}>{pending ? 'جارٍ التثبيت…' : 'تثبيت تسوية'}</button>
         </FormActions>
       </div>
     </form>

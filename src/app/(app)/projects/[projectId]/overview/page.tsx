@@ -82,7 +82,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ proje
   const blockers: string[] = [];
   if (report && report.unresolved_critical_exceptions > 0) blockers.push(`استثناءات مطابقة حرجة غير معالجة (${report.unresolved_critical_exceptions})`);
   if (report && report.unreconciled_bank_statement_lines > 0) blockers.push(`سطور بنكية غير مطابقة (${report.unreconciled_bank_statement_lines})`);
-  if (report && report.unbalanced_journal_batches > 0) blockers.push(`قيود غير متوازنة (${report.unbalanced_journal_batches})`);
+  if (report && report.unbalanced_journal_batches > 0) blockers.push(`تسجيلات غير متوازنة (${report.unbalanced_journal_batches})`);
 
   const disposed = assets.filter((asset) => asset.operational_state === 'DISPOSED').length;
   const developing = assets.filter((asset) => asset.operational_state === 'DEVELOPING' || asset.operational_state === 'HELD').length;
@@ -120,27 +120,27 @@ export default async function OverviewPage({ params }: { params: Promise<{ proje
 
         <div className="overview-kpis">
           {cashByCurrency.length === 0 ? (
-            <article className="overview-kpi"><span>النقدية الحالية</span><strong className="num">—</strong><small>لا توجد حسابات نقدية مسجلة؛ لا نعرض صفرًا مفترضًا</small></article>
+            <article className="overview-kpi"><span>الفلوس الحالية</span><strong className="num">—</strong><small>لا توجد حسابات الفلوس مسجلة؛ لا نعرض صفرًا مفترضًا</small></article>
           ) : (
             cashByCurrency.map((cash) => (
               <article className="overview-kpi" key={`cash-${cash.currency}`}>
-                <span>النقدية الحالية — {cash.currency}</span>
+                <span>الفلوس الحالية — {cash.currency}</span>
                 <strong className="num">{formatMinorUnits(cash.cash_balance_minor_units, cash.currency)}</strong>
                 <small>{cash.account_count} حساب · كل حساب بعملته؛ لا تُجمع</small>
               </article>
             ))
           )}
           {supplierPayable.totals.length === 0 ? (
-            <article className="overview-kpi"><span>التزامات غير مسددة</span><strong className="num">—</strong><small>لا توجد التزامات موردين معتمدة وغير مسددة</small></article>
+            <article className="overview-kpi"><span>مستحقات غير مسددة</span><strong className="num">—</strong><small>لا توجد مستحقات موردين معتمدة وغير مسددة</small></article>
           ) : (
             supplierPayable.totals.map((total) => (
               <article
                 className={`overview-kpi${total.minorUnits > 0n ? ' negative' : ''}`}
                 key={`payable-${total.currency}`}
               >
-                <span>التزامات غير مسددة — {total.currency || 'بلا عملة'}</span>
+                <span>تعهدات غير مسددة — {total.currency || 'بلا عملة'}</span>
                 <strong className="num">{presentRollup(total)}</strong>
-                <small>{total.rowCount} التزام · مستحقات موردين معتمدة وغير مسددة</small>
+                <small>{total.rowCount} مستحق · مستحقات موردين معتمدة وغير مسددة</small>
               </article>
             ))
           )}
@@ -152,7 +152,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ proje
         ) : null}
       </Section>
 
-      <Section title="الإيراد والنتيجة التشغيلية" description="الاعتراف من قيود متوازنة فقط.">
+      <Section title="الإيراد والنتيجة التشغيلية" description="الاعتراف من تسجيلات متوازنة فقط.">
         <div className="overview-kpis">
           {recognizedRevenue.totals.length === 0 ? (
             <article className="overview-kpi"><span>إيراد البيع المعترف به</span><strong className="num">—</strong><small>لا يوجد اعتراف مسجل؛ لا نعرض صفرًا</small></article>
@@ -161,7 +161,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ proje
               <article className="overview-kpi" key={`revenue-${total.currency}`}>
                 <span>إيراد البيع المعترف به — {total.currency || 'بلا عملة'}</span>
                 <strong className="num">{presentRollup(total)}</strong>
-                <small>{total.rowCount} اعتراف · عبر قيود الاعتراف المتوازنة فقط</small>
+                <small>{total.rowCount} اعتراف · عبر تسجيلات الاعتراف المتوازنة فقط</small>
               </article>
             ))
           )}
@@ -178,7 +178,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ proje
           )}
         </div>
         <div className="banner info">
-          <strong>غير محدد بسياسة معتمدة</strong> — تخصيص النتيجة على المستثمرين أو تحديد النقدية القابلة للتوزيع غير معروض هنا حتى تُحسم BD-006 وBD-008 في R14. لا يُعرض صفر ولا تقدير بديل.
+          <strong>غير محدد بسياسة معتمدة</strong> — تخصيص النتيجة على المستثمرين أو تحديد الفلوس القابلة للتوزيع غير معروض هنا حتى تُحسم BD-006 وBD-008 في R14. لا يُعرض صفر ولا تقدير بديل.
         </div>
       </Section>
 

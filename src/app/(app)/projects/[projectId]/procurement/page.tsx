@@ -224,7 +224,7 @@ export default async function ProcurementPage({
 
       <Section
         title="طلبات الشراء"
-        description="احتياج تشغيلي مستقل عن الالتزام والدفع."
+        description="احتياج تشغيلي مستقل عن المستحق والدفع."
         actions={<span className="status">{requests.length} طلب</span>}
       >
         {requests.map((request) => (
@@ -283,8 +283,8 @@ export default async function ProcurementPage({
       </Section>
 
       <Section
-        title="أوامر الشراء التجارية والالتزامات"
-        description="الاعتماد ينشئ التزام شراء غير مرحّل؛ لا يسجل مصروفًا أو مستحقًا أو نقدية."
+        title="أوامر الشراء التجارية والمستحقات"
+        description="الاعتماد ينشئ مستحق شراء غير مثبّت؛ لا يسجل مصروفًا أو مستحقًا أو فلوس."
         actions={<span className="status">{orders.length} أمر</span>}
       >
         {orders.map((order) => {
@@ -327,7 +327,7 @@ export default async function ProcurementPage({
                     </strong>
                   </article>
                   <article>
-                    <span className="muted">التزام متبقٍ</span>
+                    <span className="muted">مستحق متبقٍ</span>
                     <strong>
                       {commitment ? formatMinorUnits(commitment.remaining_commitment_minor_units, order.currency) : '—'}
                     </strong>
@@ -647,7 +647,7 @@ export default async function ProcurementPage({
                 invoice.reconciliation_state !== 'RECONCILED' && (
                   <p className="muted">
                     تم الدفع لكنه لم يطابق بنكيًا بالكامل.{' '}
-                    <Link href={`/projects/${projectId}/cash`}>افتح النقدية والمطابقة ←</Link>
+                    <Link href={`/projects/${projectId}/cash`}>افتح الفلوس والمطابقة ←</Link>
                   </p>
                 )}
               {invoice.reconciliation_state === 'RECONCILED' && (
@@ -660,12 +660,12 @@ export default async function ProcurementPage({
 
       <Section
         title="حدود محاسبية واضحة"
-        description="أمر الشراء ≠ الاستلام ≠ فاتورة المورد ≠ المستحق ≠ الدفع ≠ المطابقة البنكية. لا ضريبة آلية ولا تقييم مخزون ولا دفتر موازٍ. التصحيح المالي بعكس القيد وإعادة الترحيل من مساحة التكاليف/النقدية."
+        description="أمر الشراء ≠ الاستلام ≠ فاتورة المورد ≠ المستحق ≠ الدفع ≠ المطابقة البنكية. لا ضريبة آلية ولا تقييم مخزون ولا دفتر موازٍ. التصحيح المالي بعكس التسجيل وإعادة التثبيت من مساحة التكاليف/الفلوس."
         headingLevel={3}
       >
         <p>
-          <Link href={`/projects/${projectId}/cash`}>النقدية والمطابقة البنكية ←</Link> ·{' '}
-          <Link href={`/projects/${projectId}/costs`}>المستحقات والقيود ←</Link>
+          <Link href={`/projects/${projectId}/cash`}>الفلوس والمطابقة البنكية ←</Link> ·{' '}
+          <Link href={`/projects/${projectId}/costs`}>المستحقات والتسجيلات ←</Link>
         </p>
       </Section>
     </section>

@@ -43,7 +43,7 @@ export default async function TransactionsPage() {
       <PageHeader
         eyebrow={org.name}
         title="حركات البنك"
-        description="أسطر كشوف الحساب المستوردة عبر المشاريع وحالة مطابقتها مع الدفعات. قراءة فقط، والاستيراد والمطابقة من صفحة التكاليف والنقدية في المشروع."
+        description="أسطر كشوف الحساب المستوردة عبر المشاريع وحالة مطابقتها مع الدفعات. قراءة فقط، والاستيراد والمطابقة من صفحة التكاليف والفلوس في المشروع."
       />
       <StatGrid label="ملخص الحركات">
         <Stat label="عدد الأسطر" value={lines.length} hint={`${matched} مطابَق`} />
@@ -54,7 +54,7 @@ export default async function TransactionsPage() {
           <Stat key={`o-${t.currency}`} label={`الصادر (${t.currency})`} value={presentRollup(t)} tone="negative" />
         ))}
       </StatGrid>
-      <EntryLinks title="استيراد كشف حساب أو تسجيل دفعة" projects={projects} label="التكاليف والنقدية" hrefFor={(p) => `/projects/${p.id}/costs`} />
+      <EntryLinks title="استيراد كشف حساب أو تسجيل دفعة" projects={projects} label="التكاليف والفلوس" hrefFor={(p) => `/projects/${p.id}/costs`} />
 
       {lines.length === 0 ? (
         <EmptyState title="لا توجد حركات بنكية بعد" description="تظهر هنا بعد استيراد كشف حساب من داخل المشروع." action={<Link className="button" href="/projects">فتح المشاريع</Link>} />

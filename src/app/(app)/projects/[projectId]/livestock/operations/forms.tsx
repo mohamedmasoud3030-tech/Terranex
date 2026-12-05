@@ -233,10 +233,10 @@ export function FeedIssueForm({ cohorts, items, sources, currency, commandNonce,
     <label><span>العملة</span><output>{currency}</output><input type="hidden" name="currency" value={currency} /></label>
     <label style={{ minWidth: 0 }}><span>مصدر تكلفة العلف المرحّل</span><select name="sourceJournalLineId" required style={{ width: '100%', minWidth: 0 }}>
       {sources.length === 0
-        ? <option value="">لا يوجد سطر تكلفة مرحّل — رحّل مصروف العلف أولًا</option>
+        ? <option value="">لا يوجد سطر تكلفة مثبّت — رحّل مصروف العلف أولًا</option>
         : sources.map((source) => <option key={source.source_journal_line_id} value={source.source_journal_line_id}>{source.description}</option>)}
     </select>
-      <small className="muted" style={{ overflowWrap: 'anywhere' }}>{sources.length === 0 ? 'محتاج ترحيل مصروف العلف أولًا.' : `المتاح على السطر الأول: ${formatMinorUnits(sources[0]!.available_amount_minor_units, sources[0]!.currency)}`}</small>
+      <small className="muted" style={{ overflowWrap: 'anywhere' }}>{sources.length === 0 ? 'محتاج تثبيت مصروف العلف أولًا.' : `المتاح على السطر الأول: ${formatMinorUnits(sources[0]!.available_amount_minor_units, sources[0]!.currency)}`}</small>
     </label>
     <label><span>وقت الصرف/الاستهلاك</span><input name="effectiveAt" type="datetime-local" required /></label>
     <label><span>منفذ الصرف</span><input name="issuedByName" required minLength={2} maxLength={160} /></label>

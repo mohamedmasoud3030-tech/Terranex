@@ -253,7 +253,7 @@ function CostTable({ report }: Readonly<{ report: FarmReport }>) {
       </table>
       <p className="muted">
         الفئات المتاحة: {Object.values(LIVESTOCK_COST_CATEGORY_LABEL).join(' · ')}. كل مبلغ من سطر يومية مرحَّل في
-        النواة المالية، ولا يُنشئ هذا التقرير أي قيد.
+        النواة المالية، ولا يُنشئ هذا التقرير أي تسجيل.
       </p>
     </div>
       <ShowAllRows count={report.batches.length} limit={6} />

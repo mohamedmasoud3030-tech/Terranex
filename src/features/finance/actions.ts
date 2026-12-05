@@ -35,7 +35,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('تعذر إعادة المحاولة لأن مفتاح العملية استُخدم سابقًا لبيانات مختلفة. حدّث الصفحة وحاول من جديد.');
   }
   if (text.includes('payment exceeds remaining payable')) {
-    return fail('المبلغ يتجاوز المتبقي المستحق لهذا الالتزام.');
+    return fail('المبلغ يتجاوز المتبقي المستحق لهذا المستحق.');
   }
   if (text.includes('payment exceeds available cash')) {
     return fail('الرصيد المتاح في الحساب النقدي لا يكفي لهذه الدفعة.');
@@ -47,7 +47,7 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('تم اعتماد مقترح الدفع وترحيله بالفعل.');
   }
   if (text.includes('only a draft obligation')) {
-    return fail('لا يمكن تعديل التزام بعد اعتماده. استخدم العكس للتصحيح.');
+    return fail('لا يمكن تعديل مستحق بعد اعتماده. استخدم العكس للتصحيح.');
   }
   if (text.includes('duplicate fingerprint')) {
     return fail('هذا السطر مستورد مسبقًا في كشف الحساب (بصمة مكررة).');
@@ -65,10 +65,10 @@ function domainError(message: string | undefined, fallback: string): ActionState
     return fail('هذه المطابقة ملغاة بالفعل.');
   }
   if (text.includes('already reversed') || text.includes('cannot be reversed')) {
-    return fail('لا يمكن عكس هذا القيد مرة أخرى.');
+    return fail('لا يمكن عكس هذا التسجيل مرة أخرى.');
   }
   if (text.includes('reverse payments first')) {
-    return fail('لا يمكن عكس الالتزام قبل عكس دفعاته النشطة.');
+    return fail('لا يمكن عكس المستحق قبل عكس دفعاته النشطة.');
   }
   if (text.includes('void it first')) {
     return fail('لا يمكن عكس الدفعة قبل إلغاء مطابقتها النشطة.');
@@ -122,7 +122,7 @@ export async function createObligation(_: ActionState, form: FormData): Promise<
     costTreatment: form.get('costTreatment'),
     idempotencyKey: form.get('idempotencyKey'),
   });
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'بيانات الالتزام غير صحيحة');
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'بيانات المستحق غير صحيحة');
   const supabase = await createClient();
   const { error } = await supabase.rpc('create_cost_obligation', {
     p_organization_id: parsed.data.organizationId,
@@ -135,7 +135,7 @@ export async function createObligation(_: ActionState, form: FormData): Promise<
     p_cost_treatment: parsed.data.costTreatment,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر حفظ الالتزام. تحقق من البيانات وحاول مجددًا.');
+  if (error) return domainError(error.message, 'تعذر حفظ المستحق. تحقق من البيانات وحاول مجددًا.');
   refreshProject(parsed.data.projectId);
   return {};
 }
@@ -150,7 +150,7 @@ export async function deleteObligationDraft(_: ActionState, form: FormData): Pro
     p_organization_id: organizationId,
     p_obligation_id: obligationId,
   });
-  if (error) return domainError(error.message, 'تعذر حذف المسودة. لا يمكن حذف التزام معتمد.');
+  if (error) return domainError(error.message, 'تعذر حذف المسودة. لا يمكن حذف مستحق معتمد.');
   refreshProject(projectId);
   return {};
 }
@@ -168,7 +168,7 @@ export async function authorizeObligation(_: ActionState, form: FormData): Promi
     p_obligation_id: parsed.data.obligationId,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر اعتماد الالتزام. يتطلب ذلك صلاحية مالك المنظمة.');
+  if (error) return domainError(error.message, 'تعذر اعتماد المستحق. يتطلب ذلك صلاحية مالك المنظمة.');
   refreshProject(String(form.get('projectId') || ''));
   return {};
 }
@@ -343,7 +343,7 @@ export async function reverseJournalBatch(_: ActionState, form: FormData): Promi
     p_reason: parsed.data.reason,
     p_idempotency_key: parsed.data.idempotencyKey,
   });
-  if (error) return domainError(error.message, 'تعذر عكس القيد. تحقق من ترتيب العكس والصلاحيات.');
+  if (error) return domainError(error.message, 'تعذر عكس التسجيل. تحقق من ترتيب العكس والصلاحيات.');
   refreshProject(String(form.get('projectId') || ''));
   return {};
 }

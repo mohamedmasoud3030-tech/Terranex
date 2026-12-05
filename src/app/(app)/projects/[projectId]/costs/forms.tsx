@@ -163,7 +163,7 @@ export function ObligationTermsForm({
         </label>
       ) : null}
       <label>
-        حجز الضمان ({currency} — اختياري، أقل من إجمالي الالتزام)
+        حجز الضمان ({currency} — اختياري، أقل من إجمالي المستحق)
         <input name="retention" inputMode="decimal" defaultValue="0" placeholder="0.00" />
       </label>
       <label>
@@ -253,7 +253,7 @@ export function ObligationScheduleForm({
       ))}
       <button type="button" className="secondary" onClick={addRow}>إضافة سطر</button>
       <p className="muted">
-        استبدال كامل لبنود الجدولة (للالتزام المسود فقط). الإجمالي لا يتجاوز مبلغ الالتزام،
+        استبدال كامل لبنود الجدولة (للالتزام المسود فقط). الإجمالي لا يتجاوز مبلغ المستحق،
         وبنود الحجز لا تتجاوز الحجز المعلن في الشروط.
       </p>
       {state.error && <p className="error" role="alert">{state.error}</p>}

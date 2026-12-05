@@ -38,7 +38,7 @@ export function CashAccountForm({
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <button disabled={pending}>{pending ? 'جارٍ الإنشاء…' : 'إنشاء حساب نقدي'}</button>
-      <p className="muted">رصيد الحساب يُشتق دائمًا من القيود المرحلة ولا يمكن تعديله يدويًا.</p>
+      <p className="muted">رصيد الحساب يُشتق دائمًا من التسجيلات المرحلة ولا يمكن تعديله يدويًا.</p>
     </form>
   );
 }
@@ -80,8 +80,8 @@ export function ContributionAttributionForm({
         </select>
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
-      <button disabled={pending || !selected}>{pending ? 'جارٍ الترحيل…' : 'ترحيل إسناد المساهمة'}</button>
-      <p className="muted">القيد: مدين نقدية البنك / دائن رأس المال المساهم. تُرحَّل كل مساهمة مرة واحدة ما لم يوجد عكس مرتبط بها.</p>
+      <button disabled={pending || !selected}>{pending ? 'جارٍ التثبيت…' : 'تثبيت إسناد المساهمة'}</button>
+      <p className="muted">التسجيل: مدين فلوس البنك / دائن رأس المال المساهم. تُرحَّل كل مساهمة مرة واحدة ما لم يوجد عكس مرتبط بها.</p>
     </form>
   );
 }
@@ -124,7 +124,7 @@ export function BankImportForm({
       </label>
       <p className="muted">
         صيغة ثابتة: سطر لكل حركة، الأعمدة: التاريخ، المبلغ (سالب = خروج من الحساب)، العملة، الوصف، المرجع الخارجي (اختياري).
-        الاستيراد يسجّل الحركات فقط ولا ينشئ أي قيد محاسبي؛ المطابقة تتم يدويًا لاحقًا.
+        الاستيراد يسجّل الحركات فقط ولا ينشئ أي تسجيل محاسبي؛ المطابقة تتم يدويًا لاحقًا.
       </p>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       <button disabled={pending}>{pending ? 'جارٍ الاستيراد…' : 'استيراد كشف الحساب'}</button>

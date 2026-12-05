@@ -169,7 +169,7 @@ export default async function LivestockDashboardPage({
     {
       label: 'التكلفة المنسوبة في الفترة',
       rollups: dashboard.periodCost,
-      basis: 'تكلفة منسوبة على الدفعات من قيود منشورة، بعملة كل قيد',
+      basis: 'تكلفة منسوبة على الدفعات من تسجيلات منشورة، بعملة كل تسجيل',
     },
     { label: 'منها اقتناء', rollups: dashboard.periodAcquisitionCost, basis: 'تكلفة اقتناء منسوبة' },
     { label: 'منها تشغيل', rollups: dashboard.periodOperatingCost, basis: 'علف وصحة وعمالة ومرافق ونقل' },
