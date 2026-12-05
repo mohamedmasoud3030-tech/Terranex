@@ -12,14 +12,16 @@ Standing rules remain binding: zero-minor-unit reconciliation, forward-only migr
 
 ### Supabase
 
-- Project ref: `nwpyeobuxzbdnnzyfyqw`
+- Project ref: `iylgdznzotfxvvwnwkaf`
 - Project name: `Terranex`
-- Region: `eu-central-1`
-- Status: `ACTIVE_HEALTHY`
+- Region: `eu-west-1` (West EU — Ireland)
+- Status: `ACTIVE_HEALTHY` at activation (2026-08-13); the dashboard reported `Unhealthy` when re-checked on 2026-12-05 — under investigation, not resolved here.
 - PostgreSQL version observed during activation: `17.6.1.127`
-- Public URL: `https://nwpyeobuxzbdnnzyfyqw.supabase.co`
+- Public URL: `https://iylgdznzotfxvvwnwkaf.supabase.co`
 - Modern publishable browser key: **available and active**; value is intentionally not reproduced here.
 - Service-role/secret key in browser configuration: **absent by design**.
+
+An earlier revision of this file named project ref `nwpyeobuxzbdnnzyfyqw` in `eu-central-1`. On 2026-12-05 that project answered `You do not have access to this project` for the owner account, and the live Terranex project is `iylgdznzotfxvvwnwkaf` above. Any backup, restore or environment check must target the live ref.
 
 The previously existing legacy Terranex `public` application schema was explicitly authorized for replacement. The legacy `public` schema was removed and the Greenfield schema was rebuilt exclusively from repository migrations. Supabase Auth/Storage schemas were not dropped by that reset.
 
