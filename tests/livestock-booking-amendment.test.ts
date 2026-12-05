@@ -17,7 +17,7 @@ import {
 } from '../src/features/livestock/booking-workflow';
 
 const migration = readFileSync(
-  'supabase/migrations/20261209030000_livestock_booking_amend_and_contact.sql',
+  'supabase/migrations/20261209040000_livestock_booking_amend_and_contact.sql',
   'utf8',
 );
 /** Executable SQL only: comments document, they do not run. */
