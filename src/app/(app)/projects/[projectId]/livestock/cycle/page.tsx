@@ -165,7 +165,7 @@ function BookingCard({ row, context }: Readonly<{
           perKg={row.pricing_basis === 'PER_KG'} allocatedWeight={row.allocated_weight_total_kg} />
       : null}
     {row.status === 'OPEN' || row.status === 'PARTIAL' || row.status === 'ALLOCATED'
-      ? <CancelBookingForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} />
+      ? <CancelBookingForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} hasDeposit={false} />
       : null}
   </li>;
 }

@@ -1,4 +1,5 @@
 import type { BookingPortion, BookingStatus } from './animals-schema';
+import { PORTION_UNITS, UNITS_PER_HEAD } from './head-cycle';
 
 export type BookingLike = Readonly<{
   id: string;
