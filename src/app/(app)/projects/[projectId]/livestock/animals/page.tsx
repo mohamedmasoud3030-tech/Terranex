@@ -84,7 +84,7 @@ function BookingCard({ row, mode, context }: Readonly<{
       ? <DeliverForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} perKg={perKg}
           allocatedWeight={row.allocated_weight_kg} />
       : null}
-    {mode === 'action' && (row.status === 'OPEN' || row.status === 'ALLOCATED')
+    {mode === 'action' && (row.status === 'OPEN' || row.status === 'PARTIAL' || row.status === 'ALLOCATED')
       ? <CancelBookingForm {...context} commandNonce={newCommandNonce()} bookingId={row.id} />
       : null}
   </li>;

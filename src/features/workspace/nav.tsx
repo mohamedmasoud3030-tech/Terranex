@@ -32,6 +32,7 @@ export type WorkspaceSection =
   | 'livestock'
   | 'livestock-operations'
   | 'livestock-animals'
+  | 'livestock-cycle'
   | 'livestock-report'
   | 'procurement';
 
@@ -58,6 +59,7 @@ const LIVESTOCK_SECTIONS: ReadonlyArray<SectionDef> = [
   { id: 'livestock', label: 'المواقع والقطعان', description: 'مواقعك وقطعانك والدفعات التي تتابع أعدادها', href: (p) => `/projects/${p}/livestock` },
   { id: 'livestock-operations', label: 'العمليات الحيوانية', description: 'العمليات اليومية على القطيع: الصحة والتغذية والتكاثر والأوزان', href: (p) => `/projects/${p}/livestock/operations` },
   { id: 'livestock-animals', label: 'الحيوانات والذبح', description: 'سجل الحيوانات بالأرقام، تسجيل الذبح، وحجوزات العملاء', href: (p) => `/projects/${p}/livestock/animals` },
+  { id: 'livestock-cycle', label: 'دورة الرأس', description: 'من شراء الرأس وتسمينه لحد ذبحه وتوزيعه وربحيته', href: (p) => `/projects/${p}/livestock/cycle` },
   { id: 'livestock-report', label: 'تقرير المزرعة', description: 'أعداد القطيع ووزنه وتكلفته ونتيجته في فترة تختارها', href: (p) => `/projects/${p}/livestock/report` },
 ];
 
@@ -145,6 +147,7 @@ const GROUP_SPECS: ReadonlyArray<GroupSpec> = [
       'livestock',
       'livestock-operations',
       'livestock-animals',
+      'livestock-cycle',
       'livestock-report',
     ],
   },
