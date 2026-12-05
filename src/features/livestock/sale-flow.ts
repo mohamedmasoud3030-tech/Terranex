@@ -86,3 +86,31 @@ export const sellCohortRpcArguments = (input: {
   p_evidence_reference: input.evidenceReference,
   p_idempotency_key: input.idempotencyKey,
 });
+
+/**
+ * Default batch for the one-screen sale: the most recently created batch that
+ * is open (the caller passes only open batches with heads left).
+ */
+export function pickDefaultCohortId(
+  cohorts: ReadonlyArray<Readonly<{ id: string; created_at: string }>>,
+): string {
+  let best: (typeof cohorts)[number] | undefined;
+  for (const cohort of cohorts) {
+    if (!best || cohort.created_at > best.created_at) best = cohort;
+  }
+  return best?.id ?? '';
+}
+
+export const QUICK_RECEIVED_MODES = ['ALL', 'PART', 'NONE'] as const;
+export type QuickReceived = (typeof QUICK_RECEIVED_MODES)[number];
+export const QUICK_RECEIVED_LABEL: Record<QuickReceived, string> = {
+  ALL: 'استلمت الفلوس كلها',
+  PART: 'استلمت جزء والباقي عليه',
+  NONE: 'لسه ما استلمتش',
+};
+export const QUICK_RECEIVED_TO_MODE: Record<QuickReceived, SalePaymentMode> = {
+  ALL: 'CASH',
+  PART: 'PARTIAL',
+  NONE: 'CREDIT',
+};
+export const QUICK_DEFAULT_BUYER_NAME = 'عميل نقدي';

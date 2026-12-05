@@ -17,7 +17,7 @@ import {
   createLivestockSite,
   mergeLivestockCohorts,
   recognizeLivestockSale,
-  sellLivestockCohort,
+  sellLivestockQuick,
   recordLivestockBirth,
   recordLivestockMortality,
   recordLivestockMovement,
@@ -28,11 +28,12 @@ import {
   transitionLivestockCohort,
 } from '@/features/livestock/actions';
 import {
-  SALE_PAYMENT_MODE_LABEL,
-  SALE_PAYMENT_MODES,
   averageWeightPerHeadKg,
   computeSaleFlowAmounts,
-  type SalePaymentMode,
+  QUICK_RECEIVED_LABEL,
+  QUICK_RECEIVED_MODES,
+  QUICK_RECEIVED_TO_MODE,
+  type QuickReceived,
 } from '@/features/livestock/sale-flow';
 import { parseMajorUnitsToMinor } from '@/shared/money';
 import {
@@ -1402,37 +1403,39 @@ export function CloseoutForm({
 }
 
 /**
- * One-step sale from the Cohort card: weight at sale, buyer receivable (the
- * customer invoice, tied to the party), and cash or credit collection into a
- * treasury account. The numbers shown here are a preview only; the database
- * posts and re-derives them.
+ * One-screen sale. Four things are asked: heads, price per head, total weight
+ * and what was received. Reference, date (Cairo), buyer, batch and cash box are
+ * filled automatically; the optional ones sit in a folded section. The numbers
+ * shown here are a preview only; the database posts and re-derives them.
  */
-export function SellCohortForm({
-  cohortId,
-  cohortReference,
-  currentQuantity,
+export function QuickSaleForm({
+  cohorts,
+  quantityByCohort,
+  defaultCohortId,
   parties,
   cashAccounts,
   currency,
   commandNonce,
   ...context
 }: CommandContext & Readonly<{
-  cohortId: string;
-  cohortReference: string;
-  currentQuantity: number;
+  cohorts: readonly CohortRead[];
+  quantityByCohort: ReadonlyMap<string, number>;
+  defaultCohortId: string;
   parties: readonly PartyOption[];
   cashAccounts: readonly CashAccountOption[];
   currency: string;
 }>) {
-  const [state, action, pending] = useActionState(sellLivestockCohort, initialState);
-  const idempotencyKey = useCommandIdempotencyKey(`ls-sell-${cohortId}`, state, commandNonce);
+  const [state, action, pending] = useActionState(sellLivestockQuick, initialState);
+  const idempotencyKey = useCommandIdempotencyKey('ls-quick-sale', state, commandNonce);
+  const [cohortId, setCohortId] = useState(defaultCohortId);
   const [quantity, setQuantity] = useState('');
   const [unitPrice, setUnitPrice] = useState('');
   const [weight, setWeight] = useState('');
-  const [mode, setMode] = useState<SalePaymentMode>('CASH');
+  const [received, setReceived] = useState<QuickReceived>('ALL');
   const [collected, setCollected] = useState('');
   const accounts = cashAccounts.filter((account) => account.currency === currency);
   const qty = Number(quantity);
+  const available = quantityByCohort.get(cohortId) ?? 0;
 
   let preview: string | null = null;
   try {
@@ -1440,128 +1443,134 @@ export function SellCohortForm({
       const amounts = computeSaleFlowAmounts({
         quantity: qty,
         unitPriceMinor: BigInt(parseMajorUnitsToMinor(unitPrice.trim(), currency)),
-        mode,
-        collectedMinor: mode === 'PARTIAL' && collected.trim() !== ''
+        mode: QUICK_RECEIVED_TO_MODE[received],
+        collectedMinor: received === 'PART' && collected.trim() !== ''
           ? BigInt(parseMajorUnitsToMinor(collected.trim(), currency))
           : undefined,
       });
-      preview = `الإجمالي ${formatMinorUnits(amounts.totalMinor, currency)} · يُحصَّل الآن ${formatMinorUnits(amounts.collectedMinor, currency)} · يبقى آجلًا ${formatMinorUnits(amounts.outstandingMinor, currency)}`;
+      preview = `الإجمالي ${formatMinorUnits(amounts.totalMinor, currency)} · استلمت ${formatMinorUnits(amounts.collectedMinor, currency)} · الباقي عليه ${formatMinorUnits(amounts.outstandingMinor, currency)}`;
     }
   } catch {
     preview = null;
   }
   const average = averageWeightPerHeadKg(weight, qty);
 
-  if (parties.length === 0) {
-    return <p className="muted">أضف طرفًا (عميلًا) من صفحة الأطراف قبل تسجيل بيع.</p>;
+  if (cohorts.length === 0) {
+    return <p className="muted">مفيش رؤوس متاحة للبيع. أضف دفعة أولًا.</p>;
   }
   return (
-    <details className="sell-cohort">
-      <summary>بيع من هذه الدفعة</summary>
-      <form action={action} className="form-grid">
-        <CommandFields {...context} idempotencyKey={idempotencyKey} />
-        <input type="hidden" name="cohortId" value={cohortId} />
-        <input type="hidden" name="currency" value={currency} />
-        <p className="muted full">
-          المتاح للبيع من {cohortReference}: {currentQuantity} رأس.
-        </p>
+    <form action={action} className="form-grid quick-sale">
+      <CommandFields {...context} idempotencyKey={idempotencyKey} />
+      <input type="hidden" name="currency" value={currency} />
+      <input type="hidden" name="cohortId" value={cohortId} />
+      <label>
+        <span>عدد الرؤوس</span>
+        <input
+          name="quantity"
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+          inputMode="numeric"
+          pattern="[1-9][0-9]*"
+          max={available > 0 ? available : undefined}
+          required
+        />
+      </label>
+      <label>
+        <span>سعر الرأس ({currency})</span>
+        <input
+          name="unitPrice"
+          value={unitPrice}
+          onChange={(event) => setUnitPrice(event.target.value)}
+          inputMode="decimal"
+          required
+        />
+      </label>
+      <label>
+        <span>الوزن الكلي تقريبًا (كجم)</span>
+        <input
+          name="totalWeightKg"
+          value={weight}
+          onChange={(event) => setWeight(event.target.value)}
+          inputMode="decimal"
+          required
+        />
+      </label>
+      <label>
+        <span>استلمت الفلوس؟</span>
+        <select
+          name="received"
+          value={received}
+          onChange={(event) => setReceived(event.target.value as QuickReceived)}
+        >
+          {QUICK_RECEIVED_MODES.map((value) => (
+            <option key={value} value={value}>{QUICK_RECEIVED_LABEL[value]}</option>
+          ))}
+        </select>
+      </label>
+      {received === 'PART' ? (
         <label>
-          <span>العميل (المشتري)</span>
-          <select name="buyerPartyId">
-            {parties.map((party) => (
-              <option key={party.id} value={party.id}>{party.legal_name}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>مرجع البيع / الفاتورة</span>
-          <input name="saleReference" required maxLength={120} />
-        </label>
-        <label>
-          <span>تاريخ البيع والتسليم</span>
-          <input name="saleDate" type="date" required />
-        </label>
-        <label>
-          <span>عدد الرؤوس</span>
+          <span>المبلغ اللي استلمته ({currency})</span>
           <input
-            name="quantity"
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-            inputMode="numeric"
-            pattern="[1-9][0-9]*"
-            required
-          />
-        </label>
-        <label>
-          <span>سعر الرأس ({currency})</span>
-          <input
-            name="unitPrice"
-            value={unitPrice}
-            onChange={(event) => setUnitPrice(event.target.value)}
+            name="collectedAmount"
+            value={collected}
+            onChange={(event) => setCollected(event.target.value)}
             inputMode="decimal"
             required
           />
         </label>
-        <label>
-          <span>الوزن الإجمالي للرؤوس المباعة (كجم)</span>
-          <input
-            name="totalWeightKg"
-            value={weight}
-            onChange={(event) => setWeight(event.target.value)}
-            inputMode="decimal"
-            required
-          />
-        </label>
-        <label>
-          <span>طريقة التحصيل</span>
-          <select
-            name="paymentMode"
-            value={mode}
-            onChange={(event) => setMode(event.target.value as SalePaymentMode)}
-          >
-            {SALE_PAYMENT_MODES.map((value) => (
-              <option key={value} value={value}>{SALE_PAYMENT_MODE_LABEL[value]}</option>
-            ))}
-          </select>
-        </label>
-        {mode === 'PARTIAL' ? (
+      ) : null}
+      {average ? <p className="muted full">متوسط الوزن للرأس: {average} كجم</p> : null}
+      {preview ? <p className="full" aria-live="polite">{preview}</p> : null}
+      <details className="full">
+        <summary>تفاصيل إضافية</summary>
+        <div className="form-grid">
           <label>
-            <span>المبلغ المحصَّل الآن ({currency})</span>
-            <input
-              name="collectedAmount"
-              value={collected}
-              onChange={(event) => setCollected(event.target.value)}
-              inputMode="decimal"
-              required
-            />
-          </label>
-        ) : null}
-        {mode !== 'CREDIT' ? (
-          <label>
-            <span>حساب الخزينة المستلم</span>
-            <select name="cashAccountId" required>
-              {accounts.map((account) => (
-                <option key={account.cash_account_id} value={account.cash_account_id}>{account.name}</option>
+            <span>الدفعة</span>
+            <select value={cohortId} onChange={(event) => setCohortId(event.target.value)}>
+              {cohorts.map((cohort) => (
+                <option key={cohort.id} value={cohort.id}>
+                  {cohort.cohort_reference} · المتاح {quantityByCohort.get(cohort.id) ?? 0} رأس
+                </option>
               ))}
             </select>
           </label>
-        ) : null}
-        <label className="full">
-          <span>مرجع دليل البيع والتسليم</span>
-          <input name="evidenceReference" required minLength={3} maxLength={200} />
-        </label>
-        {average ? <p className="muted full">متوسط الوزن للرأس: {average} كجم</p> : null}
-        {preview ? <p className="full" aria-live="polite">{preview}</p> : null}
-        {mode !== 'CREDIT' && accounts.length === 0 ? (
-          <p className="error full">لا يوجد حساب خزينة بعملة {currency} في المشروع. أنشئ حسابًا أو اختر البيع الآجل.</p>
-        ) : null}
-        <p className="muted full">
-          يُسجَّل الوزن وقت البيع، ويُصرف العدد من الدفعة، ويُثبَّت الإيراد والمبلغ مستحق على العميل، ثم يُسجَّل التحصيل في الخزينة إن وُجد. كل ذلك معًا أو لا شيء.
-        </p>
-        <div className="full">
-          <SubmitResult state={state} pending={pending} label="تسجيل البيع" />
+          {parties.length > 0 ? (
+            <label>
+              <span>المشتري</span>
+              <select name="buyerPartyId" defaultValue={parties[0].id}>
+                {parties.map((party) => (
+                  <option key={party.id} value={party.id}>{party.legal_name}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {accounts.length > 0 ? (
+            <label>
+              <span>الخزينة</span>
+              <select name="cashAccountId" defaultValue={accounts[0].cash_account_id}>
+                {accounts.map((account) => (
+                  <option key={account.cash_account_id} value={account.cash_account_id}>{account.name}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <label>
+            <span>تاريخ البيع <span className="muted">(اختياري، الافتراضي النهاردة)</span></span>
+            <input name="saleDate" type="date" />
+          </label>
+          <label>
+            <span>رقم البيع <span className="muted">(اختياري)</span></span>
+            <input name="saleReference" maxLength={120} />
+          </label>
+          <label>
+            <span>ملاحظة أو إثبات <span className="muted">(اختياري)</span></span>
+            <input name="evidenceReference" maxLength={200} />
+          </label>
         </div>
-      </form>
-    </details>
+      </details>
+      <div className="full">
+        <SubmitResult state={state} pending={pending} label="تسجيل البيع" />
+      </div>
+    </form>
   );
 }
