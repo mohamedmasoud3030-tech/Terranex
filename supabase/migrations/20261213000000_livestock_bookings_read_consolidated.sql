@@ -18,7 +18,7 @@
 
 drop view if exists public.livestock_slaughter_bookings_read;
 
-create view public.livestock_slaughter_bookings_read with (security_invoker = true) as
+create view public.livestock_slaughter_bookings_read with (security_invoker=on) as
 select
   b.id, b.organization_id, b.project_id, b.customer_name, b.portion, b.booked_on,
   b.pricing_basis, b.price_minor_units::text as price_minor_units,
