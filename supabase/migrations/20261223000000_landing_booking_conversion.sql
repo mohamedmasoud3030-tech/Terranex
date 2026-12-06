@@ -10,10 +10,21 @@
 -- sets them. The function is the only app write path to that table; the landing
 -- keeps its insert-only role and nothing public is opened.
 
-alter table public.landing_bookings
-  add column if not exists converted_booking_id uuid,
-  add column if not exists converted_at timestamptz,
-  add column if not exists converted_by uuid;
+-- The forward-upgrade replay applies this chain to a database that never had a
+-- landing page (a finance-only install). There the request table has nothing to
+-- record a conversion on: that is nothing to do, not a failure to report.
+do $lc$
+begin
+  if to_regclass('public.landing_bookings') is null then
+    raise notice 'landing bookings absent: the conversion columns are not added';
+    return;
+  end if;
+
+  alter table public.landing_bookings
+    add column if not exists converted_booking_id uuid,
+    add column if not exists converted_at timestamptz,
+    add column if not exists converted_by uuid;
+end $lc$;
 
 create or replace function public.mark_landing_booking_converted(
   p_organization_id uuid, p_project_id uuid,
