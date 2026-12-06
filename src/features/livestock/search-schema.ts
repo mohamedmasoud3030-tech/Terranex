@@ -19,17 +19,19 @@ import { ANIMAL_STATUSES, BOOKING_STATUSES, type AnimalStatus, type BookingStatu
  */
 export const LATE_AFTER_DAYS = 7;
 
-export const ANIMAL_QUICK_FILTERS = ['all', 'active', 'slaughtered', 'treatment'] as const;
+export const ANIMAL_QUICK_FILTERS = ['all', 'active', 'ready', 'slaughtered', 'treatment'] as const;
 export type AnimalQuickFilter = (typeof ANIMAL_QUICK_FILTERS)[number];
 export const ANIMAL_QUICK_FILTER_LABEL: Record<AnimalQuickFilter, string> = {
   all: 'الكل',
   active: 'نشط',
+  ready: 'جاهز للذبح',
   slaughtered: 'مذبوح',
   treatment: 'تحت علاج',
 };
 export const ANIMAL_QUICK_FILTER_HINT: Record<AnimalQuickFilter, string> = {
   all: 'كل الحيوانات المسجلة بالرقم',
   active: 'الحيوانات اللي لسه في المزرعة',
+  ready: 'الحيوانات اللي وصلت وزنها المستهدف ومش في فترة سحب دواء',
   slaughtered: 'الحيوانات اللي اتذبحت',
   treatment: 'الحيوانات اللي في فترة سحب دواء لسه ما خلصتش',
 };
