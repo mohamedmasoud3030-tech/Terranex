@@ -3,9 +3,12 @@
 import { useActionState } from 'react';
 import type { ActionState } from '@/features/auth/actions';
 import { useCommandIdempotencyKey } from '@/features/livestock/use-command-idempotency-key';
+import { landingPortion } from '@/features/livestock/booking-workflow';
+import type { LandingBookingRow } from '@/features/livestock/animals-queries';
 import {
   amendBooking,
   cancelBooking,
+  convertLandingBooking,
   createBooking,
   deliverBooking,
   markAnimalsExit,
@@ -113,6 +116,54 @@ export function BookingForm({ commandNonce, today, ...context }: Context) {
       <input name="customerAddress" maxLength={300} autoComplete="off" /></label>
     <Submit state={state} pending={pending} label="سجّل الحجز" />
   </form>;
+}
+
+/**
+ * One landing request, turned into a booking from the same screen.
+ *
+ * What the customer typed on the landing page is already here: name, mobile,
+ * portion and the delivery date they asked for. The form asks for what the
+ * landing does not collect — the price, how it is priced, the deposit and the
+ * address — and saving books it under the farm's ordinary booking rules and
+ * marks the request handled in the same press.
+ */
+export function LandingBookingForm({ commandNonce, today, row, ...context }: Context & Readonly<{
+  row: LandingBookingRow;
+}>) {
+  const [state, action, pending] = useActionState(convertLandingBooking, initialState);
+  const key = useCommandIdempotencyKey(`ls-landing-${row.id}`, state, commandNonce);
+  const portion = landingPortion(row.portion);
+  // The landing date can already have passed by the time the owner books it; a
+  // booking cannot promise a delivery before it was made, so that one case
+  // starts from today.
+  const wanted = row.delivery_date >= today ? row.delivery_date : today;
+  return <details className="animals-new">
+    <summary>حوّل الطلب لحجز</summary>
+    <form action={action} className="form-grid animals-form">
+      <Hidden {...context} idempotencyKey={key} />
+      <input type="hidden" name="landingBookingId" value={row.id} />
+      <input type="hidden" name="customerName" value={row.name} />
+      <input type="hidden" name="portion" value={portion ?? 'HALF'} />
+      <input type="hidden" name="bookedOn" value={today} />
+      <input type="hidden" name="wantedOn" value={wanted} />
+      <p className="full muted">
+        {row.name} · {row.portion} · التسليم {row.delivery_date}
+        {portion ? null : ' — الجزء اللي طلبه غير معروف، الحجز هيتسجل نصف لحد ما تعدّله.'}
+      </p>
+      <label><span>التسعير</span><select name="pricingBasis" defaultValue="PER_PORTION">
+        {BOOKING_PRICING.map((v) => <option key={v} value={v}>{PRICING_LABEL[v]}</option>)}
+      </select></label>
+      <label><span>السعر <span className="muted">(للجزء أو للكيلو حسب التسعير)</span></span>
+        <input name="price" inputMode="decimal" required /></label>
+      <label><span>العربون <span className="muted">(لو فيه)</span></span><input name="deposit" inputMode="decimal" /></label>
+      <label><span>موبايل العميل</span>
+        <input name="customerPhone" defaultValue={row.phone} inputMode="tel" dir="ltr" autoComplete="off" /></label>
+      <label><span>عنوان العميل <span className="muted">(الموقع مابيسألش عنه)</span></span>
+        <input name="customerAddress" maxLength={300} autoComplete="off" /></label>
+      <label><span>ملاحظات</span><input name="notes" maxLength={2000} defaultValue={row.note ?? ''} /></label>
+      <Submit state={state} pending={pending} label="حوّل لحجز" />
+    </form>
+  </details>;
 }
 
 /**

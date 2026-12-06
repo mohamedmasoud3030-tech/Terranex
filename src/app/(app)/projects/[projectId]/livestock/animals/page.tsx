@@ -65,6 +65,7 @@ import {
   BookingForm,
   CancelBookingForm,
   DeliverForm,
+  LandingBookingForm,
   RegisterAnimalForm,
   SlaughterForm,
 } from './forms';
@@ -155,7 +156,10 @@ function BookingCard({ row, mode, context }: Readonly<{
   </li>;
 }
 
-function LandingBookingCard({ row }: Readonly<{ row: LandingBookingRow }>) {
+function LandingBookingCard({ row, context }: Readonly<{
+  row: LandingBookingRow;
+  context: { organizationId: string; projectId: string; today: string };
+}>) {
   return <li className="animals-booking">
     <div className="animals-booking-head">
       <strong>{row.name}</strong>
@@ -164,6 +168,7 @@ function LandingBookingCard({ row }: Readonly<{ row: LandingBookingRow }>) {
     <p><b>{row.portion}</b> · التسليم {dateOnly(row.delivery_date)}</p>
     <p className="muted">موبايل <a href={`tel:${row.phone}`} dir="ltr">{row.phone}</a></p>
     {row.note ? <p className="muted">{row.note}</p> : null}
+    <LandingBookingForm {...context} commandNonce={newCommandNonce()} row={row} />
   </li>;
 }
 
@@ -411,8 +416,8 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
             </details>
             {landing.length > 0 ? <section className="stack">
               <h3>طلبات من الموقع <span className="muted">({landing.length})</span></h3>
-              <p className="muted">دول حجزوا من صفحة الهبوط. كلم العميل، وبعدين سجّل الحجز من «حجز جديد».</p>
-              <ul className="animals-booking-list">{landing.map((row) => <LandingBookingCard key={row.id} row={row} />)}</ul>
+              <p className="muted">دول حجزوا من صفحة الهبوط. افتح الطلب، اكتب السعر والعنوان، واضغط «حوّل لحجز» — الحجز بيتسجل بنفس قواعد الحجز العادية والطلب بيتعلّم إنه اتحوّل.</p>
+              <ul className="animals-booking-list">{landing.map((row) => <LandingBookingCard key={row.id} row={row} context={context} />)}</ul>
             </section> : null}
             <BookingFilters projectId={projectId} search={bookingSearch} summary={summary} />
             {bookingResults ? <div className="stack">

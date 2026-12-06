@@ -18,6 +18,7 @@ import {
   amendBookingSchema,
   animalExitSchema,
   bookingSchema,
+  convertLandingBookingSchema,
   cancelBookingSchema,
   deliverBookingSchema,
   registerAnimalSchema,
@@ -68,6 +69,48 @@ export async function createBooking(prev: ActionState, form: FormData) {
     if (!project) throw new Error('project not found');
     return bookingRpcArguments(input, project.reporting_currency);
   });
+}
+
+/**
+ * A landing request becomes a real booking, then the request is marked handled.
+ *
+ * The booking itself is created by the same command the booking form uses, so
+ * the farm's rules (promise, deposit, currency) are exactly the ones a booking
+ * typed by hand obeys. Only after the booking exists is the request marked, and
+ * if that second step fails the owner is told the booking exists but the
+ * request is still open, rather than the screen silently claiming both worked.
+ */
+export async function convertLandingBooking(prev: ActionState, form: FormData) {
+  const parsed = convertLandingBookingSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    return commandFailureState(prev, parsed.error.issues[0]?.message ?? 'البيانات غير صحيحة');
+  }
+  const input = parsed.data;
+  const project = await getProject(input.projectId);
+  if (!project) return commandFailureState(prev, 'المشروع غير موجود.');
+  let args: Record<string, unknown>;
+  try {
+    args = bookingRpcArguments(input, project.reporting_currency);
+  } catch {
+    return commandFailureState(prev, 'تأكد من الأرقام المكتوبة (السعر والعربون).');
+  }
+  const client = await createClient();
+  const { data: bookingId, error } = await client.rpc('create_livestock_slaughter_booking', args);
+  if (error) return commandFailureState(prev, livestockErrorMessage(error.message));
+  const { error: markError } = await client.rpc('mark_landing_booking_converted', {
+    p_organization_id: input.organizationId,
+    p_project_id: input.projectId,
+    p_landing_booking_id: input.landingBookingId,
+    p_booking_id: bookingId,
+  });
+  revalidatePath(`/projects/${input.projectId}/livestock/animals`);
+  revalidatePath(`/projects/${input.projectId}/livestock/bookings`);
+  revalidatePath('/');
+  if (markError) {
+    return commandFailureState(prev,
+      `الحجز اتسجل، بس ماقدرناش نعلّم طلب الموقع إنه اتحوّل (${livestockErrorMessage(markError.message)}). علّمه يدويًا أو كلّم الدعم.`);
+  }
+  return commandSuccessState(prev);
 }
 
 export async function amendBooking(prev: ActionState, form: FormData) {
