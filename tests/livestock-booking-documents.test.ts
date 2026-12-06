@@ -14,6 +14,7 @@ const base: BookingRow = {
   allocated_events: 0, allocated_weight_kg: null, allocated_at: null, delivered_on: null, delivered_weight_kg: null,
   total_minor_units: null, remaining_minor_units: null, canceled_on: null, cancel_reason: null,
   deposit_disposition: null, deposit_disposition_note: null, notes: null, created_at: '2026-12-03T10:00:00.000Z',
+  customer_phone: '01012345678', customer_address: 'شارع ٩، سموحة، الإسكندرية', wanted_on: null, amendment_count: 0,
 };
 const delivered: BookingRow = {
   ...base, status: 'DELIVERED', delivered_on: '2026-12-05', delivered_weight_kg: '115.5',
@@ -54,6 +55,30 @@ describe('booking documents', () => {
     expect(doc.confirmation).toContain('أحمد محمود');
     expect(doc.lines.map((l) => l.label)).toContain('المدفوع (العربون المسجّل)');
   });
+  it('prints the contact the booking was taken with, on both papers', () => {
+    const invoice = buildBookingDocument('invoice', base, 'مزرعة')!;
+    expect(invoice.customerPhone).toBe('01012345678');
+    expect(invoice.customerAddress).toContain('سموحة');
+    const receipt = buildBookingDocument('receipt', delivered, 'مزرعة')!;
+    expect(receipt.customerPhone).toBe('01012345678');
+    expect(receipt.customerAddress).toContain('سموحة');
+  });
+
+  it('a booking with no address keeps the line empty, never the word null', () => {
+    const doc = buildBookingDocument('invoice', { ...base, customer_phone: null, customer_address: null }, 'مزرعة')!;
+    expect(doc.customerPhone).toBeNull();
+    expect(doc.customerAddress).toBeNull();
+    expect(doc.whatsappText).not.toContain('null');
+    expect(doc.whatsappText).not.toContain('العنوان');
+    expect(doc.whatsappText).not.toContain('الموبايل');
+  });
+
+  it('whatsapp share carries the contact when the booking has one', () => {
+    const doc = buildBookingDocument('invoice', base, 'مزرعة')!;
+    expect(doc.whatsappText).toContain('الموبايل: 01012345678');
+    expect(doc.whatsappText).toContain('العنوان: شارع ٩، سموحة، الإسكندرية');
+  });
+
   it('whatsapp share is a plain link with no phone number, so nothing is sent automatically', () => {
     const doc = buildBookingDocument('invoice', base, 'مزرعة')!;
     expect(whatsappShareUrl(doc.whatsappText).startsWith('https://wa.me/?text=')).toBe(true);

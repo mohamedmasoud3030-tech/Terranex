@@ -155,7 +155,7 @@ export async function getSlaughterBooking(bookingId: string): Promise<BookingRow
   const client = await createClient();
   const { data, error } = await client
     .from('livestock_slaughter_bookings_read')
-    .select('id,project_id,customer_name,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at')
+    .select('id,project_id,customer_name,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at,customer_phone,customer_address,wanted_on,amendment_count')
     .eq('id', bookingId)
     .maybeSingle();
   if (error) throwOperatorQuery(error);
