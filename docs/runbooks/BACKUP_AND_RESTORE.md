@@ -4,7 +4,7 @@
 
 > **This document distinguishes two very different things.**
 >
-> - The **automated rehearsal** (`supabase/tests/26_s7_backup_restore.sh`) runs on every canonical database gate. It dumps the *verification* database with `pg_dump`, restores it into a clean database with `pg_restore`, and re-runs every integrity query on the copy. It uses no production system and no production credentials.
+> - The **automated rehearsal** (`supabase/tests/26_s7_backup_restore.sh`) runs on every canonical database gate. It dumps the *verification* database with `pg_dump`, restores it into a clean database with `pg_restore`, and re-runs every integrity query on the copy. It uses no production system and no production credentials. Besides the integrity queries it compares table grants and re-runs a read as the application role, so a copy that loads the data but cannot be read by the product fails the gate.
 > - A **production restore** is a live operational event on customer data. It has never been performed by the automated suite. A passing rehearsal is evidence that the schema, data, constraints, RLS and immutability triggers survive a dump/restore cycle. It is **not** evidence that a production restore has occurred, that a production backup schedule exists, or that a recovery objective has been met.
 >
 > Do not report a production restore as done unless a named operator actually performed one and recorded it.
@@ -29,6 +29,7 @@ If this is a live incident rather than routine verification:
 3. **Take a fresh backup of the damaged database first.** You cannot investigate what you have overwritten.
 
 ```bash
+# pg_dump --version must report 17.x for a PostgreSQL 17 project (see 5b).
 pg_dump -Fc -d "$DAMAGED_DB" -f "incident-$(date -u +%Y%m%dT%H%M%SZ).dump"
 ```
 
@@ -104,6 +105,22 @@ select tgname from pg_trigger where not tgisinternal and tgname in (
  order by 1;
 ```
 
+### 4b. Access controls
+
+A copy can hold every row, keep forced RLS and still be unusable: the application connects as the `authenticated` role and reads through table grants. Both of these must match the source database.
+
+```sql
+-- Must equal the source exactly.
+select count(*) from information_schema.role_table_grants where table_schema = 'public';
+
+-- Pick an active member, then read the way the application does. The number
+-- must equal the same query run against the source.
+select user_id from public.memberships where status = 'ACTIVE' order by created_at, id limit 1;
+set request.jwt.claim.sub = '<that user id>';
+set role authenticated;
+select count(*) from public.organizations;
+```
+
 ## 5. Approved procedure
 
 ### 5a. Routine verification (no production involvement)
@@ -114,7 +131,7 @@ Run the canonical database gate. It executes the rehearsal as part of the suite:
 npm run db:test
 ```
 
-The rehearsal prints `S7 backup and restore rehearsal PASS (N integrity checks reproduced exactly)` and records a `BACKUP_RESTORE` rehearsal fact against the rehearsal project. If it cannot find a `pg_dump`/`pg_restore` of a high enough major version it **fails loudly and exits non-zero**; it never skips itself. A skipped gate is a failed gate.
+The rehearsal prints `S7 backup and restore rehearsal PASS (N integrity checks reproduced exactly)` and `app-role read reproduced exactly` and records a `BACKUP_RESTORE` rehearsal fact against the rehearsal project. If it cannot find a `pg_dump`/`pg_restore` of a high enough major version it **fails loudly and exits non-zero**; it never skips itself. A skipped gate is a failed gate.
 
 To run only the rehearsal against an existing verification database:
 
@@ -126,7 +143,19 @@ TERRANEX_TEST_DB=terranex_test bash supabase/tests/26_s7_backup_restore.sh
 
 Standard PostgreSQL tooling only. No custom tooling, no application-level export.
 
+**Client version.** The pilot project runs PostgreSQL 17.6. `pg_dump` and `pg_restore` refuse to read a server newer than themselves (`pg_dump: error: aborting because of server version mismatch`), so a PostgreSQL 14 client cannot back up a PostgreSQL 17 database at all. Check the client first:
+
 ```bash
+pg_dump --version   # must report 17.x
+```
+
+Use a PostgreSQL 17 client, or the Supabase CLI, which carries its own versioned client:
+
+```bash
+# Supabase CLI: roles, schema and data as SQL
+supabase db dump --db-url "$PROD_URL" -f "terranex-$(date -u +%Y%m%dT%H%M%SZ).sql"
+
+# or pg_dump 17: one compressed custom-format artifact
 # Credentials come from the operator's secret store, never from this repository,
 # never from a shell history, never pasted into a ticket.
 pg_dump -Fc -d "$PROD_URL" -f "terranex-$(date -u +%Y%m%dT%H%M%SZ).dump"
@@ -147,14 +176,17 @@ A restore requires explicit written authorisation from `<CUSTOMER_APPROVER>` and
 2. Restore.
 
    ```bash
-   pg_restore -d "$RESTORE_DB" --no-owner --no-privileges "$BACKUP_FILE"
+   pg_restore -d "$RESTORE_DB" --no-owner "$BACKUP_FILE"
    ```
+
+   **Never add `--no-privileges`.** It drops every table grant while leaving the rows, the forced-RLS flags and the triggers in place, so the copy looks complete and the product cannot read it. On the 2026-12-05 rehearsal database it removed 347 grants and the restored copy answered `ERROR: permission denied for table organizations` to the application role. `--no-owner` is what lets a dump load into another project; the grants belong to the restore.
 
 3. Verify before cutting over. Run every query in section 4 against `$RESTORE_DB` and compare to the values recorded from the backup source. **Any difference stops the cutover.** In particular:
    - unbalanced batches must be `0`;
    - cross-tenant journal lines must be `0`;
    - forced RLS must be `true` on every listed table;
-   - all six immutability/recovery triggers must be present.
+   - all six immutability/recovery triggers must be present;
+   - the table-grant count and an application-role read must match the source (section 4b).
 
 4. Prove that immutability survived. This must fail:
 
@@ -181,6 +213,7 @@ A restore requires explicit written authorisation from `<CUSTOMER_APPROVER>` and
 - Restoring on top of a live database.
 - Restoring without first backing up the damaged database.
 - Cutting over without running the integrity queries on the restored copy.
+- Restoring with `--no-privileges`, or any flag that drops grants. The copy loads and the product cannot read it.
 - Disabling triggers, RLS, or constraints "temporarily" to make a restore load cleanly. If the data does not load with the controls in place, the data is the problem.
 - Re-entering post-backup transactions with `INSERT` statements instead of product commands.
 - Using production credentials on a developer machine, or copying a production dump outside approved storage.
