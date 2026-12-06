@@ -8,7 +8,7 @@ WA_LINK = f"https://wa.me/{WA}?text={WA_TEXT}"
 WA_BOOK_LINK = f"https://wa.me/{WA}?text={WA_BOOK_TEXT}"
 PAGES = [("index.html", "الرئيسية"), ("about.html", "عن المزرعة"), ("contact.html", "تواصل")]
 
-def shell(file, title, desc, body):
+def shell(file, title, desc, body, extra=""):
     cur = ' aria-current="page"'
     links = "".join(f'<a href="{f}"{cur if f == file else ""}>{n}</a>' for f, n in PAGES)
     return f'''<!doctype html>
@@ -36,9 +36,43 @@ def shell(file, title, desc, body):
 </main>
 <footer class="wrap foot">TerraNex<span class="addr">{ADDRESS}</span><a class="book-link" href="book.html">حجز الأجزاء</a></footer>
 <script src="site.js" defer></script>
+{extra}
 </body>
 </html>
 '''
+
+# Gallery: real farm footage only, no people, no signs with phone numbers, no repeats.
+# Each entry: (asset id, alt text, caption). Order = strongest first.
+GALLERY = [
+    ("gh-a61", "قطيع أغنام بيأكل البرسيم على المعلف في أرض المزرعة", "قطيع الأغنام وقت التغذية"),
+    ("gh-a28", "خروف من قطيع المزرعة واقف على أرضية المزرعة", "من قطيع المزرعة"),
+    ("gh-a47", "عجول هولشتاين بتأكل القش على حوض العلف", "عجول على حوض العلف"),
+    ("gh-a58", "عجول بتأكل القش تحت مظلة معدنية", "عجول التسمين تحت المظلة"),
+    ("gh-a50", "لقطة قريبة لعجل بيتغذى على القش", "من عجول التسمين"),
+    ("gh-a48", "عجل واقف في حوش المزرعة", "في حوش المزرعة"),
+    ("gh-a26", "أغنام في ساحة المزرعة", "أغنام في ساحة المزرعة"),
+    ("gh-a60", "ماعز جوه حظيرة المزرعة", "ماعز في الحظيرة"),
+]
+
+gallery_html = (
+    '<section class="wrap sec" id="gallery">\n'
+    '  <h2>صور من المزرعة</h2>\n'
+    '  <p class="hint">كل الصور دي من تصوير المزرعة نفسه. اضغط على أي صورة تكبر.</p>\n'
+    '  <ul class="gal">\n'
+    + "".join(
+        f'    <li><button type="button" class="gal-item" data-full="assets/gallery/{i}-1200.webp" data-cap="{cap}">'
+        f'<img src="assets/gallery/{i}-480.webp" srcset="assets/gallery/{i}-480.webp 480w, assets/gallery/{i}-1200.webp 1200w" '
+        f'sizes="(min-width:760px) 22vw, 45vw" alt="{alt}" width="480" height="480" loading="lazy" decoding="async"></button>'
+        f'<p class="cap">{cap}</p></li>\n'
+        for i, alt, cap in GALLERY
+    )
+    + '  </ul>\n</section>\n'
+    '<dialog id="lb" aria-label="صورة كبيرة">\n'
+    '  <img alt="">\n'
+    '  <p class="cap"></p>\n'
+    '  <button class="lb-close" type="button">إغلاق</button>\n'
+    '</dialog>'
+)
 
 home = f'''<section class="wrap hero">
   <img class="logo" src="assets/logo.jpg" alt="شعار TerraNex" width="150" height="150">
@@ -65,9 +99,7 @@ home = f'''<section class="wrap hero">
     <li>جزارة<span>مرحلة جاية: جزارة ومنتجات لحوم.</span></li>
   </ul>
 </section>
-<section class="wrap sec">
-  <img class="photo photo-portrait" src="assets/farm-2.jpg" alt="أغنام المزرعة وقت التغذية" width="793" height="1400" loading="lazy">
-</section>
+{gallery_html}
 <section class="wrap sec">
   <h2>الاستثمار</h2>
   <p>لو مهتم بالاستثمار في TerraNex، كلمنا على واتساب ونتكلم في التفاصيل مباشرة.</p>
@@ -125,7 +157,7 @@ contact = f'''<section class="wrap page">
 </section>'''
 
 out = {
- "index.html": shell("index.html", "استثمار حيواني وتنمية زراعية", "TerraNex شركة للاستثمار الحيواني والتنمية الزراعية بمزرعة حقيقية في البحيرة.", home),
+ "index.html": shell("index.html", "استثمار حيواني وتنمية زراعية", "TerraNex شركة للاستثمار الحيواني والتنمية الزراعية بمزرعة حقيقية في البحيرة.", home, '<script src="gallery.js" defer></script>'),
  "book.html": shell("book.html", "احجز", "نموذج حجز: ربع أو نصف أو كامل.", book),
  "about.html": shell("about.html", "عن المزرعة", "عن مزرعة TerraNex.", about),
  "contact.html": shell("contact.html", "تواصل", "تواصل مع TerraNex على واتساب.", contact),

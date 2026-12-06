@@ -44,9 +44,25 @@
     <li>جزارة<span>مرحلة جاية: جزارة ومنتجات لحوم.</span></li>
   </ul>
 </section>
-<section class="wrap sec">
-  <img class="photo photo-portrait" src="assets/farm-2.jpg" alt="أغنام المزرعة وقت التغذية" width="793" height="1400" loading="lazy">
+<section class="wrap sec" id="gallery">
+  <h2>صور من المزرعة</h2>
+  <p class="hint">كل الصور دي من تصوير المزرعة نفسه. اضغط على أي صورة تكبر.</p>
+  <ul class="gal">
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a61-1200.webp" data-cap="قطيع الأغنام وقت التغذية"><img src="assets/gallery/gh-a61-480.webp" srcset="assets/gallery/gh-a61-480.webp 480w, assets/gallery/gh-a61-1200.webp 1200w" sizes="(min-width:760px) 22vw, 45vw" alt="قطيع أغنام بيأكل البرسيم على المعلف في أرض المزرعة" width="480" height="480" loading="lazy" decoding="async"></button><p class="cap">قطيع الأغنام وقت التغذية</p></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a28-1200.webp" data-cap="من قطيع المزرعة"><img src="assets/gallery/gh-a28-480.webp" srcset="assets/gallery/gh-a28-480.webp 480w, assets/gallery/gh-a28-1200.webp 1200w" sizes="(min-width:760px) 22vw, 45vw" alt="خروف من قطيع المزرعة واقف على أرضية المزرعة" width="480" height="480" loading="lazy" decoding="async"></button><p class="cap">من قطيع المزرعة</p></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a47-1200.webp" data-cap="عجول على حوض العلف"><img src="assets/gallery/gh-a47-480.webp" srcset="assets/gallery/gh-a47-480.webp 480w, assets/gallery/gh-a47-1200.webp 1200w" sizes="(min-width:760px) 22vw, 45vw" alt="عجول هولشتاين بتأكل القش على حوض العلف" width="480" height="480" loading="lazy" decoding="async"></button><p class="cap">عجول على حوض العلف</p></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a58-1200.webp" data-cap="عجول التسمين تحت المظلة"><img src="assets/gallery/gh-a58-480.webp" srcset="assets/gallery/gh-a58-480.webp 480w, assets/gallery/gh-a58-1200.webp 1200w" sizes="(min-width:760px) 22vw, 45vw" alt="عجول بتأكل القش تحت مظلة معدنية" width="480" height="480" loading="lazy" decoding="async"></button><p class="cap">عجول التسمين تحت المظلة</p></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a50-1200.webp" data-cap="من عجول التسمين"><img src="assets/gallery/gh-a50-480.webp" srcset="assets/gallery/gh-a50-480.webp 480w, assets/gallery/gh-a50-1200.webp 1200w" sizes="(min-width:760px) 22vw, 45vw" alt="لقطة قريبة لعجل بيتغذى على القش" width="480" height="480" loading="lazy" decoding="async"></button><p class="cap">من عجول التسمين</p></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a48-1200.webp" data-cap="في حوش المزرعة"><img src="assets/gallery/gh-a48-480.webp" srcset="assets/gallery/gh-a48-480.webp 480w, assets/gallery/gh-a48-1200.webp 1200w" sizes="(min-width:760px) 22vw, 45vw" alt="عجل واقف في حوش المزرعة" width="480" height="480" loading="lazy" decoding="async"></button><p class="cap">في حوش المزرعة</p></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a26-1200.webp" data-cap="أغنام في ساحة المزرعة"><img src="assets/gallery/gh-a26-480.webp" srcset="assets/gallery/gh-a26-480.webp 480w, assets/gallery/gh-a26-1200.webp 1200w" sizes="(min-width:760px) 22vw, 45vw" alt="أغنام في ساحة المزرعة" width="480" height="480" loading="lazy" decoding="async"></button><p class="cap">أغنام في ساحة المزرعة</p></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a60-1200.webp" data-cap="ماعز في الحظيرة"><img src="assets/gallery/gh-a60-480.webp" srcset="assets/gallery/gh-a60-480.webp 480w, assets/gallery/gh-a60-1200.webp 1200w" sizes="(min-width:760px) 22vw, 45vw" alt="ماعز جوه حظيرة المزرعة" width="480" height="480" loading="lazy" decoding="async"></button><p class="cap">ماعز في الحظيرة</p></li>
+  </ul>
 </section>
+<dialog id="lb" aria-label="صورة كبيرة">
+  <img alt="">
+  <p class="cap"></p>
+  <button class="lb-close" type="button">إغلاق</button>
+</dialog>
 <section class="wrap sec">
   <h2>الاستثمار</h2>
   <p>لو مهتم بالاستثمار في TerraNex، كلمنا على واتساب ونتكلم في التفاصيل مباشرة.</p>
@@ -55,5 +71,6 @@
 </main>
 <footer class="wrap foot">TerraNex<span class="addr">حلق الجمل، مركز المحمودية، البحيرة</span><a class="book-link" href="book.html">حجز الأجزاء</a></footer>
 <script src="site.js" defer></script>
+<script src="gallery.js" defer></script>
 </body>
 </html>
