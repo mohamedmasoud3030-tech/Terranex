@@ -105,7 +105,7 @@ export const slaughterSchema = z.object({
   }
 });
 
-export const bookingSchema = z.object({
+const bookingFields = {
   ...context,
   customerName: z.string().trim().min(2, 'اكتب اسم العميل').max(160),
   portion: z.enum(BOOKING_PORTIONS),
@@ -117,14 +117,31 @@ export const bookingSchema = z.object({
   customerPhone: z.preprocess(emptyToNull, z.string().trim().max(20, 'رقم الموبايل طويل جدًا').nullable().optional()),
   customerAddress: optionalText(300),
   notes: optionalText(2000),
-}).superRefine((data, ctx) => {
+};
+
+/** The two rules every booking obeys, whichever door it came through. */
+const bookingRules = (
+  data: Readonly<{ customerPhone?: string | null; wantedOn?: string | null; bookedOn: string }>,
+  ctx: z.RefinementCtx,
+) => {
   if (data.customerPhone && !normalizeCustomerPhone(data.customerPhone)) {
     ctx.addIssue({ code: 'custom', path: ['customerPhone'], message: PHONE_MESSAGE });
   }
   if (data.wantedOn && data.wantedOn < data.bookedOn) {
     ctx.addIssue({ code: 'custom', path: ['wantedOn'], message: 'تاريخ التسليم المطلوب قبل تاريخ الحجز.' });
   }
-});
+};
+
+export const bookingSchema = z.object(bookingFields).superRefine(bookingRules);
+
+/**
+ * A landing request turned into a booking: the same booking rules the screen
+ * uses, plus the request being answered, so one press books it and marks it
+ * handled together.
+ */
+export const convertLandingBookingSchema = z
+  .object({ ...bookingFields, landingBookingId: uuid })
+  .superRefine(bookingRules);
 
 export const deliverBookingSchema = z.object({
   ...context,

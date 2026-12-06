@@ -1,4 +1,4 @@
-import type { BookingStatus } from './animals-schema';
+import type { BookingPortion, BookingStatus } from './animals-schema';
 
 /**
  * The booking lifecycle the farm actually follows.
@@ -59,6 +59,15 @@ const kg = (value: string | number | null | undefined): number => {
 };
 
 /** Whole kilograms and up to three decimals, no trailing zeros: 12.5, 7, 3.125. */
+/**
+ * The landing page takes the portion as an Arabic word. This is the one place
+ * that word becomes a booking portion, so the two vocabularies cannot drift.
+ */
+export function landingPortion(word: string): BookingPortion | null {
+  const byWord: Record<string, BookingPortion> = { ربع: 'QUARTER', نصف: 'HALF', كامل: 'WHOLE' };
+  return byWord[word.trim()] ?? null;
+}
+
 export function formatKg(value: string | number | null | undefined): string {
   const parsed = kg(value);
   return parsed.toLocaleString('en-US', { maximumFractionDigits: 3, useGrouping: false });
