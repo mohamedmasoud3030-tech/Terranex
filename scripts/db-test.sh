@@ -85,6 +85,7 @@ done
 # on a freshly migrated database and before any test fixture creates its own
 # helper functions in public.
 run_file "$DB" "$ROOT/supabase/checks/anon_surface.sql"
+run_file "$DB" "$ROOT/supabase/checks/member_dependency_surface.sql"
 
 sql_tests=("$ROOT"/supabase/tests/*.sql)
 for file in "${sql_tests[@]}"; do
