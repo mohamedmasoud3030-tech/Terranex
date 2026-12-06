@@ -25,6 +25,14 @@ export type BookingDocument = Readonly<{
   reference: string;
   farmName: string;
   customerName: string;
+  /**
+   * The contact the booking was taken with. The paper prints the row either
+   * way: a booking taken over the phone may have no address, and a blank line
+   * on the paper is a line the owner can fill in by hand, where the word "null"
+   * would be a bug the customer reads.
+   */
+  customerPhone: string | null;
+  customerAddress: string | null;
   dateText: string;
   lines: readonly BookingDocumentLine[];
   /** Short note under the table (an estimate, or what the deposit covers). */
@@ -111,10 +119,16 @@ export function buildBookingDocument(type: BookingDocumentType, row: BookingRow,
     note = 'المدفوع هنا هو العربون المسجّل على الحجز فقط، ولا يشمل أي دفعة اتسجلت بعد كده في الحسابات.';
   }
 
+  const contact = [
+    row.customer_phone ? `الموبايل: ${row.customer_phone}` : null,
+    row.customer_address ? `العنوان: ${row.customer_address}` : null,
+  ].filter((line): line is string => line !== null);
+
   const whatsappText = [
     `${type === 'invoice' ? 'فاتورة حجز' : 'إيصال تسليم'} - ${farmName}`,
     `رقم: ${reference}`,
     `العميل: ${row.customer_name}`,
+    ...contact,
     `التاريخ: ${dateText}`,
     ...lines.map((line) => `${line.label}: ${line.value}`),
     ...(note && type === 'invoice' ? [note] : []),
@@ -127,6 +141,8 @@ export function buildBookingDocument(type: BookingDocumentType, row: BookingRow,
     reference,
     farmName,
     customerName: row.customer_name,
+    customerPhone: row.customer_phone || null,
+    customerAddress: row.customer_address || null,
     dateText,
     lines,
     note,

@@ -58,6 +58,10 @@ export default async function BookingDocumentPage({ params, searchParams }: Read
         </div>
       </header>
       <p className="doc-customer"><span>العميل</span> <strong>{doc.customerName}</strong></p>
+      {/* The contact the booking was taken with. A missing address prints as a
+          blank line the owner can write on, never as the word "null". */}
+      <p className="doc-customer"><span>الموبايل</span> <b dir="ltr">{doc.customerPhone ?? '\u00A0'}</b></p>
+      <p className="doc-customer"><span>العنوان</span> <span>{doc.customerAddress ?? '\u00A0'}</span></p>
       <div className="doc-rows" role="list">
         {doc.lines.map((line) => <p key={line.label} role="listitem" className={line.strong ? 'doc-row strong' : 'doc-row'}>
           <span>{line.label}</span>

@@ -79,7 +79,7 @@ has drifted from the code is worse than no count at all.
 | `/vat` | 45 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
-| `/print/booking/[bookingId]` | 81 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
+| `/print/booking/[bookingId]` | 85 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
 | `/reset-password` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 
 `loading` is `—` for routes that are not `force-dynamic` and so render synchronously.
