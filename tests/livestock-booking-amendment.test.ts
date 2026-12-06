@@ -304,3 +304,21 @@ describe('GF-030b migration contract', () => {
     expect(migrationSql).not.toMatch(/grant [a-z ]*to anon/i);
   });
 });
+
+describe('direct-column booking read model keeps every column', () => {
+  const direct = readFileSync(
+    'supabase/migrations/20261224000000_livestock_booking_reads_direct_columns.sql', 'utf8');
+  const searchView = direct.slice(
+    direct.indexOf('create or replace view public.livestock_booking_search_read'),
+    direct.indexOf('create or replace view public.livestock_booking_summary_read'));
+
+  it('keeps amendment_count, which 20261221000000 added last', () => {
+    expect(searchView).toContain('as amendment_count');
+  });
+
+  it('reads the contact and promised date off the columns, not the row JSON', () => {
+    expect(searchView).toContain('b.customer_phone');
+    expect(searchView).toContain('b.wanted_on');
+    expect(searchView).not.toContain('to_jsonb(b)');
+  });
+});
