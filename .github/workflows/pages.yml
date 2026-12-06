@@ -1,5 +1,7 @@
 name: pages
 on:
+  push:
+    branches: [landing]
   workflow_dispatch:
 permissions:
   contents: read
