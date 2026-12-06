@@ -15,6 +15,16 @@
 -- the result view, which already states INVESTOR_ENTITLEMENT_NOT_ACTIVATED
 -- while no approved INVESTOR_ECONOMICS policy exists.
 
+-- The forward-upgrade replay applies this chain to a database where the finance
+-- reporting core was never created (a livestock-only install). A draft view
+-- over a result view that does not exist is nothing to do, not a failure.
+do $draft$
+begin
+  if to_regclass('public.project_operating_result_read') is null then
+    raise notice 'project operating result absent: the draft investor split view is not created';
+    return;
+  end if;
+
 create view public.project_investor_split_draft_read with (security_invoker=on) as
 with contributed as (
   select c.organization_id, c.project_id, c.currency, c.participant_id,
@@ -89,3 +99,5 @@ comment on view public.project_investor_split_draft_read is
 
 revoke all on public.project_investor_split_draft_read from public, anon;
 grant select on public.project_investor_split_draft_read to authenticated;
+
+end $draft$;
