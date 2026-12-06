@@ -1,6 +1,7 @@
 # Generates the 4 static pages. Run: python3 build.py
 import urllib.parse
-WA = "201010154221"  # PLACEHOLDER: from the brand kit (rules.md). Mohamed to confirm the booking number.
+WA = "201010154221"  # 01010154221 — confirmed by Mohamed 2026-12-06.
+ADDRESS = "حلق الجمل، مركز المحمودية، البحيرة"  # confirmed by Mohamed 2026-12-06
 WA_TEXT = urllib.parse.quote("السلام عليكم، عايز أحجز من TerraNex")
 WA_LINK = f"https://wa.me/{WA}?text={WA_TEXT}"
 PAGES = [("index.html", "الرئيسية"), ("book.html", "احجز"), ("about.html", "عن المزرعة"), ("contact.html", "تواصل")]
@@ -31,7 +32,7 @@ def shell(file, title, desc, body):
 <main id="main">
 {body}
 </main>
-<footer class="wrap foot">TerraNex</footer>
+<footer class="wrap foot">TerraNex<span class="addr">{ADDRESS}</span></footer>
 <script src="site.js" defer></script>
 </body>
 </html>
@@ -55,11 +56,11 @@ home = f'''<section class="wrap hero">
   </ul>
 </section>
 <section class="wrap sec">
-  <img class="photo" src="assets/farm-1.jpg" alt="خرفان في المزرعة" width="1200" height="900" loading="lazy">
+  <img class="photo" src="assets/farm-3.jpg" alt="عجول المزرعة عند الحوض" width="1400" height="1090" loading="lazy">
   <div class="actions"><a class="btn btn-main" href="book.html">احجز</a></div>
 </section>'''
 
-book = f'''<section class="wrap page">
+book = f'''<section class="wrap page book">
   <h1>احجز</h1>
   <p>اختار الجزء والتاريخ. السعر هنأكده معاك على واتساب، ومفيش دفع على الموقع.</p>
   <form id="book" class="form" novalidate>
@@ -86,15 +87,16 @@ book = f'''<section class="wrap page">
   </div>
 </section>'''
 
-about = '''<section class="wrap page">
+about = f'''<section class="wrap page">
   <div class="two">
     <div>
       <h1>عن المزرعة</h1>
       <p>TerraNex شركة للاستثمار الحيواني والتنمية الزراعية. بنربي الخرفان والعجول في مزرعتنا.</p>
       <p>الحجز بيتم بالجزء: ربع أو نصف أو كامل، وبنسلمك طلبك بنفسنا.</p>
     </div>
-    <img class="photo" src="assets/farm-3.jpg" alt="حيوانات المزرعة" width="1400" height="1090">
+    <img class="photo" src="assets/farm-1.jpg" alt="خرفان وماعز في المزرعة" width="1200" height="900">
   </div>
+  <img class="photo photo-portrait" src="assets/farm-2.jpg" alt="أغنام المزرعة وقت التغذية" width="793" height="1400" loading="lazy">
   <div class="actions"><a class="btn btn-main" href="book.html">احجز</a></div>
 </section>'''
 
@@ -103,7 +105,7 @@ contact = f'''<section class="wrap page">
   <p>أسرع طريقة واتساب.</p>
   <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">واتساب</a><a class="btn btn-line" href="tel:+{WA}">اتصال</a></div>
   <ul class="info">
-    <li><b>العنوان</b>هيتضاف قريبًا</li>
+    <li><b>العنوان</b>{ADDRESS}</li>
     <li><b>مواعيد التسليم</b>بنتفق عليها معاك وقت التأكيد</li>
   </ul>
 </section>'''
