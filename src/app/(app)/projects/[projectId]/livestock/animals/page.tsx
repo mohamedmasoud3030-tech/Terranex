@@ -238,7 +238,8 @@ function AnimalFilters({ projectId, search, summary }: Readonly<{
 }>) {
   const base = `/projects/${projectId}/livestock/animals`;
   const counts: Record<string, number> = {
-    all: summary.total, active: summary.active, slaughtered: summary.slaughtered, treatment: summary.treatment,
+    all: summary.total, active: summary.active, ready: summary.ready,
+    slaughtered: summary.slaughtered, treatment: summary.treatment,
   };
   return <>
     <form method="get" action={base} className="card filter-bar" role="search" aria-label="بحث في سجل الحيوانات">

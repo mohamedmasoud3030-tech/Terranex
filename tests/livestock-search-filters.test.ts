@@ -73,7 +73,7 @@ describe('booking search', () => {
   it('carries every quick filter the owner asked for', () => {
     expect([...BOOKING_QUICK_FILTERS]).toEqual(['all', 'today', 'late', 'waiting', 'ready', 'delivered']);
     expect(BOOKING_QUICK_FILTER_HINT.late).toContain(String(LATE_AFTER_DAYS));
-    expect([...ANIMAL_QUICK_FILTERS]).toEqual(['all', 'active', 'slaughtered', 'treatment']);
+    expect([...ANIMAL_QUICK_FILTERS]).toEqual(['all', 'active', 'ready', 'slaughtered', 'treatment']);
     expect(ANIMAL_QUICK_FILTER_LABEL.treatment).toBe('تحت علاج');
   });
 
@@ -161,5 +161,24 @@ describe('search read models', () => {
   it('adds no column and changes no existing view', () => {
     expect(migration).not.toMatch(/alter table/i);
     expect(migration).not.toMatch(/drop view/i);
+  });
+});
+
+describe('ready-to-slaughter filter', () => {
+  const readyMigration = readFileSync(
+    'supabase/migrations/20261225000000_livestock_animal_slaughter_ready_filter.sql', 'utf8');
+
+  it('carries the readiness fact onto the animal search read model', () => {
+    expect(readyMigration).toContain('public.livestock_head_readiness_read');
+    expect(readyMigration).toContain('hr.readiness');
+  });
+
+  it('counts ready heads in the summary', () => {
+    expect(readyMigration).toContain("count(*) filter (where hr.readiness = 'READY')::integer as ready_count");
+  });
+
+  it('keeps the read models default-deny', () => {
+    expect(readyMigration).toContain('revoke all on public.livestock_animal_search_read from public, anon');
+    expect(readyMigration).toContain('grant select on public.livestock_animal_search_read to authenticated');
   });
 });
