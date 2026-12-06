@@ -2,6 +2,8 @@
 import urllib.parse
 WA = "201010154221"  # 01010154221 — confirmed by Mohamed 2026-12-06.
 ADDRESS = "حلق الجمل، مركز المحمودية، البحيرة"  # confirmed by Mohamed 2026-12-06
+HOURS = "من ٩ الصبح لـ٩ بالليل"
+MAP = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote("حلق الجمل مركز المحمودية البحيرة")
 WA_TEXT = urllib.parse.quote("السلام عليكم، عايز أعرف أكتر عن TerraNex")
 WA_BOOK_TEXT = urllib.parse.quote("السلام عليكم، عايز أحجز من TerraNex")
 WA_LINK = f"https://wa.me/{WA}?text={WA_TEXT}"
@@ -56,8 +58,8 @@ GALLERY = [
 
 gallery_html = (
     '<section class="wrap sec" id="gallery">\n'
-    '  <h2>صور من المزرعة</h2>\n'
-    '  <p class="hint">كل الصور دي من تصوير المزرعة نفسه. اضغط على أي صورة تكبر.</p>\n'
+    '  <h2>شفنا بعينك</h2>\n'
+    '  <p>كل صورة هنا من تصوير المزرعة نفسه، من غير أي لقطة مولّدة ولا صورة ستوك. اضغط على أي صورة تكبر.</p>\n'
     '  <ul class="gal">\n'
     + "".join(
         f'    <li><button type="button" class="gal-item" data-full="assets/gallery/{i}-1200.webp" data-cap="{cap}">'
@@ -77,33 +79,87 @@ gallery_html = (
 home = f'''<section class="wrap hero">
   <img class="logo" src="assets/logo.jpg" alt="شعار TerraNex" width="150" height="150">
   <h1>استثمار حيواني على أرض حقيقية</h1>
-  <p>TerraNex شركة للاستثمار الحيواني والتنمية الزراعية، بمزرعة في مركز المحمودية بالبحيرة.</p>
+  <p class="lead">TerraNex شركة للاستثمار الحيواني والتنمية الزراعية، ومزرعتنا قايمة في مركز المحمودية بالبحيرة.</p>
+  <p class="lead">بنربي الخرفان والعجول عندنا، من قطيع الأمهات للتسمين لحد التسليم، وكل صورة على الموقع من تصوير المزرعة نفسه.</p>
   <div class="actions">
     <a class="btn btn-main" href="{WA_LINK}" rel="noopener">كلمنا على واتساب</a>
+    <a class="btn btn-line" href="#activity">اعرف أكتر</a>
   </div>
 </section>
-<section class="wrap sec">
-  <h2>مين TerraNex</h2>
-  <p>بنشتغل في الثروة الحيوانية على مزرعتنا في مركز المحمودية بالبحيرة: بنربي الخرفان والعجول عندنا، من الأمهات والتسمين لحد التسليم.</p>
-  <p>كل الصور والفيديوهات اللي بننشرها من تصوير المزرعة نفسه، مفيش لقطات مولّدة ولا مشاهد من مكان تاني.</p>
-</section>
-<section class="wrap sec">
-  <img class="photo" src="assets/farm-3.jpg" alt="عجول المزرعة عند الحوض" width="1400" height="1090" loading="lazy">
-</section>
-<section class="wrap sec">
-  <h2>نشاطنا</h2>
-  <ul class="reasons four">
-    <li>أمهات<span>قطيع الأمهات أساس الشغل، ومنه بيطلع اللي بعده.</span></li>
-    <li>تسمين<span>بنسمّن العجول والخرفان على أعلاف المزرعة لحد الوزن المناسب.</span></li>
-    <li>ذبح<span>بنذبح ونسلّم الطلبات من عندنا.</span></li>
-    <li>جزارة<span>مرحلة جاية: جزارة ومنتجات لحوم.</span></li>
+
+<section class="wrap tight">
+  <ul class="trust">
+    <li><b>أرض حقيقية</b><span>مزرعة قايمة في المحمودية، مش عرض على ورق.</span></li>
+    <li><b>تصوير من المزرعة</b><span>كل صورة وفيديو هنا من كاميرا الشركة.</span></li>
+    <li><b>إدارة بعينك</b><span>بتتكلم مع المالك مباشرة، والرد على واتساب.</span></li>
   </ul>
 </section>
-{gallery_html}
+
+<section class="wrap sec" id="who">
+  <div class="two">
+    <div>
+      <h2>مين TerraNex</h2>
+      <p>TerraNex LLC شركة للاستثمار الحيواني والتنمية الزراعية. الشغل قايم على مزرعة حقيقية في حلق الجمل، مركز المحمودية بالبحيرة، والمقر الإداري في الإسكندرية.</p>
+      <p>نشاطنا في الثروة الحيوانية: بنربي الخرفان والعجول عندنا، ونمشي الدورة كاملة من قطيع الأمهات للتسمين لحد التسليم. القطيع والأعلاف والحظائر كلها تحت إيدنا، وبنعرف مصدر كل حيوان بيطلع مننا.</p>
+      <p>الصور والفيديوهات اللي بتنزل هنا من تصوير المزرعة نفسه: مفيش لقطات مولّدة ولا مشاهد من مكان تاني. اللي بتشوفه هو اللي موجود.</p>
+    </div>
+    <img class="photo" src="assets/farm-3.jpg" alt="عجول المزرعة عند حوض العلف" width="1400" height="1090" loading="lazy">
+  </div>
+</section>
+
+<section class="wrap sec" id="activity">
+  <h2>إزاي بنشتغل</h2>
+  <ol class="steps">
+    <li>
+      <h3>أمهات</h3>
+      <p>قطيع الأمهات هو أصل الإنتاج الثابت في المزرعة. منه بيطلع المولود اللي بيكمّل الدورة، وعليه بيتوقف حجم الشغل في كل موسم، عشان كده الرعاية والتغذية فيه أدق حاجة عندنا.</p>
+    </li>
+    <li>
+      <h3>تسمين</h3>
+      <p>المولود بيتنقل لمرحلة التسمين: أعلاف المزرعة، متابعة يومية، ووزن بيتقاس لحد ما يوصل للوزن المناسب. دي دورة الإنتاج اللي بتتكرر وتتجدد مع كل دفعة.</p>
+    </li>
+    <li>
+      <h3>ذبح</h3>
+      <p>بنذبح ونسلّم من عندنا. السعر والميعاد بيتأكدوا مع العميل على واتساب قبل أي حاجة، ومفيش دفع على الموقع.</p>
+    </li>
+    <li class="soon">
+      <h3>جزارة <em>لاحقًا</em></h3>
+      <p>مرحلة جاية في خطة الشركة: جزارة ومنتجات لحوم. لسه مش مفتوحة، وهنعلن عنها هنا أول ما تبدأ.</p>
+    </li>
+  </ol>
+</section>
+
 <section class="wrap sec">
-  <h2>الاستثمار</h2>
-  <p>لو مهتم بالاستثمار في TerraNex، كلمنا على واتساب ونتكلم في التفاصيل مباشرة.</p>
-  <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">واتساب</a></div>
+  <h2>ليه الثروة الحيوانية</h2>
+  <ul class="why">
+    <li><b>أصل إنتاجي متجدد</b><span>القطيع بيكبر وينتج، مش أصل بيقف مكانه.</span></li>
+    <li><b>سوق محلي دائم</b><span>الطلب على اللحوم مش مرتبط بموسم واحد في السنة.</span></li>
+    <li><b>إنتاج بنشوفه</b><span>الشغل كله على الأرض: حيوان بيتسمّن ووزن بيتقاس.</span></li>
+  </ul>
+</section>
+
+{gallery_html}
+
+<section class="wrap sec" id="faq">
+  <h2>أسئلة شائعة</h2>
+  <div class="faq">
+    <details><summary>إيه نشاط الشركة بالظبط؟</summary><p>TerraNex شركة للاستثمار الحيواني والتنمية الزراعية. نشاطها الأساسي تربية الخرفان والعجول في مزرعتها: قطيع أمهات، تسمين، وذبح وتسليم، وجزارة كمرحلة جاية.</p></details>
+    <details><summary>فين المزرعة؟</summary><p>في حلق الجمل، مركز المحمودية، البحيرة. والمقر الإداري للشركة في الإسكندرية.</p></details>
+    <details><summary>إزاي أتابع الشغل في المزرعة؟</summary><p>الصور هنا محدّثة من تصوير المزرعة نفسه، وأي جديد بينزل عليها الأول. ولو عايز تفاصيل أكتر، كلمنا على واتساب.</p></details>
+    <details><summary>هل فيه زيارة للمزرعة؟</summary><p>الزيارات بمواعيد مسبقة. كلمنا على واتساب ونتفق على الميعاد المناسب.</p></details>
+    <details><summary>إزاي أتواصل معاكم؟</summary><p>أسرع طريقة واتساب على 01010154221، والرد بيوصلك في أسرع وقت. العنوان والمواعيد في صفحة <a href="contact.html">تواصل</a>.</p></details>
+    <details><summary>إيه الفرق بين الاستثمار والشراء؟</summary><p>الشراء إنك تحجز جزء من الحيوان للتسليم، وده اللي بتعمله من صفحة الحجز. الاستثمار مشاركة في نشاط الشركة وتفاصيله بتتقال على واتساب. أي أرقام أو نسب أو تفاصيل مالية مش بنكتبها على الموقع، كلمنا على واتساب.</p></details>
+  </div>
+</section>
+
+<section class="wrap sec" id="contact">
+  <h2>تواصل</h2>
+  <ul class="contact">
+    <li><b>العنوان</b><span>{ADDRESS}</span><a href="{MAP}" rel="noopener">افتح الموقع على الخريطة</a></li>
+    <li><b>واتساب</b><span>01010154221</span><a href="{WA_LINK}" rel="noopener">ابعت رسالة على واتساب</a></li>
+    <li><b>مواعيد التواصل</b><span>{HOURS}</span></li>
+  </ul>
+  <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">كلمنا على واتساب</a></div>
 </section>'''
 
 book = f'''<section class="wrap page book">
@@ -135,31 +191,48 @@ book = f'''<section class="wrap page book">
 </section>'''
 
 about = f'''<section class="wrap page">
+  <h1>عن المزرعة</h1>
+  <p class="lead">TerraNex LLC شركة للاستثمار الحيواني والتنمية الزراعية، ومقرها الإداري في الإسكندرية، والشغل كله على مزرعة في مركز المحمودية بالبحيرة.</p>
   <div class="two">
     <div>
-      <h1>عن المزرعة</h1>
-      <p>TerraNex شركة للاستثمار الحيواني والتنمية الزراعية. بنربي الخرفان والعجول في مزرعتنا.</p>
-      <p>الحجز بيتم بالجزء: ربع أو نصف أو كامل، وبنسلمك طلبك بنفسنا.</p>
+      <h2>الأرض والنشاط</h2>
+      <p>المزرعة في حلق الجمل، مركز المحمودية. فيها حظائر وحوش للأغنام والعجول، وحوض علف ومياه، والأعلاف بتتوزع يوميًا على القطيع.</p>
+      <p>النشاط مبني على دورة كاملة: قطيع الأمهات، بعده التسمين، وبعده الذبح والتسليم. الجزارة مرحلة جاية في الخطة.</p>
     </div>
     <img class="photo" src="assets/farm-1.jpg" alt="خرفان وماعز في المزرعة" width="1200" height="900">
   </div>
+  <div class="two">
+    <img class="photo" src="assets/farm-3.jpg" alt="عجول المزرعة عند الحوض" width="1400" height="1090" loading="lazy">
+    <div>
+      <h2>إزاي بنشتغل</h2>
+      <p>الشغل كله تحت إيدنا: الرعاية، الأعلاف، المتابعة اليومية، والوزن. مفيش حلقة وسيطة بين المزرعة والعميل.</p>
+      <p>وأي حد بيتعامل معانا بيعرف مصدر الحيوان، وبيتابع الشغل بالصور والفيديو من المزرعة نفسها.</p>
+    </div>
+  </div>
   <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">كلمنا على واتساب</a></div>
+</section>
+
+<section class="wrap sec">
+  <h2>صور من المزرعة</h2>
+  <p>المعرض كامل على <a href="index.html#gallery">الصفحة الرئيسية</a>.</p>
 </section>'''
 
 contact = f'''<section class="wrap page">
   <h1>تواصل</h1>
-  <p>أسرع طريقة واتساب.</p>
+  <p>أسرع طريقة واتساب. لو محتاج تزور، الزيارات بمواعيد مسبقة.</p>
   <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">واتساب</a><a class="btn btn-line" href="tel:+{WA}">اتصال</a></div>
-  <ul class="info">
-    <li><b>العنوان</b>{ADDRESS}</li>
-    <li><b>مواعيد التسليم</b>بنتفق عليها معاك وقت التأكيد</li>
+  <ul class="contact">
+    <li><b>العنوان</b><span>{ADDRESS}</span><a href="{MAP}" rel="noopener">افتح الموقع على الخريطة</a></li>
+    <li><b>واتساب</b><span>01010154221</span></li>
+    <li><b>مواعيد التواصل</b><span>{HOURS}</span></li>
+    <li><b>مواعيد التسليم</b><span>بنتفق عليها معاك وقت التأكيد</span></li>
   </ul>
 </section>'''
 
 out = {
- "index.html": shell("index.html", "استثمار حيواني وتنمية زراعية", "TerraNex شركة للاستثمار الحيواني والتنمية الزراعية بمزرعة حقيقية في البحيرة.", home, '<script src="gallery.js" defer></script>'),
+ "index.html": shell("index.html", "استثمار حيواني وتنمية زراعية", "TerraNex شركة للاستثمار الحيواني والتنمية الزراعية بمزرعة حقيقية في مركز المحمودية بالبحيرة.", home, '<script src="gallery.js" defer></script>'),
  "book.html": shell("book.html", "احجز", "نموذج حجز: ربع أو نصف أو كامل.", book),
- "about.html": shell("about.html", "عن المزرعة", "عن مزرعة TerraNex.", about),
+ "about.html": shell("about.html", "عن المزرعة", "عن مزرعة TerraNex في مركز المحمودية بالبحيرة.", about),
  "contact.html": shell("contact.html", "تواصل", "تواصل مع TerraNex على واتساب.", contact),
 }
 for f, h in out.items():
