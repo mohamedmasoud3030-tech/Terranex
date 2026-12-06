@@ -3,6 +3,7 @@
 // which can only INSERT into landing_bookings and read ip_hash/created_at there. No other table, no service key.
 const crypto = require("node:crypto");
 const { Client } = require("pg");
+const { readState } = require("./_lib/channel");
 const ALLOWED = ["name", "phone", "portion", "date", "note", "website"];
 const PORTIONS = ["ربع", "نصف", "كامل"];
 const LIMIT = 5, WINDOW_MS = 3600 * 1000;
@@ -33,6 +34,13 @@ module.exports = async (req, res) => {
   const client = new Client({ connectionString: conn, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 5000 });
   try {
     await client.connect();
+    // The booking channel can be closed by the owner (hours or a manual switch).
+    // If the state cannot be read we stay open, so a DB hiccup never blocks a booking.
+    let state = null;
+    try { state = await readState(client); } catch { state = null; }
+    if (state && !state.open) {
+      return res.status(409).json({ ok: false, error: "closed", message: state.message });
+    }
     // One statement: insert only if this IP has fewer than LIMIT bookings in the last hour.
     const r = await client.query(
       `insert into public.landing_bookings (name, phone, portion, delivery_date, note, ip_hash)

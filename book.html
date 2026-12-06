@@ -15,13 +15,14 @@
 <a class="skip" href="#main">تخطي إلى المحتوى</a>
 <header class="wrap head">
   <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="TerraNex" width="44" height="44"><span>TerraNex</span></a>
-  <nav class="nav" aria-label="القائمة"><a href="index.html">الرئيسية</a><a href="book.html" aria-current="page">احجز</a><a href="about.html">عن المزرعة</a><a href="contact.html">تواصل</a></nav>
-  <details class="menu"><summary aria-label="القائمة">القائمة</summary><nav aria-label="القائمة"><a href="index.html">الرئيسية</a><a href="book.html" aria-current="page">احجز</a><a href="about.html">عن المزرعة</a><a href="contact.html">تواصل</a></nav></details>
+  <nav class="nav" aria-label="القائمة"><a href="index.html">الرئيسية</a><a href="about.html">عن المزرعة</a><a href="contact.html">تواصل</a></nav>
+  <details class="menu"><summary aria-label="القائمة">القائمة</summary><nav aria-label="القائمة"><a href="index.html">الرئيسية</a><a href="about.html">عن المزرعة</a><a href="contact.html">تواصل</a></nav></details>
 </header>
 <main id="main">
 <section class="wrap page book">
   <h1>احجز</h1>
   <p>اختار الجزء والتاريخ. السعر هنأكده معاك على واتساب، ومفيش دفع على الموقع.</p>
+  <div id="channel" class="notice" hidden role="status"></div>
   <form id="book" class="form" novalidate>
     <div class="field"><label for="name">الاسم</label><input id="name" name="name" autocomplete="name" required><p class="err" data-err="name"></p></div>
     <div class="field"><label for="phone">رقم الموبايل</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678" required><p class="err" data-err="phone"></p></div>
@@ -46,7 +47,7 @@
   </div>
 </section>
 </main>
-<footer class="wrap foot">TerraNex<span class="addr">حلق الجمل، مركز المحمودية، البحيرة</span></footer>
+<footer class="wrap foot">TerraNex<span class="addr">حلق الجمل، مركز المحمودية، البحيرة</span><a class="book-link" href="book.html">حجز الأجزاء</a></footer>
 <script src="site.js" defer></script>
 </body>
 </html>

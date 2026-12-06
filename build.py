@@ -2,9 +2,11 @@
 import urllib.parse
 WA = "201010154221"  # 01010154221 — confirmed by Mohamed 2026-12-06.
 ADDRESS = "حلق الجمل، مركز المحمودية، البحيرة"  # confirmed by Mohamed 2026-12-06
-WA_TEXT = urllib.parse.quote("السلام عليكم، عايز أحجز من TerraNex")
+WA_TEXT = urllib.parse.quote("السلام عليكم، عايز أعرف أكتر عن TerraNex")
+WA_BOOK_TEXT = urllib.parse.quote("السلام عليكم، عايز أحجز من TerraNex")
 WA_LINK = f"https://wa.me/{WA}?text={WA_TEXT}"
-PAGES = [("index.html", "الرئيسية"), ("book.html", "احجز"), ("about.html", "عن المزرعة"), ("contact.html", "تواصل")]
+WA_BOOK_LINK = f"https://wa.me/{WA}?text={WA_BOOK_TEXT}"
+PAGES = [("index.html", "الرئيسية"), ("about.html", "عن المزرعة"), ("contact.html", "تواصل")]
 
 def shell(file, title, desc, body):
     cur = ' aria-current="page"'
@@ -32,7 +34,7 @@ def shell(file, title, desc, body):
 <main id="main">
 {body}
 </main>
-<footer class="wrap foot">TerraNex<span class="addr">{ADDRESS}</span></footer>
+<footer class="wrap foot">TerraNex<span class="addr">{ADDRESS}</span><a class="book-link" href="book.html">حجز الأجزاء</a></footer>
 <script src="site.js" defer></script>
 </body>
 </html>
@@ -40,29 +42,42 @@ def shell(file, title, desc, body):
 
 home = f'''<section class="wrap hero">
   <img class="logo" src="assets/logo.jpg" alt="شعار TerraNex" width="150" height="150">
-  <h1>احجز ربع أو نصف أو خروف كامل</h1>
-  <p>من مزرعتنا مباشرة. نكلمك نأكد السعر والتسليم.</p>
+  <h1>استثمار حيواني على أرض حقيقية</h1>
+  <p>TerraNex شركة للاستثمار الحيواني والتنمية الزراعية، بمزرعة في مركز المحمودية بالبحيرة.</p>
   <div class="actions">
-    <a class="btn btn-main" href="book.html">احجز</a>
-    <a class="btn btn-line" href="{WA_LINK}" rel="noopener">واتساب</a>
+    <a class="btn btn-main" href="{WA_LINK}" rel="noopener">كلمنا على واتساب</a>
   </div>
 </section>
 <section class="wrap sec">
-  <h2>ليه TerraNex</h2>
-  <ul class="reasons">
-    <li>من المزرعة<span>الحيوان بيتربى عندنا ومعروف مصدره.</span></li>
-    <li>تحجز اللي يناسبك<span>ربع أو نصف أو كامل.</span></li>
-    <li>بتتأكد قبل التسليم<span>السعر والميعاد بنأكدهم معاك قبل أي حاجة.</span></li>
-  </ul>
+  <h2>مين TerraNex</h2>
+  <p>بنشتغل في الثروة الحيوانية على مزرعتنا في مركز المحمودية بالبحيرة: بنربي الخرفان والعجول عندنا، من الأمهات والتسمين لحد التسليم.</p>
+  <p>كل الصور والفيديوهات اللي بننشرها من تصوير المزرعة نفسه، مفيش لقطات مولّدة ولا مشاهد من مكان تاني.</p>
 </section>
 <section class="wrap sec">
   <img class="photo" src="assets/farm-3.jpg" alt="عجول المزرعة عند الحوض" width="1400" height="1090" loading="lazy">
-  <div class="actions"><a class="btn btn-main" href="book.html">احجز</a></div>
+</section>
+<section class="wrap sec">
+  <h2>نشاطنا</h2>
+  <ul class="reasons four">
+    <li>أمهات<span>قطيع الأمهات أساس الشغل، ومنه بيطلع اللي بعده.</span></li>
+    <li>تسمين<span>بنسمّن العجول والخرفان على أعلاف المزرعة لحد الوزن المناسب.</span></li>
+    <li>ذبح<span>بنذبح ونسلّم الطلبات من عندنا.</span></li>
+    <li>جزارة<span>مرحلة جاية: جزارة ومنتجات لحوم.</span></li>
+  </ul>
+</section>
+<section class="wrap sec">
+  <img class="photo photo-portrait" src="assets/farm-2.jpg" alt="أغنام المزرعة وقت التغذية" width="793" height="1400" loading="lazy">
+</section>
+<section class="wrap sec">
+  <h2>الاستثمار</h2>
+  <p>لو مهتم بالاستثمار في TerraNex، كلمنا على واتساب ونتكلم في التفاصيل مباشرة.</p>
+  <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">واتساب</a></div>
 </section>'''
 
 book = f'''<section class="wrap page book">
   <h1>احجز</h1>
   <p>اختار الجزء والتاريخ. السعر هنأكده معاك على واتساب، ومفيش دفع على الموقع.</p>
+  <div id="channel" class="notice" hidden role="status"></div>
   <form id="book" class="form" novalidate>
     <div class="field"><label for="name">الاسم</label><input id="name" name="name" autocomplete="name" required><p class="err" data-err="name"></p></div>
     <div class="field"><label for="phone">رقم الموبايل</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678" required><p class="err" data-err="phone"></p></div>
@@ -78,12 +93,12 @@ book = f'''<section class="wrap page book">
     <div class="hp" aria-hidden="true"><label>لا تملأ هذا الحقل<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="err" data-err="form"></p>
     <button class="btn btn-main" type="submit">ابعت الحجز</button>
-    <noscript><p class="hint">الموقع محتاج جافاسكربت للإرسال. كلمنا على <a href="{WA_LINK}">واتساب</a>.</p></noscript>
+    <noscript><p class="hint">الموقع محتاج جافاسكربت للإرسال. كلمنا على <a href="{WA_BOOK_LINK}">واتساب</a>.</p></noscript>
   </form>
   <div id="done" class="done" hidden>
     <h2>وصلنا طلبك</h2>
     <p>هنكلمك على رقمك نأكد السعر والتسليم.</p>
-    <div class="actions"><a class="btn btn-line" href="{WA_LINK}" rel="noopener">واتساب</a></div>
+    <div class="actions"><a class="btn btn-line" href="{WA_BOOK_LINK}" rel="noopener">واتساب</a></div>
   </div>
 </section>'''
 
@@ -96,8 +111,7 @@ about = f'''<section class="wrap page">
     </div>
     <img class="photo" src="assets/farm-1.jpg" alt="خرفان وماعز في المزرعة" width="1200" height="900">
   </div>
-  <img class="photo photo-portrait" src="assets/farm-2.jpg" alt="أغنام المزرعة وقت التغذية" width="793" height="1400" loading="lazy">
-  <div class="actions"><a class="btn btn-main" href="book.html">احجز</a></div>
+  <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">كلمنا على واتساب</a></div>
 </section>'''
 
 contact = f'''<section class="wrap page">
@@ -111,7 +125,7 @@ contact = f'''<section class="wrap page">
 </section>'''
 
 out = {
- "index.html": shell("index.html", "احجز ربع أو نصف أو كامل", "احجز ربع أو نصف أو خروف كامل من مزرعة TerraNex.", home),
+ "index.html": shell("index.html", "استثمار حيواني وتنمية زراعية", "TerraNex شركة للاستثمار الحيواني والتنمية الزراعية بمزرعة حقيقية في البحيرة.", home),
  "book.html": shell("book.html", "احجز", "نموذج حجز: ربع أو نصف أو كامل.", book),
  "about.html": shell("about.html", "عن المزرعة", "عن مزرعة TerraNex.", about),
  "contact.html": shell("contact.html", "تواصل", "تواصل مع TerraNex على واتساب.", contact),

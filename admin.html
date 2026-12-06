@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة قناة الحجز | TerraNex</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap page">
+  <h1>قناة الحجز</h1>
+  <form id="login" class="form" novalidate>
+    <div class="field"><label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <p class="err" id="lerr"></p>
+    <button class="btn btn-main" type="submit">دخول</button>
+  </form>
+  <form id="panel" class="form" hidden novalidate>
+    <div id="status" class="notice" role="status"></div>
+    <label><input type="checkbox" id="manual"> إغلاق يدوي (القناة مقفولة مهما كانت المواعيد)</label>
+    <fieldset><legend>الأيام</legend>
+      <div class="days" id="days"></div>
+    </fieldset>
+    <div class="field"><label for="from">من الساعة</label><input id="from" type="time" required></div>
+    <div class="field"><label for="to">إلى الساعة</label><input id="to" type="time" required></div>
+    <p class="err" id="perr"></p>
+    <button class="btn btn-main" type="submit">حفظ</button>
+  </form>
+</main>
+<script>
+(() => {
+  const NAMES = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const $ = id => document.getElementById(id);
+  let pw = "";
+  $("days").innerHTML = NAMES.map((n, i) => `<label><input type="checkbox" value="${i}"> ${n}</label>`).join("");
+  const call = async body => {
+    const r = await fetch("/api/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    return { status: r.status, j };
+  };
+  const show = s => {
+    $("status").textContent = s.open ? "القناة مفتوحة دلوقتي." : s.message;
+    $("manual").checked = s.manual_closed;
+    document.querySelectorAll("#days input").forEach(c => { c.checked = s.weekdays.includes(+c.value); });
+    $("from").value = s.open_time; $("to").value = s.close_time;
+  };
+  $("login").addEventListener("submit", async e => {
+    e.preventDefault(); pw = $("pw").value; $("lerr").textContent = "";
+    const { status, j } = await call({ action: "read" });
+    if (status === 401) { $("lerr").textContent = "كلمة السر غلط."; return; }
+    if (status === 503) { $("lerr").textContent = "الإدارة لسه مش متظبطة على السيرفر."; return; }
+    if (!j.ok) { $("lerr").textContent = "حصلت مشكلة. جرّب تاني."; return; }
+    $("login").hidden = true; $("panel").hidden = false; show(j.state);
+  });
+  $("panel").addEventListener("submit", async e => {
+    e.preventDefault(); $("perr").textContent = "";
+    const weekdays = [...document.querySelectorAll("#days input:checked")].map(c => +c.value);
+    if (!weekdays.length) { $("perr").textContent = "اختار يوم واحد على الأقل."; return; }
+    if (!$("from").value || !$("to").value || $("from").value >= $("to").value) { $("perr").textContent = "ساعة البداية لازم تكون قبل النهاية."; return; }
+    const { j } = await call({ action: "save", manual_closed: $("manual").checked, weekdays, open_time: $("from").value, close_time: $("to").value });
+    if (!j.ok) { $("perr").textContent = "ما اتحفظش. جرّب تاني."; return; }
+    show(j.state); $("perr").textContent = "اتحفظ.";
+  });
+})();
+</script>
+</body>
+</html>
