@@ -1,5 +1,5 @@
 import { createClient } from '@/shared/supabase/server';
-import { throwOperatorQuery } from '@/shared/supabase/errors';
+import { isMissingColumn, throwOperatorQuery } from '@/shared/supabase/errors';
 import type { AnimalRegisterRow, BookingRow } from './animals-queries';
 import {
   ANIMAL_SEARCH_LIMIT,
@@ -55,30 +55,48 @@ const DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 
 const ANIMAL_COLUMNS =
   'animal_id,cohort_id,cohort_reference,species,owner_number,identifier_normalized,sex,entry_date,entry_weight_kg,status,exit_on,slaughter_event_id,withdrawal_ends_at,under_treatment,readiness';
+// The register before 20261225000000: everything except the readiness fact.
+const ANIMAL_COLUMNS_BEFORE_READINESS =
+  'animal_id,cohort_id,cohort_reference,species,owner_number,identifier_normalized,sex,entry_date,entry_weight_kg,status,exit_on,slaughter_event_id,withdrawal_ends_at,under_treatment';
+const SUMMARY_COLUMNS = 'total_count,active_count,slaughtered_count,sold_count,dead_count';
+const SUMMARY_COLUMNS_WITH_READY = `${SUMMARY_COLUMNS},ready_count`;
 
 const BOOKING_COLUMNS =
   'id,customer_name,customer_phone,customer_address,customer_phone_search,portion,booked_on,pricing_basis,price_minor_units,deposit_minor_units,currency,status,slaughter_event_id,target_weight_kg,remaining_weight_kg,allocated_events,allocated_weight_kg,allocated_at,delivered_on,delivered_weight_kg,total_minor_units,remaining_minor_units,canceled_on,cancel_reason,deposit_disposition,deposit_disposition_note,notes,created_at,is_late,booked_today,wanted_on,amendment_count';
 
 export async function searchAnimals(projectId: string, search: AnimalSearch): Promise<AnimalSearchResult> {
   const client = await createClient();
-  let query = client
-    .from('livestock_animal_search_read')
-    .select(ANIMAL_COLUMNS, { count: 'exact' })
-    .eq('project_id', projectId);
 
-  const needle = normalizeAnimalNumber(search.q);
-  if (needle) query = query.ilike('identifier_normalized', `%${needle}%`);
-  if (search.filter === 'active') query = query.eq('status', 'ACTIVE');
-  if (search.filter === 'ready') query = query.eq('readiness', 'READY');
-  if (search.filter === 'slaughtered') query = query.eq('status', 'SLAUGHTERED');
-  if (search.filter === 'treatment') query = query.eq('under_treatment', true);
-  if (search.status !== 'all') query = query.eq('status', search.status);
-  if (search.species) query = query.eq('species', search.species);
-  if (search.cohortId) query = query.eq('cohort_id', search.cohortId);
+  const run = (columns: string, withReadiness: boolean) => {
+    let query = client
+      .from('livestock_animal_search_read')
+      .select(columns, { count: 'exact' })
+      .eq('project_id', projectId);
 
-  const { data, error, count } = await query.order('owner_number', { ascending: true }).limit(ANIMAL_SEARCH_LIMIT);
-  if (error) throwOperatorQuery(error);
-  return { rows: (data ?? []) as unknown as AnimalSearchRow[], total: count ?? 0 };
+    const needle = normalizeAnimalNumber(search.q);
+    if (needle) query = query.ilike('identifier_normalized', `%${needle}%`);
+    if (search.filter === 'active') query = query.eq('status', 'ACTIVE');
+    if (withReadiness && search.filter === 'ready') query = query.eq('readiness', 'READY');
+    if (search.filter === 'slaughtered') query = query.eq('status', 'SLAUGHTERED');
+    if (search.filter === 'treatment') query = query.eq('under_treatment', true);
+    if (search.status !== 'all') query = query.eq('status', search.status);
+    if (search.species) query = query.eq('species', search.species);
+    if (search.cohortId) query = query.eq('cohort_id', search.cohortId);
+
+    return query.order('owner_number', { ascending: true }).limit(ANIMAL_SEARCH_LIMIT);
+  };
+
+  const first = await run(ANIMAL_COLUMNS, true);
+  if (!first.error) return { rows: (first.data ?? []) as unknown as AnimalSearchRow[], total: first.count ?? 0 };
+  if (!isMissingColumn(first.error)) throwOperatorQuery(first.error);
+
+  // The readiness fact arrives with 20261225000000. Until that migration runs on
+  // this database the register still lists, and the ready chip honestly shows
+  // nothing rather than taking the whole screen down.
+  if (search.filter === 'ready') return { rows: [], total: 0 };
+  const second = await run(ANIMAL_COLUMNS_BEFORE_READINESS, false);
+  if (second.error) throwOperatorQuery(second.error);
+  return { rows: (second.data ?? []) as unknown as AnimalSearchRow[], total: second.count ?? 0 };
 }
 
 export async function searchBookings(projectId: string, search: BookingSearch): Promise<BookingSearchResult> {
@@ -180,16 +198,26 @@ export async function getBookingLists(projectId: string): Promise<Readonly<{
 /** Exact animal counts per status, plus how many heads are inside a withdrawal window. */
 export async function getAnimalSummary(projectId: string): Promise<AnimalSummary> {
   const client = await createClient();
-  const [summary, treatment] = await Promise.all([
-    client.from('livestock_animal_summary_read')
-      .select('total_count,active_count,slaughtered_count,sold_count,dead_count,ready_count')
-      .eq('project_id', projectId).maybeSingle(),
+  const summaryRow = async (): Promise<Record<string, number>> => {
+    const first = await client.from('livestock_animal_summary_read')
+      .select(SUMMARY_COLUMNS_WITH_READY)
+      .eq('project_id', projectId).maybeSingle();
+    if (!first.error) return (first.data ?? {}) as unknown as Record<string, number>;
+    if (!isMissingColumn(first.error)) throwOperatorQuery(first.error);
+    // ready_count arrives with 20261225000000; without it the counts are the
+    // same screen minus the ready chip's number.
+    const older = await client.from('livestock_animal_summary_read')
+      .select(SUMMARY_COLUMNS)
+      .eq('project_id', projectId).maybeSingle();
+    if (older.error) throwOperatorQuery(older.error);
+    return (older.data ?? {}) as unknown as Record<string, number>;
+  };
+  const [row, treatment] = await Promise.all([
+    summaryRow(),
     client.from('livestock_under_treatment_read')
       .select('animal_id', { count: 'exact', head: true }).eq('project_id', projectId),
   ]);
-  if (summary.error) throwOperatorQuery(summary.error);
   if (treatment.error) throwOperatorQuery(treatment.error);
-  const row = (summary.data ?? {}) as unknown as Record<string, number>;
   return {
     total: Number(row.total_count ?? 0),
     active: Number(row.active_count ?? 0),
