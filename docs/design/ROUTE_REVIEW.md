@@ -10,7 +10,7 @@ has drifted from the code is worse than no count at all.
 - **105 data tables in page files, 105 with an accessible name**, plus
   587 `scope="col"` header cells. Every table in `src` is named.
 - **271 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
-- **7 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
+- **8 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
 - **49 of 55 `force-dynamic` routes have a loading state.**
 - **57 of 58 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
@@ -59,7 +59,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/livestock/inventory` | 130 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/money` | 84 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/operations` | 265 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 5 | ✓ | ✓ |
-| `/projects/[projectId]/livestock` | 1099 | 1 | 1 | 0 | 27 | 0 | 0 | 5 | 11 | ✓ | ✓ |
+| `/projects/[projectId]/livestock` | 1181 | 1 | 1 | 0 | 28 | 0 | 0 | 5 | 12 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/report` | 652 | 5 | 5 | 0 | 7 | 0 | 0 | 1 | 6 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/tables` | 218 | 4 | 4 | 0 | 5 | 0 | 0 | 0 | 5 | ✓ | ✓ |
 | `/projects/[projectId]/operations` | 1478 | 7 | 7 | 9 | 9 | 2 | 0 | 10 | 9 | ✓ | ✓ |
@@ -115,7 +115,7 @@ Applied to every route, and verified rather than asserted:
 
 ## Where it is not done — the honest remainder
 
-1. **`<Section>` adoption is 199 against 7 hand-rolled
+1. **`<Section>` adoption is 200 against 7 hand-rolled
    `<section className="card stack">`.** Every titled card section in the workspace now
    composes the primitive. The six that remain are deliberate: three page shells
    (`shell-form*` — an h1 form surface, not a titled section) and three heading-less
