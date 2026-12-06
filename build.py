@@ -8,11 +8,18 @@ WA_TEXT = urllib.parse.quote("السلام عليكم، عايز أعرف أكت
 WA_BOOK_TEXT = urllib.parse.quote("السلام عليكم، عايز أحجز من TerraNex")
 WA_LINK = f"https://wa.me/{WA}?text={WA_TEXT}"
 WA_BOOK_LINK = f"https://wa.me/{WA}?text={WA_BOOK_TEXT}"
-PAGES = [("index.html", "الرئيسية"), ("about.html", "عن المزرعة"), ("contact.html", "تواصل")]
+
+NAV = [
+    ("index.html", "الرئيسية"),
+    ("index.html#activity", "نشاطنا"),
+    ("index.html#gallery", "الصور"),
+    ("index.html#faq", "أسئلة شائعة"),
+    ("contact.html", "تواصل"),
+]
 
 def shell(file, title, desc, body, extra=""):
     cur = ' aria-current="page"'
-    links = "".join(f'<a href="{f}"{cur if f == file else ""}>{n}</a>' for f, n in PAGES)
+    links = "".join(f'<a href="{h}"{cur if h == file else ""}>{n}</a>' for h, n in NAV)
     return f'''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -43,32 +50,69 @@ def shell(file, title, desc, body, extra=""):
 </html>
 '''
 
-# Gallery: real farm footage only, no people, no signs with phone numbers, no repeats.
-# Each entry: (asset id, alt text, caption). Order = strongest first.
-GALLERY = [
-    ("gh-a61", "قطيع أغنام بيأكل البرسيم على المعلف في أرض المزرعة", "قطيع الأغنام وقت التغذية"),
-    ("gh-a28", "خروف من قطيع المزرعة واقف على أرضية المزرعة", "من قطيع المزرعة"),
-    ("gh-a47", "عجول هولشتاين بتأكل القش على حوض العلف", "عجول على حوض العلف"),
-    ("gh-a58", "عجول بتأكل القش تحت مظلة معدنية", "عجول التسمين تحت المظلة"),
-    ("gh-a50", "لقطة قريبة لعجل بيتغذى على القش", "من عجول التسمين"),
-    ("gh-a48", "عجل واقف في حوش المزرعة", "في حوش المزرعة"),
-    ("gh-a26", "أغنام في ساحة المزرعة", "أغنام في ساحة المزرعة"),
-    ("gh-a60", "ماعز جوه حظيرة المزرعة", "ماعز في الحظيرة"),
+# Real farm footage only: no faces or hands, no signs with phone numbers,
+# no slaughter shots, no repeats. Each asset appears in exactly one group.
+GROUPS = [
+    ("القطيع والمرعى",
+     "القطيع في أرض المزرعة المفتوحة، والبرسيم بيتوزع في المعالف. الأرض والشغل عليها طول السنة.",
+     [("gh-a61", "قطيع أغنام بيأكل البرسيم على المعلف في أرض المزرعة", "القطيع وقت التغذية"),
+      ("gh-a39", "خروفان واقفين على مقطورة حمراء والمزرعة خلفهم", "من ساحة المزرعة"),
+      ("gh-a06", "خروف وماعز في الهوا الطلق جنب سياج", "في الهوا الطلق")]),
+    ("الأغنام",
+     "خرفان المزرعة، من الكبش الواقف لوحده للقطيع اللي في الساحة.",
+     [("gh-a28", "خروف من قطيع المزرعة واقف على أرضية المزرعة", "من قطيع المزرعة"),
+      ("gh-a18", "خروف كامل الجسم واقف على أرضية خرسانية", "خروف من القطيع"),
+      ("gh-a26", "خروفان واقفان في ساحة المزرعة", "أغنام في الساحة")]),
+    ("العجول",
+     "عجول هولشتاين سوداء وبيضاء، من المنظر الواسع على الحوض للقطة القريبة وقت الأكل.",
+     [("gh-a59", "منظر واسع لعجول بتأكل عند الحوض الخرساني", "عجول على الحوض"),
+      ("gh-a48", "عجل صغير واقف جنب الحوض", "عجل من الدفعة"),
+      ("gh-a51", "لقطة قريبة لعجل بيمضغ القش", "قريب من العجل")]),
+    ("التسمين",
+     "مرحلة التسمين: أعلاف المزرعة ومتابعة يومية لحد الوزن المناسب للتسليم.",
+     [("gh-a58", "عجول بتأكل القش تحت سقف معدني", "عجول التسمين تحت المظلة"),
+      ("gh-a52", "الحوض من أعلى وعجول بتأكل على الجانبين", "الحوض من فوق"),
+      ("gh-a50", "رؤوس عجول مزدحمة على القش عند الحوض", "وقت العليقة")]),
+    ("التغذية والحوض",
+     "العليقة بتتوزع على المعالف والأحواض، والمية في حوض مستقل.",
+     [("gh-a17", "أغنام بتأكل من معلف خشبي جوه الحظيرة", "على المعلف"),
+      ("gh-a46", "بقرة بتشرب من حوض مياه خرساني", "حوض المية"),
+      ("gh-a57", "عجول في أحواض خرسانية بتأكل القش", "أحواض التغذية")]),
+    ("الحظيرة",
+     "الحظائر اللي بيتجمع فيها القطيع: مظللة، وأرضيتها جافة، وفيها أحواض صغيرة.",
+     [("gh-a60", "ماعز جوه حظيرة بسياج سلك تحت سقف من القش", "ماعز في الحظيرة"),
+      ("gh-a43", "مجموعة حملان في حظيرة", "حملان في الحظيرة"),
+      ("gh-a24", "ماعز أسود وأبيض واقف على أرضية المزرعة", "من الماعز")]),
+    ("الميزان",
+     "ميزان الوزن الأصفر بشعار TERRANEX LLC، وهو اللي بيستخدم في وزن الحيوانات.",
+     [("gh-a02", "قفص ميزان الوزن الأصفر بشعار TERRANEX LLC", "ميزان الشركة"),
+      ("gh-a35", "خروف بني وأبيض عند الميزان الأصفر", "على الميزان")]),
 ]
+
+def gallery_ul(items):
+    return (
+        '<ul class="gal">\n'
+        + "".join(
+            f'      <li><button type="button" class="gal-item" data-full="assets/gallery/{i}-1200.webp" data-cap="{cap}">'
+            f'<img src="assets/gallery/{i}-480.webp" srcset="assets/gallery/{i}-480.webp 480w, assets/gallery/{i}-1200.webp 1200w" '
+            f'sizes="(min-width:760px) 22vw, 45vw" alt="{alt}" width="480" height="480" loading="lazy" decoding="async"></button>'
+            f'<p class="cap">{cap}</p></li>\n'
+            for i, alt, cap in items
+        )
+        + '    </ul>\n'
+    )
 
 gallery_html = (
     '<section class="wrap sec" id="gallery">\n'
     '  <h2>شفنا بعينك</h2>\n'
-    '  <p>كل صورة هنا من تصوير المزرعة نفسه، من غير أي لقطة مولّدة ولا صورة ستوك. اضغط على أي صورة تكبر.</p>\n'
-    '  <ul class="gal">\n'
+    '  <p>كل صورة هنا من تصوير المزرعة نفسه: مفيش لقطة مولّدة ولا صورة ستوك. الصور مقسّمة على مجموعات، واضغط على أي صورة تكبر.</p>\n'
     + "".join(
-        f'    <li><button type="button" class="gal-item" data-full="assets/gallery/{i}-1200.webp" data-cap="{cap}">'
-        f'<img src="assets/gallery/{i}-480.webp" srcset="assets/gallery/{i}-480.webp 480w, assets/gallery/{i}-1200.webp 1200w" '
-        f'sizes="(min-width:760px) 22vw, 45vw" alt="{alt}" width="480" height="480" loading="lazy" decoding="async"></button>'
-        f'<p class="cap">{cap}</p></li>\n'
-        for i, alt, cap in GALLERY
+        f'  <div class="gset">\n    <h3>{title}</h3>\n    <p class="gdesc">{desc}</p>\n'
+        + gallery_ul(items)
+        + '  </div>\n'
+        for title, desc, items in GROUPS
     )
-    + '  </ul>\n</section>\n'
+    + '</section>\n'
     '<dialog id="lb" aria-label="صورة كبيرة">\n'
     '  <img alt="">\n'
     '  <p class="cap"></p>\n'
@@ -102,6 +146,7 @@ home = f'''<section class="wrap hero">
       <p>TerraNex LLC شركة للاستثمار الحيواني والتنمية الزراعية. الشغل قايم على مزرعة حقيقية في حلق الجمل، مركز المحمودية بالبحيرة، والمقر الإداري في الإسكندرية.</p>
       <p>نشاطنا في الثروة الحيوانية: بنربي الخرفان والعجول عندنا، ونمشي الدورة كاملة من قطيع الأمهات للتسمين لحد التسليم. القطيع والأعلاف والحظائر كلها تحت إيدنا، وبنعرف مصدر كل حيوان بيطلع مننا.</p>
       <p>الصور والفيديوهات اللي بتنزل هنا من تصوير المزرعة نفسه: مفيش لقطات مولّدة ولا مشاهد من مكان تاني. اللي بتشوفه هو اللي موجود.</p>
+      <p><a class="inline" href="about.html">اقرأ أكتر عن المزرعة</a></p>
     </div>
     <img class="photo" src="assets/farm-3.jpg" alt="عجول المزرعة عند حوض العلف" width="1400" height="1090" loading="lazy">
   </div>
@@ -165,6 +210,11 @@ home = f'''<section class="wrap hero">
 book = f'''<section class="wrap page book">
   <h1>احجز</h1>
   <p>اختار الجزء والتاريخ. السعر هنأكده معاك على واتساب، ومفيش دفع على الموقع.</p>
+  <ol class="steps three">
+    <li><h3>اختار الجزء</h3><p>ربع أو نصف أو كامل، وحدد تاريخ التسليم اللي يناسبك.</p></li>
+    <li><h3>ابعت الطلب</h3><p>اكتب اسمك ورقمك، وبعدها الطلب بيوصلنا على طول.</p></li>
+    <li><h3>نكلمك نأكد</h3><p>بنكلمك على رقمك نأكد السعر والتسليم قبل أي حاجة.</p></li>
+  </ol>
   <div id="channel" class="notice" hidden role="status"></div>
   <form id="book" class="form" novalidate>
     <div class="field"><label for="name">الاسم</label><input id="name" name="name" autocomplete="name" required><p class="err" data-err="name"></p></div>
@@ -188,6 +238,14 @@ book = f'''<section class="wrap page book">
     <p>هنكلمك على رقمك نأكد السعر والتسليم.</p>
     <div class="actions"><a class="btn btn-line" href="{WA_BOOK_LINK}" rel="noopener">واتساب</a></div>
   </div>
+  <div class="after">
+    <h2>إيه اللي بيحصل بعد الإرسال</h2>
+    <ul class="why">
+      <li><b>بنراجع الطلب</b><span>الاسم والرقم والجزء والتاريخ بيوصلونا، وبنراجعهم قبل أي كلام.</span></li>
+      <li><b>بنكلمك</b><span>بنكلمك على رقمك نأكد السعر والميعاد، ولو فيه حاجة مش واضحة بنسأل.</span></li>
+      <li><b>بنحدد التسليم</b><span>بعد ما نتفق، بنحدد يوم التسليم، والدفع بيتم معانا مباشرة مش على الموقع.</span></li>
+    </ul>
+  </div>
 </section>'''
 
 about = f'''<section class="wrap page">
@@ -195,31 +253,47 @@ about = f'''<section class="wrap page">
   <p class="lead">TerraNex LLC شركة للاستثمار الحيواني والتنمية الزراعية، ومقرها الإداري في الإسكندرية، والشغل كله على مزرعة في مركز المحمودية بالبحيرة.</p>
   <div class="two">
     <div>
-      <h2>الأرض والنشاط</h2>
-      <p>المزرعة في حلق الجمل، مركز المحمودية. فيها حظائر وحوش للأغنام والعجول، وحوض علف ومياه، والأعلاف بتتوزع يوميًا على القطيع.</p>
-      <p>النشاط مبني على دورة كاملة: قطيع الأمهات، بعده التسمين، وبعده الذبح والتسليم. الجزارة مرحلة جاية في الخطة.</p>
+      <h2>الأرض والموقع</h2>
+      <p>المزرعة في حلق الجمل، مركز المحمودية بالبحيرة. فيها حظائر وحوش للأغنام والعجول، ومعالف وأحواض علف ومياه، والأعلاف بتتوزع يوميًا على القطيع.</p>
+      <p>الأرض والشغل عليها تحت إيد الشركة، وده اللي بيخلي مصدر كل حيوان معروف، والصور اللي بتنزل على الموقع من التصوير اللي بيتم هناك.</p>
     </div>
     <img class="photo" src="assets/farm-1.jpg" alt="خرفان وماعز في المزرعة" width="1200" height="900">
   </div>
   <div class="two">
     <img class="photo" src="assets/farm-3.jpg" alt="عجول المزرعة عند الحوض" width="1400" height="1090" loading="lazy">
     <div>
-      <h2>إزاي بنشتغل</h2>
-      <p>الشغل كله تحت إيدنا: الرعاية، الأعلاف، المتابعة اليومية، والوزن. مفيش حلقة وسيطة بين المزرعة والعميل.</p>
-      <p>وأي حد بيتعامل معانا بيعرف مصدر الحيوان، وبيتابع الشغل بالصور والفيديو من المزرعة نفسها.</p>
+      <h2>النشاط بالتفصيل</h2>
+      <p>الشغل في الثروة الحيوانية: قطيع أمهات بيمد المزرعة بالمولود، ومرحلة تسمين على أعلاف المزرعة لحد الوزن المناسب، وبعدها ذبح وتسليم للعميل.</p>
+      <p>الجزارة مرحلة جاية في الخطة، ولسه مش مفتوحة. ولحد ما تبدأ، الشغل مركّز على تربية الحيوان وتسمينه وتجهيزه للتسليم.</p>
     </div>
   </div>
-  <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">كلمنا على واتساب</a></div>
-</section>
-
-<section class="wrap sec">
+  <h2>المراحل الأربعة</h2>
+  <ol class="steps">
+    <li><h3>أمهات</h3><p>قطيع الأمهات أصل الإنتاج الثابت: منه بيطلع المولود اللي بيكمّل الدورة، والرعاية فيه أدق حاجة في المزرعة.</p></li>
+    <li><h3>تسمين</h3><p>المولود بيتنقل للتسمين: أعلاف المزرعة ومتابعة يومية ووزن بيتقاس لحد الوزن المناسب.</p></li>
+    <li><h3>ذبح</h3><p>بنذبح ونسلّم من عندنا بعد ما السعر والميعاد يتأكدوا مع العميل على واتساب.</p></li>
+    <li class="soon"><h3>جزارة <em>لاحقًا</em></h3><p>مرحلة جاية: جزارة ومنتجات لحوم. لسه مش مفتوحة وهنعلن عنها أول ما تبدأ.</p></li>
+  </ol>
+  <h2>إزاي بنتابع</h2>
+  <ul class="why">
+    <li><b>متابعة يومية</b><span>الأعلاف والمياه والقطيع بيتتابعوا كل يوم على الأرض.</span></li>
+    <li><b>وزن بيتقاس</b><span>الحيوان بيعدي على ميزان الشركة، والوزن هو المرجع في التسليم.</span></li>
+    <li><b>تصوير مستمر</b><span>الصور والفيديو اللي بتنزل هنا من المزرعة نفسها، مش من مكان تاني.</span></li>
+  </ul>
   <h2>صور من المزرعة</h2>
-  <p>المعرض كامل على <a href="index.html#gallery">الصفحة الرئيسية</a>.</p>
+  <p>المعرض كامل على <a class="inline" href="index.html#gallery">الصفحة الرئيسية</a>.</p>
+  <ul class="gal">
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a61-1200.webp" data-cap="القطيع وقت التغذية"><img src="assets/gallery/gh-a61-480.webp" alt="قطيع أغنام بيأكل البرسيم" width="480" height="480" loading="lazy"></button></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a59-1200.webp" data-cap="عجول على الحوض"><img src="assets/gallery/gh-a59-480.webp" alt="عجول بتأكل عند الحوض" width="480" height="480" loading="lazy"></button></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a02-1200.webp" data-cap="ميزان الشركة"><img src="assets/gallery/gh-a02-480.webp" alt="ميزان الوزن الأصفر" width="480" height="480" loading="lazy"></button></li>
+    <li><button type="button" class="gal-item" data-full="assets/gallery/gh-a43-1200.webp" data-cap="حملان في الحظيرة"><img src="assets/gallery/gh-a43-480.webp" alt="حملان في الحظيرة" width="480" height="480" loading="lazy"></button></li>
+  </ul>
+  <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">كلمنا على واتساب</a></div>
 </section>'''
 
 contact = f'''<section class="wrap page">
   <h1>تواصل</h1>
-  <p>أسرع طريقة واتساب. لو محتاج تزور، الزيارات بمواعيد مسبقة.</p>
+  <p class="lead">أسرع طريقة واتساب. ولو محتاج تزور المزرعة، الزيارات بمواعيد مسبقة.</p>
   <div class="actions"><a class="btn btn-main" href="{WA_LINK}" rel="noopener">واتساب</a><a class="btn btn-line" href="tel:+{WA}">اتصال</a></div>
   <ul class="contact">
     <li><b>العنوان</b><span>{ADDRESS}</span><a href="{MAP}" rel="noopener">افتح الموقع على الخريطة</a></li>
@@ -227,12 +301,19 @@ contact = f'''<section class="wrap page">
     <li><b>مواعيد التواصل</b><span>{HOURS}</span></li>
     <li><b>مواعيد التسليم</b><span>بنتفق عليها معاك وقت التأكيد</span></li>
   </ul>
+  <h2>أسئلة سريعة قبل التواصل</h2>
+  <div class="faq">
+    <details><summary>أقدر أزور المزرعة؟</summary><p>الزيارات بمواعيد مسبقة، عشان الشغل في المزرعة ماشي طول اليوم. كلمنا على واتساب ونتفق على الميعاد.</p></details>
+    <details><summary>إيه أسرع طريقة للرد؟</summary><p>واتساب. لو مشغولين في المزرعة، الرد بيوصلك أول ما نقدر.</p></details>
+    <details><summary>بتوصلوا فين؟</summary><p>التسليم من المزرعة في حلق الجمل، مركز المحمودية بالبحيرة. تفاصيل التسليم بتتفق وقت تأكيد الطلب.</p></details>
+    <details><summary>إزاي أحجز جزء؟</summary><p>من صفحة <a href="book.html">احجز</a>: تختار ربع أو نصف أو كامل وتحدد التاريخ، وبعدها بنكلمك نأكد السعر والتسليم.</p></details>
+  </div>
 </section>'''
 
 out = {
  "index.html": shell("index.html", "استثمار حيواني وتنمية زراعية", "TerraNex شركة للاستثمار الحيواني والتنمية الزراعية بمزرعة حقيقية في مركز المحمودية بالبحيرة.", home, '<script src="gallery.js" defer></script>'),
  "book.html": shell("book.html", "احجز", "نموذج حجز: ربع أو نصف أو كامل.", book),
- "about.html": shell("about.html", "عن المزرعة", "عن مزرعة TerraNex في مركز المحمودية بالبحيرة.", about),
+ "about.html": shell("about.html", "عن المزرعة", "عن مزرعة TerraNex في مركز المحمودية بالبحيرة.", about, '<script src="gallery.js" defer></script>'),
  "contact.html": shell("contact.html", "تواصل", "تواصل مع TerraNex على واتساب.", contact),
 }
 for f, h in out.items():

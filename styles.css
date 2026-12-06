@@ -136,3 +136,15 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
 .contact a{display:inline-block;margin-top:6px;color:var(--gold);text-decoration:underline;text-decoration-color:var(--line)}
 [id]{scroll-margin-top:16px}
 @media(min-width:760px){.trust{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.why{grid-template-columns:repeat(3,1fr)}}
+/* gallery groups */
+.gset{margin-top:26px}
+.gset h3{font-size:1.2rem;margin:0 0 6px}
+.gdesc{margin:0 0 12px;max-width:62ch;color:var(--ink-dim);font-size:.98rem}
+.gset .gal{margin-top:10px}
+.inline{color:var(--gold);text-decoration:underline;text-decoration-color:var(--line)}
+.after{margin-top:34px;border-top:1px solid var(--line);padding-top:24px}
+.steps.three{margin-bottom:26px}
+@media(min-width:760px){
+ .gset .gal{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+ .steps.three{grid-template-columns:repeat(3,1fr)}
+}
