@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isMissingColumn } from '@/shared/supabase/errors';
 import { describe, expect, it } from 'vitest';
 import {
   ANIMAL_QUICK_FILTER_LABEL,
@@ -180,5 +181,27 @@ describe('ready-to-slaughter filter', () => {
   it('keeps the read models default-deny', () => {
     expect(readyMigration).toContain('revoke all on public.livestock_animal_search_read from public, anon');
     expect(readyMigration).toContain('grant select on public.livestock_animal_search_read to authenticated');
+  });
+});
+
+describe('read models that predate a migration', () => {
+  it('recognises a column the read model has not been given yet', () => {
+    expect(isMissingColumn({ code: '42703', message: 'column livestock_animal_search_read.readiness does not exist' })).toBe(true);
+    expect(isMissingColumn({
+      code: 'PGRST204',
+      message: "Could not find the 'ready_count' column of 'livestock_animal_summary_read' in the schema cache",
+    })).toBe(true);
+  });
+
+  it('leaves every other failure to the operator error', () => {
+    expect(isMissingColumn({ code: '42501', message: 'permission denied for view livestock_animal_search_read' })).toBe(false);
+    expect(isMissingColumn({ code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' })).toBe(false);
+    expect(isMissingColumn(null)).toBe(false);
+  });
+
+  it('the register asks for the older read model when the readiness column is absent', () => {
+    const source = readFileSync('src/features/livestock/search-queries.ts', 'utf8');
+    expect(source).toContain('ANIMAL_COLUMNS_BEFORE_READINESS');
+    expect(source).toContain('SUMMARY_COLUMNS_WITH_READY');
   });
 });
