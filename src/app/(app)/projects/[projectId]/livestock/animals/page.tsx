@@ -204,7 +204,8 @@ function RegisterTable({ rows, costs }: Readonly<{ rows: readonly AnimalSearchRo
         <StatusBadge tone={ANIMAL_STATUS_TONE[row.status]}>{ANIMAL_STATUS_LABEL[row.status]}</StatusBadge>
       </div>
       <p className="muted">
-        {SPECIES_LABEL[row.species] ?? row.species} · {ANIMAL_SEX_LABEL[row.sex] ?? row.sex} · الدفعة {row.cohort_reference}
+        {SPECIES_LABEL[row.species] ?? row.species} · {ANIMAL_SEX_LABEL[row.sex] ?? row.sex}
+        {row.color ? ` · اللون ${row.color}` : ''} · الدفعة {row.cohort_reference}
       </p>
       <p className="muted">
         دخل {row.entry_date ? dateOnly(row.entry_date) : '-'}

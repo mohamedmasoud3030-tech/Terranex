@@ -31,6 +31,7 @@ export const registerAnimalRpcArguments = (input: RegisterAnimalInput) => ({
   p_sex: input.sex ?? null,
   p_entry_date: input.entryDate,
   p_entry_weight_kg: input.entryWeightKg ?? null,
+  p_color: input.color ?? null,
   p_notes: input.notes ?? null,
 });
 

@@ -34,6 +34,8 @@ async function invoke<T extends { projectId: string }>(
   form: FormData,
   rpc: string,
   argumentsFor: (input: T) => Record<string, unknown> | Promise<Record<string, unknown>>,
+  /** An argument the database may not know yet: drop it and retry once instead of failing the command. */
+  optionalArgument?: string,
 ): Promise<ActionState> {
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
@@ -45,7 +47,15 @@ async function invoke<T extends { projectId: string }>(
   } catch {
     return commandFailureState(prev, 'تأكد من الأرقام المكتوبة (السعر والعربون).');
   }
-  const { error } = await (await createClient()).rpc(rpc, args);
+  const client = await createClient();
+  let { error } = await client.rpc(rpc, args);
+  if (error && optionalArgument && error.message.includes(optionalArgument)) {
+    // The command on this database predates the argument: record everything
+    // else rather than refusing the whole entry.
+    const withoutOptional = { ...args };
+    delete withoutOptional[optionalArgument];
+    ({ error } = await client.rpc(rpc, withoutOptional));
+  }
   if (error) return commandFailureState(prev, livestockErrorMessage(error.message));
   revalidatePath(`/projects/${parsed.data.projectId}/livestock/animals`);
   revalidatePath('/');
@@ -54,7 +64,8 @@ async function invoke<T extends { projectId: string }>(
 }
 
 export async function registerAnimal(prev: ActionState, form: FormData) {
-  return invoke(prev, registerAnimalSchema, form, 'register_livestock_animal', registerAnimalRpcArguments);
+  // p_color arrives with 20261228000000; an older database still registers the head.
+  return invoke(prev, registerAnimalSchema, form, 'register_livestock_animal', registerAnimalRpcArguments, 'p_color');
 }
 
 export async function recordSlaughter(prev: ActionState, form: FormData) {

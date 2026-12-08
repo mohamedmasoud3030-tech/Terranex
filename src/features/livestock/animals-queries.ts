@@ -15,6 +15,8 @@ export type AnimalRegisterRow = {
   status: AnimalStatus;
   exit_on: string | null;
   slaughter_event_id: string | null;
+  /** Owner's own description of the coat. Absent until 20261228000000 runs. */
+  color?: string | null;
 };
 
 export type SlaughterEventRow = {

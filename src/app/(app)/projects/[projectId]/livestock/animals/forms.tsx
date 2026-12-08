@@ -267,6 +267,8 @@ export function RegisterAnimalForm({ cohorts, commandNonce, today, ...context }:
     <label><span>تاريخ الدخول</span><input name="entryDate" type="date" defaultValue={today} max={today} required /></label>
     <label><span>الوزن عند الدخول بالكيلو <span className="muted">(اختياري)</span></span>
       <input name="entryWeightKg" inputMode="decimal" /></label>
+    <label><span>اللون <span className="muted">(اختياري)</span></span>
+      <input name="color" maxLength={40} autoComplete="off" placeholder="مثال: أبيض في أسود" /></label>
     <Submit state={state} pending={pending} label="سجّل الحيوان" />
   </form>;
 }
