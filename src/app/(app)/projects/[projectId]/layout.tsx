@@ -3,6 +3,7 @@ import { isSectorEnabled } from '@/features/workspace/edition';
 import { getProject } from '@/features/projects/queries';
 import { sidebarGroupsFor } from '@/features/workspace/nav';
 import { ProjectSideNav } from '@/shared/ui/project-side-nav';
+import { QuickEntry } from './livestock/quick-entry';
 
 /** Adds the project's sections to the app sidebar. Pages are unchanged. */
 export default async function ProjectLayout({
@@ -32,6 +33,9 @@ export default async function ProjectLayout({
     <>
       {project ? <ProjectSideNav title={project.name} groups={groups} moreGroups={moreGroups} /> : null}
       {children}
+      {project?.sector === 'LIVESTOCK' ? (
+        <QuickEntry organizationId={project.organization_id} projectId={projectId} />
+      ) : null}
     </>
   );
 }
