@@ -20,6 +20,8 @@ import {
 } from '@/features/livestock/head-cycle';
 import { HEAD_BUILTIN_BREEDS, HEAD_PURPOSE_LABEL, HEAD_REPRO_LABEL, HEAD_SEX_LABEL } from '@/features/livestock/head-cycle-schema';
 import { PORTION_LABEL, PRICING_LABEL } from '@/features/livestock/animals-labels';
+import { farmSummary } from '@/features/livestock/farm-summary';
+import { daysBetween } from '@/features/livestock/batch-finance';
 import { CancelBookingForm, DeliverForm } from '../animals/forms';
 import {
   AddBreedForm,
@@ -232,6 +234,18 @@ export default async function HeadCyclePage({ params }: Readonly<{ params: Promi
   const headOptions = heads.map((row) => ({ id: row.animal_id, number: row.owner_number, weightKg: row.current_weight_kg, readiness: row.readiness }));
   const readyHeads = headOptions.filter((row) => row.readiness === 'READY');
   const summary = cycle.summary;
+  // What the owner asks first: how many heads, how heavy, and when they leave.
+  const overview = farmSummary(
+    cycle.heads.map((row) => ({
+      currentWeightKg: row.current_weight_kg === null ? null : Number(row.current_weight_kg),
+      entryWeightKg: row.purchase_weight_kg !== null ? Number(row.purchase_weight_kg)
+        : row.arrival_weight_kg !== null ? Number(row.arrival_weight_kg) : null,
+      targetWeightKg: row.target_weight_kg === null ? null : Number(row.target_weight_kg),
+      daysOnFeed: row.purchased_on && row.last_weighed_on ? daysBetween(row.purchased_on, row.last_weighed_on) : null,
+      readiness: row.readiness,
+    })),
+    today,
+  );
   const extraById = new Map(cards.extras.map((c) => [c.animal_id, c]));
   const cardById = new Map(cards.cards.map((c) => [c.animal_id, c]));
   const breedOptions = [...HEAD_BUILTIN_BREEDS, ...cards.breeds.filter((b) => !HEAD_BUILTIN_BREEDS.some((x) => x.code === b.code))];
@@ -254,7 +268,15 @@ export default async function HeadCyclePage({ params }: Readonly<{ params: Promi
       title="دورة الرأس" subtitle={project.name}
       internalReference={project.internal_reference} lifecycleState={project.lifecycle_state} />
     <StatGrid label="ملخص الدورة" density="compact">
-      <Stat label="رؤوس في المزرعة" value={summary?.heads_in_farm ?? 0} href="#heads" />
+      <Stat label="رؤوس في المزرعة" value={overview.headsCount} href="#heads" />
+      <Stat label="متوسط الوزن" href="#heads"
+        value={overview.avgWeightKg === null ? 'مش كفاية بيانات' : `${overview.avgWeightKg} كجم`}
+        hint={overview.weighedCount === 0 ? 'مفيش وزن مسجل لسه' : `متوسط ${overview.weighedCount} رأس متوزّن`} />
+      <Stat label="البيع المتوقع" href="#heads"
+        value={overview.expectedSaleDate === null ? 'مش كفاية بيانات' : dateOnly(overview.expectedSaleDate)}
+        hint={overview.expectedSaleDate === null
+          ? 'محتاج أوزان كفاية ووزن مستهدف'
+          : `تقديري — بزيادة ${overview.adgKgPerHead} كجم في اليوم`} />
       <Stat label="جاهزة للذبح" value={summary?.heads_ready ?? 0} href="#heads"
         hint={summary && summary.heads_in_withdrawal > 0 ? `${summary.heads_in_withdrawal} تحت علاج` : undefined} />
       <Stat label="حجوزات مستنية" value={summary?.bookings_waiting ?? 0} href="#bookings"
