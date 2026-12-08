@@ -22,7 +22,7 @@ export default async function PilotHomePage() {
   const heads = await getCohortHeads(loaded.project.id, batch.cohort_id);
   // Day one is one job: put the owner's own head numbers in. Until they are in,
   // the screen says so and points there instead of offering a generic record.
-  const needsNumbers = heads.length === 0 && batch.live_heads > 0;
+  const needsNumbers = heads.length === 0 && home.heads > 0;
   return (
     <>
       <h1 className="pilot-title">الدفعة الحالية</h1>
@@ -43,7 +43,7 @@ export default async function PilotHomePage() {
       </div>
       {needsNumbers ? (
         <Link className="pilot-start" href="/pilot/head">
-          ابدأ هنا: سجّل أرقام رؤوسك ({batch.live_heads} رأس)
+          ابدأ هنا: سجّل أرقام رؤوسك ({home.heads} رأس)
         </Link>
       ) : null}
       <RecordSheet projectId={loaded.project.id} cohortId={batch.cohort_id} />
