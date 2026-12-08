@@ -138,6 +138,24 @@ export async function getHeadCards(projectId: string): Promise<Readonly<{
   };
 }
 
+/**
+ * The target weight the owner set for the project, or null when he never set
+ * one. The head view answers 45 kg when the setting is missing; that number is
+ * the view's own fallback, not his, so callers must ask here before projecting
+ * anything from it.
+ */
+export async function getHeadCycleTargetWeightKg(projectId: string): Promise<number | null> {
+  const client = await createClient();
+  const { data, error } = await client
+    .from('livestock_head_cycle_settings')
+    .select('target_weight_kg')
+    .eq('project_id', projectId)
+    .maybeSingle();
+  if (error) throwOperatorQuery(error);
+  const value = (data as { target_weight_kg: string | number | null } | null)?.target_weight_kg;
+  return value === null || value === undefined ? null : Number(value);
+}
+
 export async function getHeadCycle(projectId: string): Promise<Readonly<{
   summary: HeadCycleSummary | null;
   heads: HeadReadinessRow[];

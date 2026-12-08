@@ -116,14 +116,36 @@ export type PilotSummaryFigures = Readonly<{
   adgKgPerHead: number | null;
   /** True when the heads already carry the target weight, so no date is projected. */
   reachedTarget: boolean;
+  /** True when the owner has not set a target weight, so no date may be projected. */
+  needsTarget: boolean;
 }>;
 
-/** The two numbers the summary owns: how heavy the heads are and when they leave. */
+/**
+ * The two numbers the summary owns: how heavy the heads are and when they leave.
+ *
+ * The sale date needs a target weight the owner actually set. Without one the
+ * head view falls back to a built-in 45 kg — a number that belongs to no one —
+ * so this refuses to project a date until a target is recorded, instead of
+ * telling him a date built on a stranger's assumption.
+ */
 export function pilotSummaryFigures(
   heads: readonly SummaryHead[],
   today: string,
+  targetRecorded: boolean,
 ): PilotSummaryFigures {
   const summary = farmSummary(heads, today);
+  if (!targetRecorded) {
+    return {
+      avgWeightKg: summary.avgWeightKg,
+      weighedHeads: summary.weighedCount,
+      expectedSaleDate: null,
+      expectedSaleEstimated: false,
+      targetWeightKg: null,
+      adgKgPerHead: summary.adgKgPerHead,
+      reachedTarget: false,
+      needsTarget: true,
+    };
+  }
   return {
     avgWeightKg: summary.avgWeightKg,
     weighedHeads: summary.weighedCount,
@@ -134,5 +156,6 @@ export function pilotSummaryFigures(
     reachedTarget: summary.avgWeightKg !== null
       && summary.targetWeightKg !== null
       && summary.avgWeightKg >= summary.targetWeightKg,
+    needsTarget: false,
   };
 }

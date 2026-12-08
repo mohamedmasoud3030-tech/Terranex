@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { daysBetween } from '@/features/livestock/batch-finance';
 import { getCohortHeads } from '@/features/livestock/batch-money-queries';
+import { getHeadCycleTargetWeightKg } from '@/features/livestock/head-cycle-queries';
 import { guidedToday } from '@/features/livestock/guided-setup';
 import { loadPilotBatch } from '../_data';
 import { pilotSummaryFigures } from '../figures';
@@ -21,7 +22,10 @@ export default async function PilotSummaryPage() {
     );
   }
   const { project, batch } = loaded;
-  const heads = await getCohortHeads(project.id, batch.cohort_id);
+  const [heads, targetWeightKg] = await Promise.all([
+    getCohortHeads(project.id, batch.cohort_id),
+    getHeadCycleTargetWeightKg(project.id),
+  ]);
   const summary = pilotSummaryFigures(
     heads.map((head) => ({
       currentWeightKg: head.current_weight_kg === null ? null : Number(head.current_weight_kg),
@@ -35,6 +39,7 @@ export default async function PilotSummaryPage() {
       readiness: head.readiness ?? 'GROWING',
     })),
     guidedToday(),
+    targetWeightKg !== null,
   );
   const avgWeight = summary.avgWeightKg === null
     ? 'مش كفاية بيانات'
@@ -42,14 +47,18 @@ export default async function PilotSummaryPage() {
   const avgWeightHint = summary.weighedHeads === 0
     ? 'مفيش وزن مسجل لسه'
     : `متوسط ${summary.weighedHeads} رأس متوزّن`;
-  const expectedSale = summary.expectedSaleDate !== null
-    ? summary.expectedSaleDate
-    : summary.reachedTarget ? 'وصلت الوزن المستهدف' : 'مش كفاية بيانات';
-  const expectedSaleHint = summary.expectedSaleDate !== null
-    ? `تقديري — بزيادة ${summary.adgKgPerHead} كجم في اليوم`
-    : summary.reachedTarget
-      ? 'الوزن الحالي وصل الوزن المستهدف'
-      : 'محتاج أوزان كفاية ووزن مستهدف';
+  const expectedSale = summary.needsTarget
+    ? 'حدد وزن الهدف'
+    : summary.expectedSaleDate !== null
+      ? summary.expectedSaleDate
+      : summary.reachedTarget ? 'وصلت الوزن المستهدف' : 'مش كفاية بيانات';
+  const expectedSaleHint = summary.needsTarget
+    ? 'مفيش وزن هدف متسجل للمشروع، فمفيش تاريخ بيع بيتحسب'
+    : summary.expectedSaleDate !== null
+      ? `تقديري — بزيادة ${summary.adgKgPerHead} كجم في اليوم`
+      : summary.reachedTarget
+        ? 'الوزن الحالي وصل الوزن المستهدف'
+        : 'محتاج أوزان كفاية';
   return (
     <>
       <h1 className="pilot-title">الملخص</h1>

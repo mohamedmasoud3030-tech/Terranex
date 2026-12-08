@@ -127,7 +127,7 @@ describe('pilotSummaryFigures', () => {
   });
 
   it('answers «مش كفاية بيانات» rather than averaging one or two heads', () => {
-    const summary = pilotSummaryFigures([head(), head()], '2026-12-08');
+    const summary = pilotSummaryFigures([head(), head()], '2026-12-08', true);
     expect(summary.avgWeightKg).toBeNull();
     expect(summary.expectedSaleDate).toBeNull();
     expect(summary.weighedHeads).toBe(2);
@@ -137,6 +137,7 @@ describe('pilotSummaryFigures', () => {
     const summary = pilotSummaryFigures(
       [head(), head({ currentWeightKg: 52 }), head({ currentWeightKg: 54 })],
       '2026-12-08',
+      true,
     );
     expect(summary.avgWeightKg).toBe(52);
     expect(summary.weighedHeads).toBe(3);
@@ -151,10 +152,28 @@ describe('pilotSummaryFigures', () => {
     const summary = pilotSummaryFigures(
       [head({ currentWeightKg: 62 }), head({ currentWeightKg: 63 }), head({ currentWeightKg: 64 })],
       '2026-12-08',
+      true,
     );
     expect(summary.avgWeightKg).toBe(63);
     expect(summary.expectedSaleDate).toBeNull();
     expect(summary.reachedTarget).toBe(true);
+  });
+
+  it('projects no date at all when the owner never set a target weight', () => {
+    // The head view answers a built-in 45 kg when the setting is missing. That
+    // number is not his, so the summary refuses to build a date on it.
+    const summary = pilotSummaryFigures(
+      [head(), head({ currentWeightKg: 42 }), head({ currentWeightKg: 44 })],
+      '2026-12-08',
+      false,
+    );
+    expect(summary.needsTarget).toBe(true);
+    expect(summary.expectedSaleDate).toBeNull();
+    expect(summary.expectedSaleEstimated).toBe(false);
+    expect(summary.reachedTarget).toBe(false);
+    // The weight itself is still reported: that number is measured, not assumed.
+    expect(summary.avgWeightKg).toBe(45.3);
+    expect(summary.weighedHeads).toBe(3);
   });
 });
 
@@ -209,6 +228,12 @@ describe('each figure appears on exactly one pilot screen', () => {
     expect(source).not.toMatch(/_minor_units/);
     expect(source).not.toMatch(/\blive_heads\b/);
     expect(source).not.toMatch(/\bsold_heads\b/);
+  });
+
+  it('asks for the owner target weight instead of the view default', () => {
+    const source = pageSource('summary');
+    expect(source).toContain('getHeadCycleTargetWeightKg');
+    expect(source).toContain('needsTarget');
   });
 
   it('sends every pilot money figure through the farm money block', () => {
