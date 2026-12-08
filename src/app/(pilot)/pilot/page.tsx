@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { formatMinorUnits } from '@/shared/money';
+import { getCohortHeads } from '@/features/livestock/batch-money-queries';
 import { loadPilotBatch } from './_data';
 import { pilotHomeNumbers } from './figures';
 import { RecordSheet } from './_record-sheet';
@@ -18,6 +19,10 @@ export default async function PilotHomePage() {
   }
   const { batch } = loaded;
   const home = pilotHomeNumbers(batch);
+  const heads = await getCohortHeads(loaded.project.id, batch.cohort_id);
+  // Day one is one job: put the owner's own head numbers in. Until they are in,
+  // the screen says so and points there instead of offering a generic record.
+  const needsNumbers = heads.length === 0 && batch.live_heads > 0;
   return (
     <>
       <h1 className="pilot-title">الدفعة الحالية</h1>
@@ -33,14 +38,16 @@ export default async function PilotHomePage() {
         </div>
         <div className="pilot-number">
           <b>{formatMinorUnits(home.cashLeftMinor, batch.currency)}</b>
-          <span>فاضل</span>
+          <span>فاضل من الشركاء</span>
         </div>
       </div>
+      {needsNumbers ? (
+        <Link className="pilot-start" href="/pilot/head">
+          ابدأ هنا: سجّل أرقام رؤوسك ({batch.live_heads} رأس)
+        </Link>
+      ) : null}
       <RecordSheet projectId={loaded.project.id} cohortId={batch.cohort_id} />
       <nav className="pilot-links" aria-label="الاختصارات">
-        <Link className="pilot-link" href="/pilot/batch">
-          الدفعة
-        </Link>
         <Link className="pilot-link" href="/pilot/head">
           الرأس
         </Link>

@@ -2954,3 +2954,15 @@ table { font-size: 0.875rem; }
 .pilot-sheet-form { display: flex; flex-direction: column; gap: 8px; }
 .pilot-sheet-label { margin: 0; font-weight: 700; }
 .pilot-sheet-note { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+.pilot-start {
+  display: block;
+  text-align: center;
+  font-weight: 700;
+  padding: 16px;
+  border-radius: 14px;
+  border: 2px solid var(--accent);
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper-2);
+}
