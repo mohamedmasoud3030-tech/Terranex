@@ -59,6 +59,9 @@ import {
   SPECIES_LABEL,
   WEIGHT_BASIS_LABEL,
 } from '@/features/livestock/animals-labels';
+import { getPenHeadOptions, getPens } from '@/features/livestock/pens-queries';
+import { isHiddenInPhaseOne } from '@/features/workspace/nav';
+import { PenAssignForm, PenForm } from './pens-forms';
 import {
   AmendBookingForm,
   AnimalExitForm,
@@ -356,6 +359,7 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
   }
 
   const today = guidedToday();
+  const [pens, penHeads] = await Promise.all([getPens(projectId), getPenHeadOptions(projectId)]);
   const openedAt = new Date().toISOString();
   const quantity = new Map(rollforward.map((row) => [row.cohort_id, row.current_quantity]));
   const options = cohorts
@@ -405,11 +409,34 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
     <CompactTabs
       label="أقسام الحيوانات والذبح"
       items={[
-        { href: '#bookings', label: 'الحجوزات' },
+        // Bookings are parked for phase two: the panel, its route and its data
+        // stay, only the tab leaves the phase-one screen.
+        ...(isHiddenInPhaseOne('livestock-bookings') ? [] : [{ href: '#bookings', label: 'الحجوزات' }]),
         { href: '#slaughter', label: 'ذبح' },
         { href: '#register', label: 'سجل الحيوانات' },
+        { href: '#pens', label: 'الحظائر' },
       ]}
       panels={{
+        '#pens': <Section id="pens" title="الحظائر" description="الحظيرة هي مكان الرأس. الدفعة تفضل وحدة الحساب، والحظيرة وحدة المكان.">
+          <div className="stack-lg">
+            {pens.length === 0
+              ? <EmptyState compact title="لسه مفيش حظائر" description="أضف أول حظيرة، وبعدها انقل الرؤوس ليها." />
+              : <ul className="animals-booking-list">
+                {pens.map((pen) => <li key={pen.pen_id} className="animals-booking">
+                  <div className="animals-booking-head"><strong>{pen.name}</strong>
+                    <span className="muted">{pen.heads} رأس{pen.capacity_heads ? ` من ${pen.capacity_heads}` : ''}</span></div>
+                  {pen.note ? <p className="muted">{pen.note}</p> : null}
+                </li>)}
+              </ul>}
+            <details className="animals-new" open={pens.length === 0}><summary>حظيرة جديدة</summary>
+              <PenForm organizationId={project.organization_id} projectId={projectId} />
+            </details>
+            {pens.length > 0 && penHeads.length > 0 ? <details className="animals-new"><summary>انقل رأس لحظيرة</summary>
+              <PenAssignForm organizationId={project.organization_id} projectId={projectId}
+                pens={pens} heads={penHeads} today={today} />
+            </details> : null}
+          </div>
+        </Section>,
         '#bookings': <Section id="bookings" title="الحجوزات" description="ابحث باسم العميل أو الموبايل أو التاريخ، أو اضغط فلتر.">
           <div className="stack-lg">
             <details className="animals-new" open={summary.total === 0}>

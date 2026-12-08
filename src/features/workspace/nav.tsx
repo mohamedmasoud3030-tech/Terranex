@@ -208,6 +208,11 @@ export type WorkspaceSectionGroup = {
  */
 const PHASE_ONE_HIDDEN_SECTIONS: ReadonlyArray<WorkspaceSection> = ['livestock-bookings'];
 
+/** True while a section is parked for a later phase: its code, route and data stay. */
+export function isHiddenInPhaseOne(id: WorkspaceSection): boolean {
+  return PHASE_ONE_HIDDEN_SECTIONS.includes(id);
+}
+
 export function sectionGroupsFor(sector: WorkspaceSector): ReadonlyArray<WorkspaceSectionGroup> {
   if (sector === 'LIVESTOCK') {
     // The farm's tab strip is exactly these tabs. Everything else is reached
