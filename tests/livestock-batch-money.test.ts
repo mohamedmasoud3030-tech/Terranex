@@ -127,3 +127,26 @@ describe('fixed share cap', () => {
     expect(half?.share).toBe(500n);
   });
 });
+
+// «سجّل مصروف على الدفعة» refuses with the owner's own words, never a code.
+describe('recording a batch expense', () => {
+  it.each([
+    ['livestock batch expense amount must be greater than zero', 'اكتب مبلغ أكبر من صفر.'],
+    ['livestock batch expense category must be one of the farm categories', 'اختار نوع المصروف: أكل، دوا، عمالة، نقل، أو تاني.'],
+    ['livestock batch expense date cannot be in the future', 'التاريخ ما ينفعش يكون في المستقبل.'],
+    ['livestock batch expense needs a description of 3 to 500 characters', 'اكتب وصف للمصروف (٣ حروف على الأقل).'],
+    ['livestock batch expense needs a cash account on the project', 'مفيش خزنة مسجلة للمشروع. سجّل الخزنة الأول.'],
+    ['livestock batch expense needs one cash account on the project, found several', 'فيه أكتر من خزنة للمشروع. حدّد الخزنة الأول.'],
+    ['livestock cohort not found', 'الدفعة مش موجودة.'],
+  ])('turns %s into Arabic', (raw, arabic) => {
+    expect(batchMoneyErrorMessage(raw)).toBe(arabic);
+  });
+
+  it('never shows the database words to the owner', () => {
+    for (const raw of ['livestock batch expense amount must be greater than zero', 'found several']) {
+      const shown = batchMoneyErrorMessage(raw);
+      expect(shown).not.toMatch(/[a-z]{4,}/);
+      expect(shown).toMatch(/[\u0600-\u06FF]/);
+    }
+  });
+});
