@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { formatMinorUnits } from '@/shared/money';
 import { loadPilotBatch } from './_data';
 import { pilotHomeNumbers } from './figures';
+import { RecordSheet } from './_record-sheet';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,9 +36,7 @@ export default async function PilotHomePage() {
           <span>فاضل</span>
         </div>
       </div>
-      <Link className="pilot-record" href="/pilot/batch">
-        سجّل
-      </Link>
+      <RecordSheet projectId={loaded.project.id} cohortId={batch.cohort_id} />
       <nav className="pilot-links" aria-label="الاختصارات">
         <Link className="pilot-link" href="/pilot/batch">
           الدفعة

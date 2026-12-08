@@ -2919,3 +2919,38 @@ table { font-size: 0.875rem; }
   color: var(--ink);
 }
 .pilot-entry-row .pilot-record { flex: 0 0 auto; margin: 0; padding-inline: 20px; }
+
+.pilot-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 60;
+}
+.pilot-sheet {
+  width: min(640px, 100%);
+  background: var(--paper);
+  color: var(--ink);
+  border-start-start-radius: 18px;
+  border-start-end-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pilot-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.pilot-sheet-title { margin: 0; font-size: 1.15rem; }
+.pilot-sheet-close {
+  font: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pilot-sheet-form { display: flex; flex-direction: column; gap: 8px; }
+.pilot-sheet-label { margin: 0; font-weight: 700; }
+.pilot-sheet-note { margin: 0; font-size: 0.9rem; color: var(--muted); }
