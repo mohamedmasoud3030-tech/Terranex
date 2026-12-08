@@ -2993,3 +2993,32 @@ table { font-size: 0.875rem; }
   color: var(--ink);
   cursor: pointer;
 }
+
+.pilot-sheet-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pilot-sheet-tab {
+  font: inherit;
+  font-weight: 700;
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pilot-sheet-tab.on { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
+.pilot-sheet-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pilot-chip { display: inline-flex; }
+.pilot-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.pilot-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+.pilot-chip input:checked + span { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
+.pilot-chip input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
