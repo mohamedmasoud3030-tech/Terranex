@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { formatMinorUnits } from '@/shared/money';
 import { loadPilotBatch } from '../_data';
 
 export const dynamic = 'force-dynamic';
@@ -24,16 +23,12 @@ export default async function PilotBatchPage() {
       <p className="pilot-ref">{batch.cohort_reference}</p>
       <div className="pilot-numbers">
         <div className="pilot-number">
-          <b>{batch.live_heads}</b>
-          <span>رأس</span>
-        </div>
-        <div className="pilot-number">
           <b>{batch.sold_heads}</b>
           <span>اتباع</span>
         </div>
         <div className="pilot-number">
-          <b>{formatMinorUnits(batch.expenses_minor_units, batch.currency)}</b>
-          <span>مصروف</span>
+          <b>{batch.cycle_status === 'CLOSED' ? 'مقفولة' : 'شغالة'}</b>
+          <span>الحالة</span>
         </div>
       </div>
       <p className="pilot-note">
