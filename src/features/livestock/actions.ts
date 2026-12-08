@@ -84,17 +84,48 @@ export async function createLivestockHerd(
   return invoke(prev, livestockHerdSchema, form, 'create_livestock_herd', herdRpcArguments);
 }
 
+/**
+ * A batch of N heads arrives numbered. The command creates the cohort, then one
+ * animal per head numbered 001..N inside it, so the owner never types them one
+ * by one. Numbering never blocks the batch: if it fails the cohort still exists
+ * and animals can still be added by hand.
+ */
 export async function createLivestockCohort(
   prev: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  return invoke(
-    prev,
-    livestockCohortSchema,
-    form,
+  const parsed = livestockCohortSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    return commandFailureState(
+      prev,
+      parsed.error.issues[0]?.message ?? 'البيانات غير صحيحة',
+    );
+  }
+  const input = parsed.data;
+  const client = await createClient();
+  const { data: cohortId, error } = await client.rpc(
     'create_livestock_cohort',
-    cohortRpcArguments,
+    cohortRpcArguments(input),
   );
+  if (error) {
+    return commandFailureState(prev, livestockErrorMessage(error.message));
+  }
+
+  const headcount = Number(input.openingHeadcount);
+  if (cohortId && Number.isInteger(headcount) && headcount > 0) {
+    await client.rpc('register_livestock_animals_auto', {
+      p_organization_id: input.organizationId,
+      p_project_id: input.projectId,
+      p_cohort_id: cohortId,
+      p_count: headcount,
+      p_prefix: '',
+      p_idempotency_key: `${input.idempotencyKey}-animals`,
+    });
+  }
+
+  revalidatePath(`/projects/${input.projectId}/livestock`);
+  revalidatePath(`/projects/${input.projectId}/livestock/animals`);
+  return commandSuccessState(prev);
 }
 
 export async function transitionLivestockCohort(
