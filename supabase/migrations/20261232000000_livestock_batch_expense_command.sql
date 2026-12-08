@@ -34,6 +34,75 @@ alter table public.journal_batches add constraint journal_batches_source_type_ch
   'LIVESTOCK_BATCH_EXPENSE'
 ));
 
+-- The cohort cost guard only trusted a COST_OBLIGATION batch. A batch expense
+-- the owner paid from the cash box is the same kind of fact: a posted debit on
+-- PROJECT_EXPENSE, nothing on the credit side, in the batch currency, not
+-- reversed. The guard rules stay as they were.
+create or replace function public.gf024_guard_cost_attribution_insert() returns trigger
+language plpgsql set search_path=pg_catalog,public as $$
+declare
+  v_line public.journal_lines%rowtype;
+  v_batch public.journal_batches%rowtype;
+  v_role text;
+  v_existing_amount numeric;
+  v_original public.livestock_cohort_cost_attributions%rowtype;
+begin
+  select * into v_line from public.journal_lines
+  where id = new.source_journal_line_id and organization_id = new.organization_id
+  for update;
+  if not found then raise exception 'authoritative posted cost source not found'; end if;
+  select * into v_batch from public.journal_batches
+  where id = v_line.batch_id and organization_id = new.organization_id;
+  select role into v_role from public.semantic_accounts where id = v_line.account_id;
+
+  if v_line.project_id <> new.project_id or v_batch.project_id <> new.project_id then
+    raise exception 'posted cost source does not belong to livestock cohort project';
+  end if;
+  if v_batch.source_type not in ('COST_OBLIGATION','LIVESTOCK_BATCH_EXPENSE') or v_role <> 'PROJECT_EXPENSE'
+     or v_line.debit_minor_units <= 0 or v_line.credit_minor_units <> 0
+     or v_line.currency <> new.currency then
+    raise exception 'source is not an authoritative posted operating expense';
+  end if;
+  if exists (select 1 from public.journal_batches r
+             where r.reversal_of_batch_id = v_batch.id) then
+    raise exception 'posted cost source has been reversed';
+  end if;
+
+  if new.reversal_of_attribution_id is not null then
+    select * into v_original from public.livestock_cohort_cost_attributions
+    where id = new.reversal_of_attribution_id and organization_id = new.organization_id
+    for update;
+    if not found or v_original.reversal_of_attribution_id is not null then
+      raise exception 'livestock cost attribution reversal target is invalid';
+    end if;
+    if exists (select 1 from public.livestock_cohort_cost_attributions
+               where reversal_of_attribution_id = v_original.id) then
+      raise exception 'livestock cost attribution is already reversed';
+    end if;
+    if new.project_id <> v_original.project_id
+       or new.cohort_id <> v_original.cohort_id
+       or new.source_journal_line_id <> v_original.source_journal_line_id
+       or new.attributed_amount_minor_units <> v_original.attributed_amount_minor_units
+       or new.currency <> v_original.currency
+       or new.cost_category <> v_original.cost_category then
+      raise exception 'livestock cost attribution reversal must exactly offset the original attribution';
+    end if;
+    return new;
+  end if;
+
+  select coalesce(sum(a.attributed_amount_minor_units::numeric), 0)
+    into v_existing_amount
+  from public.livestock_cohort_cost_attributions a
+  where a.source_journal_line_id = new.source_journal_line_id
+    and a.reversal_of_attribution_id is null
+    and not exists (select 1 from public.livestock_cohort_cost_attributions r
+                    where r.reversal_of_attribution_id = a.id);
+  if v_existing_amount + new.attributed_amount_minor_units > v_line.debit_minor_units then
+    raise exception 'livestock cohort cost attribution exceeds authoritative source amount';
+  end if;
+  return new;
+end $$;
+
 create or replace function public.record_livestock_batch_expense(
   p_organization_id uuid,
   p_project_id uuid,
