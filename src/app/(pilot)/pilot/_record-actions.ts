@@ -106,17 +106,38 @@ export async function recordPilotExpense(_prev: PilotRecordState, form: FormData
   const { organization } = await getActiveOrganization();
   if (!organization) return { error: 'مفيش منظمة محددة.' };
 
-  const minorUnits = parseMajorUnitsToMinor(amount, project.reporting_currency);
-  const { error } = await (await createClient()).rpc('record_livestock_batch_expense', {
-    p_organization_id: organization.id,
-    p_project_id: projectId,
-    p_cohort_id: cohortId,
-    p_amount_minor_units: minorUnits,
-    p_cost_category: category,
-    p_effective_on: guidedToday(),
-    p_memo: memo,
-    p_idempotency_key: key,
-  });
+  // The formatter cannot express zero or an out-of-range figure, so a zero goes to
+  // the command as 0 and the command's own rule refuses it. Any other failure is
+  // shown as the server said it, never swallowed.
+  let minorUnits: string;
+  try {
+    minorUnits = parseMajorUnitsToMinor(amount, project.reporting_currency);
+  } catch (cause) {
+    if (Number(amount) === 0) {
+      minorUnits = '0';
+    } else {
+      const reason = cause instanceof Error ? cause.message : String(cause);
+      return { error: `التسجيل مرفوض: ${reason}` };
+    }
+  }
+
+  let error: { message?: string } | null = null;
+  try {
+    const result = await (await createClient()).rpc('record_livestock_batch_expense', {
+      p_organization_id: organization.id,
+      p_project_id: projectId,
+      p_cohort_id: cohortId,
+      p_amount_minor_units: minorUnits,
+      p_cost_category: category,
+      p_effective_on: guidedToday(),
+      p_memo: memo,
+      p_idempotency_key: key,
+    });
+    error = result.error;
+  } catch (cause) {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    return { error: `التسجيل مرفوض: ${reason}` };
+  }
   if (error) return { error: expenseMessage(error.message ?? '') };
 
   revalidatePath('/pilot');
