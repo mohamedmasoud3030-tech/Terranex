@@ -1,5 +1,15 @@
 -- «سجّل مصروف على الدفعة» — one command that leaves one number behind.
--- Runs after 99c (uses the GF020-LS-A project and its active cohort).
+-- Builds its own livestock project so the cash box is exactly one: the shared
+-- GF020 fixture already carries boxes from earlier suites, and the command
+-- rightly refuses to guess between them.
+
+create or replace function be_run(p_user uuid, p_sql text) returns uuid language plpgsql as $$
+declare r uuid;
+begin
+  perform set_config('request.jwt.claim.sub',p_user::text,true);
+  perform set_config('role','authenticated',false);
+  execute p_sql into r; reset role; return r;
+end $$;
 
 create or replace function be_catch(p_user uuid, p_sql text) returns text language plpgsql as $$
 declare v text;
@@ -17,17 +27,40 @@ select 1/case when not has_function_privilege('anon',
     'public.record_livestock_batch_expense(uuid,uuid,uuid,bigint,text,date,text,text)','execute')
 then 1 else 0 end as be_grants_least_privilege;
 
-select id as be_project from public.investment_projects where internal_reference='GF020-LS-A' \gset
-select id as be_cohort from public.livestock_cohorts
-  where project_id=:'be_project' and cohort_reference='دفعة دورة الرأس' \gset
+-- A project, herd, site, active cohort and one cash box of its own.
+select be_run('00000000-0000-4000-8000-000000000001', $q$
+  select public.create_investment_project(
+    '10000000-0000-4000-8000-000000000001', 'مشروع مصروف الدفعة',
+    'BE-LS-EXP', 'synthetic batch expense project', 'LIVESTOCK')$q$) as be_project \gset
+select be_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_livestock_profile(
+    '10000000-0000-4000-8000-000000000001', %L, 'ملف مصروف الدفعة', 'be-profile-1')$q$,
+  :'be_project')) as be_profile \gset
+select be_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_livestock_site(
+    '10000000-0000-4000-8000-000000000001', %L, 'مزرعة مصروف الدفعة',
+    'BE-SITE', 'FARM', 'الجيزة', null, 'be-site-1')$q$, :'be_project')) as be_site \gset
+select be_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_livestock_herd(
+    '10000000-0000-4000-8000-000000000001', %L, 'قطيع مصروف الدفعة',
+    'BE-HERD', 'CATTLE', 'MEAT', 'بلدي', 'be-herd-1')$q$, :'be_project')) as be_herd \gset
+select be_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_livestock_cohort(
+    '10000000-0000-4000-8000-000000000001', %L, %L, %L,
+    'دفعة مصروف', 'PURCHASED', date '2026-11-01', 20, 'MALE', 'بلدي',
+    '180', 'KG', 'ESTIMATED', 'محضر استلام اصطناعي', null, 'be-cohort-1')$q$,
+  :'be_project', :'be_herd', :'be_site')) as be_cohort \gset
+select be_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.transition_livestock_cohort(
+    '10000000-0000-4000-8000-000000000001', %L, %L, 'PLANNED', 'ACTIVE',
+    'تفعيل', null, 'be-activate-1')$q$, :'be_project', :'be_cohort')) as be_active \gset
+select reporting_currency as be_currency from public.investment_projects where id=:'be_project' \gset
+select be_run('00000000-0000-4000-8000-000000000001', format($q$
+  select public.create_project_cash_account(
+    '10000000-0000-4000-8000-000000000001', %L, 'خزنة الدفعة', %L)$q$,
+  :'be_project', :'be_currency')) as be_cash \gset
 
--- The project's own cash box; the command never invents one.
-insert into public.project_cash_accounts(organization_id, project_id, name, currency)
-select '10000000-0000-4000-8000-000000000001', :'be_project', 'خزنة الاختبار', 'EGP'
-where not exists (select 1 from public.project_cash_accounts where project_id=:'be_project');
-
--- What the batch already shows before this test, so the test proves a delta
--- instead of assuming an empty ledger.
+-- Nothing on this batch before the entry.
 select coalesce(sum(amount_minor_units),0) as be_before from public.livestock_batch_expenses_read
   where cohort_id=:'be_cohort' \gset
 
@@ -50,7 +83,8 @@ then 1 else 0 end as be_one_attribution;
 -- The entry is balanced and the cash leg names the box the money left.
 select 1/case when (
   select count(*)=2 and sum(debit_minor_units)=15000 and sum(credit_minor_units)=15000
-     and count(cash_account_id)=1 and count(*) filter (where account_id=(select id from public.semantic_accounts where role='PROJECT_EXPENSE'))=1
+     and count(cash_account_id)=1
+     and count(*) filter (where account_id=(select id from public.semantic_accounts where role='PROJECT_EXPENSE'))=1
   from public.journal_lines jl
   join public.journal_batches jb on jb.id=jl.batch_id
   where jb.organization_id='10000000-0000-4000-8000-000000000001'
@@ -91,17 +125,27 @@ select 1/case when (select count(*) from public.journal_batches
        where jb.source_type='LIVESTOCK_BATCH_EXPENSE' and a.cohort_id=:'be_cohort')=1
 then 1 else 0 end as be_refusals_left_no_half_entry;
 
+-- Two boxes means the owner has to say which; the command never guesses.
+insert into public.project_cash_accounts(organization_id, project_id, name, currency)
+values ('10000000-0000-4000-8000-000000000001', :'be_project', 'خزنة تانية', :'be_currency')
+returning id as be_second_cash \gset
+select 1/case when be_catch('00000000-0000-4000-8000-000000000001', format($q$
+  select public.record_livestock_batch_expense(%L,%L,%L,5000,'FEED',current_date,'علف اختبار','be-expense-6')$q$,
+  '10000000-0000-4000-8000-000000000001', :'be_project', :'be_cohort')) like '%found several%'
+then 1 else 0 end as be_ambiguous_cash_rejected;
+delete from public.project_cash_accounts where id=:'be_second_cash';
+
 -- Someone outside the organization cannot post into it.
 select 1/case when be_catch('00000000-0000-4000-8000-000000000002', format($q$
-  select public.record_livestock_batch_expense(%L,%L,%L,7000,'FEED',current_date,'علف اختبار','be-expense-6')$q$,
+  select public.record_livestock_batch_expense(%L,%L,%L,7000,'FEED',current_date,'علف اختبار','be-expense-7')$q$,
   '10000000-0000-4000-8000-000000000001', :'be_project', :'be_cohort')) like '%forbidden%'
 then 1 else 0 end as be_outsider_forbidden;
 
--- A second expense on the same batch adds to the same figure instead of replacing it.
+-- A second expense under another category adds a row of its own.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
 set role authenticated;
 select public.record_livestock_batch_expense('10000000-0000-4000-8000-000000000001', :'be_project',
-  :'be_cohort', 2500, 'TRANSPORT', current_date, 'نقل علف', 'be-expense-7') as be_second \gset
+  :'be_cohort', 2500, 'TRANSPORT', current_date, 'نقل علف', 'be-expense-8') as be_second \gset
 reset role;
 select 1/case when (select coalesce(sum(amount_minor_units),0) from public.livestock_batch_expenses_read
   where cohort_id=:'be_cohort') = :'be_before'::bigint + 17500
