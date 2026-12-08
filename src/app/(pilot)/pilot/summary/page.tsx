@@ -30,10 +30,6 @@ export default async function PilotSummaryPage() {
           <span>{batch.cohort_reference}</span>
         </li>
         <li>
-          <span>الرؤوس</span>
-          <span>{batch.live_heads}</span>
-        </li>
-        <li>
           <span>بداية الدفعة</span>
           <span>{batch.opened_on ?? '—'}</span>
         </li>
