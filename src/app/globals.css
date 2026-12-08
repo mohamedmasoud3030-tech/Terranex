@@ -2886,9 +2886,21 @@ table { font-size: 0.875rem; }
   border-radius: 12px;
   padding: 12px 14px;
 }
-.pilot-back { align-self: flex-start; font-weight: 700; color: inherit; }
+.pilot-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  font-weight: 700;
+  color: inherit;
+}
 @media (max-width: 520px) {
-  .pilot-numbers { grid-template-columns: 1fr; }
+  /* Two numbers per row on a phone: the figures stay readable and the screen
+     stops growing a card per figure. */
+  .pilot-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pilot-number b { font-size: 1.2rem; }
+  .pilot-link { padding: 18px 12px; }
 }
 
 .pilot-entry { display: flex; flex-direction: column; gap: 10px; }
@@ -2936,6 +2948,8 @@ table { font-size: 0.875rem; }
   border-start-start-radius: 18px;
   border-start-end-radius: 18px;
   padding: 18px;
+  max-height: 88vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2965,4 +2979,17 @@ table { font-size: 0.875rem; }
   color: var(--ink);
   text-decoration: none;
   background: var(--paper-2);
+}
+
+.pilot-install {
+  margin-top: 18px;
+  width: 100%;
+  font: inherit;
+  font-weight: 700;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--brand);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
 }

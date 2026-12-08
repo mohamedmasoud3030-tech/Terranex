@@ -6,7 +6,7 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **68 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **69 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **105 data tables in page files, 105 with an accessible name**, plus
   587 `scope="col"` header cells. Every table in `src` is named.
 - **271 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
@@ -85,6 +85,7 @@ has drifted from the code is worse than no count at all.
 | `/(pilot)/pilot/summary` | 99 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
+| `/offline` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
 | `/print/booking/[bookingId]` | 85 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
 | `/reset-password` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 
