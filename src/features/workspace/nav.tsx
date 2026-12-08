@@ -201,11 +201,20 @@ export type WorkspaceSectionGroup = {
   sections: ReadonlyArray<SectionDef>;
 };
 
+/**
+ * Phase one is the farm: set up, follow, control. A section listed here keeps
+ * its code, its route and its data; it is only kept out of the farm's tab strip
+ * until its own phase starts (bookings is phase two).
+ */
+const PHASE_ONE_HIDDEN_SECTIONS: ReadonlyArray<WorkspaceSection> = ['livestock-bookings'];
+
 export function sectionGroupsFor(sector: WorkspaceSector): ReadonlyArray<WorkspaceSectionGroup> {
   if (sector === 'LIVESTOCK') {
-    // The farm's tab strip is exactly these four. Everything else is reached
+    // The farm's tab strip is exactly these tabs. Everything else is reached
     // from inside the tab that owns it, so no screen appears twice.
-    return LIVESTOCK_SECTIONS.map((section) => ({
+    return LIVESTOCK_SECTIONS.filter(
+      (section) => !PHASE_ONE_HIDDEN_SECTIONS.includes(section.id),
+    ).map((section) => ({
       id: `tab-${section.id}`,
       label: section.label,
       sections: [section],
@@ -245,7 +254,8 @@ export function assertSectionGroupingIsExact(sector: WorkspaceSector): void {
   const nested = sector === 'LIVESTOCK' ? LIVESTOCK_NESTED_SECTIONS.map((s) => s.id) : [];
   const allowed = sectionsFor(sector)
     .map((section) => section.id)
-    .filter((id) => !nested.includes(id));
+    .filter((id) => !nested.includes(id))
+    .filter((id) => !(sector === 'LIVESTOCK' && PHASE_ONE_HIDDEN_SECTIONS.includes(id)));
   const grouped = sectionGroupsFor(sector).flatMap((group) =>
     group.sections.map((section) => section.id),
   );

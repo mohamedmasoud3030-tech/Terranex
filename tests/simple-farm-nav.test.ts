@@ -82,13 +82,12 @@ describe('livestock edition: home and the farm dashboard are one screen', () => 
 });
 
 describe('livestock project sidebar', () => {
-  it('shows four farm tabs and folds nothing', () => {
+  it('shows the phase-one farm tabs and folds nothing', () => {
     const { primary, more } = sidebarGroupsFor('LIVESTOCK');
-    expect(primary.map((g) => g.label)).toEqual(['الرئيسية', 'الحيوانات', 'الحجوزات', 'الفلوس']);
+    expect(primary.map((g) => g.label)).toEqual(['الرئيسية', 'الحيوانات', 'الفلوس']);
     expect(primary.map((g) => g.sections[0].href('p1'))).toEqual([
       '/projects/p1/livestock',
       '/projects/p1/livestock/animals',
-      '/projects/p1/livestock/bookings',
       '/projects/p1/livestock/money',
     ]);
     expect(more).toEqual([]);
