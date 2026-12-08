@@ -1,6 +1,16 @@
+import type { Metadata, Viewport } from 'next';
 import { redirect } from 'next/navigation';
+import { PwaInstall } from '@/features/pilot/pwa';
 import { createClient } from '@/shared/supabase/server';
 import { signOut } from '@/features/auth/actions';
+
+export const metadata: Metadata = {
+  applicationName: 'تيرانكس',
+  appleWebApp: { capable: true, title: 'تيرانكس', statusBarStyle: 'default' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
+};
+
+export const viewport: Viewport = { themeColor: '#0e5c46' };
 
 /**
  * Simplified pilot shell: one column, no side navigation, no tabs, no menus.
@@ -27,6 +37,7 @@ export default async function PilotLayout({ children }: { children: React.ReactN
       </header>
       <main id="content" className="pilot-main">
         {children}
+        <PwaInstall />
       </main>
     </div>
   );
