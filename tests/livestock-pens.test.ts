@@ -10,8 +10,9 @@ const page = readFileSync(
 
 describe('pens in the data model', () => {
   it('keeps the pen as a place, with the batch still the accounting unit', () => {
-    expect(migration).toContain('create table public.livestock_pens');
+    expect(migration).toContain('create table if not exists public.livestock_pens');
     expect(migration).toContain('add column if not exists pen_id uuid');
+    expect(migration).toContain('livestock animal tables absent');
     expect(migration).toContain('add column if not exists pen_since date');
   });
 

@@ -6,7 +6,7 @@
 -- animals screen shows it without a history join. Assignment history is not kept
 -- here on purpose: the pen is a place, not a ledger, and inventing a history
 -- table would claim a record the farm never asked for.
-create table public.livestock_pens (
+create table if not exists public.livestock_pens (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null,
   project_id uuid not null,
@@ -21,17 +21,47 @@ create table public.livestock_pens (
     references public.investment_projects(id, organization_id) on delete restrict
 );
 
-alter table public.livestock_animal_profiles
-  add column if not exists pen_id uuid,
-  add column if not exists pen_since date;
+create index if not exists livestock_pens_project_idx on public.livestock_pens(project_id, name);
 
-alter table public.livestock_animal_profiles
-  add constraint livestock_animal_profiles_pen_fk
-  foreign key (pen_id, organization_id, project_id)
-  references public.livestock_pens(id, organization_id, project_id) on delete restrict;
+-- The pen link lives on the animal profile, so every step below is guarded on
+-- that table being present, the way the rest of the livestock chain is: the
+-- forward-upgrade suites replay this directory without the earlier livestock
+-- stages, and a database without them keeps working untouched.
+do $livestock_pens$
+begin
+  if to_regclass('public.livestock_animal_profiles') is null then
+    raise notice 'livestock animal tables absent: the pen link and the pens read model are not added';
+    return;
+  end if;
 
-create index livestock_pens_project_idx on public.livestock_pens(project_id, name);
-create index livestock_animal_profiles_pen_idx on public.livestock_animal_profiles(pen_id);
+  execute $ddl$
+    alter table public.livestock_animal_profiles add column if not exists pen_id uuid
+  $ddl$;
+  execute $ddl$
+    alter table public.livestock_animal_profiles add column if not exists pen_since date
+  $ddl$;
+  execute $ddl$
+    alter table public.livestock_animal_profiles
+      add constraint livestock_animal_profiles_pen_fk
+      foreign key (pen_id, organization_id, project_id)
+      references public.livestock_pens(id, organization_id, project_id) on delete restrict
+  $ddl$;
+  execute $ddl$
+    create index if not exists livestock_animal_profiles_pen_idx
+      on public.livestock_animal_profiles(pen_id)
+  $ddl$;
+  execute $view$
+    create view public.livestock_pens_read with (security_invoker=on) as
+    select
+      p.id as pen_id, p.organization_id, p.project_id, p.name, p.capacity_heads, p.note,
+      count(pr.animal_id)::integer as heads
+    from public.livestock_pens p
+    left join public.livestock_animal_profiles pr on pr.pen_id = p.id
+    group by p.id, p.organization_id, p.project_id, p.name, p.capacity_heads, p.note
+  $view$;
+  execute $ddl$ revoke all on public.livestock_pens_read from public, anon $ddl$;
+  execute $ddl$ grant select on public.livestock_pens_read to authenticated $ddl$;
+end $livestock_pens$;
 
 -- Creating a pen twice with the same name updates its capacity and note instead
 -- of failing: the owner types "حظيرة ١" again when he means the same pen.
@@ -106,14 +136,6 @@ begin
   end if;
 end $$;
 
-create view public.livestock_pens_read with (security_invoker=on) as
-select
-  p.id as pen_id, p.organization_id, p.project_id, p.name, p.capacity_heads, p.note,
-  count(pr.animal_id)::integer as heads
-from public.livestock_pens p
-left join public.livestock_animal_profiles pr on pr.pen_id = p.id
-group by p.id, p.organization_id, p.project_id, p.name, p.capacity_heads, p.note;
-
 -- Default-deny RLS, read for members, writes only through the functions above.
 alter table public.livestock_pens enable row level security;
 alter table public.livestock_pens force row level security;
@@ -121,9 +143,6 @@ create policy livestock_pens_read on public.livestock_pens
   for select to authenticated using (public.is_active_member(organization_id));
 revoke all on public.livestock_pens from public, anon, authenticated;
 grant select on public.livestock_pens to authenticated;
-
-revoke all on public.livestock_pens_read from public, anon;
-grant select on public.livestock_pens_read to authenticated;
 
 revoke all on function
   public.create_livestock_pen(uuid,uuid,text,integer,text),
