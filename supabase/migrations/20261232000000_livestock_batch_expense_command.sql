@@ -127,8 +127,8 @@ begin
     and ca.project_id = p_project_id
     and ca.currency = v_currency;
 
-  v_hash := md5(concat_ws('|', p_organization_id, p_project_id, p_cohort_id,
-    p_amount_minor_units, v_category, p_effective_on, v_memo, v_key));
+  v_hash := encode(sha256(convert_to(concat_ws('|', p_organization_id, p_project_id, p_cohort_id,
+    p_amount_minor_units, v_category, p_effective_on, v_memo, v_key), 'UTF8')), 'hex');
   v_batch := gen_random_uuid();
   insert into public.journal_batches(
     id, organization_id, project_id, source_type, source_id, transaction_date,
