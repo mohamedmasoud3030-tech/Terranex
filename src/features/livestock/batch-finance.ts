@@ -170,3 +170,22 @@ export function daysBetween(fromIsoDate: string, toIsoDate: string): number | nu
   const days = Math.round((to - from) / 86_400_000);
   return days < 0 ? null : days;
 }
+
+/** What the owner tells investors: a participation starts at 100,000. */
+export const MINIMUM_PARTICIPATION_MAJOR = 100_000n;
+
+export function minimumParticipationMinor(decimals: number): bigint {
+  return MINIMUM_PARTICIPATION_MAJOR * 10n ** BigInt(decimals);
+}
+
+/**
+ * How much is still missing before a partner's total reaches the minimum. Zero
+ * means the payment is fine; anything above zero is the shortfall to report.
+ */
+export function participationShortfall(input: Readonly<{
+  partnerTotalAfterMinor: bigint | string | number;
+  minimumMinor: bigint | string | number;
+}>): bigint {
+  const short = toBig(input.minimumMinor) - toBig(input.partnerTotalAfterMinor);
+  return short > ZERO ? short : ZERO;
+}

@@ -247,6 +247,9 @@ export default async function LivestockBatchMoneyPage({ params, searchParams }: 
                   : null}
               </li>)}
             </ul>}
+            <p className="muted">
+              نصيب الشركة ٢٠٪ من الربح بيتخصم الأول عند الإقفال، والباقي بيتقسم على المشاركين بنسبة فلوس كل واحد.
+            </p>
             {closed && batch.unallocated_minor_units && BigInt(batch.unallocated_minor_units) > 0n
               ? <Banner tone="info" role="note">متبقي غير موزع {formatMinorUnits(batch.unallocated_minor_units, currency)}</Banner> : null}
             {!closed ? <>
