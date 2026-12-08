@@ -23,15 +23,13 @@ export default async function PilotHeadPage() {
   return (
     <>
       <h1 className="pilot-title">الرأس</h1>
-      <p className="pilot-note">
-        الدفعة فيها {batch.live_heads} رأس. سجّل أرقامك زي ما هي مكتوبة عندك، كل رقم يبقى رأس.
-      </p>
+      <p className="pilot-note">سجّل أرقامك زي ما هي مكتوبة عندك، كل رقم يبقى رأس لوحده.</p>
       <HeadNumbersEntry projectId={project.id} cohortId={batch.cohort_id} />
       {heads.length === 0 ? (
         <p className="pilot-note">لسه مفيش رأس له رقم لوحده.</p>
       ) : (
         <ul className="pilot-list">
-          {heads.slice(0, 100).map((head) => (
+          {heads.map((head) => (
             <li key={head.animal_id}>
               <span>رقم {head.owner_number ?? '—'}</span>
               <span>{head.current_weight_kg ? `${head.current_weight_kg} كجم` : 'من غير وزن'}</span>
