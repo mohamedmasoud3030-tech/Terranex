@@ -59,6 +59,7 @@ begin
     left join public.livestock_animal_profiles pr on pr.pen_id = p.id
     group by p.id, p.organization_id, p.project_id, p.name, p.capacity_heads, p.note
   $view$;
+  execute $ddl$ comment on view public.livestock_pens_read is 'Pens with the number of heads standing in each, counted from the animal profiles.' $ddl$;
   execute $ddl$ revoke all on public.livestock_pens_read from public, anon $ddl$;
   execute $ddl$ grant select on public.livestock_pens_read to authenticated $ddl$;
 end $livestock_pens$;
@@ -155,7 +156,3 @@ to authenticated;
 
 comment on table public.livestock_pens is
   'A physical pen/barn inside a project. The batch stays the accounting unit; the pen is where heads stand today.';
-comment on column public.livestock_animal_profiles.pen_id is
-  'The pen the head stands in now, with pen_since the day it moved in. Null means no pen recorded.';
-comment on view public.livestock_pens_read is
-  'Pens with the number of heads standing in each, counted from the animal profiles.';
