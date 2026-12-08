@@ -9,28 +9,21 @@ type InstallPromptEvent = Event & {
 
 /**
  * Registers the service worker and offers the install line only while the app
- * is installable. Once it runs standalone, or the owner installs it, the line
- * goes away and does not come back.
+ * is installable: the browser fires `beforeinstallprompt` only when it is, and
+ * never once the app already runs installed, so no extra detection is needed.
  */
 export function PwaInstall() {
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     }
-    const standalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) setInstalled(true);
-
     function onPrompt(event: Event) {
       event.preventDefault();
       setPromptEvent(event as InstallPromptEvent);
     }
     function onInstalled() {
-      setInstalled(true);
       setPromptEvent(null);
     }
     window.addEventListener('beforeinstallprompt', onPrompt);
@@ -41,7 +34,7 @@ export function PwaInstall() {
     };
   }, []);
 
-  if (installed || !promptEvent) return null;
+  if (!promptEvent) return null;
 
   return (
     <button
@@ -49,8 +42,7 @@ export function PwaInstall() {
       className="pilot-install"
       onClick={async () => {
         await promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice.outcome === 'accepted') setInstalled(true);
+        await promptEvent.userChoice;
         setPromptEvent(null);
       }}
     >

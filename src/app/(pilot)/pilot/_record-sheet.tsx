@@ -41,10 +41,6 @@ export function RecordSheet({
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  useEffect(() => {
-    if (expenseState.ok) setExpenseKey(`${keyBase}-${Date.now()}`);
-  }, [expenseState.ok, keyBase]);
-
   return (
     <>
       <button type="button" className="pilot-record" onClick={() => setOpen(true)}>
@@ -103,7 +99,11 @@ export function RecordSheet({
                 {weightState.ok ? <p className="pilot-ok">{weightState.ok}</p> : null}
               </form>
             ) : (
-              <form action={expenseAction} className="pilot-sheet-form">
+              <form
+                action={expenseAction}
+                className="pilot-sheet-form"
+                onSubmit={() => setExpenseKey(`${keyBase}-${Date.now()}`)}
+              >
                 <input type="hidden" name="projectId" value={projectId} />
                 <input type="hidden" name="cohortId" value={cohortId} />
                 <input type="hidden" name="idempotencyKey" value={expenseKey} />
