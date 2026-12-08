@@ -33,7 +33,7 @@ has drifted from the code is worse than no count at all.
 | `/owner/ask` | 70 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/owner/bank-import` | 114 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/owner` | 198 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/` (home) | 410 | 1 | 1 | 0 | 2 | 0 | 0 | 1 | 0 | ✓ | ✓ |
+| `/` (home) | 411 | 1 | 1 | 0 | 2 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/parties/[partyId]` | 196 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/parties` | 247 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 2 | ✗ | ✓ |
 | `/portfolios/[portfolioId]` | 424 | 3 | 3 | 0 | 6 | 0 | 2 | 2 | 0 | ✓ | ✓ |
@@ -71,7 +71,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/statements` | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
 | `/projects/[projectId]/terms` | 155 | 1 | 1 | 0 | 3 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/new` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
-| `/projects` | 142 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | ✓ | ✓ |
+| `/projects` | 141 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/reports` | 94 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/settings` | 71 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/setup` | 110 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✗ | ✓ |
