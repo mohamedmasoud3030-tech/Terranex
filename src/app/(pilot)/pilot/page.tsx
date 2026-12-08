@@ -1,0 +1,55 @@
+import Link from 'next/link';
+import { formatMinorUnits } from '@/shared/money';
+import { loadPilotBatch } from './_data';
+
+export const dynamic = 'force-dynamic';
+
+export default async function PilotHomePage() {
+  const loaded = await loadPilotBatch();
+  if (!loaded) {
+    return (
+      <>
+        <h1 className="pilot-title">مفيش دفعة مفتوحة</h1>
+        <p className="pilot-note">لسه مفيش دفعة مسجلة على المشروع.</p>
+      </>
+    );
+  }
+  const { batch } = loaded;
+  return (
+    <>
+      <h1 className="pilot-title">الدفعة الحالية</h1>
+      <p className="pilot-ref">{batch.cohort_reference}</p>
+      <div className="pilot-numbers">
+        <div className="pilot-number">
+          <b>{batch.live_heads}</b>
+          <span>رأس</span>
+        </div>
+        <div className="pilot-number">
+          <b>{formatMinorUnits(batch.expenses_minor_units, batch.currency)}</b>
+          <span>مصروف</span>
+        </div>
+        <div className="pilot-number">
+          <b>{formatMinorUnits(batch.cash_balance_minor_units, batch.currency)}</b>
+          <span>فاضل</span>
+        </div>
+      </div>
+      <Link className="pilot-record" href="/pilot/batch">
+        سجّل
+      </Link>
+      <nav className="pilot-links" aria-label="الاختصارات">
+        <Link className="pilot-link" href="/pilot/batch">
+          الدفعة
+        </Link>
+        <Link className="pilot-link" href="/pilot/head">
+          الرأس
+        </Link>
+        <Link className="pilot-link" href="/pilot/money">
+          الفلوس
+        </Link>
+        <Link className="pilot-link" href="/pilot/summary">
+          الملخص
+        </Link>
+      </nav>
+    </>
+  );
+}
