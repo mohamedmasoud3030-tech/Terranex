@@ -68,11 +68,12 @@ const EXPENSE_ERRORS: [RegExp, string][] = [
   [/forbidden/, 'مش مسموح لك تسجل مصروف على المشروع ده.'],
 ];
 
+/** The command's own refusals, in Arabic; anything else shows the server's text as it came. */
 function expenseMessage(message: string): string {
   for (const [pattern, arabic] of EXPENSE_ERRORS) {
     if (pattern.test(message)) return arabic;
   }
-  return 'التسجيل مرفوض. راجع المبلغ والتصنيف والبيان وجرّب تاني.';
+  return `التسجيل مرفوض: ${message}`;
 }
 
 /**
@@ -88,14 +89,16 @@ export async function recordPilotExpense(_prev: PilotRecordState, form: FormData
   const memo = String(form.get('memo') ?? '').trim();
   const key = String(form.get('idempotencyKey') ?? '').trim();
 
-  if (!/^\d+(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
-    return { error: 'اكتب مبلغ أكبر من صفر (مثال: 1500 أو 1500.50).' };
+  // Only an unfinished form stops here: a blank or unreadable field is not a submit.
+  // Every business rule (amount above zero, memo length, category) belongs to the
+  // command itself, so its own refusal is what the owner sees, not a copy of it.
+  if (!amount) return { error: 'اكتب المبلغ بالجنيه (مثال: 1500 أو 1500.50).' };
+  if (!/^\d+(?:\.\d{1,2})?$/.test(amount)) {
+    return { error: 'اكتب المبلغ أرقام بس (مثال: 1500 أو 1500.50).' };
   }
-  if (!PILOT_EXPENSE_CATEGORIES.some((item) => item.value === category)) {
-    return { error: 'اختار تصنيف من اللي في الشيت.' };
-  }
-  if (memo.length < 3) return { error: 'اكتب بيان قصير (٣ حروف على الأقل) — مثال: علف شهر ديسمبر.' };
-  if (key.length < 8) return { error: 'الإرسال اتكرر. اقفل الشيت وافتحه تاني وجرّب.' };
+  if (!category) return { error: 'اختار تصنيف من اللي في الشيت.' };
+  if (!memo) return { error: 'اكتب بيان قصير — مثال: علف شهر ديسمبر.' };
+  if (!key) return { error: 'الإرسال اتكرر. اقفل الشيت وافتحه تاني وجرّب.' };
 
   const project = await getProject(projectId);
   if (!project) return { error: 'المشروع مش موجود.' };
