@@ -60,6 +60,7 @@ import {
   WEIGHT_BASIS_LABEL,
 } from '@/features/livestock/animals-labels';
 import { getPenHeadOptions, getPens } from '@/features/livestock/pens-queries';
+import { isHiddenInPhaseOne } from '@/features/workspace/nav';
 import { PenAssignForm, PenForm } from './pens-forms';
 import {
   AmendBookingForm,
@@ -408,7 +409,9 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
     <CompactTabs
       label="أقسام الحيوانات والذبح"
       items={[
-        { href: '#bookings', label: 'الحجوزات' },
+        // Bookings are parked for phase two: the panel, its route and its data
+        // stay, only the tab leaves the phase-one screen.
+        ...(isHiddenInPhaseOne('livestock-bookings') ? [] : [{ href: '#bookings', label: 'الحجوزات' }]),
         { href: '#slaughter', label: 'ذبح' },
         { href: '#register', label: 'سجل الحيوانات' },
         { href: '#pens', label: 'الحظائر' },

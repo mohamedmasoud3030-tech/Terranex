@@ -57,3 +57,14 @@ describe('pen commands from the app', () => {
     expect(page).toContain('<PenAssignForm');
   });
 });
+
+describe('bookings parked for phase two', () => {
+  const nav = readFileSync('src/features/workspace/nav.tsx', 'utf8');
+
+  it('keeps bookings out of the phase-one animals tabs without deleting the panel', () => {
+    expect(nav).toContain("export function isHiddenInPhaseOne");
+    expect(page).toContain("isHiddenInPhaseOne('livestock-bookings') ? [] : [{ href: '#bookings', label: 'الحجوزات' }]");
+    // The panel itself stays in the file, ready for phase two.
+    expect(page).toContain("'#bookings': <Section id=\"bookings\"");
+  });
+});
