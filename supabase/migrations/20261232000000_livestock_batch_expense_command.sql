@@ -38,7 +38,15 @@ alter table public.journal_batches add constraint journal_batches_source_type_ch
 -- the owner paid from the cash box is the same kind of fact: a posted debit on
 -- PROJECT_EXPENSE, nothing on the credit side, in the batch currency, not
 -- reversed. The guard rules stay as they were.
-create or replace function public.gf024_guard_cost_attribution_insert() returns trigger
+-- The livestock tables are not present in every replay pass, so the guard is
+-- only replaced where it exists.
+do $guard$
+begin
+  if to_regclass('public.livestock_cohort_cost_attributions') is null then
+    raise notice 'livestock cost attributions absent: the guard is not replaced';
+    return;
+  end if;
+  execute $sql$create or replace function public.gf024_guard_cost_attribution_insert() returns trigger
 language plpgsql set search_path=pg_catalog,public as $$
 declare
   v_line public.journal_lines%rowtype;
@@ -101,7 +109,8 @@ begin
     raise exception 'livestock cohort cost attribution exceeds authoritative source amount';
   end if;
   return new;
-end $$;
+end $$;$sql$;
+end $guard$;
 
 create or replace function public.record_livestock_batch_expense(
   p_organization_id uuid,
