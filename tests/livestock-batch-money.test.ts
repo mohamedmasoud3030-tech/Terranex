@@ -53,14 +53,14 @@ describe('partner share at close', () => {
 describe('labels and arguments', () => {
   it('shows the method used for each investor', () => {
     expect(shareMethodLabel('PRO_RATA', null)).toContain('المساهمات');
-    expect(shareMethodLabel('FIXED_PROFIT', 2500)).toBe('نسبة ثابتة 25% من الربح');
-    expect(shareMethodLabel('FIXED_REVENUE', 1050)).toBe('نسبة ثابتة 10.5% من الإيراد');
+    expect(shareMethodLabel('FIXED_PROFIT', 2500)).toBe('نسبة ثابتة ٢٥٪ من الربح');
+    expect(shareMethodLabel('FIXED_REVENUE', 1050)).toBe('نسبة ثابتة ١٠٫٥٪ من الإيراد');
   });
 
-  it('formats return and margin from basis points (return 160%, margin 44.44%)', () => {
-    expect(formatBps(16000)).toBe('160%');
-    expect(formatBps(4444)).toBe('44.44%');
-    expect(formatBps('-500')).toBe('-5%');
+  it('formats return and margin from basis points in Arabic digits (١٦٠٪ / ٤٤٫٤٤٪)', () => {
+    expect(formatBps(16000)).toBe('١٦٠٪');
+    expect(formatBps(4444)).toBe('٤٤٫٤٤٪');
+    expect(formatBps('-500')).toBe('-٥٪');
     expect(formatBps(null)).toBe('-');
   });
 

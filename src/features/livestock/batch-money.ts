@@ -12,11 +12,14 @@ export const COST_CATEGORY_LABEL: Record<string, string> = {
   TRANSPORT: 'نقل', OTHER: 'أخرى',
 };
 
-/** Basis points to a readable percentage: 16000 -> "160%", 4444 -> "44.44%". */
+/** Basis points to a percentage the owner reads in his own digits: 16000 -> "١٦٠٪". */
+const BPS_FORMATTER = new Intl.NumberFormat('ar-EG', { useGrouping: false, maximumFractionDigits: 2 });
+
 export function formatBps(bps: number | string | null | undefined): string {
   if (bps === null || bps === undefined) return '-';
   const value = Number(bps) / 100;
-  return `${Number.isInteger(value) ? value : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}%`;
+  if (!Number.isFinite(value)) return '-';
+  return `${value < 0 ? '-' : ''}${BPS_FORMATTER.format(Math.abs(value))}٪`;
 }
 
 /** The method used for one investor, in words the owner reads on the partner card. */
