@@ -75,17 +75,21 @@ export default async function PilotSummaryPage() {
           <span>بداية الدفعة</span>
           <span>{batch.opened_on ?? '—'}</span>
         </li>
-        <li>
-          <span>متوسط الوزن</span>
-          <span>{avgWeight}</span>
-        </li>
-        <li>
-          <span>البيع المتوقع</span>
-          <span>{expectedSale}</span>
-        </li>
+        {summary.avgWeightKg !== null ? (
+          <li>
+            <span>متوسط الوزن</span>
+            <span>{avgWeight}</span>
+          </li>
+        ) : null}
+        {summary.expectedSaleDate !== null ? (
+          <li>
+            <span>البيع المتوقع</span>
+            <span>{expectedSale}</span>
+          </li>
+        ) : null}
       </ul>
-      <p className="pilot-note">{avgWeightHint}</p>
-      <p className="pilot-note">{expectedSaleHint}</p>
+      {summary.avgWeightKg !== null ? <p className="pilot-note">{avgWeightHint}</p> : null}
+      {summary.expectedSaleDate !== null ? <p className="pilot-note">{expectedSaleHint}</p> : null}
       <Link className="pilot-back" href="/pilot">
         رجوع
       </Link>
