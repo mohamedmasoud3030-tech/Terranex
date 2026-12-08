@@ -1,14 +1,20 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Section } from '@/shared/ui';
+import { Banner, Section, Stat, StatGrid } from '@/shared/ui';
 import { getCurrentMembership } from '@/features/finance/queries';
 import { getProject } from '@/features/projects/queries';
 import { ForbiddenCard, WorkspaceChrome } from '@/features/workspace/chrome';
+import { getBatchMoney, getBatchPartners } from '@/features/livestock/batch-money-queries';
+import { farmMoneySummary } from '@/features/livestock/farm-money-summary';
+import { formatMinorUnits } from '@/shared/money';
 
 /**
- * الفلوس tab. The farm's money lives in one place: this page is the door to
- * every money screen, and each screen keeps its own numbers. Nothing here
- * repeats a figure that another screen already shows.
+ * الفلوس tab. The farm's money lives in one place: this page opens with the
+ * whole farm in one short block, then hands over to the screens that own the
+ * detail. The block only ever shows figures the batch views already hold, and
+ * the one figure that is not yet recorded — the company's share of a batch that
+ * is still open — is labelled as an estimate and replaced by the recorded split
+ * once the batch closes.
  */
 const MONEY_GROUPS: ReadonlyArray<{
   id: string;
@@ -61,10 +67,34 @@ export default async function LivestockMoneyPage({ params }: Readonly<{
     return <ForbiddenCard projectId={projectId} message="لا تسمح عضويتك الحالية بقراءة فلوس المزرعة." />;
   }
 
+  const [batches, partners] = await Promise.all([getBatchMoney(projectId), getBatchPartners(projectId)]);
+  const currency = project.reporting_currency;
+  const money = farmMoneySummary(batches, partners, currency);
+  const money_ = (value: bigint) => formatMinorUnits(value, currency);
+
   return <section className="stack">
     <WorkspaceChrome projectId={projectId} active="livestock-money" sector="LIVESTOCK"
       title="فلوس المزرعة" subtitle={project.name}
       internalReference={project.internal_reference} lifecycleState={project.lifecycle_state} />
+    {money.batchCount === 0
+      ? <Section id="summary" title="الفلوس في سطور" description="أرقام المزرعة كلها في مكان واحد.">
+          <p className="muted">مفيش دفعة مسجلة لسه، فمفيش أرقام تتحسب.</p>
+        </Section>
+      : <Section id="summary" title="الفلوس في سطور" description="أرقام المزرعة كلها في مكان واحد.">
+          <StatGrid label="الفلوس في سطور">
+            <Stat label="دخل من الشركاء" value={money_(money.moneyInMinor)} />
+            <Stat label="المصروفات" value={money_(money.expensesMinor)} />
+            <Stat label="الإيراد" value={money_(money.revenueMinor)} />
+            <Stat label="الفاضل في الخزنة" value={money_(money.balanceMinor)} />
+            <Stat label="الربح" value={money_(money.profitMinor)}
+              hint={money.companyShareEstimated ? 'تقديري — بيتحسب على المسجل لحد الإقفال' : 'نهائي بعد الإقفال'} />
+            <Stat label={`نصيب الشركة ${money.companyShareBps / 100}٪`} value={money_(money.companyShareMinor)}
+              hint={money.companyShareEstimated ? 'تقديري — ممكن يتغير لحد الإقفال' : 'نهائي — النصيب المسجل عند الإقفال'} />
+          </StatGrid>
+          {money.companyShareEstimated ? <Banner tone="info" role="note">
+            فيه {money.openBatchCount} دفعة مفتوحة، فالربح ونصيب الشركة أرقام تقديرية على اللي مسجل لحد دلوقتي، وبتتثبت بعد الإقفال.
+          </Banner> : null}
+        </Section>}
     {MONEY_GROUPS.map((group) => (
       <Section key={group.id} id={group.id} title={group.title} description={group.description}>
         <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
