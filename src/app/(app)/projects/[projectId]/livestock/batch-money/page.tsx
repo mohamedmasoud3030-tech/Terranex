@@ -14,8 +14,15 @@ import {
   getBatchExpenses,
   getBatchMoney,
   getBatchPartners,
+  getCohortHeads,
   getRecognizedBookingIds,
 } from '@/features/livestock/batch-money-queries';
+import {
+  batchPerformance,
+  daysBetween,
+  fundingCoverage,
+  partnerPosition,
+} from '@/features/livestock/batch-finance';
 import {
   ANIMAL_KIND_LABEL,
   COST_CATEGORY_LABEL,
@@ -30,8 +37,12 @@ import { AddPartnerForm, CloseForm, CycleForm, PartnerMoneyForm, RecognizeForm }
 export const dynamic = 'force-dynamic';
 
 const dateOnly = (value: string) => new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString('ar-EG');
-const orDash = (value: string | number | null | undefined, currency: string) =>
+const orDash = (value: string | number | bigint | null | undefined, currency: string) =>
   value === null || value === undefined ? '-' : formatMinorUnits(String(value), currency);
+const asMinor = (value: string | number | null | undefined): bigint =>
+  value === null || value === undefined ? 0n : BigInt(String(value).split('.')[0]);
+const numberOrNull = (value: string | number | null | undefined): number | null =>
+  value === null || value === undefined ? null : Number(value);
 
 export default async function LivestockBatchMoneyPage({ params, searchParams }: Readonly<{
   params: Promise<{ projectId: string }>;
@@ -80,6 +91,35 @@ export default async function LivestockBatchMoneyPage({ params, searchParams }: 
   const headRows = animals.slice(0, 1);
   const head = headRows[0];
 
+  // Money the participants put in against what the batch has spent, and how the
+  // heads are converting feed into weight. Both read posted facts only.
+  const coverage = fundingCoverage({
+    moneyInMinor: batch.money_in_minor_units,
+    expensesMinor: batch.expenses_minor_units,
+  });
+  const cohortHeads = await getCohortHeads(projectId, batch.cohort_id);
+  const performance = batchPerformance({
+    heads: cohortHeads.map((row) => ({
+      entryWeightKg: numberOrNull(row.arrival_weight_kg ?? row.purchase_weight_kg),
+      currentWeightKg: numberOrNull(row.current_weight_kg),
+      daysOnFeed: row.purchased_on ? daysBetween(row.purchased_on, today) : null,
+    })),
+    feedAndHealthCostMinor: asMinor(head?.feed_cost_minor_units) + asMinor(head?.health_cost_minor_units),
+    totalCostMinor: batch.expenses_minor_units,
+  });
+  // Heads equivalent uses the batch's own purchase price per head, not the
+  // all-in cost: a participant asking "how many heads is my money" means the
+  // heads his money bought.
+  const partnerLines = batchPartners.map((row) => ({
+    row,
+    position: partnerPosition({
+      contributionMinor: row.paid_in_minor_units,
+      shareMinor: row.share_minor_units,
+      withdrawnMinor: row.drawn_minor_units,
+      headCostMinor: head?.acquisition_cost_minor_units ?? null,
+    }),
+  }));
+
   return <section className="stack animals-page batch-money-page">
     {chrome}
     {mine.length > 1 ? <nav className="batch-money-switch" aria-label="الدفعات">
@@ -97,6 +137,7 @@ export default async function LivestockBatchMoneyPage({ params, searchParams }: 
       label="أقسام فلوس الدفعة"
       items={[
         { href: '#money', label: 'فلوس الدفعة' },
+        { href: '#funding', label: 'التمويل والأداء' },
         { href: '#head', label: 'تكلفة الرأس' },
         { href: '#partners', label: 'الشركاء' },
       ]}
@@ -132,6 +173,34 @@ export default async function LivestockBatchMoneyPage({ params, searchParams }: 
             </div> : <p className="muted">الدفعة اتقفلت {batch.closed_at ? dateOnly(batch.closed_at) : ''}.</p>}
           </div>
         </Section>,
+        '#funding': <Section id="funding" title="تمويل الدفعة وأداؤها" description="مين دفع تمن الدفعة، وهل كفّى مصروفاتها، والرأس بيكسب كام في اليوم.">
+          <div className="stack-lg">
+            <StatGrid label="تغطية تمويل الدفعة">
+              <Stat label="دفعه الشركاء" value={formatMinorUnits(batch.money_in_minor_units, currency)} />
+              <Stat label="مصروفات الدفعة" value={formatMinorUnits(batch.expenses_minor_units, currency)} />
+              <Stat
+                label={coverage.status === 'GAP' ? 'ناقص تغطية' : 'فايض تغطية'}
+                value={formatMinorUnits(String(coverage.status === 'GAP' ? coverage.gapMinor : coverage.surplusMinor), currency)}
+                tone={coverage.status === 'GAP' ? 'negative' : 'positive'}
+                hint={coverage.status === 'NO_MONEY' ? 'لسه محدش دفع' : coverage.coverPct === null ? undefined : `التغطية ${coverage.coverPct}%`}
+              />
+            </StatGrid>
+            {coverage.status === 'GAP' ? <Banner tone="warning" role="note">
+              الشركاء دفعوا {formatMinorUnits(batch.money_in_minor_units, currency)} والمصروفات {formatMinorUnits(batch.expenses_minor_units, currency)} — ناقص {formatMinorUnits(String(coverage.gapMinor), currency)}.
+            </Banner> : null}
+            <StatGrid label="أداء الدفعة">
+              <Stat label="الزيادة اليومية للرأس" value={performance.adgKgPerHead === null ? '-' : `${performance.adgKgPerHead} كجم`}
+                hint={performance.headsMeasured === 0 ? 'محتاج وزن أول ووزن حالي' : `${performance.headsMeasured} رأس بوزنين`} />
+              <Stat label="إجمالي الزيادة" value={performance.gainKg === null ? '-' : `${performance.gainKg} كجم`}
+                hint={performance.days === null ? undefined : `${performance.days} يوم في المتوسط`} />
+              <Stat label="تكلفة الكيلو المكتسب" value={orDash(performance.costPerKgGainedMinor, currency)}
+                hint="علف وتحصين بس" />
+              <Stat label="تعادل الكيلو" value={orDash(performance.breakEvenPerKgMinor, currency)}
+                hint={performance.liveWeightKg === null ? undefined : `${performance.liveWeightKg} كجم قايم`} />
+            </StatGrid>
+            <p className="muted">الأرقام دي من الأوزان والقيود المسجلة بس. لو ناقص وزن، السطر بيقف على - بدل ما يخمّن.</p>
+          </div>
+        </Section>,
         '#head': <Section id="head" title="تكلفة الرأس" description="التكلفة والسعر والهامش للرأس الواحد.">
           <div className="stack-lg">
             {head ? <StatGrid label="تكلفة الرأس">
@@ -160,8 +229,8 @@ export default async function LivestockBatchMoneyPage({ params, searchParams }: 
         </Section>,
         '#partners': <Section id="partners" title="الشركاء" description="مين دفع كام واتفاقه إيه ونصيبه.">
           <div className="stack-lg">
-            {batchPartners.length === 0 ? <EmptyState compact title="لسه مفيش شركاء" /> : <ul className="animals-booking-list">
-              {batchPartners.map((row) => <li key={row.partner_id} className="animals-booking">
+            {partnerLines.length === 0 ? <EmptyState compact title="لسه مفيش شركاء" /> : <ul className="animals-booking-list">
+              {partnerLines.map(({ row, position }) => <li key={row.partner_id} className="animals-booking">
                 <div className="animals-booking-head"><strong>{row.legal_name}</strong>
                   <StatusBadge tone="info">{PARTNER_ROLE_LABEL[row.partner_role]}</StatusBadge></div>
                 <p>دفع <b>{formatMinorUnits(row.paid_in_minor_units, currency)}</b>
@@ -170,6 +239,12 @@ export default async function LivestockBatchMoneyPage({ params, searchParams }: 
                 {row.share_minor_units !== null
                   ? <p><b>النصيب {formatMinorUnits(row.share_minor_units, currency)}</b> · المستحق بعد السحب <b>{orDash(row.net_due_minor_units, currency)}</b></p>
                   : <p className="muted">النصيب بيتحسب عند الإقفال.</p>}
+                {position.headsEquivalent !== null
+                  ? <p className="muted">بفلوسه دي {position.headsEquivalent} رأس بسعر الشراء في الدفعة · رأس ماله اللي لسه جوّه الدفعة {formatMinorUnits(String(position.capitalOutstandingMinor), currency)}</p>
+                  : null}
+                {position.totalDueMinor !== null
+                  ? <p><b>المستحق له {formatMinorUnits(String(position.totalDueMinor), currency)}</b> <span className="muted">(مساهمته + نصيبه − اللي سحبه)</span></p>
+                  : null}
               </li>)}
             </ul>}
             {closed && batch.unallocated_minor_units && BigInt(batch.unallocated_minor_units) > 0n

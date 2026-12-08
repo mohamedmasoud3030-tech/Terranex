@@ -117,6 +117,30 @@ export async function getAnimalCosts(projectId: string, cohortId: string): Promi
   return (data ?? []) as unknown as AnimalCostRow[];
 }
 
+export type CohortHeadRow = {
+  animal_id: string;
+  owner_number: string | null;
+  purchased_on: string | null;
+  purchase_weight_kg: string | number | null;
+  arrival_weight_kg: string | number | null;
+  current_weight_kg: string | number | null;
+  last_weighed_on: string | null;
+};
+
+/** The heads of one batch with the weights and dates the performance figures need. */
+export async function getCohortHeads(projectId: string, cohortId: string): Promise<CohortHeadRow[]> {
+  const client = await createClient();
+  const { data, error } = await client
+    .from('livestock_head_readiness_read')
+    .select('animal_id,owner_number,purchased_on,purchase_weight_kg,arrival_weight_kg,current_weight_kg,last_weighed_on')
+    .eq('project_id', projectId)
+    .eq('cohort_id', cohortId)
+    .order('owner_number', { ascending: true })
+    .limit(500);
+  if (error) throwOperatorQuery(error);
+  return (data ?? []) as unknown as CohortHeadRow[];
+}
+
 export async function getRecognizedBookingIds(projectId: string): Promise<Set<string>> {
   const { data, error } = await (await createClient())
     .from('livestock_booking_recognitions').select('booking_id').eq('project_id', projectId).limit(2000);
