@@ -28,12 +28,32 @@ export function HeadNumbersEntry({
           name="numbers"
           className="pilot-textarea"
           rows={6}
-          placeholder={'101\n102\n103'}
+          placeholder={'مثال:\n1234\n1235'}
           dir="ltr"
         />
         <button type="submit" className="pilot-record" disabled={pending}>
           {pending ? 'بيسجل…' : 'أضف الأرقام'}
         </button>
+      </form>
+      <form action={formAction} className="pilot-entry-one">
+        <input type="hidden" name="projectId" value={projectId} />
+        <input type="hidden" name="cohortId" value={cohortId} />
+        <label className="pilot-label" htmlFor="pilot-one-number">
+          أو رقم واحد بس
+        </label>
+        <div className="pilot-entry-row">
+          <input
+            id="pilot-one-number"
+            name="numbers"
+            className="pilot-input"
+            inputMode="numeric"
+            dir="ltr"
+            placeholder="1234"
+          />
+          <button type="submit" className="pilot-record" disabled={pending}>
+            أضف رأس
+          </button>
+        </div>
       </form>
       {state.error ? <p className="pilot-error">{state.error}</p> : null}
       {typeof state.created === 'number' ? (
