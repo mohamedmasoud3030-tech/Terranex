@@ -51,7 +51,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/intake` | 1062 | 3 | 3 | 7 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/animals` | 517 | 0 | 0 | 0 | 3 | 0 | 0 | 1 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/animals` | 544 | 0 | 0 | 0 | 4 | 0 | 0 | 1 | 4 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/batch-money` | 268 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 4 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/bookings` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/cycle` | 357 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
@@ -115,7 +115,7 @@ Applied to every route, and verified rather than asserted:
 
 ## Where it is not done — the honest remainder
 
-1. **`<Section>` adoption is 201 against 7 hand-rolled
+1. **`<Section>` adoption is 202 against 7 hand-rolled
    `<section className="card stack">`.** Every titled card section in the workspace now
    composes the primitive. The six that remain are deliberate: three page shells
    (`shell-form*` — an h1 form surface, not a titled section) and three heading-less
