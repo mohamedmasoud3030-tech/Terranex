@@ -2890,3 +2890,19 @@ table { font-size: 0.875rem; }
 @media (max-width: 520px) {
   .pilot-numbers { grid-template-columns: 1fr; }
 }
+
+.pilot-entry { display: flex; flex-direction: column; gap: 10px; }
+.pilot-entry-form { display: flex; flex-direction: column; gap: 8px; }
+.pilot-label { font-weight: 700; }
+.pilot-textarea {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+  resize: vertical;
+}
+.pilot-ok { margin: 0; font-weight: 700; }
+.pilot-error { margin: 0; font-weight: 700; color: var(--danger); }

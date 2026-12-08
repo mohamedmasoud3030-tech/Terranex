@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getCohortHeads } from '@/features/livestock/batch-money-queries';
 import { loadPilotBatch } from '../_data';
+import { HeadNumbersEntry } from './entry';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,11 +23,12 @@ export default async function PilotHeadPage() {
   return (
     <>
       <h1 className="pilot-title">الرأس</h1>
+      <p className="pilot-note">
+        الدفعة فيها {batch.live_heads} رأس. سجّل أرقامك زي ما هي مكتوبة عندك، كل رقم يبقى رأس.
+      </p>
+      <HeadNumbersEntry projectId={project.id} cohortId={batch.cohort_id} />
       {heads.length === 0 ? (
-        <p className="pilot-note">
-          الدفعة فيها {batch.live_heads} رأس كرقم واحد، ومفيش رأس له رقم لوحده لسه. أول ما تتسجل أرقام الرؤوس، كل رأس
-          هيبقى له ملف هنا.
-        </p>
+        <p className="pilot-note">لسه مفيش رأس له رقم لوحده.</p>
       ) : (
         <ul className="pilot-list">
           {heads.slice(0, 100).map((head) => (

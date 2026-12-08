@@ -31,9 +31,7 @@ export default async function PilotBatchPage() {
           <span>الحالة</span>
         </div>
       </div>
-      <p className="pilot-note">
-        الرؤوس مسجلة كرقم واحد للدفعة. أرقام الرؤوس هتتسجل بأرقامك انت، كل رقم زي ما هو مكتوب عندك.
-      </p>
+      <p className="pilot-note">أرقام الرؤوس وعددها في شاشة «الرأس».</p>
       <Link className="pilot-back" href="/pilot">
         رجوع
       </Link>
