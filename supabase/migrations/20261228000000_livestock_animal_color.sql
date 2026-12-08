@@ -2,20 +2,33 @@
 -- nullable description on the animal's entry record: it changes no weight, no
 -- headcount and no booking promise, and every existing row stays exactly as it
 -- is. Nothing is backfilled and nothing is dropped.
+--
+-- Every step is guarded on the livestock tables being present, the way the rest
+-- of the livestock chain is: the forward-upgrade suites replay this directory
+-- without the earlier livestock stages, and a database without them keeps
+-- working untouched.
 
-alter table public.livestock_animal_profiles
-  add column if not exists color text
-  check (color is null or char_length(trim(color)) between 2 and 40);
-
--- The register read models carry the colour to the screen. It is appended last
--- so every view keeps the columns it already had.
 do $animal_color$
 begin
-  if to_regclass('public.livestock_animal_register_read') is null then
-    raise notice 'livestock animal register absent: the colour column is added but no read model carries it';
+  if to_regclass('public.livestock_animal_profiles') is null
+     or to_regclass('public.livestock_animals') is null then
+    raise notice 'livestock animal tables absent: the colour column and its command argument are not added';
     return;
   end if;
 
+  execute $ddl$
+    alter table public.livestock_animal_profiles
+      add column if not exists color text
+      check (color is null or char_length(trim(color)) between 2 and 40)
+  $ddl$;
+
+  if to_regclass('public.livestock_animal_register_read') is null then
+    raise notice 'livestock animal register absent: no read model carries the colour';
+    return;
+  end if;
+
+  -- The register read models carry the colour to the screen. It is appended last
+  -- so every view keeps the columns it already had.
   create or replace view public.livestock_animal_register_read with (security_invoker=on) as
   select
     a.id as animal_id, a.organization_id, a.project_id,
@@ -60,16 +73,23 @@ $animal_color$;
 
 -- One new optional argument on the register command. The parameter list keeps
 -- its existing order, so every caller that passes nine arguments still works.
-drop function if exists public.register_livestock_animal(
-  uuid, uuid, uuid, text, text, date, numeric, text, text
-);
+do $animal_color_command$
+begin
+  if to_regclass('public.livestock_animal_profiles') is null then
+    return;
+  end if;
 
+  execute $ddl$drop function if exists public.register_livestock_animal(
+    uuid, uuid, uuid, text, text, date, numeric, text, text
+  )$ddl$;
+
+  execute $ddl$
 create function public.register_livestock_animal(
   p_organization_id uuid, p_project_id uuid, p_cohort_id uuid,
   p_owner_number text, p_sex text, p_entry_date date, p_entry_weight_kg numeric,
   p_notes text, p_idempotency_key text, p_color text default null
 ) returns uuid language plpgsql security definer
-set search_path=pg_catalog,public as $$
+set search_path=pg_catalog,public as $fn$
 declare
   v_actor uuid := auth.uid();
   v_id uuid;
@@ -100,11 +120,14 @@ begin
     v_id, p_organization_id, p_project_id, p_entry_date, p_entry_weight_kg, v_color, v_actor
   ) on conflict (animal_id) do nothing;
   return v_id;
-end $$;
+end $fn$;
+  $ddl$;
 
-revoke all on function public.register_livestock_animal(
-  uuid, uuid, uuid, text, text, date, numeric, text, text, text
-) from public, anon;
-grant execute on function public.register_livestock_animal(
-  uuid, uuid, uuid, text, text, date, numeric, text, text, text
-) to authenticated;
+  execute $ddl$revoke all on function public.register_livestock_animal(
+    uuid, uuid, uuid, text, text, date, numeric, text, text, text
+  ) from public, anon$ddl$;
+  execute $ddl$grant execute on function public.register_livestock_animal(
+    uuid, uuid, uuid, text, text, date, numeric, text, text, text
+  ) to authenticated$ddl$;
+end
+$animal_color_command$;
