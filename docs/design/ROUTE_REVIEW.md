@@ -6,12 +6,12 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **63 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **68 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **105 data tables in page files, 105 with an accessible name**, plus
   587 `scope="col"` header cells. Every table in `src` is named.
 - **271 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **8 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **49 of 56 `force-dynamic` routes have a loading state.**
+- **49 of 61 `force-dynamic` routes have a loading state.**
 - **58 of 59 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
@@ -78,6 +78,11 @@ has drifted from the code is worse than no count at all.
 | `/setup` | 110 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✗ | ✓ |
 | `/transactions` | 100 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/vat` | 45 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/(pilot)/pilot/batch` | 48 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot/head` | 46 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot/money` | 45 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot` | 56 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot/summary` | 47 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/print/booking/[bookingId]` | 85 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |

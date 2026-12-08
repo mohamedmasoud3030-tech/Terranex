@@ -44,7 +44,7 @@ export async function signIn(_: ActionState, form: FormData): Promise<ActionStat
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: 'تعذر تسجيل الدخول. تحقق من بيانات الدخول.' };
-  redirect('/');
+  redirect('/pilot');
 }
 
 export async function requestPasswordReset(
@@ -94,7 +94,7 @@ export async function updatePassword(
     return { error: 'تعذر تحديث كلمة المرور الآن. حاول مجددًا.' };
   }
 
-  redirect('/');
+  redirect('/pilot');
 }
 
 export async function signOut() {
