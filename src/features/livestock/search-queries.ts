@@ -55,6 +55,8 @@ const DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 
 const ANIMAL_COLUMNS =
   'animal_id,cohort_id,cohort_reference,species,owner_number,identifier_normalized,sex,entry_date,entry_weight_kg,status,exit_on,slaughter_event_id,withdrawal_ends_at,under_treatment,readiness';
+// The colour arrives with 20261228000000; a database older than that still lists.
+const ANIMAL_COLUMNS_WITH_COLOR = `${ANIMAL_COLUMNS},color`;
 // The register before 20261225000000: everything except the readiness fact.
 const ANIMAL_COLUMNS_BEFORE_READINESS =
   'animal_id,cohort_id,cohort_reference,species,owner_number,identifier_normalized,sex,entry_date,entry_weight_kg,status,exit_on,slaughter_event_id,withdrawal_ends_at,under_treatment';
@@ -86,9 +88,17 @@ export async function searchAnimals(projectId: string, search: AnimalSearch): Pr
     return query.order('owner_number', { ascending: true }).limit(ANIMAL_SEARCH_LIMIT);
   };
 
-  const first = await run(ANIMAL_COLUMNS, true);
+  const first = await run(ANIMAL_COLUMNS_WITH_COLOR, true);
   if (!first.error) return { rows: (first.data ?? []) as unknown as AnimalSearchRow[], total: first.count ?? 0 };
   if (!isMissingColumn(first.error)) throwOperatorQuery(first.error);
+
+  // Before 20261228000000 the register has no colour column: list without it
+  // rather than take the whole screen down.
+  const withoutColor = await run(ANIMAL_COLUMNS, true);
+  if (!withoutColor.error) {
+    return { rows: (withoutColor.data ?? []) as unknown as AnimalSearchRow[], total: withoutColor.count ?? 0 };
+  }
+  if (!isMissingColumn(withoutColor.error)) throwOperatorQuery(withoutColor.error);
 
   // The readiness fact arrives with 20261225000000. Until that migration runs on
   // this database the register still lists, and the ready chip honestly shows

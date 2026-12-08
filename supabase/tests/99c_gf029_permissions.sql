@@ -90,7 +90,7 @@ select 1/case when not exists (
 ) then 1 else 0 end as perm_no_anon_execute;
 
 select 1/case when has_function_privilege('authenticated',
-  'public.register_livestock_animal(uuid,uuid,uuid,text,text,date,numeric,text,text)','EXECUTE')
+  'public.register_livestock_animal(uuid,uuid,uuid,text,text,date,numeric,text,text,text)','EXECUTE')
   and has_function_privilege('authenticated',
   'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text,numeric)','EXECUTE')
   and has_function_privilege('authenticated',
@@ -114,7 +114,7 @@ select 1/case when (
     and bool_and(array_to_string(p.proconfig,',') like '%search_path=pg_catalog, public%')
   from pg_proc p
   where p.oid in (
-    'public.register_livestock_animal(uuid,uuid,uuid,text,text,date,numeric,text,text)'::regprocedure,
+    'public.register_livestock_animal(uuid,uuid,uuid,text,text,date,numeric,text,text,text)'::regprocedure,
     'public.record_livestock_slaughter(uuid,uuid,uuid,integer,timestamptz,numeric,text,text[],text,text,numeric)'::regprocedure,
     'public.mark_livestock_animals_exit(uuid,uuid,uuid,text[],text,date,text,text)'::regprocedure,
     'public.create_livestock_slaughter_booking(uuid,uuid,text,text,date,text,bigint,bigint,text,text,text,text,date)'::regprocedure,

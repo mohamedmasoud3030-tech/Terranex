@@ -184,6 +184,7 @@ function handleRpc(req, res, name) {
           owner_number: args.p_owner_number,
           identifier_normalized: String(args.p_owner_number ?? '').trim().replace(/[\s-]+/g, '').toUpperCase(),
           sex: args.p_sex ?? 'UNKNOWN', entry_date: args.p_entry_date, entry_weight_kg: args.p_entry_weight_kg ?? null,
+          color: args.p_color ?? null,
           status: 'ACTIVE', exit_on: null, slaughter_event_id: null,
         });
         return reply(id);

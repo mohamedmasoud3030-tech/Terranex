@@ -80,6 +80,7 @@ export const registerAnimalSchema = z.object({
   sex: z.preprocess(emptyToNull, z.enum(ANIMAL_SEX_CHOICES).nullable().optional()),
   entryDate: date('اختر تاريخ الدخول'),
   entryWeightKg: optionalWeight,
+  color: optionalText(40),
   notes: optionalText(2000),
 });
 
