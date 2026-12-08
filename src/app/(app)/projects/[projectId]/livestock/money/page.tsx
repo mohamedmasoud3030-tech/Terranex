@@ -76,25 +76,25 @@ export default async function LivestockMoneyPage({ params }: Readonly<{
     <WorkspaceChrome projectId={projectId} active="livestock-money" sector="LIVESTOCK"
       title="فلوس المزرعة" subtitle={project.name}
       internalReference={project.internal_reference} lifecycleState={project.lifecycle_state} />
-    {money.batchCount === 0
-      ? <Section id="summary" title="الفلوس في سطور" description="أرقام المزرعة كلها في مكان واحد.">
-          <p className="muted">مفيش دفعة مسجلة لسه، فمفيش أرقام تتحسب.</p>
-        </Section>
-      : <Section id="summary" title="الفلوس في سطور" description="أرقام المزرعة كلها في مكان واحد.">
-          <StatGrid label="الفلوس في سطور">
-            <Stat label="دخل من الشركاء" value={money_(money.moneyInMinor)} />
-            <Stat label="المصروفات" value={money_(money.expensesMinor)} />
-            <Stat label="الإيراد" value={money_(money.revenueMinor)} />
-            <Stat label="الفاضل في الخزنة" value={money_(money.balanceMinor)} />
-            <Stat label="الربح" value={money_(money.profitMinor)}
-              hint={money.companyShareEstimated ? 'تقديري — بيتحسب على المسجل لحد الإقفال' : 'نهائي بعد الإقفال'} />
-            <Stat label={`نصيب الشركة ${money.companyShareBps / 100}٪`} value={money_(money.companyShareMinor)}
-              hint={money.companyShareEstimated ? 'تقديري — ممكن يتغير لحد الإقفال' : 'نهائي — النصيب المسجل عند الإقفال'} />
-          </StatGrid>
-          {money.companyShareEstimated ? <Banner tone="info" role="note">
-            فيه {money.openBatchCount} دفعة مفتوحة، فالربح ونصيب الشركة أرقام تقديرية على اللي مسجل لحد دلوقتي، وبتتثبت بعد الإقفال.
-          </Banner> : null}
-        </Section>}
+    <Section id="summary" title="الفلوس في سطور" description="أرقام المزرعة كلها في مكان واحد.">
+      {money.batchCount === 0
+        ? <p className="muted">مفيش دفعة مسجلة لسه، فمفيش أرقام تتحسب.</p>
+        : <>
+            <StatGrid label="الفلوس في سطور">
+              <Stat label="دخل من الشركاء" value={money_(money.moneyInMinor)} />
+              <Stat label="المصروفات" value={money_(money.expensesMinor)} />
+              <Stat label="الإيراد" value={money_(money.revenueMinor)} />
+              <Stat label="الفاضل في الخزنة" value={money_(money.balanceMinor)} />
+              <Stat label="الربح" value={money_(money.profitMinor)}
+                hint={money.companyShareEstimated ? 'تقديري — بيتحسب على المسجل لحد الإقفال' : 'نهائي بعد الإقفال'} />
+              <Stat label={`نصيب الشركة ${money.companyShareBps / 100}٪`} value={money_(money.companyShareMinor)}
+                hint={money.companyShareEstimated ? 'تقديري — ممكن يتغير لحد الإقفال' : 'نهائي — النصيب المسجل عند الإقفال'} />
+            </StatGrid>
+            {money.companyShareEstimated ? <Banner tone="info" role="note">
+              فيه {money.openBatchCount} دفعة مفتوحة، فالربح ونصيب الشركة أرقام تقديرية على اللي مسجل لحد دلوقتي، وبتتثبت بعد الإقفال.
+            </Banner> : null}
+          </>}
+    </Section>
     {MONEY_GROUPS.map((group) => (
       <Section key={group.id} id={group.id} title={group.title} description={group.description}>
         <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
