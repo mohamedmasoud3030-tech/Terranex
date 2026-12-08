@@ -3,53 +3,68 @@
 import { revalidatePath } from 'next/cache';
 import { getActiveOrganization } from '@/features/organizations/context';
 import { createClient } from '@/shared/supabase/server';
+import { getCohortHeads } from '@/features/livestock/batch-money-queries';
 import { guidedToday } from '@/features/livestock/guided-setup';
 import { livestockErrorMessage } from '@/features/livestock/errors';
+import {
+  HEAD_ENTRY_CHUNK,
+  chunk,
+  headIdempotencyKey,
+  normalizeHeadNumber,
+  parseHeadNumbers,
+} from './numbers';
 
 export type HeadNumbersState = {
   error?: string;
   created?: number;
-  skipped?: number;
+  existing?: number;
+  invalid?: number;
   total?: number;
 };
 
-/** One line, one number: the owner's own numbers, never a series we invent. */
-function parseNumbers(raw: string): string[] {
-  const seen = new Set<string>();
-  const numbers: string[] = [];
-  for (const piece of raw.split(/[\n,;\t]+/u)) {
-    const value = piece.trim();
-    if (!value) continue;
-    if (seen.has(value)) continue;
-    seen.add(value);
-    numbers.push(value);
-    if (numbers.length >= 500) break;
-  }
-  return numbers;
-}
-
-function keyPart(value: string): string {
-  return value.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60);
-}
-
-export async function addHeadNumbers(_prev: HeadNumbersState, form: FormData): Promise<HeadNumbersState> {
+/**
+ * Saves the owner's own head numbers.
+ *
+ * One number in, one head out: the number is stored exactly as he wrote it and
+ * never renumbered. A number already on the batch is skipped instead of
+ * duplicated, and the numbers go in small parallel rounds so a whole batch of
+ * 97 arrives in one save instead of ninety-seven waits.
+ */
+export async function addHeadNumbers(
+  _prev: HeadNumbersState,
+  form: FormData,
+): Promise<HeadNumbersState> {
   const projectId = String(form.get('projectId') ?? '');
   const cohortId = String(form.get('cohortId') ?? '');
-  const numbers = parseNumbers(String(form.get('numbers') ?? ''));
   if (!projectId || !cohortId) return { error: 'مفيش دفعة محددة.' };
-  if (numbers.length === 0) return { error: 'اكتب رقم واحد على الأقل.' };
+
+  const parsed = parseHeadNumbers(String(form.get('numbers') ?? ''));
+  if (parsed.numbers.length === 0) {
+    return {
+      error: parsed.invalid.length > 0 ? 'الأرقام دي مش صالحة كأرقام رؤوس.' : 'اكتب رقم واحد على الأقل.',
+      invalid: parsed.invalid.length,
+      total: 0,
+    };
+  }
 
   const { organization } = await getActiveOrganization();
   if (!organization) return { error: 'مفيش منظمة محددة.' };
 
-  const client = await createClient();
-  const entryDate = guidedToday();
+  const current = await getCohortHeads(projectId, cohortId);
+  const onBatch = new Set(
+    current
+      .map((head) => (head.owner_number === null ? '' : normalizeHeadNumber(head.owner_number)))
+      .filter((value) => value !== ''),
+  );
+  const toSave = parsed.numbers.filter((number) => !onBatch.has(normalizeHeadNumber(number)));
+  let existing = parsed.numbers.length - toSave.length;
   let created = 0;
-  let skipped = 0;
   let firstError: string | null = null;
 
-  for (const number of numbers) {
-    const { error } = await client.rpc('register_livestock_animal', {
+  const client = await createClient();
+  const entryDate = guidedToday();
+  for (const group of chunk(toSave, HEAD_ENTRY_CHUNK)) {
+    const results = await Promise.all(group.map((number) => client.rpc('register_livestock_animal', {
       p_organization_id: organization.id,
       p_project_id: projectId,
       p_cohort_id: cohortId,
@@ -58,25 +73,30 @@ export async function addHeadNumbers(_prev: HeadNumbersState, form: FormData): P
       p_entry_date: entryDate,
       p_entry_weight_kg: null,
       p_notes: null,
-      p_idempotency_key: `pilot-head-${cohortId.slice(0, 8)}-${keyPart(number)}`,
+      p_idempotency_key: headIdempotencyKey(cohortId, number),
       p_color: null,
-    });
-    if (!error) {
-      created += 1;
-      continue;
+    })));
+    for (const { error } of results) {
+      if (!error) {
+        created += 1;
+        continue;
+      }
+      const message = error.message ?? '';
+      if (/already exists|duplicate|unique/i.test(message)) {
+        existing += 1;
+        continue;
+      }
+      firstError = firstError ?? livestockErrorMessage(message);
     }
-    const message = error.message ?? '';
-    if (/already exists|duplicate|unique/i.test(message)) {
-      skipped += 1;
-      continue;
-    }
-    firstError = firstError ?? livestockErrorMessage(message);
-    skipped += 1;
   }
 
   revalidatePath('/pilot/head');
+  revalidatePath('/pilot/summary');
   revalidatePath('/pilot');
 
-  if (created === 0 && firstError) return { error: firstError, created, skipped, total: numbers.length };
-  return { created, skipped, total: numbers.length };
+  const invalid = parsed.invalid.length + parsed.overLimit;
+  if (created === 0 && firstError) {
+    return { error: firstError, created, existing, invalid, total: parsed.numbers.length };
+  }
+  return { created, existing, invalid, total: parsed.numbers.length };
 }

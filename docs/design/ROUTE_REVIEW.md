@@ -78,11 +78,11 @@ has drifted from the code is worse than no count at all.
 | `/setup` | 110 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✗ | ✓ |
 | `/transactions` | 100 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/vat` | 45 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/(pilot)/pilot/batch` | 41 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot/head` | 48 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot/money` | 45 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot` | 56 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot/summary` | 43 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot/batch` | 43 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot/head` | 46 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot/money` | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot` | 58 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot/summary` | 86 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/print/booking/[bookingId]` | 85 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |

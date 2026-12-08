@@ -8,7 +8,7 @@ const EMPTY: HeadNumbersState = {};
 /**
  * The owner's numbers as he writes them: a pasted list or one at a time.
  * Nothing here numbers anything; each line becomes one head with exactly that
- * number, and a number already used is skipped instead of duplicated.
+ * number, and a number already on the batch is skipped instead of duplicated.
  */
 export function HeadNumbersEntry({
   projectId,
@@ -36,10 +36,11 @@ export function HeadNumbersEntry({
         </button>
       </form>
       {state.error ? <p className="pilot-error">{state.error}</p> : null}
-      {typeof state.created === 'number' ? (
+      {typeof state.created === 'number' && !state.error ? (
         <p className="pilot-ok">
           اتسجل {state.created} رأس
-          {state.skipped ? ` · اتخطى ${state.skipped} (رقم موجود أو مش صالح)` : ''}
+          {state.existing ? ` · ${state.existing} كانوا متسجلين قبل كده` : ''}
+          {state.invalid ? ` · ${state.invalid} رقم مش صالح` : ''}
         </p>
       ) : null}
     </div>

@@ -125,6 +125,8 @@ export type CohortHeadRow = {
   arrival_weight_kg: string | number | null;
   current_weight_kg: string | number | null;
   last_weighed_on: string | null;
+  target_weight_kg: string | number | null;
+  readiness: string | null;
 };
 
 /** The heads of one batch with the weights and dates the performance figures need. */
@@ -132,7 +134,7 @@ export async function getCohortHeads(projectId: string, cohortId: string): Promi
   const client = await createClient();
   const { data, error } = await client
     .from('livestock_head_readiness_read')
-    .select('animal_id,owner_number,purchased_on,purchase_weight_kg,arrival_weight_kg,current_weight_kg,last_weighed_on')
+    .select('animal_id,owner_number,purchased_on,purchase_weight_kg,arrival_weight_kg,current_weight_kg,last_weighed_on,target_weight_kg,readiness')
     .eq('project_id', projectId)
     .eq('cohort_id', cohortId)
     .order('owner_number', { ascending: true })

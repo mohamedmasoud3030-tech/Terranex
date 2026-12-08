@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatMinorUnits } from '@/shared/money';
 import { loadPilotBatch } from './_data';
+import { pilotHomeNumbers } from './figures';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,21 +16,22 @@ export default async function PilotHomePage() {
     );
   }
   const { batch } = loaded;
+  const home = pilotHomeNumbers(batch);
   return (
     <>
       <h1 className="pilot-title">الدفعة الحالية</h1>
       <p className="pilot-ref">{batch.cohort_reference}</p>
       <div className="pilot-numbers">
         <div className="pilot-number">
-          <b>{batch.live_heads}</b>
+          <b>{home.heads}</b>
           <span>رأس</span>
         </div>
         <div className="pilot-number">
-          <b>{formatMinorUnits(batch.expenses_minor_units, batch.currency)}</b>
+          <b>{formatMinorUnits(home.expensesMinor, batch.currency)}</b>
           <span>مصروف</span>
         </div>
         <div className="pilot-number">
-          <b>{formatMinorUnits(batch.cash_balance_minor_units, batch.currency)}</b>
+          <b>{formatMinorUnits(home.cashLeftMinor, batch.currency)}</b>
           <span>فاضل</span>
         </div>
       </div>
