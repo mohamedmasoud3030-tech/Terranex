@@ -13,9 +13,8 @@ import type { ReactNode } from 'react';
  *
  * The card sits on the page background with only a 1px outline, the exact
  * anatomy of the approved reference (outlined panel, dark inset fields,
- * one full-width accent action). The page closes with the product
- * attribution — «إحدى منتجات Lena Digital» — linking to the Lena Digital
- * platform, pinned under the card as the last line of the page.
+ * one full-width accent action). The page closes with the Terranex line,
+ * pinned under the card as the last line of the page.
  */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
@@ -31,12 +30,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         />
         {children}
       </section>
-      <footer className="auth-footer">
-        إحدى منتجات{' '}
-        <a href="https://lenadigital.vercel.app/en" target="_blank" rel="noopener noreferrer">
-          Lena Digital
-        </a>
-      </footer>
+      <footer className="auth-footer">تيرانكس · الاستثمار الحيواني والثروة الحيوانية</footer>
     </main>
   );
 }
