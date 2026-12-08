@@ -31,7 +31,8 @@ const FLAT_IDS: Record<(typeof SECTORS)[number], ReadonlyArray<string>> = {
 describe('workspace navigation grouping', () => {
   // The livestock sector is four tabs; every other livestock screen is reached
   // from inside the tab that owns it, so the group strip is exactly these four.
-  const LIVESTOCK_TABS = ['livestock', 'livestock-animals', 'livestock-bookings', 'livestock-money'];
+  // Phase one is the farm: bookings keep their code but wait for phase two.
+  const LIVESTOCK_TABS = ['livestock', 'livestock-animals', 'livestock-money'];
 
   it.each(SECTORS)('groups exactly what the %s tab strip shows', (sector) => {
     const flat = sectionsFor(sector).map((section) => section.id);
@@ -76,9 +77,9 @@ describe('workspace navigation grouping', () => {
       sectionGroupsFor(sector).find((group) => group.id === 'sector')?.label;
     expect(first('REAL_ESTATE')).toBe('الأصول العقارية');
     expect(first('AGRICULTURE')).toBe('مساحة الزراعة');
-    // The farm strip is its four tabs, in the order the farm works.
+    // Phase one is the farm: its tabs in the order the farm works them.
     expect(sectionGroupsFor('LIVESTOCK').map((group) => group.label))
-      .toEqual(['الرئيسية', 'الحيوانات', 'الحجوزات', 'الفلوس']);
+      .toEqual(['الرئيسية', 'الحيوانات', 'الفلوس']);
   });
 
   it.each(SECTORS)('passes the runtime exactness assertion for %s', (sector) => {
@@ -93,7 +94,6 @@ describe('workspace navigation grouping', () => {
     expect(ids('LIVESTOCK')).toEqual([
       'tab-livestock',
       'tab-livestock-animals',
-      'tab-livestock-bookings',
       'tab-livestock-money',
     ]);
   });

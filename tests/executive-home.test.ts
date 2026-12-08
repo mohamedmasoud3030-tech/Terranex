@@ -30,7 +30,9 @@ describe('R9 executive home keeps management reporting honest', () => {
 
   it('presents the home as an executive dashboard, not a project-only list', () => {
     expect(page).toContain('لوحة الإدارة التنفيذية');
-    expect(page).toContain('المحافظ الاستثمارية');
+    // Phase one is a single company: portfolios stay in the product but the
+    // dashboard no longer opens them.
+    expect(page).not.toContain('href="/portfolios"');
     expect(page).toContain('الأصول المسجلة عبر القطاعات');
     expect(page).toContain('إشارات السلامة والاستثناءات');
   });

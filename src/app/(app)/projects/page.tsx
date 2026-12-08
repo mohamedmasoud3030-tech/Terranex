@@ -94,11 +94,10 @@ export default async function ProjectsPage({
       {projects.length === 0 ? (
         <EmptyState
           title="لا توجد مشاريع بعد"
-          description="أنشئ أول مشروع، أو استخدم المحافظ لتنظيم المشاريع تحت إطار إداري. لن نعرض أرقامًا أو بيانات تجريبية."
+          description="أنشئ أول مشروع. لن نعرض أرقامًا أو بيانات تجريبية."
           action={
             <>
               <Link className="button" href="/projects/new">إنشاء أول مشروع</Link>
-              <Link className="button secondary" href="/portfolios">عرض المحافظ</Link>
             </>
           }
         />

@@ -68,7 +68,9 @@ export default async function Home({
       />
     );
   }
-  const [allProjects, portfolios, allAssets, allSectorPerformance, allSectorResultRows, consolidation, allIntegritySignals] =
+  // Portfolios stay in the product (routes, data, screens) but the workspace is a
+  // single company: the dashboard no longer opens them.
+  const [allProjects, , allAssets, allSectorPerformance, allSectorResultRows, consolidation, allIntegritySignals] =
     await Promise.all([
       getProjects(org.id),
       getPortfolios(org.id),
@@ -161,7 +163,6 @@ export default async function Home({
       />
 
       <StatGrid label="ملخص المحفظة التشغيلية">
-        <Stat label="المحافظ الاستثمارية" value={portfolios.length} hint="فتح المحافظ" href="/portfolios" />
         <Stat label="المشاريع" value={projects.length} hint="فتح المشاريع" href="/projects" />
         <Stat label="الأصول المسجلة عبر القطاعات" value={assets.length} hint="فتح سجل الأصول" href="/assets" />
         <Stat
