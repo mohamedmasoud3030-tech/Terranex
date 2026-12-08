@@ -55,7 +55,7 @@ has drifted from the code is worse than no count at all.
 | `/projects/[projectId]/livestock/animals` | 544 | 0 | 0 | 0 | 4 | 0 | 0 | 1 | 4 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/batch-money` | 268 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 4 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/bookings` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/cycle` | 357 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
+| `/projects/[projectId]/livestock/cycle` | 379 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/inventory/issue` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/inventory` | 130 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/projects/[projectId]/livestock/money` | 114 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
