@@ -82,7 +82,7 @@ has drifted from the code is worse than no count at all.
 | `/(pilot)/pilot/head` | 46 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(pilot)/pilot/money` | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(pilot)/pilot` | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot/summary` | 95 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(pilot)/pilot/summary` | 99 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/print/booking/[bookingId]` | 85 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
