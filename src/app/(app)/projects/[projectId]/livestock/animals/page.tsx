@@ -198,12 +198,12 @@ function HeadCost({ cost }: Readonly<{ cost: HeadInventoryCostRow | undefined }>
   </p>;
 }
 
-function RegisterTable({ rows, costs }: Readonly<{ rows: readonly AnimalSearchRow[]; costs: ReadonlyMap<string, HeadInventoryCostRow> }>) {
+function RegisterTable({ rows, costs, projectId }: Readonly<{ rows: readonly AnimalSearchRow[]; costs: ReadonlyMap<string, HeadInventoryCostRow>; projectId: string }>) {
   if (rows.length === 0) return <p className="muted">مفيش حيوانات مطابقة.</p>;
   return <ul className="animals-register">
     {rows.map((row) => <li key={row.animal_id} className="animals-booking">
       <div className="animals-booking-head">
-        <strong>{row.owner_number}</strong>
+        <strong><Link href={`/projects/${projectId}/livestock/animals/${row.animal_id}`}>{row.owner_number}</Link></strong>
         <StatusBadge tone={ANIMAL_STATUS_TONE[row.status]}>{ANIMAL_STATUS_LABEL[row.status]}</StatusBadge>
       </div>
       <p className="muted">
@@ -528,7 +528,7 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
               </form>
             </details>
             <ResultLine shown={animals.rows.length} total={animals.total} noun="حيوان" />
-            <RegisterTable rows={animals.rows} costs={headCosts} />
+            <RegisterTable rows={animals.rows} costs={headCosts} projectId={projectId} />
             <details className="animals-new">
               <summary>حيوان جديد</summary>
               <RegisterAnimalForm {...context} commandNonce={newCommandNonce()} cohorts={options} />
