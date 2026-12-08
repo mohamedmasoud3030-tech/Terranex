@@ -3,6 +3,8 @@ import {
   batchPerformance,
   daysBetween,
   fundingCoverage,
+  minimumParticipationMinor,
+  participationShortfall,
   partnerPosition,
 } from '@/features/livestock/batch-finance';
 
@@ -131,5 +133,24 @@ describe('days between', () => {
 
   it('refuses text that is not a date', () => {
     expect(daysBetween('not-a-date', '2026-12-08')).toBeNull();
+  });
+});
+
+describe('minimum participation', () => {
+  it('reads 100,000 in the project currency', () => {
+    expect(minimumParticipationMinor(2)).toBe(10_000_000n);
+    expect(minimumParticipationMinor(0)).toBe(100_000n);
+  });
+
+  it('names the shortfall while a partner is still under the minimum', () => {
+    expect(participationShortfall({ partnerTotalAfterMinor: 60_000_00, minimumMinor: 100_000_00 })).toBe(40_000_00n);
+  });
+
+  it('accepts a payment that reaches the minimum', () => {
+    expect(participationShortfall({ partnerTotalAfterMinor: 100_000_00, minimumMinor: 100_000_00 })).toBe(0n);
+  });
+
+  it('accepts later top-ups above the minimum', () => {
+    expect(participationShortfall({ partnerTotalAfterMinor: 150_000_00, minimumMinor: 100_000_00 })).toBe(0n);
   });
 });

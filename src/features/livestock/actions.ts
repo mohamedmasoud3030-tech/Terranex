@@ -123,6 +123,18 @@ export async function createLivestockCohort(
     });
   }
 
+  if (cohortId) {
+    // The company's share of profit is part of the deal told to participants,
+    // so it exists from the batch's first day rather than being typed in later.
+    await client.rpc('ensure_livestock_company_partner', {
+      p_organization_id: input.organizationId,
+      p_project_id: input.projectId,
+      p_cohort_id: cohortId,
+      p_company_name: null,
+      p_share_bps: 2000,
+    });
+  }
+
   revalidatePath(`/projects/${input.projectId}/livestock`);
   revalidatePath(`/projects/${input.projectId}/livestock/animals`);
   return commandSuccessState(prev);

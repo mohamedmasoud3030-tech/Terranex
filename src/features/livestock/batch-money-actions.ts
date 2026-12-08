@@ -20,6 +20,9 @@ import {
   recognizeBookingSchema,
 } from './batch-money-schema';
 import { batchMoneyErrorMessage } from './batch-money';
+import { minimumParticipationMinor, participationShortfall } from './batch-finance';
+import { getBatchPartners } from './batch-money-queries';
+import { currencyDecimals, formatMinorUnits, parseMajorUnitsToMinor } from '@/shared/money';
 import { commandFailureState, commandSuccessState } from './idempotency';
 
 async function invoke<T extends { projectId: string }>(
@@ -50,12 +53,37 @@ export async function addBatchPartner(prev: ActionState, form: FormData) {
 }
 
 export async function recordPartnerMoney(prev: ActionState, form: FormData) {
-  return invoke(prev, partnerMoneySchema, form, 'record_livestock_batch_partner_money', async (input) => {
-    // The currency is the project's own, read here, never taken from the form.
-    const project = await getProject(input.projectId);
-    if (!project) throw new Error('project not found');
-    return partnerMoneyRpcArguments(input, project.reporting_currency);
-  });
+  const parsed = partnerMoneySchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    return commandFailureState(prev, parsed.error.issues[0]?.message ?? 'البيانات غير صحيحة');
+  }
+  const input = parsed.data;
+  // The currency is the project's own, read here, never taken from the form.
+  const project = await getProject(input.projectId);
+  if (!project) return commandFailureState(prev, 'المشروع غير موجود.');
+
+  if (input.kind === 'FUNDING') {
+    // A participation starts at 100,000: a payment that leaves the partner under
+    // the minimum is refused here, before it reaches the ledger.
+    const partners = await getBatchPartners(input.projectId);
+    const partner = partners.find((row) => row.partner_id === input.partnerId);
+    const amountMinor = parseMajorUnitsToMinor(input.amount.replace(/[,٫]/, '.'), project.reporting_currency);
+    const after = BigInt(partner?.paid_in_minor_units ?? '0') + amountMinor;
+    const short = participationShortfall({
+      partnerTotalAfterMinor: after,
+      minimumMinor: minimumParticipationMinor(currencyDecimals(project.reporting_currency)),
+    });
+    if (short > 0n) {
+      return commandFailureState(prev,
+        `أقل مشاركة ١٠٠ ألف جنيه. ناقص ${formatMinorUnits(String(short), project.reporting_currency)}.`);
+    }
+  }
+
+  const { error } = await (await createClient())
+    .rpc('record_livestock_batch_partner_money', partnerMoneyRpcArguments(input, project.reporting_currency));
+  if (error) return commandFailureState(prev, batchMoneyErrorMessage(error.message));
+  revalidatePath(`/projects/${input.projectId}/livestock/batch-money`);
+  return commandSuccessState(prev);
 }
 
 export async function setBatchCycle(prev: ActionState, form: FormData) {
