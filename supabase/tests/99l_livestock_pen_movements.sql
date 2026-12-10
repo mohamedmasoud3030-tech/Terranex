@@ -170,12 +170,14 @@ select 1/case when pm_int('00000000-0000-4000-8000-000000000001', format($q$
   select public.record_livestock_pen_moves('10000000-0000-4000-8000-000000000001', %L,
     array['PN-5']::text[], %L, 'PURCHASE', date '2026-09-07', null, 'pm-enter-2')$q$,
     :'pm_project', :'pm_pen_b')) = 1 then 1 else 0 end as pm_purchase_entered;
-select 1/case when pm_catch('00000000-0000-4000-8000-000000000001', format($q$
+-- The assign reports what it did (or why it could not) before the assertion
+-- below reads it, so a refusal is visible in the gate output.
+select pm_catch('00000000-0000-4000-8000-000000000001', format($q$
   select public.assign_livestock_animal_pen('10000000-0000-4000-8000-000000000001', %L, %L, %L, date '2026-09-08')$q$,
-    :'pm_project', :'pm_a4', :'pm_pen_a')) = 'NO_EXCEPTION'
-  and exists (select 1 from public.livestock_pen_archive_read
+    :'pm_project', :'pm_a4', :'pm_pen_a')) as pm_assign_result;
+select 1/case when (select count(*) from public.livestock_pen_archive_read
     where pen_id=:'pm_pen_a' and owner_number='PN-5' and direction='IN' and reason='TRANSFER'
-      and occurred_on=date '2026-09-08')
+      and occurred_on=date '2026-09-08') = 1
   then 1 else 0 end as pm_assign_records_archive;
 select 1/case when pm_catch('00000000-0000-4000-8000-000000000001', format($q$
   select public.assign_livestock_animal_pen('10000000-0000-4000-8000-000000000001', %L, %L, %L, date '2026-09-09')$q$,
