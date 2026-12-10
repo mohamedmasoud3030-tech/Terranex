@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   PEN_REASON_LABEL,
+  filterPenHeads,
   parsePenNumbers,
+  penHeadsSummary,
   penCapacity,
   penFlow,
   penFlowText,
@@ -16,6 +18,10 @@ const migration = readFileSync(
 const actions = readFileSync('src/features/livestock/pens-actions.ts', 'utf8');
 const page = readFileSync(
   'src/app/(app)/projects/[projectId]/livestock/animals/page.tsx',
+  'utf8',
+);
+const forms = readFileSync(
+  'src/app/(app)/projects/[projectId]/livestock/animals/pens-forms.tsx',
   'utf8',
 );
 
@@ -154,6 +160,12 @@ describe('the barn screen', () => {
     expect(actions).not.toContain('.from(');
   });
 
+  it('lets him see and filter the barn by sex and species, without renaming his barn', () => {
+    expect(page).toContain('<PenHeadsList heads={heads} />');
+    expect(forms).toContain('filterPenHeads(heads, { sex, species })');
+    expect(forms).toContain('إناث');
+  });
+
   it('shows the numbers inside each barn, its totals and its archive', () => {
     expect(page).toContain('<PenMoveForm');
     expect(page).toContain('getPenHeads(projectId)');
@@ -166,5 +178,40 @@ describe('the barn screen', () => {
   it('shows the live counted headcount, never a fixed number', () => {
     expect(page).toContain('penCapacity(pen.heads, pen.capacity_heads)');
     expect(page).not.toMatch(/heads:\s*97/);
+  });
+});
+
+describe('what stands in a barn, in the owner terms', () => {
+  const heads = [
+    { animal_id: 'a1', owner_number: 'PN-7', sex: 'FEMALE', species: 'CATTLE' },
+    { animal_id: 'a2', owner_number: 'PN-19', sex: 'FEMALE', species: 'BUFFALO' },
+    { animal_id: 'a3', owner_number: 'PN-104', sex: 'MALE', species: 'CATTLE' },
+    { animal_id: 'a4', owner_number: 'PN-5', sex: 'UNKNOWN', species: 'BUFFALO' },
+  ];
+
+  it('counts females, males and the species split from the animals standing there', () => {
+    const summary = penHeadsSummary(heads);
+    expect(summary.total).toBe(4);
+    expect(summary.females).toBe(2);
+    expect(summary.males).toBe(1);
+    expect(summary.unknownSex).toBe(1);
+    expect(summary.bySpecies).toEqual([
+      { species: 'BUFFALO', heads: 2 },
+      { species: 'CATTLE', heads: 2 },
+    ]);
+  });
+
+  it('filters to the females, which is what his fourth barn is', () => {
+    const females = filterPenHeads(heads, { sex: 'FEMALE', species: null });
+    expect(females.map((head) => head.owner_number)).toEqual(['PN-7', 'PN-19']);
+  });
+
+  it('filters to female cattle and female buffalo, the two species in that barn', () => {
+    expect(filterPenHeads(heads, { sex: 'FEMALE', species: 'CATTLE' })).toHaveLength(1);
+    expect(filterPenHeads(heads, { sex: 'FEMALE', species: 'BUFFALO' })).toHaveLength(1);
+  });
+
+  it('shows everything when nothing is picked', () => {
+    expect(filterPenHeads(heads, { sex: null, species: null })).toHaveLength(4);
   });
 });

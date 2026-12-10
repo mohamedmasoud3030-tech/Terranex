@@ -132,3 +132,54 @@ export function parsePenNumbers(text: string | null | undefined): string[] {
   }
   return out;
 }
+
+export type PenHead = Readonly<{
+  animal_id: string;
+  owner_number: string;
+  sex: string;
+  species: string;
+}>;
+
+export type PenHeadsSummary = Readonly<{
+  total: number;
+  females: number;
+  males: number;
+  unknownSex: number;
+  bySpecies: readonly Readonly<{ species: string; heads: number }>[];
+}>;
+
+/**
+ * What stands in a barn, said in the owner's terms: how many are females
+ * (نتاية), how many are males, and how the species split. The barn itself
+ * carries no animal type - his labels for a barn stay his name for it, and the
+ * sex and species come from the animals actually standing there.
+ */
+export function penHeadsSummary(heads: readonly PenHead[]): PenHeadsSummary {
+  let females = 0;
+  let males = 0;
+  let unknownSex = 0;
+  const species = new Map<string, number>();
+  for (const head of heads) {
+    if (head.sex === 'FEMALE') females += 1;
+    else if (head.sex === 'MALE') males += 1;
+    else unknownSex += 1;
+    const key = head.species ?? '';
+    species.set(key, (species.get(key) ?? 0) + 1);
+  }
+  const bySpecies = [...species.entries()]
+    .map(([key, value]) => ({ species: key, heads: value }))
+    .sort((a, b) => b.heads - a.heads || a.species.localeCompare(b.species));
+  return { total: heads.length, females, males, unknownSex, bySpecies };
+}
+
+export type PenHeadFilter = Readonly<{ sex: string | null; species: string | null }>;
+
+/** The heads inside a barn, narrowed by the sex and species the owner picked. */
+export function filterPenHeads(
+  heads: readonly PenHead[],
+  filter: PenHeadFilter,
+): PenHead[] {
+  return heads.filter((head) =>
+    (filter.sex === null || head.sex === filter.sex) &&
+    (filter.species === null || head.species === filter.species));
+}

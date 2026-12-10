@@ -69,7 +69,7 @@ import {
   type PenMoveReason,
 } from '@/features/livestock/pens';
 import { isHiddenInPhaseOne } from '@/features/workspace/nav';
-import { PenAssignForm, PenForm, PenMoveForm } from './pens-forms';
+import { PenAssignForm, PenForm, PenHeadsList, PenMoveForm } from './pens-forms';
 import {
   AmendBookingForm,
   AnimalExitForm,
@@ -450,9 +450,7 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
                     {heads.length > 0
                       ? <details className="animals-new">
                         <summary>الأرقام اللي جواه ({heads.length})</summary>
-                        <p dir="ltr" className="muted">
-                          {heads.map((head) => head.owner_number).join(' · ')}
-                        </p>
+                        <PenHeadsList heads={heads} />
                       </details>
                       : <p className="muted">مفيش رؤوس جواه دلوقتي.</p>}
                     {archive.length > 0

@@ -5,9 +5,13 @@ import type { ActionState } from '@/features/auth/actions';
 import { assignPen, createPen, movePens } from '@/features/livestock/pens-actions';
 import {
   PEN_REASON_LABEL,
+  filterPenHeads,
+  penHeadsSummary,
   penReasonsForTarget,
+  type PenHead,
   type PenMoveReason,
 } from '@/features/livestock/pens';
+import { ANIMAL_SEX_LABEL, SPECIES_LABEL } from '@/features/livestock/animals-labels';
 import { useCommandIdempotencyKey } from '@/features/livestock/use-command-idempotency-key';
 import { Submit } from './form-bits';
 import type { PenHeadOption, PenRow } from '@/features/livestock/pens-queries';
@@ -90,4 +94,48 @@ export function PenMoveForm({ organizationId, projectId, pens, today, commandNon
     <label>ملاحظة{' '}<input name="note" maxLength={500} placeholder="اختياري" /></label>
     <Submit state={state} pending={pending} label="سجّل الحركة" />
   </form>;
+}
+
+/**
+ * The numbers inside one barn, with the sex and species filter the owner asked
+ * for: «إناث بقر وجاموس» is a filter over the animals standing there, not a
+ * separate kind of animal, and his barn name is left exactly as he wrote it.
+ */
+export function PenHeadsList({ heads }: Readonly<{ heads: readonly PenHead[] }>) {
+  const [sex, setSex] = useState<string | null>(null);
+  const [species, setSpecies] = useState<string | null>(null);
+  const summary = penHeadsSummary(heads);
+  const shown = filterPenHeads(heads, { sex, species });
+  const chip = (active: boolean) => active ? 'button' : 'button secondary';
+  const speciesOptions = summary.bySpecies.map((row) => row.species).filter((value) => value !== '');
+  return <div className="stack">
+    <p className="muted">
+      {summary.total} رأس · إناث {summary.females} · ذكور {summary.males}
+      {summary.unknownSex > 0 ? ` · غير محدد ${summary.unknownSex}` : ''}
+      {summary.bySpecies.length > 0
+        ? ` · ${summary.bySpecies.map((row) => `${SPECIES_LABEL[row.species] ?? row.species} ${row.heads}`).join('، ')}`
+        : ''}
+    </p>
+    <p className="stack">
+      <button type="button" className={chip(sex === null)} onClick={() => setSex(null)}>كل الجنسين</button>
+      {' '}
+      <button type="button" className={chip(sex === 'FEMALE')} onClick={() => setSex('FEMALE')}>
+        {ANIMAL_SEX_LABEL.FEMALE}
+      </button>
+      {' '}
+      <button type="button" className={chip(sex === 'MALE')} onClick={() => setSex('MALE')}>
+        {ANIMAL_SEX_LABEL.MALE}
+      </button>
+      {speciesOptions.map((value) => <span key={value}>
+        {' '}
+        <button type="button" className={chip(species === value)}
+          onClick={() => setSpecies(species === value ? null : value)}>
+          {SPECIES_LABEL[value] ?? value}
+        </button>
+      </span>)}
+    </p>
+    <p dir="ltr" className="muted">
+      {shown.map((head) => head.owner_number).join(' · ') || 'مفيش رؤوس بالفلتر ده.'}
+    </p>
+  </div>;
 }
