@@ -38,21 +38,18 @@ select 1/case when
 then 1 else 0 end as pm_grants_members_only;
 
 select id as pm_project from public.investment_projects where internal_reference='GF020-LS-A' \gset
-select id as pm_other_project from public.investment_projects where internal_reference='GF020-LS-B' \gset
 select id as pm_herd from public.livestock_herds where internal_reference='HERD-A' and project_id=:'pm_project' \gset
 select id as pm_site from public.livestock_sites where internal_reference='SITE-A' and project_id=:'pm_project' \gset
 
--- Two barns of the owner's own naming, one of them in another project so the
--- cross-project guard has something real to refuse.
+-- Two barns of the owner's own naming. A pen that belongs to no project in this
+-- tenant stands in for any pen outside it: the command must refuse it, never
+-- write a movement against it.
 select pm_uuid('00000000-0000-4000-8000-000000000001', format($q$
   select public.create_livestock_pen('10000000-0000-4000-8000-000000000001', %L,
     'عنبر الخلفان', 120, 'خلفان')$q$, :'pm_project')) as pm_pen_a \gset
 select pm_uuid('00000000-0000-4000-8000-000000000001', format($q$
   select public.create_livestock_pen('10000000-0000-4000-8000-000000000001', %L,
     'عنبر النوتي', 20, null)$q$, :'pm_project')) as pm_pen_b \gset
-select pm_uuid('00000000-0000-4000-8000-000000000001', format($q$
-  select public.create_livestock_pen('10000000-0000-4000-8000-000000000001', %L,
-    'عنبر مشروع تاني', 10, null)$q$, :'pm_other_project')) as pm_pen_other \gset
 
 select pm_uuid('00000000-0000-4000-8000-000000000001', format($q$
   select public.create_livestock_cohort(
@@ -154,7 +151,7 @@ select 1/case when pm_catch('00000000-0000-4000-8000-000000000001', format($q$
 select 1/case when pm_catch('00000000-0000-4000-8000-000000000001', format($q$
   select public.record_livestock_pen_moves('10000000-0000-4000-8000-000000000001', %L,
     array['PN-104']::text[], %L, 'OTHER', date '2026-09-06', null, 'pm-other-project-pen-1')$q$,
-    :'pm_project', :'pm_pen_other')) like '%livestock pen not found in this project%'
+    :'pm_project', gen_random_uuid())) like '%livestock pen not found in this project%'
   then 1 else 0 end as pm_foreign_pen_rejected;
 select 1/case when pm_catch('00000000-0000-4000-8000-000000000001', format($q$
   select public.record_livestock_pen_moves('10000000-0000-4000-8000-000000000001', %L,
