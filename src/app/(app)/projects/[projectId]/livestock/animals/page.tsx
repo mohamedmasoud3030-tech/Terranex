@@ -59,9 +59,17 @@ import {
   SPECIES_LABEL,
   WEIGHT_BASIS_LABEL,
 } from '@/features/livestock/animals-labels';
-import { getPenHeadOptions, getPens } from '@/features/livestock/pens-queries';
+import { getPenArchive, getPenFlow, getPenHeadOptions, getPenHeads, getPens } from '@/features/livestock/pens-queries';
+import {
+  PEN_DIRECTION_LABEL,
+  PEN_REASON_LABEL,
+  penCapacity,
+  penFlow,
+  penFlowText,
+  type PenMoveReason,
+} from '@/features/livestock/pens';
 import { isHiddenInPhaseOne } from '@/features/workspace/nav';
-import { PenAssignForm, PenForm } from './pens-forms';
+import { PenAssignForm, PenForm, PenMoveForm } from './pens-forms';
 import {
   AmendBookingForm,
   AnimalExitForm,
@@ -359,7 +367,10 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
   }
 
   const today = guidedToday();
-  const [pens, penHeads] = await Promise.all([getPens(projectId), getPenHeadOptions(projectId)]);
+  const [pens, penHeads, penHeadsIn, penArchive, penFlowRows] = await Promise.all([
+    getPens(projectId), getPenHeadOptions(projectId), getPenHeads(projectId),
+    getPenArchive(projectId), getPenFlow(projectId),
+  ]);
   const openedAt = new Date().toISOString();
   const quantity = new Map(rollforward.map((row) => [row.cohort_id, row.current_quantity]));
   const options = cohorts
@@ -414,24 +425,66 @@ export async function LivestockAnimalsScreen({ params, searchParams, active }: A
         ...(isHiddenInPhaseOne('livestock-bookings') ? [] : [{ href: '#bookings', label: 'الحجوزات' }]),
         { href: '#slaughter', label: 'ذبح' },
         { href: '#register', label: 'سجل الحيوانات' },
-        { href: '#pens', label: 'الحظائر' },
+        { href: '#pens', label: 'العنابر' },
       ]}
       panels={{
-        '#pens': <Section id="pens" title="الحظائر" description="الحظيرة هي مكان الرأس. الدفعة تفضل وحدة الحساب، والحظيرة وحدة المكان.">
+        '#pens': <Section id="pens" title="العنابر" description="العنبر هو مكان الرأس: الأرقام اللي جواه دلوقتي، اللي دخل واللي خرج وليه، وأرشيفه. الدفعة تفضل وحدة الحساب.">
           <div className="stack-lg">
             {pens.length === 0
-              ? <EmptyState compact title="لسه مفيش حظائر" description="أضف أول حظيرة، وبعدها انقل الرؤوس ليها." />
+              ? <EmptyState compact title="لسه مفيش عنابر" description="أضف أول عنبر، وبعدها دخّل فيه أرقام الرؤوس." />
               : <ul className="animals-booking-list">
-                {pens.map((pen) => <li key={pen.pen_id} className="animals-booking">
-                  <div className="animals-booking-head"><strong>{pen.name}</strong>
-                    <span className="muted">{pen.heads} رأس{pen.capacity_heads ? ` من ${pen.capacity_heads}` : ''}</span></div>
-                  {pen.note ? <p className="muted">{pen.note}</p> : null}
-                </li>)}
+                {pens.map((pen) => {
+                  const heads = penHeadsIn.filter((head) => head.pen_id === pen.pen_id);
+                  const capacity = penCapacity(pen.heads, pen.capacity_heads);
+                  const flowText = penFlowText(penFlow(penFlowRows.filter((row) => row.pen_id === pen.pen_id)));
+                  const archive = penArchive.filter((row) => row.pen_id === pen.pen_id).slice(0, 20);
+                  return <li key={pen.pen_id} className="animals-booking">
+                    <div className="animals-booking-head">
+                      <strong>{pen.name}</strong>
+                      <span className={capacity.over ? 'animals-late' : 'muted'}>
+                        {capacity.text}{capacity.over ? ' · أكتر من طاقته' : ''}
+                      </span>
+                    </div>
+                    {pen.note ? <p className="muted">{pen.note}</p> : null}
+                    {flowText ? <p className="muted">{flowText}</p> : null}
+                    {heads.length > 0
+                      ? <details className="animals-new">
+                        <summary>الأرقام اللي جواه ({heads.length})</summary>
+                        <p dir="ltr" className="muted">
+                          {heads.map((head) => head.owner_number).join(' · ')}
+                        </p>
+                      </details>
+                      : <p className="muted">مفيش رؤوس جواه دلوقتي.</p>}
+                    {archive.length > 0
+                      ? <details className="animals-new">
+                        <summary>أرشيف العنبر ({archive.length})</summary>
+                        <ul className="animals-booking-list">
+                          {archive.map((row) => <li key={`${row.movement_id}-${row.direction}`}>
+                            <span>
+                              {PEN_DIRECTION_LABEL[row.direction]} · {PEN_REASON_LABEL[row.reason as PenMoveReason] ?? row.reason}
+                              {' '}· <span dir="ltr">{row.owner_number}</span>
+                            </span>
+                            <span className="muted">
+                              {' '}{dateOnly(row.occurred_on)}
+                              {row.other_pen_name ? ` · ${row.other_pen_name}` : ''}
+                              {row.note ? ` · ${row.note}` : ''}
+                            </span>
+                          </li>)}
+                        </ul>
+                      </details>
+                      : null}
+                  </li>;
+                })}
               </ul>}
-            <details className="animals-new" open={pens.length === 0}><summary>حظيرة جديدة</summary>
+            <details className="animals-new" open={pens.length === 0}><summary>عنبر جديد</summary>
               <PenForm organizationId={project.organization_id} projectId={projectId} />
             </details>
-            {pens.length > 0 && penHeads.length > 0 ? <details className="animals-new"><summary>انقل رأس لحظيرة</summary>
+            {pens.length > 0 ? <details className="animals-new" open={pens.every((pen) => pen.heads === 0)}>
+              <summary>دخول أو خروج أو نقل أرقام</summary>
+              <PenMoveForm organizationId={project.organization_id} projectId={projectId}
+                pens={pens} today={today} commandNonce={newCommandNonce()} />
+            </details> : null}
+            {pens.length > 0 && penHeads.length > 0 ? <details className="animals-new"><summary>انقل رأس واحد لحظيرة</summary>
               <PenAssignForm organizationId={project.organization_id} projectId={projectId}
                 pens={pens} heads={penHeads} today={today} />
             </details> : null}

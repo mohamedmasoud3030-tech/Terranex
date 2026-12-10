@@ -53,7 +53,7 @@ describe('pen commands from the app', () => {
   });
 
   it('puts the pen section on the animals screen', () => {
-    expect(page).toContain("{ href: '#pens', label: 'الحظائر' }");
+    expect(page).toContain("{ href: '#pens', label: 'العنابر' }");
     expect(page).toContain('<PenForm');
     expect(page).toContain('<PenAssignForm');
   });
