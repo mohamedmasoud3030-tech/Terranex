@@ -174,7 +174,7 @@ select 1/case when pm_catch('00000000-0000-4000-8000-000000000001', format($q$
   select public.assign_livestock_animal_pen('10000000-0000-4000-8000-000000000001', %L, %L, %L, date '2026-09-08')$q$,
     :'pm_project', :'pm_a4', :'pm_pen_a')) = 'NO_EXCEPTION'
   and exists (select 1 from public.livestock_pen_archive_read
-    where pen_id=:'pm_pen_a' and owner_number='PN-5' and direction='IN' and reason='OTHER'
+    where pen_id=:'pm_pen_a' and owner_number='PN-5' and direction='IN' and reason='TRANSFER'
       and occurred_on=date '2026-09-08')
   then 1 else 0 end as pm_assign_records_archive;
 select 1/case when pm_catch('00000000-0000-4000-8000-000000000001', format($q$
