@@ -148,6 +148,12 @@ describe('the barn ledger in the database', () => {
     expect(migration).toContain('perform public.gf020_require_project(p_organization_id, p_project_id);');
   });
 
+  it('lets the place move while the entry facts stay append-only', () => {
+    expect(migration).toContain('create function public.livestock_animal_profile_pen_guard()');
+    expect(migration).toContain('livestock animal profile entry facts are append-only');
+    expect(migration).toContain('drop trigger if exists livestock_animal_profiles_no_change');
+  });
+
   it('keeps the old per-head assign working, now through the ledger', () => {
     expect(migration).toContain('create or replace function public.assign_livestock_animal_pen(');
     expect(migration).toContain('perform public.record_livestock_pen_moves(');

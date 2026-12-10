@@ -214,6 +214,38 @@ select 1/case when (
    where pen_id=:'pm_pen_b' and direction='IN' and reason='PURCHASE') = 1
   then 1 else 0 end as pm_flow_totals;
 
+-- The place may move; the facts the head entered with may not. Checked as the
+-- database owner, because the guard - not a grant - is what must hold.
+do $$
+declare
+  v_animal uuid;
+  v_blocked boolean;
+begin
+  select a.id into v_animal
+    from public.livestock_animals a
+    join public.investment_projects p on p.id = a.project_id
+   where p.internal_reference = 'GF020-LS-A' and a.identifier_value = 'PN-7';
+
+  v_blocked := false;
+  begin
+    update public.livestock_animal_profiles set entry_date = date '2026-01-01' where animal_id = v_animal;
+  exception when others then
+    if sqlerrm not like '%append-only%' then raise; end if;
+    v_blocked := true;
+  end;
+  if not v_blocked then raise exception 'profile entry facts were rewritten'; end if;
+
+  v_blocked := false;
+  begin
+    delete from public.livestock_animal_profiles where animal_id = v_animal;
+  exception when others then
+    if sqlerrm not like '%append-only%' then raise; end if;
+    v_blocked := true;
+  end;
+  if not v_blocked then raise exception 'a profile was deleted'; end if;
+end $$;
+select 1 as pm_entry_facts_append_only;
+
 -- The archive is the record: it cannot be rewritten or erased, not even by the
 -- database owner who writes it.
 do $$

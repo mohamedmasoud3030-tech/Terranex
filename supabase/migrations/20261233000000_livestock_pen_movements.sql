@@ -95,6 +95,37 @@ begin
     for each row execute function public.livestock_pen_movements_immutable();
 
   -- -------------------------------------------------------------------------
+  -- 1b. The head's place may move; its entry facts may not.
+  --
+  -- The profile table is guarded as append-only, which is right for the facts a
+  -- head entered the farm with. The current place is not one of those facts: it
+  -- is state that changes every time a head changes barn, and the pens
+  -- migration already writes it. Until now that write was refused by the guard,
+  -- so the per-head move never actually worked. The guard stays, narrowed: a
+  -- profile update that changes nothing but pen_id and pen_since is the place
+  -- moving, and everything else is still refused, as is a delete.
+  -- -------------------------------------------------------------------------
+  create function public.livestock_animal_profile_pen_guard() returns trigger
+  language plpgsql set search_path=pg_catalog,public as $$
+  begin
+    if tg_op = 'DELETE' then
+      raise exception 'livestock animal profile entry facts are append-only';
+    end if;
+    -- Everything except the place has to be exactly as it was. Comparing the
+    -- rows as json keeps this correct when a later migration adds a column.
+    if (to_jsonb(new) - 'pen_id' - 'pen_since') = (to_jsonb(old) - 'pen_id' - 'pen_since') then
+      return new;
+    end if;
+    raise exception 'livestock animal profile entry facts are append-only';
+  end $$;
+
+  drop trigger if exists livestock_animal_profiles_no_change on public.livestock_animal_profiles;
+  drop trigger if exists livestock_animal_profiles_pen_guard on public.livestock_animal_profiles;
+  create trigger livestock_animal_profiles_pen_guard
+    before update or delete on public.livestock_animal_profiles
+    for each row execute function public.livestock_animal_profile_pen_guard();
+
+  -- -------------------------------------------------------------------------
   -- 2. The command. One barn, one direction, a list of the owner's own numbers:
   --    97 heads enter الخلفان in one step, not 97 screens.
   -- -------------------------------------------------------------------------
@@ -484,6 +515,7 @@ begin
     to authenticated;
 
   revoke all on function public.livestock_pen_movements_immutable() from public, anon, authenticated;
+  revoke all on function public.livestock_animal_profile_pen_guard() from public, anon, authenticated;
   revoke all on function public.livestock_animal_exit_pen_guard() from public, anon, authenticated;
 
   comment on table public.livestock_pen_movements is
