@@ -2,7 +2,7 @@
 import urllib.parse
 WA = "201010154221"  # 01010154221 — confirmed by Mohamed 2026-12-06.
 ADDRESS = "حلق الجمل، مركز المحمودية، البحيرة"  # confirmed by Mohamed 2026-12-06
-HOURS = "من ٩ الصبح لـ٩ بالليل"
+HOURS = "من ٨ الصبح لـ٨ بالليل"
 MAP = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote("حلق الجمل مركز المحمودية البحيرة")
 WA_TEXT = urllib.parse.quote("السلام عليكم، عايز أعرف أكتر عن TerraNex")
 WA_BOOK_TEXT = urllib.parse.quote("السلام عليكم، عايز أحجز من TerraNex")
