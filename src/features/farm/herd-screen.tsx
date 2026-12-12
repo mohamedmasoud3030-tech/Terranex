@@ -23,16 +23,6 @@ const CATEGORY_LABEL: Record<BarnCategory, string> = {
   SHEEP: 'عنبر أغنام/ماعز',
 };
 
-type Filter = 'ALL' | 'ACTIVE' | 'FEMALE' | 'MALE' | 'SOLD';
-
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'ALL', label: 'الكل' },
-  { value: 'ACTIVE', label: 'نشط بالمزرعة' },
-  { value: 'FEMALE', label: 'إناث (أمهات)' },
-  { value: 'MALE', label: 'ذكور (تسمين)' },
-  { value: 'SOLD', label: 'مباعة' },
-];
-
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -43,8 +33,6 @@ export function HerdScreen() {
   const [barns, setBarns] = useState<Barn[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [rounds, setRounds] = useState<InspectionRound[]>([]);
-  const [filter, setFilter] = useState<Filter>('ALL');
-  const [search, setSearch] = useState('');
   const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -70,16 +58,6 @@ export function HerdScreen() {
   }, []);
 
   const counts = herdCounts(barns, animals);
-  const term = search.trim();
-  const visible = animals.filter((animal) => {
-    if (filter === 'ACTIVE' && animal.status !== 'ACTIVE') return false;
-    if (filter === 'FEMALE' && !(animal.status === 'ACTIVE' && animal.sex === 'FEMALE')) return false;
-    if (filter === 'MALE' && !(animal.status === 'ACTIVE' && animal.sex === 'MALE')) return false;
-    if (filter === 'SOLD' && animal.status !== 'SOLD') return false;
-    if (!term) return true;
-    return animal.tag.includes(term) || animal.breed.includes(term);
-  });
-
   const barnName = new Map(barns.map((barn) => [barn.id, barn.name]));
   const activeIn = (barnId: string) =>
     animals.filter((animal) => animal.barnId === barnId && animal.status === 'ACTIVE').length;
@@ -139,32 +117,6 @@ export function HerdScreen() {
           <span className={shell.counterLabel}>أغنام/ماعز</span>
           <span className={`${shell.counterValue} ${shell.counterSheep}`}>{counts.sheep}</span>
         </div>
-      </div>
-
-      <label className={shell.searchRow}>
-        <span aria-hidden>🔍</span>
-        <input
-          className={shell.searchInput}
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="بحث برقم الأذن أو النوع..."
-          aria-label="بحث برقم الأذن أو النوع"
-        />
-      </label>
-
-      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }} role="group" aria-label="فلاتر القطيع">
-        {FILTERS.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            className={filter === item.value ? 'button' : 'button secondary'}
-            aria-pressed={filter === item.value}
-            onClick={() => setFilter(item.value)}
-          >
-            {item.label}
-          </button>
-        ))}
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -270,45 +222,6 @@ export function HerdScreen() {
         )}
       </section>
 
-      <section>
-        <h2>الرؤوس</h2>
-        {visible.length === 0 ? (
-          <div className="empty-inline"><p className="muted"><strong>مفيش رؤوس في الفلتر ده.</strong> — سجّل رأس جديدة أو غيّر الفلتر.</p></div>
-        ) : (
-          <div className="table-wrap">
-            <table className="table-stackable">
-              <caption className="sr-only">الرؤوس: الرقم والسلالة والجنس والعنبر والوزن والحالة</caption>
-              <thead>
-                <tr>
-                  <th scope="col">الرقم</th>
-                  <th scope="col">السلالة</th>
-                  <th scope="col">الجنس</th>
-                  <th scope="col">العنبر</th>
-                  <th scope="col">الوزن</th>
-                  <th scope="col">الحالة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((animal) => {
-                  const lastWeight = animal.weights.at(-1)?.kg ?? animal.initialWeight;
-                  return (
-                    <tr key={animal.id}>
-                      <td data-label="الرقم">
-                        <Link href={`/farm/heads/${animal.id}`}><strong>{animal.tag}</strong></Link>
-                      </td>
-                      <td data-label="السلالة">{animal.breed}</td>
-                      <td data-label="الجنس">{animal.sex === 'MALE' ? 'ذكر' : 'أنثى'}</td>
-                      <td data-label="العنبر">{barnName.get(animal.barnId) ?? '—'}</td>
-                      <td data-label="الوزن">{lastWeight} كجم</td>
-                      <td data-label="الحالة">{animal.status === 'SOLD' ? 'مباع' : 'نشط'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
     </section>
   );
 }

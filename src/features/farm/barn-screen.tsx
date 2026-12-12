@@ -7,6 +7,16 @@ import { listAnimals, listBarns, type Animal, type Barn } from './store';
 
 const CATEGORY_LABEL = { CATTLE: 'عنبر أبقار/عجول', SHEEP: 'عنبر أغنام/ماعز' } as const;
 
+type Filter = 'ALL' | 'ACTIVE' | 'FEMALE' | 'MALE' | 'SOLD';
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'ALL', label: 'الكل' },
+  { value: 'ACTIVE', label: 'نشط بالمزرعة' },
+  { value: 'FEMALE', label: 'إناث (أمهات)' },
+  { value: 'MALE', label: 'ذكور (تسمين)' },
+  { value: 'SOLD', label: 'مباعة' },
+];
+
 const weightOf = (animal: Animal) => {
   const sorted = [...animal.weights].sort((a, b) => a.date.localeCompare(b.date));
   return sorted.at(-1)?.kg ?? animal.initialWeight;
@@ -17,6 +27,8 @@ export function BarnScreen({ barnId }: Readonly<{ barnId: string }>) {
   const [barn, setBarn] = useState<Barn | null>(null);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [filter, setFilter] = useState<Filter>('ALL');
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -42,7 +54,16 @@ export function BarnScreen({ barnId }: Readonly<{ barnId: string }>) {
     );
   }
 
-  const inside = animals.filter((animal) => animal.barnId === barnId && animal.status === 'ACTIVE');
+  const term = search.trim();
+  const inside = animals.filter((animal) => {
+    if (animal.barnId !== barnId) return false;
+    if (filter === 'ACTIVE' && animal.status !== 'ACTIVE') return false;
+    if (filter === 'FEMALE' && !(animal.status === 'ACTIVE' && animal.sex === 'FEMALE')) return false;
+    if (filter === 'MALE' && !(animal.status === 'ACTIVE' && animal.sex === 'MALE')) return false;
+    if (filter === 'SOLD' && animal.status !== 'SOLD') return false;
+    if (!term) return true;
+    return animal.tag.includes(term) || animal.breed.includes(term);
+  });
 
   return (
     <section className="stack-lg">
@@ -51,6 +72,32 @@ export function BarnScreen({ barnId }: Readonly<{ barnId: string }>) {
         <span>›</span>
         <span>{barn.name}</span>
       </nav>
+
+      <label className={shell.searchRow}>
+        <span aria-hidden>🔍</span>
+        <input
+          className={shell.searchInput}
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="بحث برقم الأذن أو النوع..."
+          aria-label="بحث برقم الأذن أو النوع"
+        />
+      </label>
+
+      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }} role="group" aria-label="فلاتر الرؤوس">
+        {FILTERS.map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            className={filter === item.value ? 'button' : 'button secondary'}
+            aria-pressed={filter === item.value}
+            onClick={() => setFilter(item.value)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
 
       {inside.length === 0 ? (
         <div className="empty-inline"><p className="muted"><strong>مفيش رؤوس في العنبر.</strong> — سجّل رأس جديدة وهيظهر هنا بكارت.</p></div>
