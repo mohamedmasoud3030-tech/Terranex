@@ -145,7 +145,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     <div className="space-y-6">
       <div>
         <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">الحساب والإعدادات</h2>
-        <p className="text-sm text-[#526056] mt-0.5">
+        <p className="text-sm text-[#2F3A32] mt-0.5">
           حساب المالك، الحفظ على السحابة، ومواعيد الولادة والتنبيهات
         </p>
       </div>
@@ -165,15 +165,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               </>
             ) : (
               <>
-                <WifiOff className="w-4 h-4 text-[#B45309]" />
-                <span className="text-[#B45309]">بدون إنترنت (محفوظ على الجهاز)</span>
+                <WifiOff className="w-4 h-4 text-[#C2410C]" />
+                <span className="text-[#C2410C]">بدون إنترنت (محفوظ على الجهاز)</span>
               </>
             )}
           </span>
         </div>
 
         {!isSupabaseConfigured ? (
-          <div className="rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] p-4 text-sm text-[#526056] space-y-1">
+          <div className="rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] p-4 text-sm text-[#2F3A32] space-y-1">
             <div className="font-bold text-[#141C16]">التطبيق يعمل حالياً على هذا الجهاز فقط</div>
             <p>
               يمكنك التسجيل والعمل داخل العنابر بشكل كامل الآن. لتفعيل النسخ الاحتياطي السحابي بين
@@ -183,7 +183,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         ) : cloudUser ? (
           <div className="rounded-xl bg-[#F0F7F3] border border-[#CBE4D4] p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-xs text-[#526056]">الحساب المسجل</div>
+              <div className="text-xs text-[#2F3A32]">الحساب المسجل</div>
               <div className="font-bold text-sm text-[#141C16] mt-0.5">{cloudUser.email}</div>
             </div>
             <div className="flex items-center gap-2">
@@ -249,7 +249,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 placeholder="اسم صاحب المزرعة"
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -260,7 +260,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 placeholder="البريد الإلكتروني"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
               <input
                 required
@@ -270,7 +270,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 placeholder="كلمة المرور (٦ أحرف على الأقل)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
             </div>
 
@@ -303,13 +303,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {syncInfo && (
           <div className="grid grid-cols-2 gap-3 text-sm pt-2 border-t border-[#E2E6DF]">
             <div>
-              <div className="text-xs text-[#526056]">تسجيلات بانتظار الرفع</div>
+              <div className="text-xs text-[#2F3A32]">تسجيلات بانتظار الرفع</div>
               <div className="font-bold text-lg text-[#141C16] tabular-nums mt-0.5">
                 {formatNumber(syncInfo.pendingCount)}
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#526056]">آخر حفظ سحابي</div>
+              <div className="text-xs text-[#2F3A32]">آخر حفظ سحابي</div>
               <div className="font-semibold text-[#141C16] mt-0.5">
                 {formatDateTime(syncInfo.lastSyncedAt)}
               </div>
@@ -338,62 +338,62 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <form onSubmit={handleSaveSettings} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">
+                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
                   حمل الأبقار (يوم)
                 </label>
                 <input
                   type="number"
                   value={cowDays}
                   onChange={(e) => setCowDays(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">
+                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
                   حمل الجاموس (يوم)
                 </label>
                 <input
                   type="number"
                   value={buffaloDays}
                   onChange={(e) => setBuffaloDays(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">
+                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
                   حمل الأغنام (يوم)
                 </label>
                 <input
                   type="number"
                   value={sheepDays}
                   onChange={(e) => setSheepDays(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">
+                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
                   تنبيه ولادة البقر والجاموس قبل (يوم)
                 </label>
                 <input
                   type="number"
                   value={largeAlert}
                   onChange={(e) => setLargeAlert(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">
+                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
                   تنبيه ولادة الأغنام قبل (يوم)
                 </label>
                 <input
                   type="number"
                   value={sheepAlert}
                   onChange={(e) => setSheepAlert(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">
+                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
                   أيام متابعة توقف الوزن
                 </label>
                 <input
@@ -401,11 +401,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   min="1"
                   value={stalledDays}
                   onChange={(e) => setStalledDays(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">
+                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
                   أقل زيادة يومية للبقر والجاموس (كجم)
                 </label>
                 <input
@@ -414,11 +414,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   step="0.05"
                   value={stalledCattleAdg}
                   onChange={(e) => setStalledCattleAdg(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">
+                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
                   أقل زيادة يومية للأغنام (كجم)
                 </label>
                 <input
@@ -427,7 +427,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   step="0.01"
                   value={stalledSheepAdg}
                   onChange={(e) => setStalledSheepAdg(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
             </div>
@@ -446,7 +446,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-[#141C16]">بيانات التجربة</h3>
-          <p className="text-xs text-[#526056]">
+          <p className="text-xs text-[#2F3A32]">
             إرجاع الأرقام والقطيع لحالة التجربة الأولى على هذا الجهاز
           </p>
         </div>

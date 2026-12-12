@@ -9,8 +9,8 @@ import {
   ShieldAlert,
   Syringe,
   Warehouse,
-  X,
 } from 'lucide-react';
+import { BottomSheetModal } from '../components/BottomSheetModal';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import type {
@@ -38,6 +38,7 @@ import {
 
 interface BarnsScreenProps {
   selectedBarnId: string | null;
+  initialOverviewTab?: 'barns' | 'isolations' | 'vaccinations';
   refreshTick: number;
   onSelectBarn: (barnId: string | null) => void;
   onOpenAnimal: (animalId: string) => void;
@@ -48,6 +49,7 @@ interface BarnsScreenProps {
 
 export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   selectedBarnId,
+  initialOverviewTab = 'barns',
   refreshTick,
   onSelectBarn,
   onOpenAnimal,
@@ -60,7 +62,9 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [checksToday, setChecksToday] = useState<DailyCheck[]>([]);
   const [isolations, setIsolations] = useState<IsolationRecord[]>([]);
   const [vaccinations, setVaccinations] = useState<Vaccination[]>([]);
-  const [overviewTab, setOverviewTab] = useState<'barns' | 'isolations' | 'vaccinations'>('barns');
+  const [overviewTab, setOverviewTab] = useState<'barns' | 'isolations' | 'vaccinations'>(
+    initialOverviewTab,
+  );
   const [statusFilter, setStatusFilter] = useState<'present' | 'all'>('present');
 
   const [showAddBarn, setShowAddBarn] = useState(false);
@@ -92,6 +96,10 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [vaxDose, setVaxDose] = useState('٢ مل');
   const [vaxBarnId, setVaxBarnId] = useState('');
   const [vaxDate, setVaxDate] = useState(getTodayIsoDate());
+
+  useEffect(() => {
+    setOverviewTab(initialOverviewTab);
+  }, [initialOverviewTab]);
 
   useEffect(() => {
     let active = true;
@@ -215,7 +223,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             </button>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">{activeBarn.name}</h2>
-              <div className="text-xs text-[#526056] mt-0.5">
+              <div className="text-xs text-[#2F3A32] mt-0.5">
                 {speciesLabel(activeBarn.species_focus)} ·{' '}
                 {formatNumber(animals.filter((a) => a.barn_id === activeBarn.id && a.status === 'present').length)} /{' '}
                 {formatNumber(activeBarn.capacity)} رأس
@@ -252,7 +260,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             type="button"
             onClick={() => setStatusFilter('present')}
             className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
-              statusFilter === 'present' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+              statusFilter === 'present' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
             }`}
           >
             الموجودة حالياً
@@ -261,7 +269,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             type="button"
             onClick={() => setStatusFilter('all')}
             className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
-              statusFilter === 'all' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+              statusFilter === 'all' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
             }`}
           >
             الكل
@@ -270,7 +278,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
         <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
           {barnAnimals.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#526056]">لا توجد رؤوس مطابقة.</div>
+            <div className="p-8 text-center text-sm text-[#2F3A32]">لا توجد رؤوس مطابقة.</div>
           ) : (
             barnAnimals.map((animal) => (
               <button
@@ -284,12 +292,12 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                     <span className="font-mono font-bold text-lg text-[#141C16]">
                       {animal.ear_tag}
                     </span>
-                    <span className="text-[#526056]">·</span>
+                    <span className="text-[#2F3A32]">·</span>
                     <span className="text-sm font-semibold text-[#141C16]">
                       {speciesSingleLabel(animal.species)} ({sexLabel(animal.sex)})
                     </span>
                   </div>
-                  <div className="text-xs text-[#526056] mt-1">
+                  <div className="text-xs text-[#2F3A32] mt-1">
                     {purposeLabel(animal.purpose)} · {sourceLabel(animal.source)}
                   </div>
                 </div>
@@ -310,46 +318,47 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   }
 
   function renderAddAnimalModal() {
-    if (!showAddAnimal) return null;
     const femaleAnimals = animals.filter((a) => a.sex === 'female');
     return (
-      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-        <form
-          onSubmit={handleCreateAnimal}
-          className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-[#141C16]">تسجيل رأس جديدة</h3>
-            <button
-              type="button"
-              onClick={() => setShowAddAnimal(false)}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+      <BottomSheetModal
+        isOpen={showAddAnimal}
+        onClose={() => setShowAddAnimal(false)}
+        title="تسجيل رأس جديدة"
+        footer={
+          <button
+            type="submit"
+            form="add-animal-form"
+            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold"
+          >
+            حفظ ملف الرأس
+          </button>
+        }
+      >
+        <form id="add-animal-form" onSubmit={handleCreateAnimal} className="space-y-4">
           {errorMsg && (
-            <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm text-[#C81E1E]">{errorMsg}</div>
+            <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm font-bold text-[#C81E1E]">
+              {errorMsg}
+            </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">رقم الأذن *</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">رقم الأذن *</label>
               <input
                 required
                 type="text"
                 value={earTag}
                 onChange={(e) => setEarTag(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base font-mono"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">العنبر</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">العنبر</label>
               <select
                 value={selectedBarnId || targetBarnId}
                 onChange={(e) => setTargetBarnId(e.target.value)}
                 disabled={Boolean(selectedBarnId)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 {barns.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -359,11 +368,11 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">النوع</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">النوع</label>
               <select
                 value={species}
                 onChange={(e) => setSpecies(e.target.value as Species)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="cow">أبقار</option>
                 <option value="buffalo">جاموس</option>
@@ -371,22 +380,22 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">الجنس</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الجنس</label>
               <select
                 value={sex}
                 onChange={(e) => setSex(e.target.value as AnimalSex)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="female">أنثى</option>
                 <option value="male">ذكر</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">الغرض</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الغرض</label>
               <select
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value as AnimalPurpose)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="breeding">تربية</option>
                 <option value="fattening">تسمين</option>
@@ -394,50 +403,50 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">المصدر</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">المصدر</label>
               <select
                 value={source}
                 onChange={(e) => setSource(e.target.value as AnimalSource)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="purchase">شراء</option>
                 <option value="born_on_farm">مولود بالمزرعة</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">وزن الدخول (كجم)</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">وزن الدخول (كجم)</label>
               <input
                 type="number"
                 step="0.1"
                 value={entryWeight}
                 onChange={(e) => setEntryWeight(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ الدخول</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الدخول</label>
               <input
                 type="date"
                 value={entryDate}
                 onChange={(e) => setEntryDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">الميلاد التقريبي</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الميلاد التقريبي</label>
               <input
                 type="date"
                 value={approxBirthDate}
                 onChange={(e) => setApproxBirthDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">الأم (إن وجدت)</label>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الأم (إن وجدت)</label>
               <select
                 value={motherId}
                 onChange={(e) => setMotherId(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="">غير محددة</option>
                 {femaleAnimals.map((m) => (
@@ -450,13 +459,13 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
             {source === 'purchase' && (
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">سعر الشراء</label>
+                <label className="block text-sm font-semibold text-[#2F3A32] mb-1">سعر الشراء</label>
                 <input
                   type="number"
                   min="0"
                   value={purchasePrice}
                   onChange={(e) => setPurchasePrice(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
               </div>
             )}
@@ -467,14 +476,10 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             value={animalNotes}
             onChange={(e) => setAnimalNotes(e.target.value)}
             placeholder="ملاحظات اختيارية..."
-            className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+            className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
           />
-
-          <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
-            حفظ ملف الرأس
-          </button>
         </form>
-      </div>
+      </BottomSheetModal>
     );
   }
 
@@ -483,7 +488,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">العنابر والرؤوس والعزل والتحصين</h2>
-          <p className="text-sm text-[#526056] mt-0.5">إدارة العنابر، حالات العزل، وجدول التحصينات</p>
+          <p className="text-sm text-[#2F3A32] mt-0.5">إدارة العنابر، حالات العزل، وجدول التحصينات</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -523,7 +528,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           type="button"
           onClick={() => setOverviewTab('barns')}
           className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
-            overviewTab === 'barns' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            overviewTab === 'barns' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
           }`}
         >
           العنابر ({barns.length})
@@ -532,7 +537,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           type="button"
           onClick={() => setOverviewTab('isolations')}
           className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
-            overviewTab === 'isolations' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            overviewTab === 'isolations' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
           }`}
         >
           العزل ({isolations.filter((i) => !i.exit_date).length})
@@ -541,7 +546,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           type="button"
           onClick={() => setOverviewTab('vaccinations')}
           className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
-            overviewTab === 'vaccinations' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            overviewTab === 'vaccinations' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
           }`}
         >
           التحصينات ({vaccinations.filter((v) => v.status === 'scheduled').length})
@@ -566,7 +571,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="text-lg font-bold text-[#141C16]">{barn.name}</h3>
-                    <div className="text-xs text-[#526056] mt-1">
+                    <div className="text-xs text-[#2F3A32] mt-1">
                       {speciesLabel(barn.species_focus)} · السعة {formatNumber(barn.capacity)} رأس
                     </div>
                   </div>
@@ -574,7 +579,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                     <div className="text-2xl font-bold text-[#141C16] tabular-nums">
                       {formatNumber(presentCount)}
                     </div>
-                    <div className="text-xs text-[#526056]">موجودة</div>
+                    <div className="text-xs text-[#2F3A32]">موجودة</div>
                   </div>
                 </div>
 
@@ -582,8 +587,8 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                   <div className="flex items-center gap-1.5 text-xs font-semibold">
                     {!checkedToday ? (
                       <>
-                        <ClipboardCheck className="w-4 h-4 text-[#B45309]" />
-                        <span className="text-[#B45309]">لم تتم جولة اليوم</span>
+                        <ClipboardCheck className="w-4 h-4 text-[#C2410C]" />
+                        <span className="text-[#C2410C]">لم تتم جولة اليوم</span>
                       </>
                     ) : hasAbnormal ? (
                       <>
@@ -615,7 +620,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
       {overviewTab === 'isolations' && (
         <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
           {isolations.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#526056]">لا توجد سجلات عزل.</div>
+            <div className="p-8 text-center text-sm text-[#2F3A32]">لا توجد سجلات عزل.</div>
           ) : (
             isolations.map((iso) => {
               const animal = animalMap.get(iso.animal_id);
@@ -624,7 +629,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 <div key={iso.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <ShieldAlert className={`w-4 h-4 ${isOpen ? 'text-[#C81E1E]' : 'text-[#526056]'}`} />
+                      <ShieldAlert className={`w-4 h-4 ${isOpen ? 'text-[#C2410C]' : 'text-[#2F3A32]'}`} />
                       {animal && (
                         <button
                           type="button"
@@ -634,11 +639,11 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                           {animal.ear_tag}
                         </button>
                       )}
-                      <span className="text-xs font-bold text-[#C81E1E]">
+                      <span className={`text-xs font-bold ${isOpen ? 'text-[#C2410C]' : 'text-[#2F3A32]'}`}>
                         {isOpen ? 'قيد العزل حالياً' : `خرجت ${formatArabicDate(iso.exit_date)}`}
                       </span>
                     </div>
-                    <div className="text-xs text-[#526056] mt-1">
+                    <div className="text-sm text-[#2F3A32] mt-1">
                       دخول: {formatArabicDate(iso.entry_date)} · السبب: {iso.reason}
                     </div>
                   </div>
@@ -665,13 +670,13 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
       {overviewTab === 'vaccinations' && (
         <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
           {vaccinations.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#526056]">لا توجد تحصينات مسجلة.</div>
+            <div className="p-8 text-center text-sm text-[#2F3A32]">لا توجد تحصينات مسجلة.</div>
           ) : (
             vaccinations.map((v) => (
               <div key={v.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="font-bold text-sm text-[#141C16]">{v.vaccine_name}</div>
-                  <div className="text-xs text-[#526056] mt-0.5">
+                  <div className="text-xs text-[#2F3A32] mt-0.5">
                     {v.animal_id ? `رأس ${animalMap.get(v.animal_id)?.ear_tag ?? ''}` : barnMap.get(v.barn_id ?? '') ?? 'عام'} · الجرعة: {v.dose} · الموعد: {formatArabicDate(v.scheduled_date)}
                   </div>
                 </div>
@@ -698,106 +703,106 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
         </div>
       )}
 
-      {/* Add Barn Modal */}
-      {showAddBarn && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-          <form
-            onSubmit={handleCreateBarn}
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+      {/* Add Barn Bottom Sheet */}
+      <BottomSheetModal
+        isOpen={showAddBarn}
+        onClose={() => setShowAddBarn(false)}
+        title="إضافة عنبر جديد"
+        maxWidthClass="sm:max-w-md"
+        footer={
+          <button
+            type="submit"
+            form="add-barn-form"
+            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[#141C16]">إضافة عنبر جديد</h3>
-              <button type="button" onClick={() => setShowAddBarn(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+            حفظ العنبر
+          </button>
+        }
+      >
+        <form id="add-barn-form" onSubmit={handleCreateBarn} className="space-y-3">
+          <input
+            required
+            type="text"
+            value={barnName}
+            onChange={(e) => setBarnName(e.target.value)}
+            placeholder="اسم العنبر *"
+            className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              value={barnFocus}
+              onChange={(e) => setBarnFocus(e.target.value as Species | 'mixed')}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            >
+              <option value="cow">أبقار</option>
+              <option value="buffalo">جاموس</option>
+              <option value="sheep">أغنام</option>
+              <option value="mixed">مختلط</option>
+            </select>
             <input
-              required
-              type="text"
-              value={barnName}
-              onChange={(e) => setBarnName(e.target.value)}
-              placeholder="اسم العنبر *"
-              className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              type="number"
+              min="1"
+              value={barnCapacity}
+              onChange={(e) => setBarnCapacity(e.target.value)}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
             />
-            <div className="grid grid-cols-2 gap-3">
-              <select
-                value={barnFocus}
-                onChange={(e) => setBarnFocus(e.target.value as Species | 'mixed')}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              >
-                <option value="cow">أبقار</option>
-                <option value="buffalo">جاموس</option>
-                <option value="sheep">أغنام</option>
-                <option value="mixed">مختلط</option>
-              </select>
-              <input
-                type="number"
-                min="1"
-                value={barnCapacity}
-                onChange={(e) => setBarnCapacity(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
-              />
-            </div>
-            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
-              حفظ العنبر
-            </button>
-          </form>
-        </div>
-      )}
+          </div>
+        </form>
+      </BottomSheetModal>
 
-      {/* Add Vaccination Modal */}
-      {showAddVax && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-          <form
-            onSubmit={handleAddVax}
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+      {/* Add Vaccination Bottom Sheet */}
+      <BottomSheetModal
+        isOpen={showAddVax}
+        onClose={() => setShowAddVax(false)}
+        title="جدولة تحصين لعنبر"
+        maxWidthClass="sm:max-w-md"
+        footer={
+          <button
+            type="submit"
+            form="add-vax-form"
+            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[#141C16]">جدولة تحصين لعنبر</h3>
-              <button type="button" onClick={() => setShowAddVax(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+            حفظ موعد التحصين
+          </button>
+        }
+      >
+        <form id="add-vax-form" onSubmit={handleAddVax} className="space-y-3">
+          <input
+            required
+            type="text"
+            value={vaxName}
+            onChange={(e) => setVaxName(e.target.value)}
+            placeholder="اسم التحصين (مثال: الحمى القلاعية) *"
+            className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              value={vaxBarnId}
+              onChange={(e) => setVaxBarnId(e.target.value)}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            >
+              {barns.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
             <input
-              required
-              type="text"
-              value={vaxName}
-              onChange={(e) => setVaxName(e.target.value)}
-              placeholder="اسم التحصين (مثال: الحمى القلاعية) *"
-              className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              type="date"
+              value={vaxDate}
+              onChange={(e) => setVaxDate(e.target.value)}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
-            <div className="grid grid-cols-2 gap-3">
-              <select
-                value={vaxBarnId}
-                onChange={(e) => setVaxBarnId(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              >
-                {barns.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="date"
-                value={vaxDate}
-                onChange={(e) => setVaxDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              />
-              <input
-                type="text"
-                value={vaxDose}
-                onChange={(e) => setVaxDose(e.target.value)}
-                placeholder="الجرعة"
-                className="col-span-2 w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              />
-            </div>
-            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
-              حفظ موعد التحصين
-            </button>
-          </form>
-        </div>
-      )}
+            <input
+              type="text"
+              value={vaxDose}
+              onChange={(e) => setVaxDose(e.target.value)}
+              placeholder="الجرعة"
+              className="col-span-2 w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            />
+          </div>
+        </form>
+      </BottomSheetModal>
 
       {renderAddAnimalModal()}
     </div>
@@ -810,8 +815,8 @@ const StatusBadge: React.FC<{ status: AnimalStatus; isolated?: boolean }> = ({
 }) => {
   if (isolated && status === 'present') {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-xs font-bold text-[#B45309]">
-        <span className="w-2 h-2 rounded-full bg-[#B45309]" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] text-xs font-bold text-[#C2410C]">
+        <span className="w-2 h-2 rounded-full bg-[#C2410C]" />
         <span>في العزل</span>
       </span>
     );
@@ -827,7 +832,7 @@ const StatusBadge: React.FC<{ status: AnimalStatus; isolated?: boolean }> = ({
       ? 'bg-[#15693E]'
       : status === 'dead'
         ? 'bg-[#C81E1E]'
-        : 'bg-[#526056]';
+        : 'bg-[#2F3A32]';
 
   return (
     <span

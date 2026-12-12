@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Baby, Check, Plus, X } from 'lucide-react';
+import { AlertTriangle, Baby, Check, Plus } from 'lucide-react';
+import { BottomSheetModal } from '../components/BottomSheetModal';
 import { farmRepo } from '../data/repository';
 import { getTodayIsoDate, getUpcomingBirthAlerts } from '../domain/calculations';
 import type {
@@ -140,7 +141,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">التربية والتناسل والأمهات</h2>
           {settings && (
-            <p className="text-xs sm:text-sm text-[#526056] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#2F3A32] mt-0.5">
               مدد الحمل: أبقار {settings.cow_gestation_days} يوم · جاموس {settings.buffalo_gestation_days} يوم · أغنام {settings.sheep_gestation_days} يوم
             </p>
           )}
@@ -160,12 +161,12 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
       </div>
 
       {alerts.length > 0 && (
-        <section className="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-5 space-y-3">
-          <div className="flex items-center gap-2 text-[#92400E] font-bold text-base">
+        <section className="rounded-2xl bg-[#FFF7ED] border border-[#F97316] p-4 space-y-2.5">
+          <div className="flex items-center gap-2 text-[#C2410C] font-bold text-base">
             <Baby className="w-5 h-5" />
-            <span>تنبيهات الولادات القريبة ({alerts.length})</span>
+            <span>تنبيهات الولادات القريبة ({formatNumber(alerts.length)})</span>
           </div>
-          <div className="divide-y divide-[#FDE68A]">
+          <div className="divide-y divide-[#FED7AA]">
             {alerts.map((al) => (
               <div
                 key={al.breeding.id}
@@ -179,15 +180,15 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                   >
                     {al.animal.ear_tag}
                   </button>
-                  <span className="text-sm text-[#526056] mr-2">
+                  <span className="text-sm font-medium text-[#2F3A32] mr-2">
                     · {speciesSingleLabel(al.animal.species)} · المتوقع:{' '}
                     {formatArabicDate(al.breeding.expected_birth_date)}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-xs font-bold tabular-nums ${
-                      al.isOverdue || al.daysRemaining <= 7 ? 'text-[#C81E1E]' : 'text-[#92400E]'
+                    className={`text-sm font-bold tabular-nums ${
+                      al.isOverdue ? 'text-[#C81E1E]' : 'text-[#C2410C]'
                     }`}
                   >
                     {al.isOverdue
@@ -200,7 +201,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                       setErrorMsg(null);
                       setBirthTarget(al.breeding);
                     }}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#15693E] text-white text-xs font-semibold whitespace-nowrap"
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#15693E] text-white text-xs font-bold whitespace-nowrap"
                   >
                     تسجيل ولادة
                   </button>
@@ -217,7 +218,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
           type="button"
           onClick={() => setTab('active')}
           className={`min-h-[40px] px-3.5 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
-            tab === 'active' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            tab === 'active' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
           }`}
         >
           حمل مؤكد
@@ -226,7 +227,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
           type="button"
           onClick={() => setTab('mothers')}
           className={`min-h-[40px] px-3.5 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
-            tab === 'mothers' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            tab === 'mothers' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
           }`}
         >
           كفاءة الأمهات والاستبعاد
@@ -235,7 +236,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
           type="button"
           onClick={() => setTab('pending')}
           className={`min-h-[40px] px-3.5 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
-            tab === 'pending' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            tab === 'pending' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
           }`}
         >
           بانتظار الفحص
@@ -244,7 +245,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
           type="button"
           onClick={() => setTab('history')}
           className={`min-h-[40px] px-3.5 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
-            tab === 'history' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            tab === 'history' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
           }`}
         >
           السجل المنتهي
@@ -269,7 +270,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                   <span className="font-mono font-bold text-lg text-[#141C16] underline underline-offset-4">
                     {m.animal.ear_tag}
                   </span>
-                  <span className="text-sm text-[#526056] mr-2">
+                  <span className="text-sm text-[#2F3A32] mr-2">
                     · {speciesSingleLabel(m.animal.species)}
                   </span>
                 </button>
@@ -283,7 +284,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                   className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-bold ${
                     m.animal.culling_flagged
                       ? 'bg-[#C81E1E] text-white'
-                      : 'border border-[#E2E6DF] bg-white text-[#526056]'
+                      : 'border border-[#E2E6DF] bg-white text-[#2F3A32]'
                   }`}
                 >
                   {m.animal.culling_flagged ? 'إلغاء ترشيح الاستبعاد' : 'ترشيح للاستبعاد'}
@@ -292,7 +293,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
 
               <div className="grid grid-cols-3 gap-3 text-sm pt-2 border-t border-[#E2E6DF]">
                 <div>
-                  <div className="text-xs text-[#526056]">المسافة بين الولادتين</div>
+                  <div className="text-xs text-[#2F3A32]">المسافة بين الولادتين</div>
                   <div className="font-bold text-[#141C16] tabular-nums mt-0.5">
                     {m.latestCalvingIntervalDays !== null
                       ? `${formatNumber(m.latestCalvingIntervalDays)} يوم`
@@ -300,13 +301,13 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#526056]">عدد المواليد</div>
+                  <div className="text-xs text-[#2F3A32]">عدد المواليد</div>
                   <div className="font-bold text-[#15693E] tabular-nums mt-0.5">
                     {formatNumber(m.offspringCount)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#526056]">عدد الولادات</div>
+                  <div className="text-xs text-[#2F3A32]">عدد الولادات</div>
                   <div className="font-bold text-[#141C16] tabular-nums mt-0.5">
                     {formatNumber(m.birthsCount)}
                   </div>
@@ -332,7 +333,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
       ) : (
         <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
           {filtered.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#526056]">لا توجد سجلات في هذا القسم.</div>
+            <div className="p-8 text-center text-sm text-[#2F3A32]">لا توجد سجلات في هذا القسم.</div>
           ) : (
             filtered.map((b) => {
               const mother = animalMap.get(b.animal_id);
@@ -351,16 +352,16 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                       ) : (
                         <span className="font-bold text-sm">رأس محذوفة</span>
                       )}
-                      <span className="text-[#526056]">·</span>
+                      <span className="text-[#2F3A32]">·</span>
                       <span className="text-sm text-[#141C16]">
                         {mother ? speciesSingleLabel(mother.species) : ''}
                       </span>
-                      <span className="text-[#526056]">·</span>
+                      <span className="text-[#2F3A32]">·</span>
                       <span className="text-xs font-bold text-[#15693E]">
                         {pregnancyStatusLabel(b.pregnancy_status)}
                       </span>
                     </div>
-                    <div className="text-xs text-[#526056] mt-1">
+                    <div className="text-xs text-[#2F3A32] mt-1">
                       التلقيح: {formatArabicDate(b.insemination_date)} · المتوقع:{' '}
                       {formatArabicDate(b.expected_birth_date)}
                       {b.sire_info ? ` · ${b.sire_info}` : ''}
@@ -380,7 +381,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => handleStatusUpdate(b.id, 'negative')}
-                        className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E2E6DF] bg-white text-xs font-semibold text-[#526056]"
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E2E6DF] bg-white text-xs font-semibold text-[#2F3A32]"
                       >
                         نفي الحمل
                       </button>
@@ -415,161 +416,157 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
         </div>
       )}
 
-      {/* Insemination Modal */}
-      {showInsemModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-          <form
-            onSubmit={handleRecordInsemination}
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+      {/* Insemination Bottom Sheet */}
+      <BottomSheetModal
+        isOpen={showInsemModal}
+        onClose={() => setShowInsemModal(false)}
+        title="تسجيل تلقيح جديد"
+        maxWidthClass="sm:max-w-md"
+        footer={
+          <button
+            type="submit"
+            form="breeding-insem-form"
+            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[#141C16]">تسجيل تلقيح جديد</h3>
-              <button
-                type="button"
-                onClick={() => setShowInsemModal(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center"
-              >
-                <X className="w-5 h-5" />
-              </button>
+            حفظ التلقيح
+          </button>
+        }
+      >
+        <form id="breeding-insem-form" onSubmit={handleRecordInsemination} className="space-y-3">
+          {errorMsg && (
+            <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm font-bold text-[#C81E1E]">
+              {errorMsg}
             </div>
-            {errorMsg && (
-              <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm text-[#C81E1E]">{errorMsg}</div>
-            )}
-            <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">الأم *</label>
-              <select
-                required
-                value={femaleId}
-                onChange={(e) => setFemaleId(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              >
-                {presentFemales.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.ear_tag} · {speciesSingleLabel(f.species)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ التلقيح</label>
-              <input
-                type="date"
-                value={insemDate}
-                onChange={(e) => setInsemDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">بيانات الطلوقة</label>
-              <input
-                type="text"
-                value={sireInfo}
-                onChange={(e) => setSireInfo(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              />
-            </div>
-            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
-              حفظ التلقيح
-            </button>
-          </form>
-        </div>
-      )}
-
-      {/* Birth Modal */}
-      {birthTarget && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-          <form
-            onSubmit={handleRecordBirth}
-            className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[#141C16]">
-                تسجيل ولادة · الأم {animalMap.get(birthTarget.animal_id)?.ear_tag}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setBirthTarget(null)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            {errorMsg && (
-              <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm text-[#C81E1E]">{errorMsg}</div>
-            )}
-            <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ الولادة</label>
-              <input
-                type="date"
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              />
-            </div>
-
-            <div className="space-y-3">
-              {newborns.map((nb, idx) => (
-                <div key={idx} className="p-3 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      required
-                      type="text"
-                      placeholder="رقم الأذن *"
-                      value={nb.ear_tag}
-                      onChange={(e) => {
-                        const next = [...newborns];
-                        next[idx].ear_tag = e.target.value;
-                        setNewborns(next);
-                      }}
-                      className="min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-sm font-mono"
-                    />
-                    <select
-                      value={nb.sex}
-                      onChange={(e) => {
-                        const next = [...newborns];
-                        next[idx].sex = e.target.value as AnimalSex;
-                        setNewborns(next);
-                      }}
-                      className="min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-sm"
-                    >
-                      <option value="female">أنثى</option>
-                      <option value="male">ذكر</option>
-                    </select>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder="الوزن (كجم)"
-                      value={nb.birth_weight_kg}
-                      onChange={(e) => {
-                        const next = [...newborns];
-                        next[idx].birth_weight_kg = e.target.value;
-                        setNewborns(next);
-                      }}
-                      className="col-span-2 min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-sm tabular-nums"
-                    />
-                  </div>
-                </div>
+          )}
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الأم *</label>
+            <select
+              required
+              value={femaleId}
+              onChange={(e) => setFemaleId(e.target.value)}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            >
+              {presentFemales.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.ear_tag} · {speciesSingleLabel(f.species)}
+                </option>
               ))}
-              <button
-                type="button"
-                onClick={() =>
-                  setNewborns([
-                    ...newborns,
-                    { ear_tag: '', sex: 'male', birth_weight_kg: '', estimated_value: '' },
-                  ])
-                }
-                className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E2E6DF] text-xs font-semibold text-[#15693E]"
-              >
-                + إضافة مولود آخر
-              </button>
-            </div>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ التلقيح</label>
+            <input
+              type="date"
+              value={insemDate}
+              onChange={(e) => setInsemDate(e.target.value)}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">بيانات الطلوقة</label>
+            <input
+              type="text"
+              value={sireInfo}
+              onChange={(e) => setSireInfo(e.target.value)}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            />
+          </div>
+        </form>
+      </BottomSheetModal>
 
-            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
-              حفظ الولادة
+      {/* Birth Bottom Sheet */}
+      <BottomSheetModal
+        isOpen={Boolean(birthTarget)}
+        onClose={() => setBirthTarget(null)}
+        title={
+          birthTarget
+            ? `تسجيل ولادة · الأم ${animalMap.get(birthTarget.animal_id)?.ear_tag ?? ''}`
+            : 'تسجيل ولادة'
+        }
+        footer={
+          <button
+            type="submit"
+            form="breeding-birth-form"
+            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold"
+          >
+            حفظ الولادة
+          </button>
+        }
+      >
+        <form id="breeding-birth-form" onSubmit={handleRecordBirth} className="space-y-4">
+          {errorMsg && (
+            <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm font-bold text-[#C81E1E]">
+              {errorMsg}
+            </div>
+          )}
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الولادة</label>
+            <input
+              type="date"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            />
+          </div>
+
+          <div className="space-y-3">
+            {newborns.map((nb, idx) => (
+              <div key={idx} className="p-3 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    required
+                    type="text"
+                    placeholder="رقم الأذن *"
+                    value={nb.ear_tag}
+                    onChange={(e) => {
+                      const next = [...newborns];
+                      next[idx].ear_tag = e.target.value;
+                      setNewborns(next);
+                    }}
+                    className="min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-base font-mono"
+                  />
+                  <select
+                    value={nb.sex}
+                    onChange={(e) => {
+                      const next = [...newborns];
+                      next[idx].sex = e.target.value as AnimalSex;
+                      setNewborns(next);
+                    }}
+                    className="min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-base"
+                  >
+                    <option value="female">أنثى</option>
+                    <option value="male">ذكر</option>
+                  </select>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="الوزن (كجم)"
+                    value={nb.birth_weight_kg}
+                    onChange={(e) => {
+                      const next = [...newborns];
+                      next[idx].birth_weight_kg = e.target.value;
+                      setNewborns(next);
+                    }}
+                    className="col-span-2 min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-base tabular-nums"
+                  />
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() =>
+                setNewborns([
+                  ...newborns,
+                  { ear_tag: '', sex: 'male', birth_weight_kg: '', estimated_value: '' },
+                ])
+              }
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E2E6DF] text-sm font-bold text-[#15693E]"
+            >
+              + إضافة مولود آخر
             </button>
-          </form>
-        </div>
-      )}
+          </div>
+        </form>
+      </BottomSheetModal>
     </div>
   );
 };

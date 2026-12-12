@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowUpLeft,
   Baby,
   Check,
   CheckCircle2,
@@ -16,12 +15,14 @@ import {
   abnormalStatusLabel,
   formatArabicDate,
   formatNumber,
+  formatWeightChangeSummary,
   speciesSingleLabel,
 } from '../utils/formatters';
 
 interface TodayRequiredScreenProps {
   refreshTick: number;
   onOpenDailyCheck: (barnId?: string) => void;
+  onOpenVaccinations: () => void;
   onOpenAnimal: (animalId: string) => void;
   onOpenFeed: () => void;
   onOpenBreeding: () => void;
@@ -32,6 +33,7 @@ interface TodayRequiredScreenProps {
 export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
   refreshTick,
   onOpenDailyCheck,
+  onOpenVaccinations,
   onOpenAnimal,
   onOpenFeed,
   onOpenBreeding,
@@ -53,28 +55,24 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
 
   if (!summary) {
     return (
-      <div className="space-y-4">
-        <div className="h-24 rounded-2xl bg-white border border-[#E2E6DF] animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="space-y-3">
+        <div className="h-20 rounded-2xl bg-white border border-[#E2E6DF] animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-36 rounded-2xl bg-white border border-[#E2E6DF] animate-pulse" />
+            <div key={i} className="h-32 rounded-2xl bg-white border border-[#E2E6DF] animate-pulse" />
           ))}
         </div>
       </div>
     );
   }
 
-  const totalAlerts =
-    summary.uncheckedBarnsToday.length +
-    summary.openAbnormalCases.length +
-    summary.dueVaccinations.length +
-    summary.upcomingBirths.length +
-    summary.lowFeedAlerts.length +
-    summary.stalledWeightAlerts.length;
+  const today = getTodayIsoDate();
+  const hasOverdueVax = summary.dueVaccinations.some((v) => v.vaccination.scheduled_date < today);
+  const hasOverdueBirth = summary.upcomingBirths.some((b) => b.isOverdue);
 
   const handleMarkVaxDone = async (id: string, name: string) => {
     const { undo } = await farmRepo.runWithUndo(`تم تسجيل تحصين: ${name}`, () =>
-      farmRepo.markVaccinationDone(id, getTodayIsoDate()),
+      farmRepo.markVaccinationDone(id, today),
     );
     if (onSavedWithUndo) onSavedWithUndo(undo);
     else onDataChanged();
@@ -84,7 +82,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
     const { undo } = await farmRepo.runWithUndo(`تمت جولة "${barnName}" — كله سليم`, () =>
       farmRepo.submitDailyCheck({
         barn_id: barnId,
-        check_date: getTodayIsoDate(),
+        check_date: today,
         feed_status: 'normal',
         water_status: 'normal',
         activity_status: 'normal',
@@ -95,128 +93,147 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
     else onDataChanged();
   };
 
+  const summaryTiles = [
+    {
+      label: 'بلاغات',
+      count: summary.openAbnormalCases.length,
+      tone:
+        summary.openAbnormalCases.length > 0
+          ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]'
+          : 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
+      onClick: () => onOpenDailyCheck(summary.openAbnormalCases[0]?.abnormalCase.barn_id),
+    },
+    {
+      label: 'جولات',
+      count: summary.uncheckedBarnsToday.length,
+      tone:
+        summary.uncheckedBarnsToday.length > 0
+          ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
+          : 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
+      onClick: () => onOpenDailyCheck(summary.uncheckedBarnsToday[0]?.id),
+    },
+    {
+      label: 'تحصينات',
+      count: summary.dueVaccinations.length,
+      tone: hasOverdueVax
+        ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]'
+        : summary.dueVaccinations.length > 0
+          ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
+          : 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
+      onClick: onOpenVaccinations,
+    },
+    {
+      label: 'ولادات',
+      count: summary.upcomingBirths.length,
+      tone: hasOverdueBirth
+        ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]'
+        : summary.upcomingBirths.length > 0
+          ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
+          : 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
+      onClick: onOpenBreeding,
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Top Operational KPI Strip (No financial numbers shown) */}
-      <section className="space-y-4">
+    <div className="space-y-4">
+      {/* Header + 4-Item Clickable Top Summary Strip */}
+      <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">المطلوب اليوم</h2>
-            <p className="text-sm text-[#526056]">
-              {formatArabicDate(getTodayIsoDate())} · بنود المتابعة اليومية:{' '}
-              <strong className="text-[#141C16] tabular-nums">{formatNumber(totalAlerts)}</strong>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#141C16]">المطلوب اليوم</h2>
+            <p className="text-sm font-medium text-[#2F3A32]">
+              {formatArabicDate(today)} · القطيع: {formatNumber(summary.totalPresent)} رأس
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-2xl bg-white border border-[#E2E6DF] p-4">
-            <div className="text-xs text-[#526056]">القطيع الموجود</div>
-            <div className="text-2xl font-bold text-[#141C16] tabular-nums mt-1">
-              {formatNumber(summary.totalPresent)}
-            </div>
-            <div className="text-xs text-[#526056] mt-1">
-              أبقار {formatNumber(summary.bySpecies.cow)} · جاموس {formatNumber(summary.bySpecies.buffalo)} · أغنام {formatNumber(summary.bySpecies.sheep)}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-white border border-[#E2E6DF] p-4">
-            <div className="text-xs text-[#526056]">جولات وحالات مفتوحة</div>
-            <div className="text-2xl font-bold text-[#B45309] tabular-nums mt-1">
-              {formatNumber(summary.uncheckedBarnsToday.length + summary.openAbnormalCases.length)}
-            </div>
-            <div className="text-xs text-[#526056] mt-1">
-              {formatNumber(summary.uncheckedBarnsToday.length)} جولة متبقية ·{' '}
-              {formatNumber(summary.openAbnormalCases.length)} حالة مفتوحة
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-white border border-[#E2E6DF] p-4">
-            <div className="text-xs text-[#526056]">التحصينات والولادات</div>
-            <div className="text-2xl font-bold text-[#15693E] tabular-nums mt-1">
-              {formatNumber(summary.dueVaccinations.length + summary.upcomingBirths.length)}
-            </div>
-            <div className="text-xs text-[#526056] mt-1">
-              {formatNumber(summary.dueVaccinations.length)} تحصين ·{' '}
-              {formatNumber(summary.upcomingBirths.length)} ولادة قريبة
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-white border border-[#E2E6DF] p-4">
-            <div className="text-xs text-[#526056]">المواليد / النفوق (الشهر)</div>
-            <div className="text-2xl font-bold text-[#141C16] tabular-nums mt-1">
-              {formatNumber(summary.monthlyBirthsCount)} /{' '}
-              <span className={summary.monthlyMortalityCount > 0 ? 'text-[#C81E1E]' : ''}>
-                {formatNumber(summary.monthlyMortalityCount)}
+        <div className="grid grid-cols-4 gap-2">
+          {summaryTiles.map((tile) => (
+            <button
+              key={tile.label}
+              type="button"
+              onClick={tile.onClick}
+              className={`min-h-[68px] rounded-xl border px-2 py-2.5 flex flex-col items-center justify-center text-center transition-transform active:scale-[0.98] ${tile.tone}`}
+            >
+              <span className="text-2xl font-extrabold tabular-nums leading-none">
+                {formatNumber(tile.count)}
               </span>
-            </div>
-            <div className="text-xs text-[#526056] mt-1">ولادة · نفوق</div>
-          </div>
+              <span className="text-xs sm:text-sm font-bold mt-1.5 text-[#141C16]">
+                {tile.label}
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 
-      {/* 5 Core Operational Follow-up Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      {/* Compact Operational Follow-up Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {/* 1. Daily Checks & Abnormal Cases */}
-        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-3">
+        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-3.5 sm:p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-bold text-base text-[#141C16]">
               <ClipboardCheck className="w-5 h-5 text-[#15693E]" />
-              <h3>جولات اليوم والحالات غير الطبيعية</h3>
+              <h3>جولات اليوم والبلاغات</h3>
             </div>
             <button
               type="button"
               onClick={() => onOpenDailyCheck()}
-              className="text-xs font-semibold text-[#15693E]"
+              className="text-sm font-bold text-[#15693E]"
             >
               فتح الجولات
             </button>
           </div>
 
           {summary.uncheckedBarnsToday.length === 0 && summary.openAbnormalCases.length === 0 ? (
-            <div className="rounded-xl bg-[#F0F7F3] p-3.5 text-sm text-[#15693E] flex items-center gap-2">
+            <div className="rounded-xl bg-[#F0F7F3] p-3 text-sm font-medium text-[#15693E] flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>تمت جولات جميع العنابر ولا توجد حالات غير طبيعية مفتوحة.</span>
+              <span>تمت جولات جميع العنابر ولا توجد بلاغات مفتوحة.</span>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {summary.openAbnormalCases.map(({ abnormalCase, barn, animal }) => (
-                <button
+                <div
                   key={abnormalCase.id}
-                  type="button"
-                  onClick={() => onOpenDailyCheck(abnormalCase.barn_id)}
-                  className="w-full min-h-[52px] rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3.5 text-right flex items-center justify-between gap-3"
+                  className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3 flex items-center justify-between gap-2.5"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-sm font-bold text-[#C81E1E] flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
-                      <span>
+                      <span className="truncate">
                         {abnormalStatusLabel(abnormalCase.status)} · {barn?.name ?? 'عنبر'}
                         {animal ? ` · ${animal.ear_tag}` : ''}
                       </span>
                     </div>
-                    <div className="text-xs text-[#141C16] mt-1">{abnormalCase.report_notes}</div>
+                    <div className="text-sm font-medium text-[#141C16] mt-0.5 line-clamp-2">
+                      {abnormalCase.report_notes}
+                    </div>
                   </div>
-                  <ArrowUpLeft className="w-4 h-4 text-[#C81E1E] shrink-0" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDailyCheck(abnormalCase.barn_id)}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#C81E1E] text-white text-sm font-bold whitespace-nowrap shrink-0"
+                  >
+                    افتح
+                  </button>
+                </div>
               ))}
 
               {summary.uncheckedBarnsToday.map((barn) => (
                 <div
                   key={barn.id}
-                  className="w-full min-h-[52px] rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2 flex items-center justify-between gap-2"
+                  className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-3 py-2 flex items-center justify-between gap-2"
                 >
                   <button
                     type="button"
                     onClick={() => onOpenDailyCheck(barn.id)}
-                    className="flex-1 text-right text-sm font-semibold text-[#92400E] py-1"
+                    className="flex-1 text-right text-sm font-bold text-[#C2410C] py-1"
                   >
-                    لم تتم جولة اليوم: {barn.name}
+                    جولة متبقية: {barn.name}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleQuickBarnAllOk(barn.id, barn.name)}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#15693E] text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap"
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#15693E] text-white text-sm font-bold flex items-center gap-1 whitespace-nowrap"
                   >
                     <Check className="w-4 h-4" />
                     <span>كله سليم</span>
@@ -228,30 +245,47 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
         </section>
 
         {/* 2. Vaccinations */}
-        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-3">
-          <div className="flex items-center gap-2 font-bold text-base text-[#141C16]">
-            <Syringe className="w-5 h-5 text-[#15693E]" />
-            <h3>التحصينات المستحقة والقريبة</h3>
+        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-3.5 sm:p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-base text-[#141C16]">
+              <Syringe className="w-5 h-5 text-[#C2410C]" />
+              <h3>التحصينات المستحقة والقريبة</h3>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenVaccinations}
+              className="text-sm font-bold text-[#15693E]"
+            >
+              كل التحصينات
+            </button>
           </div>
 
           {summary.dueVaccinations.length === 0 ? (
-            <p className="text-sm text-[#526056]">لا توجد تحصينات مستحقة خلال الأيام القادمة.</p>
+            <p className="text-sm font-medium text-[#2F3A32]">
+              لا توجد تحصينات مستحقة خلال الأيام القادمة.
+            </p>
           ) : (
             <div className="divide-y divide-[#E2E6DF]">
               {summary.dueVaccinations.map(({ vaccination, barn, animal }) => {
-                const isOverdue = vaccination.scheduled_date < getTodayIsoDate();
+                const isOverdue = vaccination.scheduled_date < today;
                 return (
                   <div
                     key={vaccination.id}
-                    className="py-2.5 flex items-center justify-between gap-3"
+                    className="py-2 flex items-center justify-between gap-2.5"
                   >
                     <div>
                       <div className="text-sm font-bold text-[#141C16]">
                         {vaccination.vaccine_name}
                       </div>
-                      <div className="text-xs text-[#526056] mt-0.5">
+                      <div className="text-sm font-medium text-[#2F3A32] mt-0.5">
                         {animal ? `رأس ${animal.ear_tag}` : barn?.name ?? 'المزرعة'} ·{' '}
-                        <span className={isOverdue ? 'text-[#C81E1E] font-bold' : ''}>
+                        <span
+                          className={
+                            isOverdue
+                              ? 'text-[#C81E1E] font-bold'
+                              : 'text-[#C2410C] font-bold'
+                          }
+                        >
                           {formatArabicDate(vaccination.scheduled_date)}
                           {isOverdue ? ' (متأخر)' : ''}
                         </span>
@@ -260,7 +294,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => handleMarkVaxDone(vaccination.id, vaccination.vaccine_name)}
-                      className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#15693E] text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap"
+                      className="min-h-[42px] px-3.5 py-1.5 rounded-xl bg-[#15693E] text-white text-sm font-bold flex items-center gap-1 whitespace-nowrap"
                     >
                       <Check className="w-4 h-4" />
                       <span>تم التحصين</span>
@@ -273,23 +307,23 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
         </section>
 
         {/* 3. Upcoming Births */}
-        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-3">
+        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-3.5 sm:p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-bold text-base text-[#141C16]">
-              <Baby className="w-5 h-5 text-[#15693E]" />
+              <Baby className="w-5 h-5 text-[#C2410C]" />
               <h3>ولادات قريبة</h3>
             </div>
             <button
               type="button"
               onClick={onOpenBreeding}
-              className="text-xs font-semibold text-[#15693E]"
+              className="text-sm font-bold text-[#15693E]"
             >
               الولادات والتربية
             </button>
           </div>
 
           {summary.upcomingBirths.length === 0 ? (
-            <p className="text-sm text-[#526056]">لا توجد ولادات قريبة حالياً.</p>
+            <p className="text-sm font-medium text-[#2F3A32]">لا توجد ولادات قريبة حالياً.</p>
           ) : (
             <div className="divide-y divide-[#E2E6DF]">
               {summary.upcomingBirths.map((al) => (
@@ -297,20 +331,20 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
                   key={al.breeding.id}
                   type="button"
                   onClick={() => onOpenAnimal(al.animal.id)}
-                  className="w-full min-h-[48px] py-2.5 flex items-center justify-between gap-3 text-right hover:bg-[#F7F8F6] px-2 rounded-lg"
+                  className="w-full min-h-[44px] py-2 flex items-center justify-between gap-2.5 text-right hover:bg-[#F7F8F6] px-1.5 rounded-lg"
                 >
                   <div>
                     <span className="font-mono font-bold text-sm text-[#141C16]">
                       {al.animal.ear_tag}
                     </span>
-                    <span className="text-xs text-[#526056] mr-2">
+                    <span className="text-sm font-medium text-[#2F3A32] mr-2">
                       · {speciesSingleLabel(al.animal.species)} ·{' '}
                       {formatArabicDate(al.breeding.expected_birth_date)}
                     </span>
                   </div>
                   <span
-                    className={`text-xs font-bold tabular-nums ${
-                      al.isOverdue || al.daysRemaining <= 7 ? 'text-[#C81E1E]' : 'text-[#B45309]'
+                    className={`text-sm font-bold tabular-nums whitespace-nowrap ${
+                      al.isOverdue ? 'text-[#C81E1E]' : 'text-[#C2410C]'
                     }`}
                   >
                     {al.isOverdue
@@ -324,82 +358,102 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
         </section>
 
         {/* 4. Low Feed Stock */}
-        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-3">
+        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-3.5 sm:p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-bold text-base text-[#141C16]">
-              <Package className="w-5 h-5 text-[#B45309]" />
+              <Package className="w-5 h-5 text-[#C2410C]" />
               <h3>علف قارب على النفاد</h3>
             </div>
             <button
               type="button"
               onClick={onOpenFeed}
-              className="text-xs font-semibold text-[#15693E]"
+              className="text-sm font-bold text-[#15693E]"
             >
               مخزون العلف
             </button>
           </div>
 
           {summary.lowFeedAlerts.length === 0 ? (
-            <p className="text-sm text-[#526056]">أرصدة العلف في المخزن آمنة حالياً.</p>
+            <p className="text-sm font-medium text-[#2F3A32]">أرصدة العلف في المخزن آمنة حالياً.</p>
           ) : (
             <div className="divide-y divide-[#E2E6DF]">
-              {summary.lowFeedAlerts.map((al) => (
-                <button
-                  key={al.feedItem.id}
-                  type="button"
-                  onClick={onOpenFeed}
-                  className="w-full min-h-[48px] py-2.5 flex items-center justify-between gap-3 text-right hover:bg-[#FFFBEB] px-2 rounded-lg"
-                >
-                  <div>
-                    <div className="text-sm font-bold text-[#141C16]">{al.feedItem.name}</div>
-                    <div className="text-xs text-[#526056]">
-                      حد التنبيه: {formatNumber(al.feedItem.reorder_threshold_kg)} كجم
-                      {al.estimatedDaysRemaining !== null
-                        ? ` · يكفي ~${formatNumber(al.estimatedDaysRemaining)} يوم`
-                        : ''}
+              {summary.lowFeedAlerts.map((al) => {
+                const isEmpty = al.feedItem.current_stock_kg <= 0;
+                return (
+                  <button
+                    key={al.feedItem.id}
+                    type="button"
+                    onClick={onOpenFeed}
+                    className="w-full min-h-[44px] py-2 flex items-center justify-between gap-2.5 text-right hover:bg-[#FFF7ED] px-1.5 rounded-lg"
+                  >
+                    <div>
+                      <div className="text-sm font-bold text-[#141C16]">{al.feedItem.name}</div>
+                      <div className="text-sm font-medium text-[#2F3A32]">
+                        حد التنبيه: {formatNumber(al.feedItem.reorder_threshold_kg)} كجم
+                        {al.estimatedDaysRemaining !== null
+                          ? ` · يكفي ~${formatNumber(al.estimatedDaysRemaining)} يوم`
+                          : ''}
+                      </div>
                     </div>
-                  </div>
-                  <span className="font-mono font-bold text-sm text-[#C81E1E] tabular-nums">
-                    {formatNumber(al.feedItem.current_stock_kg)} كجم
-                  </span>
-                </button>
-              ))}
+                    <span
+                      className={`font-bold text-sm tabular-nums whitespace-nowrap ${
+                        isEmpty ? 'text-[#C81E1E]' : 'text-[#C2410C]'
+                      }`}
+                    >
+                      {formatNumber(al.feedItem.current_stock_kg)} كجم
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </section>
 
         {/* 5. Stalled Weight Animals */}
-        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-3 lg:col-span-2">
+        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-3.5 sm:p-4 space-y-2.5 lg:col-span-2">
           <div className="flex items-center gap-2 font-bold text-base text-[#141C16]">
-            <Scale className="w-5 h-5 text-[#C81E1E]" />
+            <Scale className="w-5 h-5 text-[#C2410C]" />
             <h3>رؤوس وزنها واقف</h3>
           </div>
 
           {summary.stalledWeightAlerts.length === 0 ? (
-            <p className="text-sm text-[#526056]">جميع الرؤوس الموزونة تحقق معدلات نمو طبيعية.</p>
+            <p className="text-sm font-medium text-[#2F3A32]">
+              جميع الرؤوس الموزونة تزيد بصورة طبيعية.
+            </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {summary.stalledWeightAlerts.map((al) => (
-                <button
-                  key={al.animal.id}
-                  type="button"
-                  onClick={() => onOpenAnimal(al.animal.id)}
-                  className="w-full min-h-[48px] py-2.5 px-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2]/50 flex items-center justify-between gap-3 text-right hover:bg-[#FEF2F2]"
-                >
-                  <div>
-                    <span className="font-mono font-bold text-sm text-[#141C16]">
-                      {al.animal.ear_tag}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {summary.stalledWeightAlerts.map((al) => {
+                const diffKg = Math.round((al.latestWeightKg - al.previousWeightKg) * 10) / 10;
+                const isLoss = diffKg < 0;
+                return (
+                  <button
+                    key={al.animal.id}
+                    type="button"
+                    onClick={() => onOpenAnimal(al.animal.id)}
+                    className={`w-full min-h-[44px] py-2 px-3 rounded-xl border flex items-center justify-between gap-2.5 text-right ${
+                      isLoss
+                        ? 'border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2]/60'
+                        : 'border-[#FED7AA] bg-[#FFF7ED] hover:bg-[#FFEDD5]/60'
+                    }`}
+                  >
+                    <div>
+                      <span className="font-mono font-bold text-sm text-[#141C16]">
+                        {al.animal.ear_tag}
+                      </span>
+                      <span className="text-sm font-medium text-[#2F3A32] mr-2 tabular-nums">
+                        · {formatNumber(al.previousWeightKg)} ← {formatNumber(al.latestWeightKg)} كجم
+                      </span>
+                    </div>
+                    <span
+                      className={`text-sm font-bold whitespace-nowrap ${
+                        isLoss ? 'text-[#C81E1E]' : 'text-[#C2410C]'
+                      }`}
+                    >
+                      {formatWeightChangeSummary(diffKg, al.daysBetween)}
                     </span>
-                    <span className="text-xs text-[#526056] mr-2">
-                      · {formatNumber(al.previousWeightKg)} ← {formatNumber(al.latestWeightKg)} كجم
-                      خلال {formatNumber(al.daysBetween)} يوم
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-[#C81E1E] tabular-nums">
-                    {formatNumber(al.adgKgPerDay, 2)} كجم/يوم
-                  </span>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           )}
         </section>

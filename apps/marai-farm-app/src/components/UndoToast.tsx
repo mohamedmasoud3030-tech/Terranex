@@ -24,7 +24,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({ token, busy, onUndo, onDis
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 md:bottom-6 left-3 right-3 md:left-auto md:right-6 z-50 md:max-w-md"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-6 left-3 right-3 md:left-auto md:right-6 z-40 md:max-w-md"
     >
       <div className="rounded-2xl bg-[#141C16] text-white shadow-xl border border-[#2C3A2F] px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">

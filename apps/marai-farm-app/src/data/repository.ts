@@ -847,7 +847,7 @@ export class FarmRepository {
       const warning = getActiveWithdrawalWarning(healthEvents, animal.id, input.exit_date);
       if (warning) {
         throw new Error(
-          `ممنوع البيع أو الذبح! الرأس في فترة سحب الدواء حتى ${warning.withdrawalUntil} (متبقي ${warning.daysRemaining} يوم).`,
+          `ممنوع البيع أو الذبح! الرأس في فترة الأمان حتى ${warning.withdrawalUntil} (متبقي ${warning.daysRemaining} يوم).`,
         );
       }
     }

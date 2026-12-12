@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ClipboardCheck, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ClipboardCheck } from 'lucide-react';
+import { BottomSheetModal } from '../components/BottomSheetModal';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import type { AbnormalCase, AbnormalCaseStatus, Animal, Barn, CheckItemStatus, DailyCheck } from '../domain/types';
@@ -159,16 +160,16 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
     behaviorStatus === 'abnormal';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
         <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">الجولة اليومية والحالات غير الطبيعية</h2>
-        <p className="text-sm text-[#526056] mt-0.5">
+        <p className="text-sm font-medium text-[#2F3A32] mt-0.5">
           {formatArabicDate(today)} · مسار الحالة: بلاغ ← علاج ← متابعة ← إغلاق
         </p>
       </div>
 
       {/* Barns strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {barns.map((barn) => {
           const barnChecks = checksToday.filter((c) => c.barn_id === barn.id);
           const done = barnChecks.length > 0;
@@ -184,18 +185,18 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
                 resetForm();
                 setFeedback(null);
               }}
-              className={`min-h-[76px] p-3.5 rounded-2xl border text-right flex flex-col justify-between ${
+              className={`min-h-[72px] p-3 rounded-2xl border text-right flex flex-col justify-between ${
                 selected
                   ? 'border-[#15693E] bg-[#15693E]/5 ring-2 ring-[#15693E]/20'
                   : !done
-                    ? 'border-[#F59E0B] bg-[#FFFBEB]'
+                    ? 'border-[#F97316] bg-[#FFF7ED]'
                     : 'border-[#E2E6DF] bg-white'
               }`}
             >
               <span className="font-bold text-sm text-[#141C16]">{barn.name}</span>
               <span
-                className={`text-xs font-semibold mt-2 flex items-center gap-1 ${
-                  !done ? 'text-[#B45309]' : abnormal ? 'text-[#C81E1E]' : 'text-[#15693E]'
+                className={`text-xs font-bold mt-1.5 flex items-center gap-1 ${
+                  !done ? 'text-[#C2410C]' : abnormal ? 'text-[#C81E1E]' : 'text-[#15693E]'
                 }`}
               >
                 {!done ? (
@@ -301,17 +302,17 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
       )}
 
       {/* Abnormal Cases Workflow List */}
-      <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-3">
+      <section className="rounded-2xl bg-white border border-[#E2E6DF] p-4 space-y-2.5">
         <h3 className="text-base font-bold text-[#141C16]">متابعة الحالات غير الطبيعية (بلاغ ← علاج ← متابعة ← إغلاق)</h3>
         {abnormalCases.length === 0 ? (
-          <p className="text-sm text-[#526056]">لا توجد حالات غير طبيعية مسجلة.</p>
+          <p className="text-sm font-medium text-[#2F3A32]">لا توجد حالات غير طبيعية مسجلة.</p>
         ) : (
           <div className="divide-y divide-[#E2E6DF]">
             {abnormalCases.map((ac) => {
               const barnName = barns.find((b) => b.id === ac.barn_id)?.name ?? 'عنبر';
               const animal = ac.animal_id ? animals.find((a) => a.id === ac.animal_id) : null;
               return (
-                <div key={ac.id} className="py-3.5 space-y-2">
+                <div key={ac.id} className="py-3 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
@@ -321,8 +322,8 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
                       >
                         {abnormalStatusLabel(ac.status)}
                       </span>
-                      <span className="text-[#526056]">·</span>
-                      <span className="font-bold text-sm">{barnName}</span>
+                      <span className="text-[#2F3A32]">·</span>
+                      <span className="font-bold text-sm text-[#141C16]">{barnName}</span>
                       {animal && (
                         <button
                           type="button"
@@ -383,7 +384,7 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
                     </div>
                   )}
                   {ac.follow_up_notes && (
-                    <div className="text-xs text-[#526056]">
+                    <div className="text-sm font-medium text-[#2F3A32]">
                       متابعة ({formatArabicDate(ac.follow_up_at)}): {ac.follow_up_notes}
                     </div>
                   )}
@@ -399,60 +400,63 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
         )}
       </section>
 
-      {advancingCase && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-          <form
-            onSubmit={handleAdvanceCase}
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+      <BottomSheetModal
+        isOpen={Boolean(advancingCase)}
+        onClose={() => setAdvancingCase(null)}
+        maxWidthClass="sm:max-w-md"
+        title={
+          nextCaseStatus === 'treated'
+            ? 'تسجيل علاج الحالة'
+            : nextCaseStatus === 'follow_up'
+              ? 'تسجيل ملاحظة متابعة'
+              : 'إغلاق الحالة بعد الشفاء'
+        }
+        footer={
+          <button
+            type="submit"
+            form="advance-case-form"
+            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[#141C16]">
-                {nextCaseStatus === 'treated' && 'تسجيل علاج الحالة'}
-                {nextCaseStatus === 'follow_up' && 'تسجيل ملاحظة متابعة'}
-                {nextCaseStatus === 'closed' && 'إغلاق الحالة بعد الشفاء'}
-              </h3>
-              <button type="button" onClick={() => setAdvancingCase(null)} className="min-h-[44px] min-w-[44px] flex items-center justify-center">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {nextCaseStatus === 'treated' && (
-              <>
+            حفظ التحديث
+          </button>
+        }
+      >
+        <form id="advance-case-form" onSubmit={handleAdvanceCase} className="space-y-3">
+          {nextCaseStatus === 'treated' && (
+            <>
+              <input
+                required
+                type="text"
+                placeholder="اسم العلاج / الدواء *"
+                value={treatmentName}
+                onChange={(e) => setTreatmentName(e.target.value)}
+                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              />
+              <div>
+                <label className="block text-sm font-semibold text-[#2F3A32] mb-1">
+                  فترة الأمان (يوم)
+                </label>
                 <input
-                  required
-                  type="text"
-                  placeholder="اسم العلاج / الدواء *"
-                  value={treatmentName}
-                  onChange={(e) => setTreatmentName(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  type="number"
+                  min="0"
+                  value={withdrawalDays}
+                  onChange={(e) => setWithdrawalDays(e.target.value)}
+                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
                 />
-                <div>
-                  <label className="block text-xs text-[#526056] mb-1">فترة السحب (يوم)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={withdrawalDays}
-                    onChange={(e) => setWithdrawalDays(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
-                  />
-                </div>
-              </>
-            )}
+              </div>
+            </>
+          )}
 
-            <textarea
-              required
-              rows={3}
-              value={caseNotes}
-              onChange={(e) => setCaseNotes(e.target.value)}
-              placeholder="ملاحظات الإجراء..."
-              className="w-full p-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-            />
-            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
-              حفظ التحديث
-            </button>
-          </form>
-        </div>
-      )}
+          <textarea
+            required
+            rows={3}
+            value={caseNotes}
+            onChange={(e) => setCaseNotes(e.target.value)}
+            placeholder="ملاحظات الإجراء..."
+            className="w-full p-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+          />
+        </form>
+      </BottomSheetModal>
     </div>
   );
 };

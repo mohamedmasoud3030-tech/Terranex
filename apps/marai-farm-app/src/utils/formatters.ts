@@ -24,6 +24,18 @@ export function formatNumber(val: number, maxDecimals = 2): string {
   }).format(val);
 }
 
+export function formatWeightChangeSummary(diffKg: number, days: number): string {
+  const rounded = Math.round(diffKg * 10) / 10;
+  const daysSuffix = days > 0 ? ` في ${formatNumber(days)} يوم` : '';
+  if (rounded < 0) {
+    return `نزل ${formatNumber(Math.abs(rounded), 1)} كجم${daysSuffix}`;
+  }
+  if (rounded === 0) {
+    return `ثابت${daysSuffix}`;
+  }
+  return `زاد ${formatNumber(rounded, 1)} كجم${daysSuffix}`;
+}
+
 export function formatArabicDate(isoDate: string | null | undefined): string {
   if (!isoDate) return '—';
   const parts = isoDate.slice(0, 10).split('-').map(Number);

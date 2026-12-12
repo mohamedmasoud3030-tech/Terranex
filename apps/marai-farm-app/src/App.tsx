@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Baby,
   CheckSquare,
@@ -13,13 +13,14 @@ import {
   Settings,
   Warehouse,
   WifiOff,
-  X,
 } from 'lucide-react';
+import { BottomSheetModal } from './components/BottomSheetModal';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { QuickRegisterSheet } from './components/QuickRegisterSheet';
 import { UndoToast } from './components/UndoToast';
 import { farmRepo, type SyncStatusInfo, type UndoToken } from './data/repository';
+import { ModalHistoryProvider, useModalHistoryContext } from './hooks/useModalHistory';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { getSupabaseClient } from './lib/supabase';
 import { AnimalProfileScreen } from './screens/AnimalProfileScreen';
@@ -33,13 +34,50 @@ import { formatNumber } from './utils/formatters';
 
 type TabKey = 'today' | 'barns' | 'daily_check' | 'feed' | 'breeding' | 'settings';
 
-export default function App() {
+interface PageViewState {
+  activeTab: TabKey;
+  selectedBarnId: string | null;
+  barnsOverviewTab: 'barns' | 'isolations' | 'vaccinations';
+  selectedAnimalId: string | null;
+  dailyCheckBarnId: string | null;
+}
+
+const INITIAL_VIEW: PageViewState = {
+  activeTab: 'today',
+  selectedBarnId: null,
+  barnsOverviewTab: 'barns',
+  selectedAnimalId: null,
+  dailyCheckBarnId: null,
+};
+
+function getScrollKey(v: PageViewState): string {
+  if (v.selectedAnimalId) return `animal:${v.selectedAnimalId}`;
+  if (v.activeTab === 'barns' && v.selectedBarnId) return `barn:${v.selectedBarnId}`;
+  if (v.activeTab === 'barns') return `tab:barns:${v.barnsOverviewTab}`;
+  if (v.activeTab === 'daily_check') return `tab:daily_check:${v.dailyCheckBarnId ?? ''}`;
+  return `tab:${v.activeTab}`;
+}
+
+function viewsEqual(a: PageViewState, b: PageViewState): boolean {
+  return (
+    a.activeTab === b.activeTab &&
+    a.selectedBarnId === b.selectedBarnId &&
+    a.barnsOverviewTab === b.barnsOverviewTab &&
+    a.selectedAnimalId === b.selectedAnimalId &&
+    a.dailyCheckBarnId === b.dailyCheckBarnId
+  );
+}
+
+const AppShell: React.FC = () => {
   const isOnline = useOnlineStatus();
+  const modalCtx = useModalHistoryContext();
+  const hasOpenModal = modalCtx?.hasOpenModal ?? false;
+
   const [farmName, setFarmName] = useState('مراعي');
-  const [activeTab, setActiveTab] = useState<TabKey>('today');
-  const [selectedBarnId, setSelectedBarnId] = useState<string | null>(null);
-  const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
-  const [dailyCheckBarnId, setDailyCheckBarnId] = useState<string | null>(null);
+  const [view, setView] = useState<PageViewState>(INITIAL_VIEW);
+  const viewRef = useRef<PageViewState>(INITIAL_VIEW);
+  viewRef.current = view;
+
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
@@ -54,6 +92,126 @@ export default function App() {
   });
   const [refreshTick, setRefreshTick] = useState(0);
   const [ready, setReady] = useState(false);
+
+  const mainScrollRef = useRef<HTMLElement | null>(null);
+  const contentWrapperRef = useRef<HTMLDivElement | null>(null);
+  const scrollPositionsRef = useRef<Record<string, number>>({});
+
+  const { activeTab, selectedBarnId, barnsOverviewTab, selectedAnimalId, dailyCheckBarnId } = view;
+  const scrollKey = getScrollKey(view);
+
+  // Establish root browser history state once on mount
+  useEffect(() => {
+    try {
+      window.history.replaceState({ maraiLayer: 'page', view: INITIAL_VIEW }, '');
+    } catch {
+      // Ignore if history API is restricted
+    }
+  }, []);
+
+  const commitView = useCallback((next: PageViewState, push = true) => {
+    const current = viewRef.current;
+    if (mainScrollRef.current) {
+      scrollPositionsRef.current[getScrollKey(current)] = mainScrollRef.current.scrollTop;
+    }
+    if (viewsEqual(current, next)) return;
+
+    viewRef.current = next;
+    setView(next);
+
+    if (push) {
+      try {
+        const st = window.history.state as { maraiLayer?: string } | null;
+        if (st?.maraiLayer === 'modal') {
+          window.history.replaceState({ maraiLayer: 'page', view: next }, '');
+        } else {
+          window.history.pushState({ maraiLayer: 'page', view: next }, '');
+        }
+      } catch {
+        // Ignore if history API is restricted
+      }
+    }
+  }, []);
+
+  // Global Back button handling: close open modal FIRST, otherwise navigate back cleanly
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      if (modalCtx?.handlePopStateForModal()) {
+        return;
+      }
+      const st = event.state as { maraiLayer?: string; view?: PageViewState } | null;
+      const nextView = st?.maraiLayer === 'page' && st.view ? st.view : INITIAL_VIEW;
+      if (mainScrollRef.current) {
+        scrollPositionsRef.current[getScrollKey(viewRef.current)] = mainScrollRef.current.scrollTop;
+      }
+      viewRef.current = nextView;
+      setView(nextView);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [modalCtx]);
+
+  // Restore saved scroll position whenever returning to any section/view
+  useLayoutEffect(() => {
+    const mainEl = mainScrollRef.current;
+    if (!mainEl) return;
+    const targetY = scrollPositionsRef.current[scrollKey] ?? 0;
+
+    if (targetY <= 0) {
+      mainEl.scrollTop = 0;
+      return;
+    }
+
+    let cancelled = false;
+    const cancelUserScroll = () => {
+      cancelled = true;
+    };
+    mainEl.addEventListener('pointerdown', cancelUserScroll, { once: true, passive: true });
+    mainEl.addEventListener('wheel', cancelUserScroll, { once: true, passive: true });
+    mainEl.addEventListener('touchstart', cancelUserScroll, { once: true, passive: true });
+
+    const applyScroll = () => {
+      if (cancelled || !mainScrollRef.current) return false;
+      mainScrollRef.current.scrollTop = targetY;
+      return (
+        mainScrollRef.current.scrollHeight >= targetY + mainScrollRef.current.clientHeight - 2
+      );
+    };
+
+    applyScroll();
+    const rafId = window.requestAnimationFrame(() => applyScroll());
+
+    let observer: ResizeObserver | null = null;
+    const contentEl = contentWrapperRef.current;
+    if (contentEl && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        if (applyScroll()) {
+          observer?.disconnect();
+        }
+      });
+      observer.observe(contentEl);
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      observer?.disconnect();
+    }, 600);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+      observer?.disconnect();
+      mainEl.removeEventListener('pointerdown', cancelUserScroll);
+      mainEl.removeEventListener('wheel', cancelUserScroll);
+      mainEl.removeEventListener('touchstart', cancelUserScroll);
+    };
+  }, [scrollKey, ready]);
+
+  const handleMainScroll = () => {
+    if (mainScrollRef.current) {
+      scrollPositionsRef.current[scrollKey] = mainScrollRef.current.scrollTop;
+    }
+  };
 
   const triggerRefresh = useCallback(() => {
     setRefreshTick((t) => t + 1);
@@ -154,31 +312,59 @@ export default function App() {
 
   const handleResetDemo = async () => {
     await farmRepo.resetToDemoData();
-    setSelectedAnimalId(null);
-    setSelectedBarnId(null);
+    scrollPositionsRef.current = {};
     setUndoToken(null);
-    setActiveTab('today');
+    commitView(INITIAL_VIEW);
     triggerRefresh();
   };
 
   const navigateTo = (tab: TabKey) => {
-    setSelectedAnimalId(null);
-    if (tab !== 'barns') setSelectedBarnId(null);
-    if (tab !== 'daily_check') setDailyCheckBarnId(null);
     setMoreMenuOpen(false);
-    setActiveTab(tab);
+    commitView({
+      activeTab: tab,
+      selectedBarnId: null,
+      barnsOverviewTab: 'barns',
+      selectedAnimalId: null,
+      dailyCheckBarnId: null,
+    });
+  };
+
+  const openVaccinations = () => {
+    setMoreMenuOpen(false);
+    commitView({
+      activeTab: 'barns',
+      selectedBarnId: null,
+      barnsOverviewTab: 'vaccinations',
+      selectedAnimalId: null,
+      dailyCheckBarnId: null,
+    });
   };
 
   const openAnimal = (animalId: string) => {
     setMoreMenuOpen(false);
-    setSelectedAnimalId(animalId);
+    commitView({
+      ...viewRef.current,
+      selectedAnimalId: animalId,
+    });
   };
 
   const openDailyCheck = (barnId?: string) => {
-    setSelectedAnimalId(null);
-    setDailyCheckBarnId(barnId ?? null);
     setMoreMenuOpen(false);
-    setActiveTab('daily_check');
+    commitView({
+      ...viewRef.current,
+      activeTab: 'daily_check',
+      selectedAnimalId: null,
+      dailyCheckBarnId: barnId ?? null,
+    });
+  };
+
+  const handleSelectBarn = (barnId: string | null) => {
+    commitView({
+      ...viewRef.current,
+      activeTab: 'barns',
+      selectedAnimalId: null,
+      selectedBarnId: barnId,
+    });
   };
 
   const desktopNavItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
@@ -194,20 +380,20 @@ export default function App() {
     { key: 'daily_check', label: 'الجولة اليومية', icon: <ClipboardCheck className="w-6 h-6 text-[#15693E]" /> },
     { key: 'feed', label: 'مخزون العلف', icon: <Package className="w-6 h-6 text-[#B45309]" /> },
     { key: 'breeding', label: 'الولادات والتربية', icon: <Baby className="w-6 h-6 text-[#15693E]" /> },
-    { key: 'settings', label: 'الحساب والإعدادات', icon: <Settings className="w-6 h-6 text-[#526056]" /> },
+    { key: 'settings', label: 'الحساب والإعدادات', icon: <Settings className="w-6 h-6 text-[#2F3A32]" /> },
   ];
 
   const isMoreActive =
     moreDrawerItems.some((item) => item.key === activeTab) && !selectedAnimalId;
 
   return (
-    <div className="min-h-screen bg-[#F7F8F6] text-[#141C16] flex flex-col md:flex-row">
+    <div className="fixed inset-0 bg-[#F7F8F6] text-[#141C16] flex flex-col md:flex-row overflow-hidden">
       {/* Desktop RTL Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col bg-white border-l border-[#E2E6DF] sticky top-0 h-screen">
+      <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col bg-white border-l border-[#E2E6DF] h-full">
         <div className="px-5 py-5 border-b border-[#E2E6DF] space-y-3">
           <div>
             <div className="font-display text-xl font-extrabold text-[#15693E]">مراعي</div>
-            <div className="text-xs text-[#526056] mt-0.5 truncate">{farmName}</div>
+            <div className="text-sm text-[#2F3A32] mt-0.5 truncate">{farmName}</div>
           </div>
           <button
             type="button"
@@ -219,7 +405,7 @@ export default function App() {
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto overscroll-y-contain">
           {desktopNavItems.map((item) => {
             const active = !selectedAnimalId && activeTab === item.key;
             return (
@@ -243,218 +429,228 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
-        {/* Top Bar with small Sync Indicator (NOT a main section) */}
-        <header className="sticky top-0 z-30 h-14 md:h-16 bg-white/95 backdrop-blur-sm border-b border-[#E2E6DF] px-3 sm:px-6 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="md:hidden font-display text-lg font-extrabold text-[#15693E] whitespace-nowrap shrink-0">
-              مراعي
-            </span>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="min-h-[42px] px-3 sm:px-4 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-xs sm:text-sm text-[#526056] hover:text-[#141C16] flex items-center gap-2 whitespace-nowrap"
-            >
-              <Search className="w-4 h-4 shrink-0" />
-              <span>بحث برقم الأذن</span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {!isOnline && (
-              <span
-                title="تعمل الآن بدون إنترنت"
-                className="flex items-center gap-1 text-[11px] font-bold text-[#B45309] px-2 py-1 rounded-lg bg-[#FFFBEB]"
+      {/* Main Viewport Column */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
+        {/* Fixed Top Bar with small Sync Indicator */}
+        <header className="shrink-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E2E6DF] pt-safe pl-safe pr-safe">
+          <div className="h-14 md:h-16 px-3 sm:px-6 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="md:hidden font-display text-lg font-extrabold text-[#15693E] whitespace-nowrap shrink-0">
+                مراعي
+              </span>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="min-h-[42px] px-3 sm:px-4 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-sm font-medium text-[#2F3A32] hover:text-[#141C16] flex items-center gap-2 whitespace-nowrap"
               >
-                <WifiOff className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">بدون إنترنت</span>
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={handleTopSyncTap}
-              disabled={syncingNow}
-              title="حالة الحفظ السحابي — اضغط للمزامنة"
-              className="min-h-[40px] px-2.5 rounded-xl text-xs font-bold text-[#526056] hover:bg-[#F7F8F6] flex items-center gap-1.5 whitespace-nowrap"
-            >
-              {syncingNow ? (
-                <RefreshCw className="w-4 h-4 text-[#15693E] animate-spin" />
-              ) : isOnline ? (
-                <Cloud className="w-4 h-4 text-[#15693E]" />
-              ) : (
-                <CloudOff className="w-4 h-4 text-[#B45309]" />
+                <Search className="w-4 h-4 shrink-0" />
+                <span>بحث برقم الأذن</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {!isOnline && (
+                <span
+                  title="تعمل الآن بدون إنترنت"
+                  className="flex items-center gap-1 text-xs font-bold text-[#C2410C] px-2 py-1 rounded-lg bg-[#FFF7ED]"
+                >
+                  <WifiOff className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">بدون إنترنت</span>
+                </span>
               )}
-              <span className="tabular-nums">
-                {syncInfo.pendingCount > 0
-                  ? `${formatNumber(syncInfo.pendingCount)} معلق`
-                  : 'محفوظ'}
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={handleTopSyncTap}
+                disabled={syncingNow}
+                title="حالة الحفظ السحابي — اضغط للمزامنة"
+                className="min-h-[40px] px-2.5 rounded-xl text-xs font-bold text-[#2F3A32] hover:bg-[#F7F8F6] flex items-center gap-1.5 whitespace-nowrap"
+              >
+                {syncingNow ? (
+                  <RefreshCw className="w-4 h-4 text-[#15693E] animate-spin" />
+                ) : isOnline ? (
+                  <Cloud className="w-4 h-4 text-[#15693E]" />
+                ) : (
+                  <CloudOff className="w-4 h-4 text-[#B45309]" />
+                )}
+                <span className="tabular-nums">
+                  {syncInfo.pendingCount > 0
+                    ? `${formatNumber(syncInfo.pendingCount)} معلق`
+                    : 'محفوظ'}
+                </span>
+              </button>
+            </div>
           </div>
         </header>
 
         {syncBannerMsg && (
-          <div className="bg-[#F0F7F3] border-b border-[#CBE4D4] px-4 py-2 text-xs font-bold text-[#15693E] text-center">
+          <div className="shrink-0 bg-[#F0F7F3] border-b border-[#CBE4D4] px-4 py-2 text-xs font-bold text-[#15693E] text-center">
             {syncBannerMsg}
           </div>
         )}
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
-          {!ready ? (
-            <div className="h-48 rounded-2xl bg-white border border-[#E2E6DF] animate-pulse" />
-          ) : selectedAnimalId ? (
-            <AnimalProfileScreen
-              animalId={selectedAnimalId}
-              refreshTick={refreshTick}
-              onBack={() => setSelectedAnimalId(null)}
-              onOpenAnimal={openAnimal}
-              onDataChanged={triggerRefresh}
-              onSavedWithUndo={handleSavedWithUndo}
-            />
-          ) : activeTab === 'today' ? (
-            <TodayRequiredScreen
-              refreshTick={refreshTick}
-              onOpenDailyCheck={openDailyCheck}
-              onOpenAnimal={openAnimal}
-              onOpenFeed={() => navigateTo('feed')}
-              onOpenBreeding={() => navigateTo('breeding')}
-              onDataChanged={triggerRefresh}
-              onSavedWithUndo={handleSavedWithUndo}
-            />
-          ) : activeTab === 'barns' ? (
-            <BarnsScreen
-              selectedBarnId={selectedBarnId}
-              refreshTick={refreshTick}
-              onSelectBarn={setSelectedBarnId}
-              onOpenAnimal={openAnimal}
-              onOpenDailyCheck={openDailyCheck}
-              onDataChanged={triggerRefresh}
-              onSavedWithUndo={handleSavedWithUndo}
-            />
-          ) : activeTab === 'daily_check' ? (
-            <DailyCheckScreen
-              preselectedBarnId={dailyCheckBarnId}
-              refreshTick={refreshTick}
-              onDataChanged={triggerRefresh}
-              onSavedWithUndo={handleSavedWithUndo}
-              onOpenAnimal={openAnimal}
-            />
-          ) : activeTab === 'feed' ? (
-            <FeedScreen refreshTick={refreshTick} onDataChanged={triggerRefresh} />
-          ) : activeTab === 'breeding' ? (
-            <BreedingScreen
-              refreshTick={refreshTick}
-              onOpenAnimal={openAnimal}
-              onDataChanged={triggerRefresh}
-            />
-          ) : (
-            <SettingsScreen
-              isOnline={isOnline}
-              refreshTick={refreshTick}
-              onManualSync={handleManualSync}
-              onResetDemo={handleResetDemo}
-              onDataChanged={triggerRefresh}
-            />
-          )}
-        </main>
-      </div>
-
-      {/* Mobile Fixed 4-Tab Bottom Bar ONLY: اليوم | الرؤوس | تسجيل (+) | المزيد */}
-      <nav
-        aria-label="الشريط الرئيسي"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 pb-safe bg-white/95 backdrop-blur-sm border-t border-[#E2E6DF] grid grid-cols-4 items-center px-1"
-      >
-        <button
-          type="button"
-          onClick={() => navigateTo('today')}
-          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
-            !selectedAnimalId && activeTab === 'today' ? 'text-[#15693E]' : 'text-[#526056]'
+        {/* Scrollable Content Region ONLY */}
+        <main
+          ref={mainScrollRef}
+          onScroll={handleMainScroll}
+          className={`flex-1 min-h-0 overflow-x-hidden overscroll-y-contain pl-safe pr-safe ${
+            hasOpenModal ? 'overflow-hidden' : 'overflow-y-auto'
           }`}
-        >
-          <CheckSquare className="w-5 h-5" />
-          <span>اليوم</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigateTo('barns')}
-          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
-            !selectedAnimalId && activeTab === 'barns' ? 'text-[#15693E]' : 'text-[#526056]'
-          }`}
-        >
-          <Warehouse className="w-5 h-5" />
-          <span>الرؤوس</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setMoreMenuOpen(false);
-            setQuickAddOpen(true);
-          }}
-          className="min-h-[48px] mx-1 rounded-2xl bg-[#15693E] text-white flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold shadow-sm active:scale-[0.97]"
-        >
-          <Plus className="w-5 h-5" />
-          <span>تسجيل</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMoreMenuOpen((prev) => !prev)}
-          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
-            isMoreActive || moreMenuOpen ? 'text-[#15693E]' : 'text-[#526056]'
-          }`}
-        >
-          <Menu className="w-5 h-5" />
-          <span>المزيد</span>
-        </button>
-      </nav>
-
-      {/* Mobile "More" Drawer */}
-      {moreMenuOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 flex items-end bg-black/40"
-          onClick={() => setMoreMenuOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white border-t border-[#E2E6DF] p-5 space-y-3"
-            onClick={(e) => e.stopPropagation()}
+            ref={contentWrapperRef}
+            key={scrollKey}
+            className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 animate-page-enter"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#141C16]">أقسام المزرعة</h3>
-              <button
-                type="button"
-                onClick={() => setMoreMenuOpen(false)}
-                aria-label="إغلاق"
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {moreDrawerItems.map((item) => {
-                const active = activeTab === item.key && !selectedAnimalId;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => navigateTo(item.key)}
-                    className={`min-h-[72px] p-4 rounded-2xl border flex flex-col items-center justify-center gap-2 text-sm font-bold ${
-                      active
-                        ? 'bg-[#F0F7F3] text-[#15693E] border-[#15693E]'
-                        : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {!ready ? (
+              <div className="h-48 rounded-2xl bg-white border border-[#E2E6DF] animate-pulse" />
+            ) : selectedAnimalId ? (
+              <AnimalProfileScreen
+                animalId={selectedAnimalId}
+                refreshTick={refreshTick}
+                onBack={() =>
+                  commitView({
+                    ...viewRef.current,
+                    selectedAnimalId: null,
+                  })
+                }
+                onOpenAnimal={openAnimal}
+                onDataChanged={triggerRefresh}
+                onSavedWithUndo={handleSavedWithUndo}
+              />
+            ) : activeTab === 'today' ? (
+              <TodayRequiredScreen
+                refreshTick={refreshTick}
+                onOpenDailyCheck={openDailyCheck}
+                onOpenVaccinations={openVaccinations}
+                onOpenAnimal={openAnimal}
+                onOpenFeed={() => navigateTo('feed')}
+                onOpenBreeding={() => navigateTo('breeding')}
+                onDataChanged={triggerRefresh}
+                onSavedWithUndo={handleSavedWithUndo}
+              />
+            ) : activeTab === 'barns' ? (
+              <BarnsScreen
+                selectedBarnId={selectedBarnId}
+                initialOverviewTab={barnsOverviewTab}
+                refreshTick={refreshTick}
+                onSelectBarn={handleSelectBarn}
+                onOpenAnimal={openAnimal}
+                onOpenDailyCheck={openDailyCheck}
+                onDataChanged={triggerRefresh}
+                onSavedWithUndo={handleSavedWithUndo}
+              />
+            ) : activeTab === 'daily_check' ? (
+              <DailyCheckScreen
+                preselectedBarnId={dailyCheckBarnId}
+                refreshTick={refreshTick}
+                onDataChanged={triggerRefresh}
+                onSavedWithUndo={handleSavedWithUndo}
+                onOpenAnimal={openAnimal}
+              />
+            ) : activeTab === 'feed' ? (
+              <FeedScreen refreshTick={refreshTick} onDataChanged={triggerRefresh} />
+            ) : activeTab === 'breeding' ? (
+              <BreedingScreen
+                refreshTick={refreshTick}
+                onOpenAnimal={openAnimal}
+                onDataChanged={triggerRefresh}
+              />
+            ) : (
+              <SettingsScreen
+                isOnline={isOnline}
+                refreshTick={refreshTick}
+                onManualSync={handleManualSync}
+                onResetDemo={handleResetDemo}
+                onDataChanged={triggerRefresh}
+              />
+            )}
           </div>
+        </main>
+
+        {/* Fixed Mobile 4-Tab Bottom Bar ONLY: اليوم | الرؤوس | تسجيل (+) | المزيد */}
+        <nav
+          aria-label="الشريط الرئيسي"
+          className="md:hidden shrink-0 z-40 bg-white/95 backdrop-blur-sm border-t border-[#E2E6DF] pb-safe pl-safe pr-safe"
+        >
+          <div className="h-16 grid grid-cols-4 items-center px-1">
+            <button
+              type="button"
+              onClick={() => navigateTo('today')}
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
+                !selectedAnimalId && activeTab === 'today' ? 'text-[#15693E]' : 'text-[#2F3A32]'
+              }`}
+            >
+              <CheckSquare className="w-5 h-5" />
+              <span>اليوم</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateTo('barns')}
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
+                !selectedAnimalId && activeTab === 'barns' ? 'text-[#15693E]' : 'text-[#2F3A32]'
+              }`}
+            >
+              <Warehouse className="w-5 h-5" />
+              <span>الرؤوس</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMoreMenuOpen(false);
+                setQuickAddOpen(true);
+              }}
+              className="min-h-[48px] mx-1 rounded-2xl bg-[#15693E] text-white flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold shadow-sm active:scale-[0.97]"
+            >
+              <Plus className="w-5 h-5" />
+              <span>تسجيل</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMoreMenuOpen((prev) => !prev)}
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
+                isMoreActive || moreMenuOpen ? 'text-[#15693E]' : 'text-[#2F3A32]'
+              }`}
+            >
+              <Menu className="w-5 h-5" />
+              <span>المزيد</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Unified Bottom Sheet: Mobile "More" Drawer */}
+      <BottomSheetModal
+        isOpen={moreMenuOpen}
+        onClose={() => setMoreMenuOpen(false)}
+        title="أقسام المزرعة"
+      >
+        <div className="grid grid-cols-2 gap-3">
+          {moreDrawerItems.map((item) => {
+            const active = activeTab === item.key && !selectedAnimalId;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => navigateTo(item.key)}
+                className={`min-h-[76px] p-4 rounded-2xl border flex flex-col items-center justify-center gap-2 text-sm font-bold ${
+                  active
+                    ? 'bg-[#F0F7F3] text-[#15693E] border-[#15693E]'
+                    : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
+        <div className="pt-1">
+          <PWAInstallButton variant="full" />
+        </div>
+      </BottomSheetModal>
 
       <QuickRegisterSheet
         isOpen={quickAddOpen}
@@ -475,5 +671,13 @@ export default function App() {
         onSelectAnimal={openAnimal}
       />
     </div>
+  );
+};
+
+export default function App() {
+  return (
+    <ModalHistoryProvider>
+      <AppShell />
+    </ModalHistoryProvider>
   );
 }

@@ -293,7 +293,7 @@ function buildSeedDatasetRaw() {
       entry_date: d60,
       exit_date: null,
       culling_flagged: false,
-      notes: 'عجل تسمين تحت فترة سحب دواء حالياً',
+      notes: 'عجل تسمين في فترة الأمان حالياً',
       created_at: nowIso,
       updated_at: nowIso,
       deleted_at: null,
@@ -867,7 +867,7 @@ function buildSeedDatasetRaw() {
       treatment: 'مضاد حيوي طويل المفعول (أوكسي تتراسيكلين)',
       withdrawal_days: 14,
       withdrawal_until: addDaysToIsoDate(d3, 14), // Active withdrawal block!
-      notes: 'ممنوع البيع أو الذبح حتى انتهاء فترة السحب',
+      notes: 'ممنوع البيع أو الذبح حتى انتهاء فترة الأمان',
       created_at: nowIso,
       updated_at: nowIso,
       deleted_at: null,
