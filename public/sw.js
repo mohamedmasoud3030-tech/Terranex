@@ -1,9 +1,11 @@
 // Terranex pilot service worker.
 // Pages are network-first so a fresh build always wins; only a failed network
-// falls back to the cached copy or the offline page. Static assets are
+// falls back to the cached copy or the offline page. Every same-origin page the
+// owner opens is cached on that visit, which is what makes the farm screens
+// (/farm and its tabs) open with no network after the first load. Static assets are
 // cache-first with a background refresh. A new build activates immediately and
 // drops every cache from an older version.
-const VERSION = 'terranex-pilot-v1';
+const VERSION = 'terranex-pilot-v2';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SHELL_URLS = ['/offline', '/icons/icon-192.png', '/icons/icon-512.png'];

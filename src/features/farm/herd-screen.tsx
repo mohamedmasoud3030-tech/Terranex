@@ -23,16 +23,6 @@ const CATEGORY_LABEL: Record<BarnCategory, string> = {
   SHEEP: 'عنبر أغنام/ماعز',
 };
 
-type Filter = 'ALL' | 'ACTIVE' | 'FEMALE' | 'MALE' | 'SOLD';
-
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'ALL', label: 'الكل' },
-  { value: 'ACTIVE', label: 'نشط بالمزرعة' },
-  { value: 'FEMALE', label: 'إناث (أمهات)' },
-  { value: 'MALE', label: 'ذكور (تسمين)' },
-  { value: 'SOLD', label: 'مباعة' },
-];
-
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -43,7 +33,6 @@ export function HerdScreen() {
   const [barns, setBarns] = useState<Barn[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [rounds, setRounds] = useState<InspectionRound[]>([]);
-  const [filter, setFilter] = useState<Filter>('ALL');
   const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -69,14 +58,6 @@ export function HerdScreen() {
   }, []);
 
   const counts = herdCounts(barns, animals);
-  const visible = animals.filter((animal) => {
-    if (filter === 'ACTIVE') return animal.status === 'ACTIVE';
-    if (filter === 'FEMALE') return animal.status === 'ACTIVE' && animal.sex === 'FEMALE';
-    if (filter === 'MALE') return animal.status === 'ACTIVE' && animal.sex === 'MALE';
-    if (filter === 'SOLD') return animal.status === 'SOLD';
-    return true;
-  });
-
   const barnName = new Map(barns.map((barn) => [barn.id, barn.name]));
   const activeIn = (barnId: string) =>
     animals.filter((animal) => animal.barnId === barnId && animal.status === 'ACTIVE').length;
@@ -123,24 +104,19 @@ export function HerdScreen() {
 
   return (
     <section className="stack-lg">
-      <div className="stat-grid" role="group" aria-label="إجمالي القطيع النشط">
-        <div className="stat"><span className="stat-label">أبقار/عجول</span><strong className="stat-value">{counts.cattle}</strong></div>
-        <div className="stat"><span className="stat-label">أغنام/ماعز</span><strong className="stat-value">{counts.sheep}</strong></div>
-        <div className="stat"><span className="stat-label">الكل</span><strong className="stat-value">{counts.total}</strong></div>
-      </div>
-
-      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }} role="group" aria-label="فلاتر القطيع">
-        {FILTERS.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            className={filter === item.value ? 'button' : 'button secondary'}
-            aria-pressed={filter === item.value}
-            onClick={() => setFilter(item.value)}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className={shell.counterGrid} role="group" aria-label="إجمالي القطيع النشط">
+        <div className={shell.counter}>
+          <span className={shell.counterLabel}>إجمالي القطيع النشط</span>
+          <span className={`${shell.counterValue} ${shell.counterTotal}`}>{counts.total}</span>
+        </div>
+        <div className={shell.counter}>
+          <span className={shell.counterLabel}>أبقار/عجول</span>
+          <span className={`${shell.counterValue} ${shell.counterCattle}`}>{counts.cattle}</span>
+        </div>
+        <div className={shell.counter}>
+          <span className={shell.counterLabel}>أغنام/ماعز</span>
+          <span className={`${shell.counterValue} ${shell.counterSheep}`}>{counts.sheep}</span>
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -246,45 +222,6 @@ export function HerdScreen() {
         )}
       </section>
 
-      <section>
-        <h2>الرؤوس</h2>
-        {visible.length === 0 ? (
-          <div className="empty-inline"><p className="muted"><strong>مفيش رؤوس في الفلتر ده.</strong> — سجّل رأس جديدة أو غيّر الفلتر.</p></div>
-        ) : (
-          <div className="table-wrap">
-            <table className="table-stackable">
-              <caption className="sr-only">الرؤوس: الرقم والسلالة والجنس والعنبر والوزن والحالة</caption>
-              <thead>
-                <tr>
-                  <th scope="col">الرقم</th>
-                  <th scope="col">السلالة</th>
-                  <th scope="col">الجنس</th>
-                  <th scope="col">العنبر</th>
-                  <th scope="col">الوزن</th>
-                  <th scope="col">الحالة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((animal) => {
-                  const lastWeight = animal.weights.at(-1)?.kg ?? animal.initialWeight;
-                  return (
-                    <tr key={animal.id}>
-                      <td data-label="الرقم">
-                        <Link href={`/farm/heads/${animal.id}`}><strong>{animal.tag}</strong></Link>
-                      </td>
-                      <td data-label="السلالة">{animal.breed}</td>
-                      <td data-label="الجنس">{animal.sex === 'MALE' ? 'ذكر' : 'أنثى'}</td>
-                      <td data-label="العنبر">{barnName.get(animal.barnId) ?? '—'}</td>
-                      <td data-label="الوزن">{lastWeight} كجم</td>
-                      <td data-label="الحالة">{animal.status === 'SOLD' ? 'مباع' : 'نشط'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
     </section>
   );
 }
