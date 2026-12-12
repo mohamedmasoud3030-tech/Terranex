@@ -1,7 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Cloud, LogIn, LogOut, RefreshCw, RotateCcw, UserPlus, Wifi, WifiOff } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import {
+  Cloud,
+  Eye,
+  FileDown,
+  FileText,
+  LogIn,
+  LogOut,
+  Printer,
+  RefreshCw,
+  RotateCcw,
+  UserPlus,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
+import { BottomSheetModal } from '../components/BottomSheetModal';
 import { PWAInstallButton } from '../components/PWAInstallButton';
+import { ReportDocument } from '../components/ReportDocument';
 import { farmRepo, type SyncStatusInfo } from '../data/repository';
 import type { FarmSettings } from '../domain/types';
 import {
@@ -12,6 +28,12 @@ import {
   signUpOwner,
 } from '../lib/supabase';
 import { formatDateTime, formatNumber } from '../utils/formatters';
+import {
+  buildFarmReportSnapshot,
+  getReportTitle,
+  type FarmReportSnapshot,
+  type ReportType,
+} from '../utils/reportBuilder';
 
 interface SettingsScreenProps {
   isOnline: boolean;
@@ -52,6 +74,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [stalledCattleAdg, setStalledCattleAdg] = useState('0.3');
   const [stalledSheepAdg, setStalledSheepAdg] = useState('0.08');
 
+  // Reports (PDF & Direct Print)
+  const [selectedReport, setSelectedReport] = useState<ReportType>('full');
+  const [reportSnapshot, setReportSnapshot] = useState<FarmReportSnapshot | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [printSnapshot, setPrintSnapshot] = useState<FarmReportSnapshot | null>(null);
+  const [reportBusy, setReportBusy] = useState<'pdf' | 'preview' | 'print' | null>(null);
+  const [reportMsg, setReportMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
   useEffect(() => {
     let active = true;
     Promise.all([farmRepo.getSyncStatus(), farmRepo.getSettings()]).then(([sync, s]) => {
@@ -79,6 +109,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       active = false;
     };
   }, [refreshTick]);
+
+  useEffect(() => {
+    const onAfterPrint = () => {
+      setPrintSnapshot(null);
+    };
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => window.removeEventListener('afterprint', onAfterPrint);
+  }, []);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,6 +178,79 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     setSavedMsg('تم حفظ الإعدادات بنجاح.');
     onDataChanged();
   };
+
+  const handlePreviewReport = async () => {
+    setReportMsg(null);
+    setReportBusy('preview');
+    try {
+      const snap = await buildFarmReportSnapshot();
+      setReportSnapshot(snap);
+      setPreviewOpen(true);
+    } catch (err) {
+      setReportMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'تعذر تجهيز المعاينة حالياً.',
+      });
+    } finally {
+      setReportBusy(null);
+    }
+  };
+
+  const handleExportPdf = async (existingSnap?: FarmReportSnapshot | null) => {
+    setReportMsg(null);
+    setReportBusy('pdf');
+    try {
+      const [snap, { exportReportToPdf }] = await Promise.all([
+        existingSnap ? Promise.resolve(existingSnap) : buildFarmReportSnapshot(),
+        import('../utils/pdfExport'),
+      ]);
+      setReportSnapshot(snap);
+      const fileName = await exportReportToPdf(snap, selectedReport);
+      setReportMsg({
+        type: 'ok',
+        text: `تم حفظ ملف PDF (${fileName}) بنجاح.`,
+      });
+    } catch (err) {
+      setReportMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'تعذر تصدير ملف PDF حالياً.',
+      });
+    } finally {
+      setReportBusy(null);
+    }
+  };
+
+  const handlePrintReport = async (existingSnap?: FarmReportSnapshot | null) => {
+    setReportMsg(null);
+    setReportBusy('print');
+    try {
+      const snap = existingSnap ?? (await buildFarmReportSnapshot());
+      setReportSnapshot(snap);
+      setPrintSnapshot(snap);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          window.print();
+          setReportBusy(null);
+        });
+      });
+    } catch (err) {
+      setReportMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'تعذر تجهيز الطباعة حالياً.',
+      });
+      setReportBusy(null);
+    }
+  };
+
+  const reportOptions: Array<{ key: ReportType; title: string; subtitle: string }> = [
+    { key: 'full', title: 'التقرير الشامل', subtitle: 'المزرعة + الربحية + الأوزان' },
+    { key: 'farm', title: 'تقرير المزرعة', subtitle: 'القطيع والعنابر والعلف' },
+    { key: 'profitability', title: 'تقرير الربحية', subtitle: 'التكاليف والمبيعات والأرباح' },
+    { key: 'weights', title: 'تقرير الأوزان', subtitle: 'الزيادة ومعدل النمو اليومي' },
+  ];
+
+  const printPortalTarget =
+    typeof document !== 'undefined' ? document.getElementById('print-report-portal') : null;
 
   return (
     <div className="space-y-6">
@@ -326,6 +437,89 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <PWAInstallButton variant="full" />
       </section>
 
+      {/* Farm, Profitability & Weights Reports (PDF & Direct Print) */}
+      <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <FileText className="w-5 h-5 text-[#15693E] shrink-0" />
+            <div>
+              <h3 className="text-base font-bold text-[#141C16]">التقارير والطباعة (PDF)</h3>
+              <p className="text-xs text-[#2F3A32] mt-0.5">
+                صدّر تقارير المزرعة والربحية والأوزان بصيغة PDF أو اطبعها مباشرة
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {reportOptions.map((opt) => {
+            const active = selectedReport === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => {
+                  setSelectedReport(opt.key);
+                  setReportMsg(null);
+                }}
+                className={`min-h-[60px] p-3 rounded-xl border text-right transition-colors ${
+                  active
+                    ? 'bg-[#F0F7F3] border-[#15693E] text-[#15693E]'
+                    : 'bg-[#F7F8F6] border-[#E2E6DF] text-[#141C16] hover:bg-[#EFF2EC]'
+                }`}
+              >
+                <div className="text-sm font-extrabold">{opt.title}</div>
+                <div className="text-xs text-[#2F3A32] mt-0.5">{opt.subtitle}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        {reportMsg && (
+          <div
+            className={`rounded-xl p-3 text-sm font-semibold ${
+              reportMsg.type === 'ok'
+                ? 'bg-[#F0F7F3] text-[#15693E]'
+                : 'bg-[#FEF2F2] text-[#C81E1E]'
+            }`}
+          >
+            {reportMsg.text}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            disabled={reportBusy !== null}
+            onClick={() => handleExportPdf()}
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#15693E] text-white text-sm font-bold hover:bg-[#115532] disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            <FileDown className="w-4 h-4 shrink-0" />
+            <span>{reportBusy === 'pdf' ? 'جاري تجهيز PDF...' : 'تصدير PDF'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={reportBusy !== null}
+            onClick={() => handlePrintReport()}
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-white border-2 border-[#15693E] text-[#15693E] text-sm font-bold hover:bg-[#F0F7F3] disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            <Printer className="w-4 h-4 shrink-0" />
+            <span>{reportBusy === 'print' ? 'جاري تجهيز الطباعة...' : 'طباعة مباشرة'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={reportBusy !== null}
+            onClick={handlePreviewReport}
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-[#141C16] text-sm font-bold hover:bg-[#EFF2EC] disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            <Eye className="w-4 h-4 shrink-0" />
+            <span>{reportBusy === 'preview' ? 'جاري التحميل...' : 'معاينة التقرير'}</span>
+          </button>
+        </div>
+      </section>
+
       {/* Gestation & Weight Alert Settings */}
       {settings && (
         <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-4">
@@ -459,6 +653,48 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <span>إعادة بيانات التجربة</span>
         </button>
       </section>
+
+      {/* Report Preview Bottom Sheet Modal */}
+      <BottomSheetModal
+        isOpen={previewOpen && Boolean(reportSnapshot)}
+        onClose={() => setPreviewOpen(false)}
+        title={getReportTitle(selectedReport)}
+        maxWidthClass="sm:max-w-3xl"
+        footer={
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={reportBusy !== null}
+              onClick={() => handleExportPdf(reportSnapshot)}
+              className="min-h-[48px] px-4 rounded-xl bg-[#15693E] text-white text-sm font-bold hover:bg-[#115532] disabled:opacity-60 flex items-center justify-center gap-2"
+            >
+              <FileDown className="w-4 h-4 shrink-0" />
+              <span>{reportBusy === 'pdf' ? 'جاري التصدير...' : 'تحميل PDF'}</span>
+            </button>
+            <button
+              type="button"
+              disabled={reportBusy !== null}
+              onClick={() => handlePrintReport(reportSnapshot)}
+              className="min-h-[48px] px-4 rounded-xl bg-white border-2 border-[#15693E] text-[#15693E] text-sm font-bold hover:bg-[#F0F7F3] disabled:opacity-60 flex items-center justify-center gap-2"
+            >
+              <Printer className="w-4 h-4 shrink-0" />
+              <span>{reportBusy === 'print' ? 'جاري الطباعة...' : 'طباعة مباشرة'}</span>
+            </button>
+          </div>
+        }
+      >
+        {reportSnapshot && (
+          <ReportDocument snapshot={reportSnapshot} reportType={selectedReport} />
+        )}
+      </BottomSheetModal>
+
+      {/* Dedicated A4 Print Portal */}
+      {printPortalTarget &&
+        printSnapshot &&
+        createPortal(
+          <ReportDocument snapshot={printSnapshot} reportType={selectedReport} />,
+          printPortalTarget,
+        )}
     </div>
   );
 };

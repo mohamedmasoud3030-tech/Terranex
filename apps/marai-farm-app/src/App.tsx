@@ -73,7 +73,7 @@ const AppShell: React.FC = () => {
   const modalCtx = useModalHistoryContext();
   const hasOpenModal = modalCtx?.hasOpenModal ?? false;
 
-  const [farmName, setFarmName] = useState('مراعي');
+  const [farmName, setFarmName] = useState('TerraNex');
   const [view, setView] = useState<PageViewState>(INITIAL_VIEW);
   const viewRef = useRef<PageViewState>(INITIAL_VIEW);
   viewRef.current = view;
@@ -387,12 +387,15 @@ const AppShell: React.FC = () => {
     moreDrawerItems.some((item) => item.key === activeTab) && !selectedAnimalId;
 
   return (
-    <div className="fixed inset-0 bg-[#F7F8F6] text-[#141C16] flex flex-col md:flex-row overflow-hidden">
+    <div className="no-print fixed inset-0 bg-[#F7F8F6] text-[#141C16] flex flex-col md:flex-row overflow-hidden">
       {/* Desktop RTL Sidebar */}
       <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col bg-white border-l border-[#E2E6DF] h-full">
         <div className="px-5 py-5 border-b border-[#E2E6DF] space-y-3">
           <div>
-            <div className="font-display text-xl font-extrabold text-[#15693E]">مراعي</div>
+            <div className="font-display text-xl font-extrabold text-[#15693E] flex items-baseline gap-1.5">
+              <span dir="ltr">TerraNex</span>
+              <span className="text-sm font-bold text-[#2F3A32]">تيرانكس</span>
+            </div>
             <div className="text-sm text-[#2F3A32] mt-0.5 truncate">{farmName}</div>
           </div>
           <button
@@ -435,8 +438,11 @@ const AppShell: React.FC = () => {
         <header className="shrink-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E2E6DF] pt-safe pl-safe pr-safe">
           <div className="h-14 md:h-16 px-3 sm:px-6 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="md:hidden font-display text-lg font-extrabold text-[#15693E] whitespace-nowrap shrink-0">
-                مراعي
+              <span
+                dir="ltr"
+                className="md:hidden font-display text-lg font-extrabold text-[#15693E] whitespace-nowrap shrink-0"
+              >
+                TerraNex
               </span>
               <button
                 type="button"
@@ -678,6 +684,7 @@ export default function App() {
   return (
     <ModalHistoryProvider>
       <AppShell />
+      <div id="print-report-portal" className="hidden print-only-root" />
     </ModalHistoryProvider>
   );
 }

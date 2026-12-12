@@ -127,5 +127,5 @@ export async function exportFarmWorkbookToExcel(): Promise<void> {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(closingRows), 'الإقفال الشهري');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditRows), 'سجل التصحيحات');
 
-  XLSX.writeFile(wb, `مزرعة_مراعي_${getTodayIsoDate()}.xlsx`);
+  XLSX.writeFile(wb, `مزرعة_TerraNex_${getTodayIsoDate()}.xlsx`);
 }

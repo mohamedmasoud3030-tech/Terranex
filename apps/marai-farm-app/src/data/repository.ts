@@ -1343,6 +1343,11 @@ export class FarmRepository {
     });
   }
 
+  async getWeights(): Promise<WeightRecord[]> {
+    await this.ensureInitialized();
+    return db.weights.filter((w) => !w.deleted_at).toArray();
+  }
+
   async getLatestWeightsMap(): Promise<Map<string, number>> {
     await this.ensureInitialized();
     const all = await db.weights.filter((w) => !w.deleted_at).toArray();
