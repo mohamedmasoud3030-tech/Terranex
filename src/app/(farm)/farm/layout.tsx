@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { AddHeadLink } from './_add-head-link';
 import { FarmPwa } from './_pwa';
 import { FarmTabs } from './_tabs';
 import shell from '@/features/farm/farm-shell.module.css';
@@ -19,7 +20,7 @@ export default function FarmLayout({ children }: Readonly<{ children: ReactNode 
           <strong>تيرانكس</strong>
           <small>● يعمل محليًا بدون إنترنت (PWA)</small>
         </div>
-        <Link className={shell.addButton} href="/farm?form=animal">+ إضافة رأس</Link>
+        <AddHeadLink />
         <Link className={shell.backupLink} href="/farm/settings">💾 نسخة احتياطية</Link>
       </header>
       <FarmPwa />

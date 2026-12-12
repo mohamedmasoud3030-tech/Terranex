@@ -34,9 +34,12 @@ export function HerdScreen() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const formParam = searchParams.get('form');
+  const barnParam = searchParams.get('barn');
   const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(
     formParam === 'animal' ? 'animal' : null,
   );
+  // العنبر اللي المستخدم جاي منه، عشان النموذج يفتح عليه والرجوع يبقى لنفس العنبر.
+  const [originBarn, setOriginBarn] = useState<string | null>(barnParam);
   const [notice, setNotice] = useState<string | null>(null);
 
   // الزرار اللي فوق بيوصل بـ ?form=animal؛ بنفتح النموذج ونشيل الباراميتر
@@ -46,12 +49,13 @@ export function HerdScreen() {
     void (async () => {
       if (!alive || formParam !== 'animal') return;
       setOpenForm('animal');
+      if (barnParam) setOriginBarn(barnParam);
       router.replace('/farm', { scroll: false });
     })();
     return () => {
       alive = false;
     };
-  }, [formParam, router]);
+  }, [barnParam, formParam, router]);
 
   const reload = useCallback(async () => {
     const [nextBarns, nextAnimals] = await Promise.all([listBarns(), listAnimals()]);
@@ -118,6 +122,9 @@ export function HerdScreen() {
     setOpenForm(null);
     setNotice(`اتسجل الرأس ${animal.tag}.`);
     await reload();
+    if (originBarn && originBarn === animal.barnId) {
+      router.replace(`/farm/barns/${originBarn}`, { scroll: false });
+    }
   }
 
   return (
@@ -179,7 +186,7 @@ export function HerdScreen() {
           <label><span>رقم الأذن/الكود *</span><input name="tag" required /></label>
           <label>
             <span>العنبر *</span>
-            <select name="barnId" required defaultValue="">
+            <select name="barnId" required defaultValue={barns.some((barn) => barn.id === originBarn) ? originBarn ?? '' : ''}>
               <option value="" disabled>اختار العنبر</option>
               {barns.map((barn) => <option key={barn.id} value={barn.id}>{barn.name}</option>)}
             </select>
