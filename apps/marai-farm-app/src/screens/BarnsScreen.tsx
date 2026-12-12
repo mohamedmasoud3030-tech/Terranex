@@ -1,0 +1,840 @@
+import React, { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Plus,
+  ShieldAlert,
+  Syringe,
+  Warehouse,
+  X,
+} from 'lucide-react';
+import { farmRepo, type UndoToken } from '../data/repository';
+import { getTodayIsoDate } from '../domain/calculations';
+import type {
+  Animal,
+  AnimalPurpose,
+  AnimalSex,
+  AnimalSource,
+  AnimalStatus,
+  Barn,
+  DailyCheck,
+  IsolationRecord,
+  Species,
+  Vaccination,
+} from '../domain/types';
+import {
+  formatArabicDate,
+  formatNumber,
+  purposeLabel,
+  sexLabel,
+  sourceLabel,
+  speciesLabel,
+  speciesSingleLabel,
+  statusLabel,
+} from '../utils/formatters';
+
+interface BarnsScreenProps {
+  selectedBarnId: string | null;
+  refreshTick: number;
+  onSelectBarn: (barnId: string | null) => void;
+  onOpenAnimal: (animalId: string) => void;
+  onOpenDailyCheck: (barnId: string) => void;
+  onDataChanged: () => void;
+  onSavedWithUndo?: (token: UndoToken) => void;
+}
+
+export const BarnsScreen: React.FC<BarnsScreenProps> = ({
+  selectedBarnId,
+  refreshTick,
+  onSelectBarn,
+  onOpenAnimal,
+  onOpenDailyCheck,
+  onDataChanged,
+  onSavedWithUndo,
+}) => {
+  const [barns, setBarns] = useState<Barn[]>([]);
+  const [animals, setAnimals] = useState<Animal[]>([]);
+  const [checksToday, setChecksToday] = useState<DailyCheck[]>([]);
+  const [isolations, setIsolations] = useState<IsolationRecord[]>([]);
+  const [vaccinations, setVaccinations] = useState<Vaccination[]>([]);
+  const [overviewTab, setOverviewTab] = useState<'barns' | 'isolations' | 'vaccinations'>('barns');
+  const [statusFilter, setStatusFilter] = useState<'present' | 'all'>('present');
+
+  const [showAddBarn, setShowAddBarn] = useState(false);
+  const [showAddAnimal, setShowAddAnimal] = useState(false);
+  const [showAddVax, setShowAddVax] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Add Barn
+  const [barnName, setBarnName] = useState('');
+  const [barnFocus, setBarnFocus] = useState<Species | 'mixed'>('cow');
+  const [barnCapacity, setBarnCapacity] = useState('25');
+
+  // Add Animal
+  const [earTag, setEarTag] = useState('');
+  const [species, setSpecies] = useState<Species>('cow');
+  const [sex, setSex] = useState<AnimalSex>('female');
+  const [purpose, setPurpose] = useState<AnimalPurpose>('breeding');
+  const [source, setSource] = useState<AnimalSource>('purchase');
+  const [approxBirthDate, setApproxBirthDate] = useState(getTodayIsoDate());
+  const [entryDate, setEntryDate] = useState(getTodayIsoDate());
+  const [targetBarnId, setTargetBarnId] = useState('');
+  const [motherId, setMotherId] = useState('');
+  const [entryWeight, setEntryWeight] = useState('');
+  const [purchasePrice, setPurchasePrice] = useState('');
+  const [animalNotes, setAnimalNotes] = useState('');
+
+  // Add Vaccination
+  const [vaxName, setVaxName] = useState('');
+  const [vaxDose, setVaxDose] = useState('٢ مل');
+  const [vaxBarnId, setVaxBarnId] = useState('');
+  const [vaxDate, setVaxDate] = useState(getTodayIsoDate());
+
+  useEffect(() => {
+    let active = true;
+    const today = getTodayIsoDate();
+    Promise.all([
+      farmRepo.getBarns(),
+      farmRepo.getAnimals(),
+      farmRepo.getDailyChecks(today),
+      farmRepo.getIsolations(),
+      farmRepo.getVaccinations(),
+    ]).then(([b, a, ch, iso, vax]) => {
+      if (!active) return;
+      setBarns(b);
+      setAnimals(a);
+      setChecksToday(ch);
+      setIsolations(iso);
+      setVaccinations(vax.sort((x, y) => y.scheduled_date.localeCompare(x.scheduled_date)));
+      if (selectedBarnId) setTargetBarnId(selectedBarnId);
+      else if (b.length > 0 && !targetBarnId) setTargetBarnId(b[0].id);
+      if (b.length > 0 && !vaxBarnId) setVaxBarnId(b[0].id);
+    });
+    return () => {
+      active = false;
+    };
+  }, [refreshTick, selectedBarnId]);
+
+  const activeBarn = barns.find((b) => b.id === selectedBarnId) ?? null;
+  const activeIsolatedIds = new Set(isolations.filter((i) => !i.exit_date).map((i) => i.animal_id));
+  const animalMap = new Map(animals.map((a) => [a.id, a]));
+  const barnMap = new Map(barns.map((b) => [b.id, b.name]));
+
+  const handleCreateBarn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    await farmRepo.createBarn({
+      name: barnName,
+      species_focus: barnFocus,
+      capacity: Number(barnCapacity) || 25,
+    });
+    setBarnName('');
+    setShowAddBarn(false);
+    onDataChanged();
+  };
+
+  const handleCreateAnimal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    try {
+      const { result: created, undo } = await farmRepo.runWithUndo(
+        `تم تسجيل الرأس ${earTag.trim()}`,
+        () =>
+          farmRepo.addAnimal({
+            ear_tag: earTag,
+            species,
+            sex,
+            purpose,
+            fattening_cycle_id: null,
+            approx_birth_date: approxBirthDate,
+            source,
+            barn_id: selectedBarnId || targetBarnId,
+            mother_id: motherId || null,
+            entry_date: entryDate,
+            entry_weight_kg: entryWeight ? Number(entryWeight) : null,
+            purchase_price: source === 'purchase' && purchasePrice ? Number(purchasePrice) : 0,
+            purchase_trader_id: null,
+            payment_mode: 'cash',
+            notes: animalNotes,
+          }),
+      );
+      setEarTag('');
+      setEntryWeight('');
+      setPurchasePrice('');
+      setAnimalNotes('');
+      setMotherId('');
+      setShowAddAnimal(false);
+      if (onSavedWithUndo) onSavedWithUndo(undo);
+      else onDataChanged();
+      onOpenAnimal(created.id);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'تعذر تسجيل الرأس');
+    }
+  };
+
+  const handleAddVax = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { undo } = await farmRepo.runWithUndo(`تمت جدولة تحصين: ${vaxName.trim()}`, () =>
+      farmRepo.addVaccination({
+        barn_id: vaxBarnId,
+        vaccine_name: vaxName,
+        dose: vaxDose,
+        scheduled_date: vaxDate,
+        cost: null,
+      }),
+    );
+    setVaxName('');
+    setShowAddVax(false);
+    if (onSavedWithUndo) onSavedWithUndo(undo);
+    else onDataChanged();
+  };
+
+  if (activeBarn) {
+    const barnAnimals = animals.filter((a) => {
+      if (a.barn_id !== activeBarn.id) return false;
+      if (statusFilter === 'present') return a.status === 'present';
+      return true;
+    });
+    const barnChecks = checksToday.filter((c) => c.barn_id === activeBarn.id);
+    const checkedToday = barnChecks.length > 0;
+
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onSelectBarn(null)}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white border border-[#E2E6DF]"
+              aria-label="رجوع"
+            >
+              <ArrowRight className="w-5 h-5" />
+            </button>
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">{activeBarn.name}</h2>
+              <div className="text-xs text-[#526056] mt-0.5">
+                {speciesLabel(activeBarn.species_focus)} ·{' '}
+                {formatNumber(animals.filter((a) => a.barn_id === activeBarn.id && a.status === 'present').length)} /{' '}
+                {formatNumber(activeBarn.capacity)} رأس
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenDailyCheck(activeBarn.id)}
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold flex items-center gap-2"
+            >
+              <ClipboardCheck className="w-4 h-4 text-[#15693E]" />
+              <span>{checkedToday ? 'جولة اليوم مسجلة' : 'تنفيذ الجولة'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setErrorMsg(null);
+                setTargetBarnId(activeBarn.id);
+                setShowAddAnimal(true);
+              }}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              <span>تسجيل رأس</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
+          <button
+            type="button"
+            onClick={() => setStatusFilter('present')}
+            className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
+              statusFilter === 'present' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            }`}
+          >
+            الموجودة حالياً
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatusFilter('all')}
+            className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
+              statusFilter === 'all' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+            }`}
+          >
+            الكل
+          </button>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
+          {barnAnimals.length === 0 ? (
+            <div className="p-8 text-center text-sm text-[#526056]">لا توجد رؤوس مطابقة.</div>
+          ) : (
+            barnAnimals.map((animal) => (
+              <button
+                key={animal.id}
+                type="button"
+                onClick={() => onOpenAnimal(animal.id)}
+                className="w-full min-h-[68px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-right hover:bg-[#F7F8F6]"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono font-bold text-lg text-[#141C16]">
+                      {animal.ear_tag}
+                    </span>
+                    <span className="text-[#526056]">·</span>
+                    <span className="text-sm font-semibold text-[#141C16]">
+                      {speciesSingleLabel(animal.species)} ({sexLabel(animal.sex)})
+                    </span>
+                  </div>
+                  <div className="text-xs text-[#526056] mt-1">
+                    {purposeLabel(animal.purpose)} · {sourceLabel(animal.source)}
+                  </div>
+                </div>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <StatusBadge
+                    status={animal.status}
+                    isolated={activeIsolatedIds.has(animal.id)}
+                  />
+                  <span className="text-xs font-semibold text-[#15693E]">عرض الملف</span>
+                </div>
+              </button>
+            ))
+          )}
+        </div>
+        {renderAddAnimalModal()}
+      </div>
+    );
+  }
+
+  function renderAddAnimalModal() {
+    if (!showAddAnimal) return null;
+    const femaleAnimals = animals.filter((a) => a.sex === 'female');
+    return (
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+        <form
+          onSubmit={handleCreateAnimal}
+          className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-[#141C16]">تسجيل رأس جديدة</h3>
+            <button
+              type="button"
+              onClick={() => setShowAddAnimal(false)}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          {errorMsg && (
+            <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm text-[#C81E1E]">{errorMsg}</div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">رقم الأذن *</label>
+              <input
+                required
+                type="text"
+                value={earTag}
+                onChange={(e) => setEarTag(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">العنبر</label>
+              <select
+                value={selectedBarnId || targetBarnId}
+                onChange={(e) => setTargetBarnId(e.target.value)}
+                disabled={Boolean(selectedBarnId)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                {barns.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">النوع</label>
+              <select
+                value={species}
+                onChange={(e) => setSpecies(e.target.value as Species)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                <option value="cow">أبقار</option>
+                <option value="buffalo">جاموس</option>
+                <option value="sheep">أغنام</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">الجنس</label>
+              <select
+                value={sex}
+                onChange={(e) => setSex(e.target.value as AnimalSex)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                <option value="female">أنثى</option>
+                <option value="male">ذكر</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">الغرض</label>
+              <select
+                value={purpose}
+                onChange={(e) => setPurpose(e.target.value as AnimalPurpose)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                <option value="breeding">تربية</option>
+                <option value="fattening">تسمين</option>
+                <option value="general">عام</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">المصدر</label>
+              <select
+                value={source}
+                onChange={(e) => setSource(e.target.value as AnimalSource)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                <option value="purchase">شراء</option>
+                <option value="born_on_farm">مولود بالمزرعة</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">وزن الدخول (كجم)</label>
+              <input
+                type="number"
+                step="0.1"
+                value={entryWeight}
+                onChange={(e) => setEntryWeight(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ الدخول</label>
+              <input
+                type="date"
+                value={entryDate}
+                onChange={(e) => setEntryDate(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">الميلاد التقريبي</label>
+              <input
+                type="date"
+                value={approxBirthDate}
+                onChange={(e) => setApproxBirthDate(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">الأم (إن وجدت)</label>
+              <select
+                value={motherId}
+                onChange={(e) => setMotherId(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                <option value="">غير محددة</option>
+                {femaleAnimals.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.ear_tag}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {source === 'purchase' && (
+              <div>
+                <label className="block text-xs font-semibold text-[#526056] mb-1">سعر الشراء</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={purchasePrice}
+                  onChange={(e) => setPurchasePrice(e.target.value)}
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                />
+              </div>
+            )}
+          </div>
+
+          <input
+            type="text"
+            value={animalNotes}
+            onChange={(e) => setAnimalNotes(e.target.value)}
+            placeholder="ملاحظات اختيارية..."
+            className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+          />
+
+          <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
+            حفظ ملف الرأس
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">العنابر والرؤوس والعزل والتحصين</h2>
+          <p className="text-sm text-[#526056] mt-0.5">إدارة العنابر، حالات العزل، وجدول التحصينات</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setErrorMsg(null);
+              setShowAddAnimal(true);
+            }}
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            <span>تسجيل رأس</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddVax(true)}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold flex items-center gap-1.5"
+          >
+            <Syringe className="w-4 h-4 text-[#15693E]" />
+            <span>جدولة تحصين</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddBarn(true)}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold flex items-center gap-1.5"
+          >
+            <Warehouse className="w-4 h-4 text-[#15693E]" />
+            <span>إضافة عنبر</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Sub-Tabs */}
+      <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
+        <button
+          type="button"
+          onClick={() => setOverviewTab('barns')}
+          className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
+            overviewTab === 'barns' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+          }`}
+        >
+          العنابر ({barns.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setOverviewTab('isolations')}
+          className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
+            overviewTab === 'isolations' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+          }`}
+        >
+          العزل ({isolations.filter((i) => !i.exit_date).length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setOverviewTab('vaccinations')}
+          className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
+            overviewTab === 'vaccinations' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+          }`}
+        >
+          التحصينات ({vaccinations.filter((v) => v.status === 'scheduled').length})
+        </button>
+      </div>
+
+      {overviewTab === 'barns' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {barns.map((barn) => {
+            const presentCount = animals.filter(
+              (a) => a.barn_id === barn.id && a.status === 'present',
+            ).length;
+            const barnChecks = checksToday.filter((c) => c.barn_id === barn.id);
+            const checkedToday = barnChecks.length > 0;
+            const hasAbnormal = barnChecks.some((c) => !c.is_all_ok);
+
+            return (
+              <div
+                key={barn.id}
+                className="rounded-2xl bg-white border border-[#E2E6DF] p-5 flex flex-col justify-between gap-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-lg font-bold text-[#141C16]">{barn.name}</h3>
+                    <div className="text-xs text-[#526056] mt-1">
+                      {speciesLabel(barn.species_focus)} · السعة {formatNumber(barn.capacity)} رأس
+                    </div>
+                  </div>
+                  <div className="text-left">
+                    <div className="text-2xl font-bold text-[#141C16] tabular-nums">
+                      {formatNumber(presentCount)}
+                    </div>
+                    <div className="text-xs text-[#526056]">موجودة</div>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#E2E6DF] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold">
+                    {!checkedToday ? (
+                      <>
+                        <ClipboardCheck className="w-4 h-4 text-[#B45309]" />
+                        <span className="text-[#B45309]">لم تتم جولة اليوم</span>
+                      </>
+                    ) : hasAbnormal ? (
+                      <>
+                        <AlertTriangle className="w-4 h-4 text-[#C81E1E]" />
+                        <span className="text-[#C81E1E]">حالة غير طبيعية</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-[#15693E]" />
+                        <span className="text-[#15693E]">جولة اليوم سليمة</span>
+                      </>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectBarn(barn.id)}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F7F8F6] text-sm font-semibold text-[#141C16]"
+                  >
+                    عرض الرؤوس
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {overviewTab === 'isolations' && (
+        <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
+          {isolations.length === 0 ? (
+            <div className="p-8 text-center text-sm text-[#526056]">لا توجد سجلات عزل.</div>
+          ) : (
+            isolations.map((iso) => {
+              const animal = animalMap.get(iso.animal_id);
+              const isOpen = !iso.exit_date;
+              return (
+                <div key={iso.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <ShieldAlert className={`w-4 h-4 ${isOpen ? 'text-[#C81E1E]' : 'text-[#526056]'}`} />
+                      {animal && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenAnimal(animal.id)}
+                          className="font-mono font-bold text-base text-[#141C16] underline"
+                        >
+                          {animal.ear_tag}
+                        </button>
+                      )}
+                      <span className="text-xs font-bold text-[#C81E1E]">
+                        {isOpen ? 'قيد العزل حالياً' : `خرجت ${formatArabicDate(iso.exit_date)}`}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#526056] mt-1">
+                      دخول: {formatArabicDate(iso.entry_date)} · السبب: {iso.reason}
+                    </div>
+                  </div>
+
+                  {isOpen && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await farmRepo.exitIsolation(iso.id, getTodayIsoDate());
+                        onDataChanged();
+                      }}
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-xs font-semibold"
+                    >
+                      إخراج من العزل اليوم
+                    </button>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {overviewTab === 'vaccinations' && (
+        <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
+          {vaccinations.length === 0 ? (
+            <div className="p-8 text-center text-sm text-[#526056]">لا توجد تحصينات مسجلة.</div>
+          ) : (
+            vaccinations.map((v) => (
+              <div key={v.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="font-bold text-sm text-[#141C16]">{v.vaccine_name}</div>
+                  <div className="text-xs text-[#526056] mt-0.5">
+                    {v.animal_id ? `رأس ${animalMap.get(v.animal_id)?.ear_tag ?? ''}` : barnMap.get(v.barn_id ?? '') ?? 'عام'} · الجرعة: {v.dose} · الموعد: {formatArabicDate(v.scheduled_date)}
+                  </div>
+                </div>
+                {v.status === 'scheduled' ? (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await farmRepo.markVaccinationDone(v.id, getTodayIsoDate());
+                      onDataChanged();
+                    }}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#15693E] text-white text-xs font-semibold flex items-center gap-1.5"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>تم التحصين</span>
+                  </button>
+                ) : (
+                  <span className="text-xs font-bold text-[#15693E]">
+                    تم ({formatArabicDate(v.administered_date)})
+                  </span>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* Add Barn Modal */}
+      {showAddBarn && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+          <form
+            onSubmit={handleCreateBarn}
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-[#141C16]">إضافة عنبر جديد</h3>
+              <button type="button" onClick={() => setShowAddBarn(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <input
+              required
+              type="text"
+              value={barnName}
+              onChange={(e) => setBarnName(e.target.value)}
+              placeholder="اسم العنبر *"
+              className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <select
+                value={barnFocus}
+                onChange={(e) => setBarnFocus(e.target.value as Species | 'mixed')}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                <option value="cow">أبقار</option>
+                <option value="buffalo">جاموس</option>
+                <option value="sheep">أغنام</option>
+                <option value="mixed">مختلط</option>
+              </select>
+              <input
+                type="number"
+                min="1"
+                value={barnCapacity}
+                onChange={(e) => setBarnCapacity(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+              />
+            </div>
+            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
+              حفظ العنبر
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Add Vaccination Modal */}
+      {showAddVax && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+          <form
+            onSubmit={handleAddVax}
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-[#141C16]">جدولة تحصين لعنبر</h3>
+              <button type="button" onClick={() => setShowAddVax(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <input
+              required
+              type="text"
+              value={vaxName}
+              onChange={(e) => setVaxName(e.target.value)}
+              placeholder="اسم التحصين (مثال: الحمى القلاعية) *"
+              className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <select
+                value={vaxBarnId}
+                onChange={(e) => setVaxBarnId(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                {barns.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="date"
+                value={vaxDate}
+                onChange={(e) => setVaxDate(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              />
+              <input
+                type="text"
+                value={vaxDose}
+                onChange={(e) => setVaxDose(e.target.value)}
+                placeholder="الجرعة"
+                className="col-span-2 w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              />
+            </div>
+            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
+              حفظ موعد التحصين
+            </button>
+          </form>
+        </div>
+      )}
+
+      {renderAddAnimalModal()}
+    </div>
+  );
+};
+
+const StatusBadge: React.FC<{ status: AnimalStatus; isolated?: boolean }> = ({
+  status,
+  isolated,
+}) => {
+  if (isolated && status === 'present') {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-xs font-bold text-[#B45309]">
+        <span className="w-2 h-2 rounded-full bg-[#B45309]" />
+        <span>في العزل</span>
+      </span>
+    );
+  }
+  const style =
+    status === 'present'
+      ? 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]'
+      : status === 'dead'
+        ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]'
+        : 'bg-[#F7F8F6] border-[#E2E6DF] text-[#141C16]';
+  const dot =
+    status === 'present'
+      ? 'bg-[#15693E]'
+      : status === 'dead'
+        ? 'bg-[#C81E1E]'
+        : 'bg-[#526056]';
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${style}`}
+    >
+      <span className={`w-2 h-2 rounded-full ${dot}`} />
+      <span>{statusLabel(status)}</span>
+    </span>
+  );
+};
