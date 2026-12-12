@@ -4,7 +4,7 @@
 
 .header {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 0.6rem;
   background: var(--brand-strong);
@@ -317,4 +317,28 @@
   object-fit: contain;
   border-radius: 50%;
   background: var(--surface);
+}
+
+.backupLink {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand-soft);
+  padding: 0.35rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab {
+  min-height: 44px;
+  align-content: center;
+}
+
+.cardLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import shell from './farm-shell.module.css';
 import {
@@ -8,14 +9,12 @@ import {
   herdCounts,
   listAnimals,
   listBarns,
-  listRounds,
   newId,
   saveAnimal,
   saveBarn,
   type Animal,
   type Barn,
   type BarnCategory,
-  type InspectionRound,
 } from './store';
 
 const CATEGORY_LABEL: Record<BarnCategory, string> = {
@@ -32,25 +31,25 @@ const today = () => new Date().toISOString().slice(0, 10);
 export function HerdScreen() {
   const [barns, setBarns] = useState<Barn[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
-  const [rounds, setRounds] = useState<InspectionRound[]>([]);
-  const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(null);
+  const searchParams = useSearchParams();
+  const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(
+    searchParams.get('form') === 'animal' ? 'animal' : null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    const [nextBarns, nextAnimals, nextRounds] = await Promise.all([listBarns(), listAnimals(), listRounds()]);
+    const [nextBarns, nextAnimals] = await Promise.all([listBarns(), listAnimals()]);
     setBarns(nextBarns);
     setAnimals(nextAnimals);
-    setRounds(nextRounds);
   }, []);
 
   useEffect(() => {
     let alive = true;
     void (async () => {
-      const [nextBarns, nextAnimals, nextRounds] = await Promise.all([listBarns(), listAnimals(), listRounds()]);
+      const [nextBarns, nextAnimals] = await Promise.all([listBarns(), listAnimals()]);
       if (!alive) return;
       setBarns(nextBarns);
       setAnimals(nextAnimals);
-      setRounds(nextRounds);
     })();
     return () => {
       alive = false;
@@ -96,6 +95,9 @@ export function HerdScreen() {
     };
     if (!animal.tag) return setNotice('اكتب رقم الأذن/الكود.');
     if (!barnId) return setNotice('اختار العنبر.');
+    if (animals.some((row) => row.tag.trim() === animal.tag)) {
+      return setNotice(`الرقم ${animal.tag} مسجل بالفعل لرأس تاني. اختار رقم أذن مختلف.`);
+    }
     await saveAnimal(animal);
     setOpenForm(null);
     setNotice(`اتسجل الرأس ${animal.tag}.`);
@@ -200,7 +202,6 @@ export function HerdScreen() {
               const inside = animals.filter((animal) => animal.barnId === barn.id && animal.status === 'ACTIVE');
               const males = inside.filter((animal) => animal.sex === 'MALE').length;
               const females = inside.length - males;
-              const unhealthy = rounds.some((round) => round.barnId === barn.id && Object.values(round.scores).some((score) => score < 3));
               const percent = barn.capacity > 0 ? Math.min(100, Math.round((inside.length / barn.capacity) * 100)) : 0;
               return (
                 <article className={shell.card} key={barn.id}>
@@ -209,7 +210,7 @@ export function HerdScreen() {
                       <div className={shell.cardTitle}>{barn.name}</div>
                       <div className={shell.cardSub}>{CATEGORY_LABEL[barn.category]}</div>
                     </div>
-                    <span className={unhealthy ? shell.pillAlert : shell.pillOk}>{unhealthy ? '⚠ تنبيه صحي' : '✓ مستقر'}</span>
+                    <span className={shell.pillOk}>✓ مستقر</span>
                   </div>
                   <div className={shell.cardSub}>العدد الحالي: {inside.length} / {barn.capacity}</div>
                   <div className={shell.cardSub}>ذكور: {males} | إناث: {females}</div>

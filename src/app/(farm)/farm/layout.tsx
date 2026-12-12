@@ -19,8 +19,8 @@ export default function FarmLayout({ children }: Readonly<{ children: ReactNode 
           <strong>تيرانكس</strong>
           <small>● يعمل محليًا بدون إنترنت (PWA)</small>
         </div>
-        <Link className={shell.logo} href="/" aria-label="رجوع">✕</Link>
         <Link className={shell.addButton} href="/farm?form=animal">+ إضافة رأس</Link>
+        <Link className={shell.backupLink} href="/farm/settings">💾 نسخة احتياطية</Link>
       </header>
       <FarmPwa />
       <main style={{ flex: 1 }}>{children}</main>

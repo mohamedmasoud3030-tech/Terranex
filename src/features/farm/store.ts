@@ -36,16 +36,6 @@ export type Animal = Readonly<{
   createdAt: string;
 }>;
 
-export type InspectionRound = Readonly<{
-  id: string;
-  barnId: string;
-  supervisor: string;
-  date: string;
-  scores: Record<string, number>;
-  notes: string | null;
-  createdAt: string;
-}>;
-
 export type Breeding = Readonly<{
   id: string;
   motherId: string;
@@ -53,6 +43,8 @@ export type Breeding = Readonly<{
   gestationDays: number;
   dueDate: string;
   notes: string | null;
+  /** True once a birth was recorded for this pregnancy; it cannot be used again. */
+  completed?: boolean;
   createdAt: string;
 }>;
 
@@ -71,7 +63,6 @@ export type FarmBackup = Readonly<{
   exportedAt: string;
   barns: Barn[];
   animals: Animal[];
-  rounds: InspectionRound[];
   breedings: Breeding[];
   births: Birth[];
 }>;
@@ -80,7 +71,6 @@ const DB_NAME = 'terranex-farm';
 const DB_VERSION = 1;
 const BARNS = 'barns';
 const ANIMALS = 'animals';
-const ROUNDS = 'rounds';
 const BREEDINGS = 'breedings';
 const BIRTHS = 'births';
 
@@ -91,7 +81,6 @@ function openDb(): Promise<IDBDatabase> {
       const db = request.result;
       if (!db.objectStoreNames.contains(BARNS)) db.createObjectStore(BARNS, { keyPath: 'id' });
       if (!db.objectStoreNames.contains(ANIMALS)) db.createObjectStore(ANIMALS, { keyPath: 'id' });
-      if (!db.objectStoreNames.contains(ROUNDS)) db.createObjectStore(ROUNDS, { keyPath: 'id' });
       if (!db.objectStoreNames.contains(BREEDINGS)) db.createObjectStore(BREEDINGS, { keyPath: 'id' });
       if (!db.objectStoreNames.contains(BIRTHS)) db.createObjectStore(BIRTHS, { keyPath: 'id' });
     };
@@ -144,34 +133,29 @@ export const listAnimals = () => readAll<Animal>(ANIMALS);
 export const saveBarn = (barn: Barn) => writeOne(BARNS, barn);
 export const saveAnimal = (animal: Animal) => writeOne(ANIMALS, animal);
 
-export const listRounds = () => readAll<InspectionRound>(ROUNDS);
 export const listBreedings = () => readAll<Breeding>(BREEDINGS);
 export const listBirths = () => readAll<Birth>(BIRTHS);
-export const saveRound = (round: InspectionRound) => writeOne(ROUNDS, round);
 export const saveBreeding = (breeding: Breeding) => writeOne(BREEDINGS, breeding);
 export const saveBirth = (birth: Birth) => writeOne(BIRTHS, birth);
 
 export async function exportBackup(): Promise<FarmBackup> {
-  const [barns, animals, rounds, breedings, births] = await Promise.all([
+  const [barns, animals, breedings, births] = await Promise.all([
     listBarns(),
     listAnimals(),
-    listRounds(),
     listBreedings(),
     listBirths(),
   ]);
-  return { version: 1, exportedAt: new Date().toISOString(), barns, animals, rounds, breedings, births };
+  return { version: 1, exportedAt: new Date().toISOString(), barns, animals, breedings, births };
 }
 
 /** Replaces everything with the file's content; the caller confirms first. */
 export async function importBackup(backup: FarmBackup): Promise<void> {
   await clearStore(BIRTHS);
   await clearStore(BREEDINGS);
-  await clearStore(ROUNDS);
   await clearStore(ANIMALS);
   await clearStore(BARNS);
   for (const barn of backup.barns ?? []) await saveBarn(barn);
   for (const animal of backup.animals ?? []) await saveAnimal(animal);
-  for (const round of backup.rounds ?? []) await saveRound(round);
   for (const breeding of backup.breedings ?? []) await saveBreeding(breeding);
   for (const birth of backup.births ?? []) await saveBirth(birth);
 }

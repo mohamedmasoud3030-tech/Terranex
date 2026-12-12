@@ -5,7 +5,8 @@
 // (/farm and its tabs) open with no network after the first load. Static assets are
 // cache-first with a background refresh. A new build activates immediately and
 // drops every cache from an older version.
-const VERSION = 'terranex-pilot-v2';
+const VERSION = 'terranex-farm-v3';
+const RUNTIME_LIMIT = 60;
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SHELL_URLS = ['/offline', '/icons/icon-192.png', '/icons/icon-512.png'];
@@ -28,11 +29,21 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// Keeps the runtime cache from growing forever: the newest entries win.
+async function trim(cache) {
+  const keys = await cache.keys();
+  if (keys.length <= RUNTIME_LIMIT) return;
+  await Promise.all(keys.slice(0, keys.length - RUNTIME_LIMIT).map((key) => cache.delete(key)));
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(RUNTIME_CACHE);
   try {
     const fresh = await fetch(request);
-    if (fresh && fresh.ok) await cache.put(request, fresh.clone());
+    if (fresh && fresh.ok) {
+      await cache.put(request, fresh.clone());
+      await trim(cache);
+    }
     return fresh;
   } catch (error) {
     const cached = await cache.match(request);
@@ -48,7 +59,10 @@ async function cacheFirst(request) {
   const cached = await cache.match(request);
   const refresh = fetch(request)
     .then(async (response) => {
-      if (response && response.ok) await cache.put(request, response.clone());
+      if (response && response.ok) {
+        await cache.put(request, response.clone());
+        await trim(cache);
+      }
       return response;
     })
     .catch(() => null);

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import shell from './farm-shell.module.css';
+import { money } from './format';
 import { listAnimals, listBarns, type Animal, type Barn } from './store';
 
 const CATEGORY_LABEL = { CATTLE: 'عنبر أبقار/عجول', SHEEP: 'عنبر أغنام/ماعز' } as const;
@@ -125,7 +126,7 @@ export function BarnScreen({ barnId }: Readonly<{ barnId: string }>) {
                   </div>
                   <div className={shell.pairBox}>
                     <span className={shell.pairLabel}>سعر الشراء</span>
-                    <span className={shell.pairValue}>{animal.purchasePrice.toLocaleString('ar-EG')} ج.م</span>
+                    <span className={shell.pairValue}>{money(animal.purchasePrice)}</span>
                   </div>
                 </div>
                 <Link className={shell.cardLink} href={`/farm/heads/${animal.id}`}>عرض الملف والسجل الكامل ←</Link>
