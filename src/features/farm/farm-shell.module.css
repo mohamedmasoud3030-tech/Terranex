@@ -242,3 +242,71 @@
   font-weight: 700;
   font-size: 0.82rem;
 }
+
+.counterGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.counter {
+  background: var(--surface);
+  border: 1px solid var(--brand-soft);
+  border-radius: 1rem;
+  padding: 0.7rem 0.4rem;
+  text-align: center;
+}
+
+.counterLabel {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-2);
+  margin-bottom: 0.2rem;
+}
+
+.counterValue {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.counterTotal {
+  color: var(--brand);
+}
+
+.counterCattle {
+  color: var(--ink);
+}
+
+.counterSheep {
+  color: var(--warning);
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--brand-soft);
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+}
+
+.searchInput {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  outline: none;
+}
+
+.tabBadge {
+  background: var(--warning-wash);
+  color: var(--warning-ink);
+  border-radius: 999px;
+  padding: 0 0.35rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  margin-inline-start: 0.15rem;
+}

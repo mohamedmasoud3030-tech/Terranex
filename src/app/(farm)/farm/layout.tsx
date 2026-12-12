@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { FarmPwa } from './_pwa';
 import { FarmTabs } from './_tabs';
 import shell from '@/features/farm/farm-shell.module.css';
 
@@ -18,6 +19,7 @@ export default function FarmLayout({ children }: Readonly<{ children: ReactNode 
         <Link className={shell.logo} href="/" aria-label="رجوع">✕</Link>
         <Link className={shell.addButton} href="/farm?form=animal">+ إضافة رأس</Link>
       </header>
+      <FarmPwa />
       <main style={{ flex: 1 }}>{children}</main>
       <FarmTabs />
     </div>

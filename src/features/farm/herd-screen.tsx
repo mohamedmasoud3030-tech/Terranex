@@ -44,6 +44,7 @@ export function HerdScreen() {
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [rounds, setRounds] = useState<InspectionRound[]>([]);
   const [filter, setFilter] = useState<Filter>('ALL');
+  const [search, setSearch] = useState('');
   const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -69,12 +70,14 @@ export function HerdScreen() {
   }, []);
 
   const counts = herdCounts(barns, animals);
+  const term = search.trim();
   const visible = animals.filter((animal) => {
-    if (filter === 'ACTIVE') return animal.status === 'ACTIVE';
-    if (filter === 'FEMALE') return animal.status === 'ACTIVE' && animal.sex === 'FEMALE';
-    if (filter === 'MALE') return animal.status === 'ACTIVE' && animal.sex === 'MALE';
-    if (filter === 'SOLD') return animal.status === 'SOLD';
-    return true;
+    if (filter === 'ACTIVE' && animal.status !== 'ACTIVE') return false;
+    if (filter === 'FEMALE' && !(animal.status === 'ACTIVE' && animal.sex === 'FEMALE')) return false;
+    if (filter === 'MALE' && !(animal.status === 'ACTIVE' && animal.sex === 'MALE')) return false;
+    if (filter === 'SOLD' && animal.status !== 'SOLD') return false;
+    if (!term) return true;
+    return animal.tag.includes(term) || animal.breed.includes(term);
   });
 
   const barnName = new Map(barns.map((barn) => [barn.id, barn.name]));
@@ -123,11 +126,32 @@ export function HerdScreen() {
 
   return (
     <section className="stack-lg">
-      <div className="stat-grid" role="group" aria-label="إجمالي القطيع النشط">
-        <div className="stat"><span className="stat-label">أبقار/عجول</span><strong className="stat-value">{counts.cattle}</strong></div>
-        <div className="stat"><span className="stat-label">أغنام/ماعز</span><strong className="stat-value">{counts.sheep}</strong></div>
-        <div className="stat"><span className="stat-label">الكل</span><strong className="stat-value">{counts.total}</strong></div>
+      <div className={shell.counterGrid} role="group" aria-label="إجمالي القطيع النشط">
+        <div className={shell.counter}>
+          <span className={shell.counterLabel}>إجمالي القطيع النشط</span>
+          <span className={`${shell.counterValue} ${shell.counterTotal}`}>{counts.total}</span>
+        </div>
+        <div className={shell.counter}>
+          <span className={shell.counterLabel}>أبقار/عجول</span>
+          <span className={`${shell.counterValue} ${shell.counterCattle}`}>{counts.cattle}</span>
+        </div>
+        <div className={shell.counter}>
+          <span className={shell.counterLabel}>أغنام/ماعز</span>
+          <span className={`${shell.counterValue} ${shell.counterSheep}`}>{counts.sheep}</span>
+        </div>
       </div>
+
+      <label className={shell.searchRow}>
+        <span aria-hidden>🔍</span>
+        <input
+          className={shell.searchInput}
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="بحث برقم الأذن أو النوع..."
+          aria-label="بحث برقم الأذن أو النوع"
+        />
+      </label>
 
       <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }} role="group" aria-label="فلاتر القطيع">
         {FILTERS.map((item) => (
