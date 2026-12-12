@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import shell from './farm-shell.module.css';
-import { money } from './format';
+import { formatDate, money } from './format';
 import { listAnimals, listBarns, type Animal, type Barn } from './store';
 
 const CATEGORY_LABEL = { CATTLE: 'عنبر أبقار/عجول', SHEEP: 'عنبر أغنام/ماعز' } as const;
@@ -113,7 +113,7 @@ export function BarnScreen({ barnId }: Readonly<{ barnId: string }>) {
                   <div>
                     <div className={shell.cardTitle}>{animal.breed}</div>
                     <div className={shell.cardSub}>
-                      {animal.sex === 'MALE' ? 'ذكر' : 'أنثى'} • دخول {animal.entryDate}
+                      {animal.sex === 'MALE' ? 'ذكر' : 'أنثى'} • دخول <bdi>{formatDate(animal.entryDate)}</bdi>
                     </div>
                   </div>
                   <span className={shell.headTag}>#{animal.tag}</span>
