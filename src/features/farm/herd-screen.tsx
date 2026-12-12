@@ -125,9 +125,6 @@ export function HerdScreen() {
         <button type="button" className="button" onClick={() => setOpenForm(openForm === 'barn' ? null : 'barn')}>
           عنبر جديد
         </button>
-        <button type="button" className="button secondary" onClick={() => setOpenForm(openForm === 'animal' ? null : 'animal')}>
-          إضافة رأس جديدة
-        </button>
       </div>
 
       {notice ? <p className="muted" role="status">{notice}</p> : null}
