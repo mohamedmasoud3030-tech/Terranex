@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import {
   BREEDS,
@@ -247,7 +248,9 @@ export function HerdScreen() {
                   const lastWeight = animal.weights.at(-1)?.kg ?? animal.initialWeight;
                   return (
                     <tr key={animal.id}>
-                      <td data-label="الرقم"><strong>{animal.tag}</strong></td>
+                      <td data-label="الرقم">
+                        <Link href={`/farm/heads/${animal.id}`}><strong>{animal.tag}</strong></Link>
+                      </td>
                       <td data-label="السلالة">{animal.breed}</td>
                       <td data-label="الجنس">{animal.sex === 'MALE' ? 'ذكر' : 'أنثى'}</td>
                       <td data-label="العنبر">{barnName.get(animal.barnId) ?? '—'}</td>
