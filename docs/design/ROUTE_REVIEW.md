@@ -6,81 +6,19 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **79 route surfaces** (`page.tsx`) — the original brief assumed 25.
-- **109 data tables in page files, 109 with an accessible name**, plus
-  605 `scope="col"` header cells. Every table in `src` is named.
-- **273 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
-- **8 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **49 of 71 `force-dynamic` routes have a loading state.**
-- **61 of 62 workspace routes have a route-level `error.tsx`**; the one
+- **12 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **0 data tables in page files, 0 with an accessible name**, plus
+  0 `scope="col"` header cells. Every table in `src` is named.
+- **0 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
+- **0 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
+- **3 of 11 `force-dynamic` routes have a loading state.**
+- **0 of 0 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
 ## Per route
 
 | Route | Lines | Tables | Named | `<h2>` | `<Section>` | hand-rolled cards | empty states | status pills | tabs | loading | error |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--:|:--:|
-| `/assets` | 212 | 1 | 1 | 0 | 2 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/documents` | 131 | 2 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/health` | 101 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/intake` | 70 | 0 | 0 | 0 | 1 | 1 | 0 | 2 | 0 | ✓ | ✓ |
-| `/inventory` | 83 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/invite/[token]` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/invoices` | 225 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/journal` | 54 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/livestock/barns/[penId]/heads/[animalId]` | 136 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/livestock/barns/[penId]` | 128 | 2 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/livestock/barns` | 72 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/livestock` | 691 | 5 | 5 | 1 | 7 | 0 | 0 | 0 | 7 | ✓ | ✓ |
-| `/missing-project` | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
-| `/onboarding` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | — | ✓ |
-| `/owner/ask` | 70 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/owner/bank-import` | 114 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/owner` | 198 | 2 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/` (home) | 411 | 1 | 1 | 0 | 2 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/parties/[partyId]` | 196 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/parties` | 247 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 2 | ✗ | ✓ |
-| `/portfolios/[portfolioId]` | 424 | 3 | 3 | 0 | 6 | 0 | 2 | 2 | 0 | ✓ | ✓ |
-| `/portfolios/new` | 40 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✓ | ✓ |
-| `/portfolios` | 73 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/adjustments` | 61 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/agriculture` | 1802 | 15 | 15 | 0 | 14 | 0 | 0 | 9 | 13 | ✓ | ✓ |
-| `/projects/[projectId]/budget` | 307 | 3 | 3 | 0 | 4 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/cash` | 320 | 4 | 4 | 0 | 6 | 0 | 0 | 2 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/close` | 425 | 2 | 2 | 0 | 3 | 0 | 0 | 4 | 3 | ✓ | ✓ |
-| `/projects/[projectId]/controls` | 177 | 1 | 1 | 0 | 4 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/costs` | 507 | 3 | 3 | 0 | 5 | 0 | 0 | 4 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/funding` | 232 | 3 | 3 | 0 | 5 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/governance` | 181 | 3 | 3 | 0 | 3 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/intake` | 1062 | 3 | 3 | 7 | 1 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/integrity` | 466 | 8 | 8 | 0 | 7 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/investors` | 108 | 1 | 1 | 0 | 3 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/animals/[animalId]` | 129 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/projects/[projectId]/livestock/animals` | 595 | 0 | 0 | 0 | 4 | 0 | 0 | 1 | 4 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/batch-money` | 268 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 4 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/bookings` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/cycle` | 379 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/inventory/issue` | 66 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/inventory` | 130 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/money` | 114 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/operations` | 265 | 0 | 0 | 0 | 5 | 0 | 0 | 3 | 5 | ✓ | ✓ |
-| `/projects/[projectId]/livestock` | 1181 | 1 | 1 | 0 | 28 | 0 | 0 | 5 | 12 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/report` | 652 | 5 | 5 | 0 | 7 | 0 | 0 | 1 | 6 | ✓ | ✓ |
-| `/projects/[projectId]/livestock/tables` | 218 | 4 | 4 | 0 | 5 | 0 | 0 | 0 | 5 | ✓ | ✓ |
-| `/projects/[projectId]/operations` | 1478 | 7 | 7 | 9 | 9 | 2 | 0 | 10 | 9 | ✓ | ✓ |
-| `/projects/[projectId]/overview` | 213 | 1 | 1 | 0 | 4 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/projects/[projectId]` | 161 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/pilot` | 659 | 8 | 8 | 0 | 9 | 0 | 10 | 6 | 12 | ✓ | ✓ |
-| `/projects/[projectId]/procurement` | 674 | 4 | 4 | 0 | 6 | 0 | 0 | 10 | 0 | ✓ | ✓ |
-| `/projects/[projectId]/revenue` | 529 | 6 | 6 | 1 | 6 | 1 | 2 | 6 | 5 | ✓ | ✓ |
-| `/projects/[projectId]/statements` | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
-| `/projects/[projectId]/terms` | 155 | 1 | 1 | 0 | 3 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/projects/new` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
-| `/projects` | 141 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | ✓ | ✓ |
-| `/reports` | 94 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/settings` | 71 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/setup` | 110 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✗ | ✓ |
-| `/transactions` | 100 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
-| `/vat` | 45 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/(farm)/farm/barns/[barnId]` | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(farm)/farm/breeding` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(farm)/farm/heads/[animalId]` | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
@@ -88,15 +26,10 @@ has drifted from the code is worse than no count at all.
 | `/(farm)/farm` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(farm)/farm/rounds` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(farm)/farm/settings` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot/batch` | 43 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot/head` | 46 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot/money` | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot` | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(pilot)/pilot/summary` | 99 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/offline` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | ✓ |
-| `/print/booking/[bookingId]` | 85 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
+| `/` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | — |
 | `/reset-password` | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 
 `loading` is `—` for routes that are not `force-dynamic` and so render synchronously.
@@ -132,16 +65,16 @@ Applied to every route, and verified rather than asserted:
 
 ## Where it is not done — the honest remainder
 
-1. **`<Section>` adoption is 213 against 7 hand-rolled
+1. **`<Section>` adoption is 0 against 0 hand-rolled
    `<section className="card stack">`.** Every titled card section in the workspace now
    composes the primitive. The six that remain are deliberate: three page shells
    (`shell-form*` — an h1 form surface, not a titled section) and three heading-less
    content cards carrying a table inside a logical section. The counter itself was also
    order-blind — `<section id="x" className="card stack">` escaped it entirely, hiding
    twelve sections in close and pilot — and now reads attributes in any order.
-2. **18 bare `<h2>`** rely on a global style rule rather than `<Section>`'s
+2. **0 bare `<h2>`** rely on a global style rule rather than `<Section>`'s
    `aria-labelledby` association. Correct today, weaker than it should be.
-3. **14 inline empty notes** remain, and they are the deliberate form:
+3. **0 inline empty notes** remain, and they are the deliberate form:
    `<p className="empty">` centred one-liners inside sections that simply have no rows
    (`EmptyState compact` would start-align and bold them, which reads worse for a
    "nothing here" note). Every card-level empty state goes through `<EmptyState>`, and
@@ -149,7 +82,7 @@ Applied to every route, and verified rather than asserted:
 4. **No browser in the build sandbox.** Responsive behaviour, focus order and reduced-motion
    were checked by CSS inspection and tests, not by rendering. The 360px target is expressed
    in the breakpoints but has not been looked at on a phone.
-5. **`error.tsx` exists on 61 of the 62 workspace routes.** The one
+5. **`error.tsx` exists on 0 of the 0 workspace routes.** The one
    exception is `/statements`, which is a redirect to the participants page (statements
    wait on the R14 policy pack) and renders nothing of its own — a route-level boundary
    there would be dead weight, so the workspace boundary is the correct net.
