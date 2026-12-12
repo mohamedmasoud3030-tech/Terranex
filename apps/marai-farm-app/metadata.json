@@ -1,0 +1,6 @@
+{
+  "name": "مراعي - نظام إدارة مزرعة المواشي",
+  "description": "تطبيق ويب تقدمي لإدارة مزرعة الأبقار والجاموس والأغنام، يعمل بدون إنترنت لحساب الربحية والجولات اليومية والتناسل والأوزان.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

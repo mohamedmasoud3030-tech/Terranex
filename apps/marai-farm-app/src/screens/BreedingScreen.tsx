@@ -1,0 +1,575 @@
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, Baby, Check, Plus, X } from 'lucide-react';
+import { farmRepo } from '../data/repository';
+import { getTodayIsoDate, getUpcomingBirthAlerts } from '../domain/calculations';
+import type {
+  Animal,
+  AnimalSex,
+  BirthAlert,
+  Breeding,
+  FarmSettings,
+  MotherBreedingAnalytics,
+} from '../domain/types';
+import {
+  formatArabicDate,
+  formatNumber,
+  pregnancyStatusLabel,
+  speciesSingleLabel,
+} from '../utils/formatters';
+
+interface BreedingScreenProps {
+  refreshTick: number;
+  onOpenAnimal: (animalId: string) => void;
+  onDataChanged: () => void;
+}
+
+export const BreedingScreen: React.FC<BreedingScreenProps> = ({
+  refreshTick,
+  onOpenAnimal,
+  onDataChanged,
+}) => {
+  const [breedings, setBreedings] = useState<Breeding[]>([]);
+  const [animals, setAnimals] = useState<Animal[]>([]);
+  const [mothers, setMothers] = useState<MotherBreedingAnalytics[]>([]);
+  const [settings, setSettings] = useState<FarmSettings | null>(null);
+  const [alerts, setAlerts] = useState<BirthAlert[]>([]);
+  const [tab, setTab] = useState<'active' | 'mothers' | 'pending' | 'history'>('active');
+
+  const [showInsemModal, setShowInsemModal] = useState(false);
+  const [birthTarget, setBirthTarget] = useState<Breeding | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [femaleId, setFemaleId] = useState('');
+  const [insemDate, setInsemDate] = useState(getTodayIsoDate());
+  const [sireInfo, setSireInfo] = useState('');
+
+  const [birthDate, setBirthDate] = useState(getTodayIsoDate());
+  const [newborns, setNewborns] = useState<
+    Array<{ ear_tag: string; sex: AnimalSex; birth_weight_kg: string; estimated_value: string }>
+  >([{ ear_tag: '', sex: 'female', birth_weight_kg: '', estimated_value: '' }]);
+
+  useEffect(() => {
+    let active = true;
+    const today = getTodayIsoDate();
+    Promise.all([
+      farmRepo.getBreedings(),
+      farmRepo.getAnimals(),
+      farmRepo.getMotherAnalyticsList(),
+      farmRepo.getSettings(),
+    ]).then(([b, a, m, s]) => {
+      if (!active) return;
+      setBreedings(b.slice().sort((x, y) => x.expected_birth_date.localeCompare(y.expected_birth_date)));
+      setAnimals(a);
+      setMothers(m);
+      setSettings(s);
+      setAlerts(getUpcomingBirthAlerts(b, a, s, today));
+      const presentFemales = a.filter((x) => x.status === 'present' && x.sex === 'female');
+      if (presentFemales.length > 0 && !femaleId) {
+        setFemaleId(presentFemales[0].id);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [refreshTick]);
+
+  const animalMap = new Map(animals.map((a) => [a.id, a]));
+  const presentFemales = animals.filter((a) => a.status === 'present' && a.sex === 'female');
+
+  const handleRecordInsemination = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    try {
+      await farmRepo.recordInsemination({
+        animal_id: femaleId,
+        insemination_date: insemDate,
+        sire_info: sireInfo,
+      });
+      setSireInfo('');
+      setShowInsemModal(false);
+      onDataChanged();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'تعذر تسجيل التلقيح');
+    }
+  };
+
+  const handleStatusUpdate = async (
+    breedingId: string,
+    status: 'confirmed' | 'negative' | 'aborted',
+  ) => {
+    await farmRepo.updatePregnancyStatus({ breeding_id: breedingId, status });
+    onDataChanged();
+  };
+
+  const handleRecordBirth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!birthTarget) return;
+    setErrorMsg(null);
+    try {
+      await farmRepo.recordBirth({
+        breeding_id: birthTarget.id,
+        birth_date: birthDate,
+        newborns: newborns.map((nb) => ({
+          ear_tag: nb.ear_tag,
+          sex: nb.sex,
+          birth_weight_kg: nb.birth_weight_kg ? Number(nb.birth_weight_kg) : null,
+          estimated_value: nb.estimated_value ? Number(nb.estimated_value) : null,
+        })),
+      });
+      setBirthTarget(null);
+      setNewborns([{ ear_tag: '', sex: 'female', birth_weight_kg: '', estimated_value: '' }]);
+      onDataChanged();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'تعذر تسجيل الولادة');
+    }
+  };
+
+  const filtered = breedings.filter((b) => {
+    if (tab === 'active') return b.pregnancy_status === 'confirmed';
+    if (tab === 'pending') return b.pregnancy_status === 'pending';
+    return (
+      b.pregnancy_status === 'born' ||
+      b.pregnancy_status === 'aborted' ||
+      b.pregnancy_status === 'negative'
+    );
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">التربية والتناسل والأمهات</h2>
+          {settings && (
+            <p className="text-xs sm:text-sm text-[#526056] mt-0.5">
+              مدد الحمل: أبقار {settings.cow_gestation_days} يوم · جاموس {settings.buffalo_gestation_days} يوم · أغنام {settings.sheep_gestation_days} يوم
+            </p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setErrorMsg(null);
+            setShowInsemModal(true);
+          }}
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold hover:bg-[#115532] flex items-center gap-2 whitespace-nowrap"
+        >
+          <Plus className="w-4 h-4" />
+          <span>تسجيل تلقيح</span>
+        </button>
+      </div>
+
+      {alerts.length > 0 && (
+        <section className="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-5 space-y-3">
+          <div className="flex items-center gap-2 text-[#92400E] font-bold text-base">
+            <Baby className="w-5 h-5" />
+            <span>تنبيهات الولادات القريبة ({alerts.length})</span>
+          </div>
+          <div className="divide-y divide-[#FDE68A]">
+            {alerts.map((al) => (
+              <div
+                key={al.breeding.id}
+                className="py-2.5 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAnimal(al.animal.id)}
+                    className="font-mono font-bold text-base text-[#141C16] underline underline-offset-4"
+                  >
+                    {al.animal.ear_tag}
+                  </button>
+                  <span className="text-sm text-[#526056] mr-2">
+                    · {speciesSingleLabel(al.animal.species)} · المتوقع:{' '}
+                    {formatArabicDate(al.breeding.expected_birth_date)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-xs font-bold tabular-nums ${
+                      al.isOverdue || al.daysRemaining <= 7 ? 'text-[#C81E1E]' : 'text-[#92400E]'
+                    }`}
+                  >
+                    {al.isOverdue
+                      ? `متأخرة ${formatNumber(Math.abs(al.daysRemaining))} يوم`
+                      : `باقي ${formatNumber(al.daysRemaining)} يوم`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setBirthTarget(al.breeding);
+                    }}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#15693E] text-white text-xs font-semibold whitespace-nowrap"
+                  >
+                    تسجيل ولادة
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Tabs */}
+      <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
+        <button
+          type="button"
+          onClick={() => setTab('active')}
+          className={`min-h-[40px] px-3.5 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+            tab === 'active' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+          }`}
+        >
+          حمل مؤكد
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('mothers')}
+          className={`min-h-[40px] px-3.5 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+            tab === 'mothers' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+          }`}
+        >
+          كفاءة الأمهات والاستبعاد
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('pending')}
+          className={`min-h-[40px] px-3.5 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+            tab === 'pending' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+          }`}
+        >
+          بانتظار الفحص
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('history')}
+          className={`min-h-[40px] px-3.5 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+            tab === 'history' ? 'bg-[#15693E] text-white' : 'text-[#526056]'
+          }`}
+        >
+          السجل المنتهي
+        </button>
+      </div>
+
+      {tab === 'mothers' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {mothers.map((m) => (
+            <div
+              key={m.animal.id}
+              className={`rounded-2xl bg-white border p-5 space-y-3 ${
+                m.cullingCandidate ? 'border-[#FECACA] bg-[#FEF2F2]/40' : 'border-[#E2E6DF]'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenAnimal(m.animal.id)}
+                  className="text-right"
+                >
+                  <span className="font-mono font-bold text-lg text-[#141C16] underline underline-offset-4">
+                    {m.animal.ear_tag}
+                  </span>
+                  <span className="text-sm text-[#526056] mr-2">
+                    · {speciesSingleLabel(m.animal.species)}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await farmRepo.toggleCullingFlag(m.animal.id, !m.animal.culling_flagged);
+                    onDataChanged();
+                  }}
+                  className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-bold ${
+                    m.animal.culling_flagged
+                      ? 'bg-[#C81E1E] text-white'
+                      : 'border border-[#E2E6DF] bg-white text-[#526056]'
+                  }`}
+                >
+                  {m.animal.culling_flagged ? 'إلغاء ترشيح الاستبعاد' : 'ترشيح للاستبعاد'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 text-sm pt-2 border-t border-[#E2E6DF]">
+                <div>
+                  <div className="text-xs text-[#526056]">المسافة بين الولادتين</div>
+                  <div className="font-bold text-[#141C16] tabular-nums mt-0.5">
+                    {m.latestCalvingIntervalDays !== null
+                      ? `${formatNumber(m.latestCalvingIntervalDays)} يوم`
+                      : 'ولادة واحدة أو أقل'}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#526056]">عدد المواليد</div>
+                  <div className="font-bold text-[#15693E] tabular-nums mt-0.5">
+                    {formatNumber(m.offspringCount)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#526056]">عدد الولادات</div>
+                  <div className="font-bold text-[#141C16] tabular-nums mt-0.5">
+                    {formatNumber(m.birthsCount)}
+                  </div>
+                </div>
+              </div>
+
+              {m.cullingCandidate && (
+                <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3 text-xs text-[#C81E1E] space-y-1">
+                  <div className="font-bold flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>مرشحة للاستبعاد:</span>
+                  </div>
+                  <ul className="list-disc list-inside space-y-0.5">
+                    {m.cullingReasons.map((r, i) => (
+                      <li key={i}>{r}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
+          {filtered.length === 0 ? (
+            <div className="p-8 text-center text-sm text-[#526056]">لا توجد سجلات في هذا القسم.</div>
+          ) : (
+            filtered.map((b) => {
+              const mother = animalMap.get(b.animal_id);
+              return (
+                <div key={b.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      {mother ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenAnimal(mother.id)}
+                          className="font-mono font-bold text-base text-[#141C16] underline underline-offset-4"
+                        >
+                          {mother.ear_tag}
+                        </button>
+                      ) : (
+                        <span className="font-bold text-sm">رأس محذوفة</span>
+                      )}
+                      <span className="text-[#526056]">·</span>
+                      <span className="text-sm text-[#141C16]">
+                        {mother ? speciesSingleLabel(mother.species) : ''}
+                      </span>
+                      <span className="text-[#526056]">·</span>
+                      <span className="text-xs font-bold text-[#15693E]">
+                        {pregnancyStatusLabel(b.pregnancy_status)}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#526056] mt-1">
+                      التلقيح: {formatArabicDate(b.insemination_date)} · المتوقع:{' '}
+                      {formatArabicDate(b.expected_birth_date)}
+                      {b.sire_info ? ` · ${b.sire_info}` : ''}
+                    </div>
+                  </div>
+
+                  {b.pregnancy_status === 'pending' && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleStatusUpdate(b.id, 'confirmed')}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#15693E] text-white text-xs font-semibold flex items-center gap-1.5"
+                      >
+                        <Check className="w-4 h-4" />
+                        <span>تأكيد الحمل</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusUpdate(b.id, 'negative')}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E2E6DF] bg-white text-xs font-semibold text-[#526056]"
+                      >
+                        نفي الحمل
+                      </button>
+                    </div>
+                  )}
+
+                  {b.pregnancy_status === 'confirmed' && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setErrorMsg(null);
+                          setBirthTarget(b);
+                        }}
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-xs font-semibold"
+                      >
+                        تسجيل ولادة
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusUpdate(b.id, 'aborted')}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] text-xs font-semibold text-[#C81E1E]"
+                      >
+                        إجهاض
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* Insemination Modal */}
+      {showInsemModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+          <form
+            onSubmit={handleRecordInsemination}
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-[#141C16]">تسجيل تلقيح جديد</h3>
+              <button
+                type="button"
+                onClick={() => setShowInsemModal(false)}
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {errorMsg && (
+              <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm text-[#C81E1E]">{errorMsg}</div>
+            )}
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">الأم *</label>
+              <select
+                required
+                value={femaleId}
+                onChange={(e) => setFemaleId(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              >
+                {presentFemales.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.ear_tag} · {speciesSingleLabel(f.species)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ التلقيح</label>
+              <input
+                type="date"
+                value={insemDate}
+                onChange={(e) => setInsemDate(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">بيانات الطلوقة</label>
+              <input
+                type="text"
+                value={sireInfo}
+                onChange={(e) => setSireInfo(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              />
+            </div>
+            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
+              حفظ التلقيح
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Birth Modal */}
+      {birthTarget && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+          <form
+            onSubmit={handleRecordBirth}
+            className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white border border-[#E2E6DF] p-5 sm:p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-[#141C16]">
+                تسجيل ولادة · الأم {animalMap.get(birthTarget.animal_id)?.ear_tag}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setBirthTarget(null)}
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {errorMsg && (
+              <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm text-[#C81E1E]">{errorMsg}</div>
+            )}
+            <div>
+              <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ الولادة</label>
+              <input
+                type="date"
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+              />
+            </div>
+
+            <div className="space-y-3">
+              {newborns.map((nb, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      required
+                      type="text"
+                      placeholder="رقم الأذن *"
+                      value={nb.ear_tag}
+                      onChange={(e) => {
+                        const next = [...newborns];
+                        next[idx].ear_tag = e.target.value;
+                        setNewborns(next);
+                      }}
+                      className="min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-sm font-mono"
+                    />
+                    <select
+                      value={nb.sex}
+                      onChange={(e) => {
+                        const next = [...newborns];
+                        next[idx].sex = e.target.value as AnimalSex;
+                        setNewborns(next);
+                      }}
+                      className="min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-sm"
+                    >
+                      <option value="female">أنثى</option>
+                      <option value="male">ذكر</option>
+                    </select>
+                    <input
+                      type="number"
+                      step="0.1"
+                      placeholder="الوزن (كجم)"
+                      value={nb.birth_weight_kg}
+                      onChange={(e) => {
+                        const next = [...newborns];
+                        next[idx].birth_weight_kg = e.target.value;
+                        setNewborns(next);
+                      }}
+                      className="col-span-2 min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-sm tabular-nums"
+                    />
+                  </div>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  setNewborns([
+                    ...newborns,
+                    { ear_tag: '', sex: 'male', birth_weight_kg: '', estimated_value: '' },
+                  ])
+                }
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E2E6DF] text-xs font-semibold text-[#15693E]"
+              >
+                + إضافة مولود آخر
+              </button>
+            </div>
+
+            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
+              حفظ الولادة
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
