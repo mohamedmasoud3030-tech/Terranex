@@ -70,8 +70,10 @@ describe('livestock edition: home and the farm dashboard are one screen', () => 
     expect(farm.search(/<FarmHome\b/)).toBeLessThan(farm.indexOf('farm-summary-title'));
   });
 
-  it('sends «الرئيسية» to the same screen in the livestock edition', () => {
-    expect(home).toMatch(/isLivestockEdition\(\)[\s\S]*redirect\('\/livestock'\)/);
+  it('sends «الرئيسية» to the farm app in the livestock edition', () => {
+    // The home link now opens the new farm app itself (/farm), which owns the
+    // barns, the herd and the four tabs; the old dashboard is archived.
+    expect(home).toMatch(/isLivestockEdition\(\)[\s\S]*redirect\('\/farm'\)/);
   });
 
   it('keeps print and the CSV export on the merged screen', () => {

@@ -57,7 +57,7 @@ export default async function Home({
   // Livestock edition: home and the farm dashboard are one screen, so
   // «الرئيسية» lands on it. The executive dashboard stays at /?full=1 under
   // "المزيد".
-  if (isLivestockEdition() && (await searchParams).full !== '1') redirect('/livestock');
+  if (isLivestockEdition() && (await searchParams).full !== '1') redirect('/farm');
   const { organization: org } = await getActiveOrganization();
   if (!org) {
     return (
