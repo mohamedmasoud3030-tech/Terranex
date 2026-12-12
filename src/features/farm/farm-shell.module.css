@@ -1,0 +1,82 @@
+/* The farm app's own shell: a dark green header, a gold primary action, and a
+   tab bar that sits under the thumb. Colours come from the app's tokens so the
+   light/dark switch keeps working. */
+
+.header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--brand-strong);
+  color: var(--surface);
+  border-radius: 1rem;
+  padding: 0.7rem 0.8rem;
+}
+
+.logo {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.title {
+  text-align: center;
+  line-height: 1.25;
+}
+
+.title strong {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.title small {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.addButton {
+  grid-column: 1 / -1;
+  background: var(--warning-wash);
+  color: var(--warning-ink);
+  border: 1px solid var(--warning-edge);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.tabBar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  background: var(--surface);
+  border-top: 1px solid var(--brand-soft);
+  padding: 0.45rem 0.4rem 0.6rem;
+  border-radius: 1rem 1rem 0 0;
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.4rem 0.2rem;
+  border-radius: 0.7rem;
+  font-size: 0.72rem;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.tabActive {
+  background: var(--brand);
+  color: var(--surface);
+  font-weight: 700;
+}

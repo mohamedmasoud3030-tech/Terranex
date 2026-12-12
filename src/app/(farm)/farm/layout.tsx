@@ -1,20 +1,22 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { FarmTabs } from './_tabs';
+import shell from '@/features/farm/farm-shell.module.css';
 
 export const dynamic = 'force-dynamic';
 
-/** The farm app's shell: a title, the screen, and the four tabs under it. */
+/** The farm app's shell: dark green header, the screen, and the four tabs under it. */
 export default function FarmLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <div className="stack-lg" style={{ padding: '0.75rem', paddingBottom: '1rem', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-      <header className="page-header">
-        <div className="page-header-main">
-          <p className="muted eyebrow">تيرانكس</p>
-          <h1>مزرعتك</h1>
-          <p className="muted page-description">
-            كل البيانات محفوظة على الجهاز نفسه، والشاشات بتشتغل من غير نت.
-          </p>
+    <div className="stack-lg" style={{ padding: '0.75rem', paddingBottom: '0.5rem', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <header className={shell.header}>
+        <div className={shell.logo} aria-hidden>🐄</div>
+        <div className={shell.title}>
+          <strong>مزرعتي الذكية</strong>
+          <small>● يعمل محليًا بدون إنترنت (PWA)</small>
         </div>
+        <Link className={shell.logo} href="/" aria-label="رجوع">✕</Link>
+        <Link className={shell.addButton} href="/farm?form=animal">+ إضافة رأس</Link>
       </header>
       <main style={{ flex: 1 }}>{children}</main>
       <FarmTabs />
