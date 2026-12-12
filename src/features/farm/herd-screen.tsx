@@ -35,28 +35,21 @@ export function HerdScreen() {
   const router = useRouter();
   const formParam = searchParams.get('form');
   const barnParam = searchParams.get('barn');
-  const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(
-    formParam === 'animal' ? 'animal' : null,
-  );
+  const [formState, setFormState] = useState<'barn' | 'animal' | null>(null);
   // العنبر اللي المستخدم جاي منه، عشان النموذج يفتح عليه والرجوع يبقى لنفس العنبر.
-  const [originBarn, setOriginBarn] = useState<string | null>(barnParam);
+  const originBarn = barnParam;
   // اختيار العنبر في النموذج: بيتحدد من اللي جاي منه، والمستخدم يقدر يغيّره.
   const [barnChoice, setBarnChoice] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
 
-  // الزرار اللي فوق بيوصل بـ ?form=animal؛ بنفتح النموذج ونشيل الباراميتر
-  // عشان لو المستخدم قفله وضغط تاني يفتح من جديد.
-  useEffect(() => {
-    let alive = true;
-    void (async () => {
-      if (!alive || formParam !== 'animal') return;
-      setOpenForm('animal');
-      if (barnParam) setOriginBarn(barnParam);
-      router.replace('/farm', { scroll: false });
-    })();
-    return () => {
-      alive = false;
-    };
+  // زرار الهيدر بيوصل بـ ?form=animal، فحالة الفتح بتتقرأ من اللينك على طول
+  // بدل ما نغيّر اللينك في نفس اللحظة (ده كان بيرجّع الصفحة لحالتها الأولى).
+  const openForm: 'barn' | 'animal' | null = formState ?? (formParam === 'animal' ? 'animal' : null);
+
+  // القفل بيمسح الباراميتر، عشان الضغط على الزرار تاني يفتح النموذج من جديد.
+  const closeForm = useCallback(() => {
+    setFormState(null);
+    if (formParam || barnParam) router.replace('/farm', { scroll: false });
   }, [barnParam, formParam, router]);
 
   const reload = useCallback(async () => {
@@ -93,7 +86,7 @@ export function HerdScreen() {
     };
     if (!barn.name) return setNotice('اكتب اسم العنبر.');
     await saveBarn(barn);
-    setOpenForm(null);
+    closeForm();
     setNotice(`اتعمل عنبر «${barn.name}».`);
     await reload();
   }
@@ -121,11 +114,13 @@ export function HerdScreen() {
       return setNotice(`الرقم ${animal.tag} مسجل بالفعل لرأس تاني. اختار رقم أذن مختلف.`);
     }
     await saveAnimal(animal);
-    setOpenForm(null);
+    setFormState(null);
     setNotice(`اتسجل الرأس ${animal.tag}.`);
     await reload();
     if (originBarn && originBarn === animal.barnId) {
       router.replace(`/farm/barns/${originBarn}`, { scroll: false });
+    } else if (formParam || barnParam) {
+      router.replace('/farm', { scroll: false });
     }
   }
 
@@ -147,7 +142,7 @@ export function HerdScreen() {
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <button type="button" className="button" onClick={() => setOpenForm(openForm === 'barn' ? null : 'barn')}>
+        <button type="button" className="button" onClick={() => (openForm === 'barn' ? closeForm() : setFormState('barn'))}>
           عنبر جديد
         </button>
       </div>
@@ -173,6 +168,7 @@ export function HerdScreen() {
           </label>
           <label><span>السعة *</span><input name="capacity" type="number" min={1} required /></label>
           <button className="button" type="submit">حفظ العنبر</button>
+          <button className="button secondary" type="button" onClick={closeForm}>إلغاء</button>
         </form>
       ) : null}
 
@@ -215,6 +211,7 @@ export function HerdScreen() {
           <label><span>تاريخ الدخول/الشراء *</span><input name="entryDate" type="date" defaultValue={today()} required /></label>
           <label><span>الوزن الابتدائي (كجم) *</span><input name="initialWeight" type="number" min={0} step="0.1" required /></label>
           <button className="button" type="submit" disabled={barns.length === 0}>حفظ الرأس</button>
+          <button className="button secondary" type="button" onClick={closeForm}>إلغاء</button>
           {barns.length === 0 ? <p className="muted">اعمل عنبر الأول، الرأس بيتحط في عنبر.</p> : null}
         </form>
       ) : null}
