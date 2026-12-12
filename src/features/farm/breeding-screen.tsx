@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { formatDate, isolate, kilos } from './format';
 import {
   listAnimals,
   listBarns,
@@ -97,7 +98,7 @@ export function BreedingScreen() {
     };
     await saveBreeding(breeding);
     setFormOpen('none');
-    setNotice(`اتسجل التلقيح، الولادة المتوقعة ${breeding.dueDate}.`);
+    setNotice(`اتسجل التلقيح، الولادة المتوقعة ${isolate(formatDate(breeding.dueDate))}.`);
     await reload();
   }
 
@@ -224,9 +225,9 @@ export function BreedingScreen() {
                 {breedings.map((row) => (
                   <tr key={row.id}>
                     <td data-label="الأم">{tagOf.get(row.motherId) ?? '—'}</td>
-                    <td data-label="التلقيح">{row.date}</td>
+                    <td data-label="التلقيح"><bdi>{formatDate(row.date)}</bdi></td>
                     <td data-label="الحمل">{row.gestationDays} يوم</td>
-                    <td data-label="الولادة المتوقعة">{row.completed ? 'تمت الولادة ✓' : row.dueDate}</td>
+                    <td data-label="الولادة المتوقعة">{row.completed ? 'تمت الولادة ✓' : <bdi>{formatDate(row.dueDate)}</bdi>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -247,11 +248,11 @@ export function BreedingScreen() {
               <tbody>
                 {births.map((row) => (
                   <tr key={row.id}>
-                    <td data-label="التاريخ">{row.date}</td>
+                    <td data-label="التاريخ"><bdi>{formatDate(row.date)}</bdi></td>
                     <td data-label="الأم">{tagOf.get(row.motherId) ?? '—'}</td>
                     <td data-label="المولود">{row.calfTag}</td>
                     <td data-label="الجنس">{row.sex === 'MALE' ? 'ذكر' : 'أنثى'}</td>
-                    <td data-label="الوزن">{row.birthWeight} كجم</td>
+                    <td data-label="الوزن">{kilos(row.birthWeight)}</td>
                   </tr>
                 ))}
               </tbody>

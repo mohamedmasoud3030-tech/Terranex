@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import shell from './farm-shell.module.css';
+import { formatDate, kilos, money } from './format';
 import { listAnimals, listBarns, newId, saveAnimal, type Animal, type Barn, type WeightEntry } from './store';
 
 const today = () => new Date().toISOString().slice(0, 10);
-const kilos = (value: number | null) => (value === null ? '—' : `${value} كجم`);
 
 /** المستوى التالت: ملف الرأس — الوزن الحالي، الفرق عن الشراء، وسجل الأوزان كامل. */
 export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
@@ -90,7 +90,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
           <div>
             <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>{current.breed}</div>
             <div className={shell.headHeroSub}>
-              {current.sex === 'MALE' ? 'ذكر' : 'أنثى'} • {barnName} • تاريخ الدخول: {current.entryDate}
+              {current.sex === 'MALE' ? 'ذكر' : 'أنثى'} • {barnName} • تاريخ الدخول: <bdi>{formatDate(current.entryDate)}</bdi>
             </div>
           </div>
           <span className={shell.headHeroTag}>#{current.tag}</span>
@@ -141,7 +141,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
             </thead>
             <tbody>
               <tr>
-                <td data-label="التاريخ">{current.entryDate}</td>
+                <td data-label="التاريخ"><bdi>{formatDate(current.entryDate)}</bdi></td>
                 <td data-label="الوزن" className="num">{kilos(current.initialWeight)}</td>
                 <td data-label="الفرق" className="num">—</td>
                 <td data-label="ملاحظة">وزن الشراء</td>
@@ -151,7 +151,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
                 const delta = entry.kg - previous;
                 return (
                   <tr key={entry.id}>
-                    <td data-label="التاريخ">{entry.date}</td>
+                    <td data-label="التاريخ"><bdi>{formatDate(entry.date)}</bdi></td>
                     <td data-label="الوزن" className="num">{kilos(entry.kg)}</td>
                     <td data-label="الفرق" className="num">{delta >= 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)}</td>
                     <td data-label="ملاحظة">{entry.note ?? '—'}</td>
@@ -166,11 +166,11 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
       <section>
         <h2>الشراء والبيع</h2>
         <dl className="detail-list">
-          <div><dt>سعر الشراء</dt><dd>{current.purchasePrice.toLocaleString('ar-EG')} ج.م</dd></div>
-          <div><dt>تاريخ الدخول</dt><dd>{current.entryDate}</dd></div>
-          <div><dt>سعر البيع</dt><dd>{current.salePrice === null ? '—' : `${current.salePrice.toLocaleString('ar-EG')} ج.م`}</dd></div>
-          <div><dt>تاريخ البيع</dt><dd>{current.saleDate ?? '—'}</dd></div>
-          <div><dt>صافي الربح</dt><dd>{current.salePrice === null ? '—' : `${(current.salePrice - current.purchasePrice).toLocaleString('ar-EG')} ج.م`}</dd></div>
+          <div><dt>سعر الشراء</dt><dd>{money(current.purchasePrice)}</dd></div>
+          <div><dt>تاريخ الدخول</dt><dd><bdi>{formatDate(current.entryDate)}</bdi></dd></div>
+          <div><dt>سعر البيع</dt><dd>{money(current.salePrice)}</dd></div>
+          <div><dt>تاريخ البيع</dt><dd><bdi>{formatDate(current.saleDate)}</bdi></dd></div>
+          <div><dt>صافي الربح</dt><dd>{current.salePrice === null ? '—' : money(current.salePrice - current.purchasePrice)}</dd></div>
         </dl>
       </section>
     </section>

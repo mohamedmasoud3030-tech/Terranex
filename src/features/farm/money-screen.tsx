@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { money } from './format';
 import { headProfit, listAnimals, listBarns, moneySummary, saveAnimal, type Animal, type Barn } from './store';
 
 const today = () => new Date().toISOString().slice(0, 10);
 type Filter = 'ALL' | 'SOLD' | 'ACTIVE';
 
-const money = (value: number | null) => (value === null ? '—' : `${value.toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م`);
 
 /** المالية والأرباح: الأرقام المهمة فوق، وتفاصيل التكلفة والربحية لكل رأس. */
 export function MoneyScreen() {
