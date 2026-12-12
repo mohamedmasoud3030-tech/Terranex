@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import shell from './farm-shell.module.css';
 import {
@@ -32,10 +32,26 @@ export function HerdScreen() {
   const [barns, setBarns] = useState<Barn[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const formParam = searchParams.get('form');
   const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(
-    searchParams.get('form') === 'animal' ? 'animal' : null,
+    formParam === 'animal' ? 'animal' : null,
   );
   const [notice, setNotice] = useState<string | null>(null);
+
+  // الزرار اللي فوق بيوصل بـ ?form=animal؛ بنفتح النموذج ونشيل الباراميتر
+  // عشان لو المستخدم قفله وضغط تاني يفتح من جديد.
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      if (!alive || formParam !== 'animal') return;
+      setOpenForm('animal');
+      router.replace('/farm', { scroll: false });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [formParam, router]);
 
   const reload = useCallback(async () => {
     const [nextBarns, nextAnimals] = await Promise.all([listBarns(), listAnimals()]);
@@ -207,7 +223,6 @@ export function HerdScreen() {
                       <div className={shell.cardTitle}>{barn.name}</div>
                       <div className={shell.cardSub}>{CATEGORY_LABEL[barn.category]}</div>
                     </div>
-                    <span className={shell.pillOk}>✓ مستقر</span>
                   </div>
                   <div className={shell.cardSub}>العدد الحالي: {inside.length} / {barn.capacity}</div>
                   <div className={shell.cardSub}>ذكور: {males} | إناث: {females}</div>
