@@ -28,7 +28,6 @@ export const APP_LINKS: ReadonlyArray<AppLink> = [
   { href: '/', label: 'لوحة الإدارة', icon: 'home', tier: 'main', match: (p) => p === '/' },
   { href: '/livestock', label: 'لوحة المزرعة', icon: 'livestock', tier: 'main', match: (p) => p === '/livestock' || p.startsWith('/livestock/') },
   { href: '/projects', label: 'المشاريع', icon: 'projects', tier: 'main', match: (p) => p.startsWith('/projects') },
-  { href: '/livestock/barns', label: 'العنابر', icon: 'livestock', tier: 'more', match: (p) => p.startsWith('/livestock/barns') },
   { href: '/owner', label: 'للمالك', icon: 'owner', tier: 'more', moneyOnly: true, match: (p) => p.startsWith('/owner') },
   { href: '/portfolios', label: 'المحافظ', icon: 'portfolios', tier: 'more', livestockHidden: true, moneyOnly: true, match: (p) => p.startsWith('/portfolios') },
   { href: '/assets', label: 'الأصول والأداء', icon: 'assets', tier: 'more', livestockHidden: true, moneyOnly: true, match: (p) => p.startsWith('/assets') },
