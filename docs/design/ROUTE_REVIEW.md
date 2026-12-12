@@ -6,12 +6,12 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **12 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **11 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **0 data tables in page files, 0 with an accessible name**, plus
   0 `scope="col"` header cells. Every table in `src` is named.
 - **0 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **0 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **3 of 11 `force-dynamic` routes have a loading state.**
+- **3 of 10 `force-dynamic` routes have a loading state.**
 - **0 of 0 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
@@ -24,7 +24,6 @@ has drifted from the code is worse than no count at all.
 | `/(farm)/farm/heads/[animalId]` | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(farm)/farm/money` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(farm)/farm` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
-| `/(farm)/farm/rounds` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(farm)/farm/settings` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/forgot-password` | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |
 | `/login` | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✓ | — |

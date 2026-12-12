@@ -23,9 +23,10 @@ const GESTATION = [
 ] as const;
 
 const today = () => new Date().toISOString().slice(0, 10);
+/** Adds days on the calendar date itself, so a local timezone can never shift it. */
 const addDays = (date: string, days: number) => {
-  const value = new Date(`${date}T00:00:00`);
-  value.setDate(value.getDate() + days);
+  const [year, month, day] = date.split('-').map(Number);
+  const value = new Date(Date.UTC(year, month - 1, day + days));
   return value.toISOString().slice(0, 10);
 };
 
@@ -73,7 +74,13 @@ export function BreedingScreen() {
     };
   }, []);
 
-  const mothers = animals.filter((animal) => animal.sex === 'FEMALE' && animal.status === 'ACTIVE');
+  // A newborn stays in the herd but is nobody's mother yet, and a mother whose
+  // pregnancy was already closed cannot be delivered twice.
+  const bornTags = new Set(births.map((row) => row.calfTag));
+  const openPregnancy = new Map(breedings.filter((row) => !row.completed).map((row) => [row.motherId, row]));
+  const mothers = animals.filter(
+    (animal) => animal.sex === 'FEMALE' && animal.status === 'ACTIVE' && !bornTags.has(animal.tag),
+  );
   const tagOf = new Map(animals.map((animal) => [animal.id, animal.tag]));
 
   async function saveBreedingForm(form: FormData) {
@@ -98,6 +105,8 @@ export function BreedingScreen() {
     const motherId = String(form.get('motherId') ?? '');
     const mother = animals.find((animal) => animal.id === motherId);
     const calfTag = String(form.get('calfTag') ?? '').trim();
+    if (!openPregnancy.has(motherId)) return setNotice('مفيش حمل مفتوح للأم دي. سجّل تلقيح الأول.');
+    if (animals.some((row) => row.tag.trim() === calfTag)) return setNotice(`الرقم ${calfTag} مسجل بالفعل.`);
     const birthWeight = Number(form.get('birthWeight') ?? 0);
     if (!mother || !calfTag) return setNotice('اختار الأم واكتب رقم المولود.');
     const birthDate = String(form.get('date') ?? today());
@@ -127,6 +136,8 @@ export function BreedingScreen() {
       weights: [],
       createdAt: new Date().toISOString(),
     });
+    const pregnancy = openPregnancy.get(motherId);
+    if (pregnancy) await saveBreeding({ ...pregnancy, completed: true });
     setFormOpen('none');
     setNotice(`اتسجلت الولادة، والمولود ${calfTag} بقى في نفس العنبر.`);
     await reload();
@@ -215,7 +226,7 @@ export function BreedingScreen() {
                     <td data-label="الأم">{tagOf.get(row.motherId) ?? '—'}</td>
                     <td data-label="التلقيح">{row.date}</td>
                     <td data-label="الحمل">{row.gestationDays} يوم</td>
-                    <td data-label="الولادة المتوقعة">{row.dueDate}</td>
+                    <td data-label="الولادة المتوقعة">{row.completed ? 'تمت الولادة ✓' : row.dueDate}</td>
                   </tr>
                 ))}
               </tbody>

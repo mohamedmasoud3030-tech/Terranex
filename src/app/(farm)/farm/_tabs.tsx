@@ -4,11 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import shell from '@/features/farm/farm-shell.module.css';
-import { listBreedings, listRounds } from '@/features/farm/store';
+import { listBreedings } from '@/features/farm/store';
 
 const TABS = [
   { href: '/farm', label: 'العنابر والقطيع' },
-  { href: '/farm/rounds', label: 'الجولة' },
   { href: '/farm/breeding', label: 'الولادات' },
   { href: '/farm/money', label: 'الأرباح' },
 ] as const;
@@ -16,20 +15,19 @@ const TABS = [
 /** The four tabs the owner drew: one row under the thumb, same order everywhere. */
 export function FarmTabs() {
   const pathname = usePathname();
-  const [counts, setCounts] = useState<{ rounds: number; births: number }>({ rounds: 0, births: 0 });
+  const [counts, setCounts] = useState<{ births: number }>({ births: 0 });
 
   useEffect(() => {
     let alive = true;
     void (async () => {
-      const [rounds, breedings] = await Promise.all([listRounds(), listBreedings()]);
+      const breedings = await listBreedings();
       if (!alive) return;
       const today = new Date().toISOString().slice(0, 10);
       const soon = new Date();
       soon.setDate(soon.getDate() + 7);
       const limit = soon.toISOString().slice(0, 10);
       setCounts({
-        rounds: rounds.filter((round) => round.date === today).length,
-        births: breedings.filter((row) => row.dueDate >= today && row.dueDate <= limit).length,
+        births: breedings.filter((row) => !row.completed && row.dueDate >= today && row.dueDate <= limit).length,
       });
     })();
     return () => {
@@ -38,7 +36,6 @@ export function FarmTabs() {
   }, [pathname]);
 
   const badgeFor = (href: string) => {
-    if (href === '/farm/rounds') return counts.rounds;
     if (href === '/farm/breeding') return counts.births;
     return 0;
   };
