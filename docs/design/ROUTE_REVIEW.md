@@ -6,12 +6,12 @@ has drifted from the code is worse than no count at all.
 
 ## What the numbers say
 
-- **72 route surfaces** (`page.tsx`) — the original brief assumed 25.
+- **77 route surfaces** (`page.tsx`) — the original brief assumed 25.
 - **109 data tables in page files, 109 with an accessible name**, plus
   605 `scope="col"` header cells. Every table in `src` is named.
 - **273 figure cells** carry `.num` (tabular numerals, end-aligned in RTL).
 - **8 inline `style={{}}`** in `src` — the visual system is tokens and classes only.
-- **49 of 64 `force-dynamic` routes have a loading state.**
+- **49 of 69 `force-dynamic` routes have a loading state.**
 - **61 of 62 workspace routes have a route-level `error.tsx`**; the one
   exception is the redirect-only `/statements` route.
 
@@ -81,6 +81,11 @@ has drifted from the code is worse than no count at all.
 | `/setup` | 110 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | ✗ | ✓ |
 | `/transactions` | 100 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
 | `/vat` | 45 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | ✓ | ✓ |
+| `/(farm)/farm/breeding` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(farm)/farm/money` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(farm)/farm` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(farm)/farm/rounds` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
+| `/(farm)/farm/settings` | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(pilot)/pilot/batch` | 43 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(pilot)/pilot/head` | 46 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |
 | `/(pilot)/pilot/money` | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✗ | ✓ |

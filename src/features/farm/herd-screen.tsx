@@ -1,0 +1,266 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import {
+  BREEDS,
+  herdCounts,
+  listAnimals,
+  listBarns,
+  newId,
+  saveAnimal,
+  saveBarn,
+  type Animal,
+  type Barn,
+  type BarnCategory,
+} from './store';
+
+const CATEGORY_LABEL: Record<BarnCategory, string> = {
+  CATTLE: 'عنبر أبقار/عجول',
+  SHEEP: 'عنبر أغنام/ماعز',
+};
+
+type Filter = 'ALL' | 'ACTIVE' | 'FEMALE' | 'MALE' | 'SOLD';
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'ALL', label: 'الكل' },
+  { value: 'ACTIVE', label: 'نشط بالمزرعة' },
+  { value: 'FEMALE', label: 'إناث (أمهات)' },
+  { value: 'MALE', label: 'ذكور (تسمين)' },
+  { value: 'SOLD', label: 'مباعة' },
+];
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * العنابر والقطيع: أعداد القطيع النشط، الفلاتر، وكروت العنابر بأرقامها.
+ * كل رقم هنا جاي من الجهاز نفسه؛ ولو مفيش رؤوس مسجلة بيظهر صفر ورسالة واضحة.
+ */
+export function HerdScreen() {
+  const [barns, setBarns] = useState<Barn[]>([]);
+  const [animals, setAnimals] = useState<Animal[]>([]);
+  const [filter, setFilter] = useState<Filter>('ALL');
+  const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    const [nextBarns, nextAnimals] = await Promise.all([listBarns(), listAnimals()]);
+    setBarns(nextBarns);
+    setAnimals(nextAnimals);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const [nextBarns, nextAnimals] = await Promise.all([listBarns(), listAnimals()]);
+      if (!alive) return;
+      setBarns(nextBarns);
+      setAnimals(nextAnimals);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const counts = herdCounts(barns, animals);
+  const visible = animals.filter((animal) => {
+    if (filter === 'ACTIVE') return animal.status === 'ACTIVE';
+    if (filter === 'FEMALE') return animal.status === 'ACTIVE' && animal.sex === 'FEMALE';
+    if (filter === 'MALE') return animal.status === 'ACTIVE' && animal.sex === 'MALE';
+    if (filter === 'SOLD') return animal.status === 'SOLD';
+    return true;
+  });
+
+  const barnName = new Map(barns.map((barn) => [barn.id, barn.name]));
+  const activeIn = (barnId: string) =>
+    animals.filter((animal) => animal.barnId === barnId && animal.status === 'ACTIVE').length;
+
+  async function addBarn(form: FormData) {
+    const barn: Barn = {
+      id: newId(),
+      name: String(form.get('name') ?? '').trim(),
+      category: (String(form.get('category') ?? 'CATTLE') as BarnCategory),
+      capacity: Number(form.get('capacity') ?? 0),
+      createdAt: new Date().toISOString(),
+    };
+    if (!barn.name) return setNotice('اكتب اسم العنبر.');
+    await saveBarn(barn);
+    setOpenForm(null);
+    setNotice(`اتعمل عنبر «${barn.name}».`);
+    await reload();
+  }
+
+  async function addAnimal(form: FormData) {
+    const barnId = String(form.get('barnId') ?? '');
+    const animal: Animal = {
+      id: newId(),
+      tag: String(form.get('tag') ?? '').trim(),
+      barnId,
+      breed: String(form.get('breed') ?? BREEDS[0]),
+      sex: String(form.get('sex') ?? 'FEMALE') === 'MALE' ? 'MALE' : 'FEMALE',
+      purchasePrice: Number(form.get('purchasePrice') ?? 0),
+      entryDate: String(form.get('entryDate') ?? today()),
+      initialWeight: Number(form.get('initialWeight') ?? 0),
+      status: 'ACTIVE',
+      salePrice: null,
+      saleDate: null,
+      weights: [],
+      createdAt: new Date().toISOString(),
+    };
+    if (!animal.tag) return setNotice('اكتب رقم الأذن/الكود.');
+    if (!barnId) return setNotice('اختار العنبر.');
+    await saveAnimal(animal);
+    setOpenForm(null);
+    setNotice(`اتسجل الرأس ${animal.tag}.`);
+    await reload();
+  }
+
+  return (
+    <section className="stack-lg">
+      <div className="stat-grid" role="group" aria-label="إجمالي القطيع النشط">
+        <div className="stat"><span className="stat-label">أبقار/عجول</span><strong className="stat-value">{counts.cattle}</strong></div>
+        <div className="stat"><span className="stat-label">أغنام/ماعز</span><strong className="stat-value">{counts.sheep}</strong></div>
+        <div className="stat"><span className="stat-label">الكل</span><strong className="stat-value">{counts.total}</strong></div>
+      </div>
+
+      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }} role="group" aria-label="فلاتر القطيع">
+        {FILTERS.map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            className={filter === item.value ? 'button' : 'button secondary'}
+            aria-pressed={filter === item.value}
+            onClick={() => setFilter(item.value)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <button type="button" className="button" onClick={() => setOpenForm(openForm === 'barn' ? null : 'barn')}>
+          عنبر جديد
+        </button>
+        <button type="button" className="button secondary" onClick={() => setOpenForm(openForm === 'animal' ? null : 'animal')}>
+          إضافة رأس جديدة
+        </button>
+      </div>
+
+      {notice ? <p className="muted" role="status">{notice}</p> : null}
+
+      {openForm === 'barn' ? (
+        <form
+          className="card"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void addBarn(new FormData(event.currentTarget));
+          }}
+        >
+          <h2>عنبر جديد</h2>
+          <label><span>اسم العنبر *</span><input name="name" required /></label>
+          <label>
+            <span>التصنيف</span>
+            <select name="category" defaultValue="CATTLE">
+              <option value="CATTLE">عنبر أبقار/عجول</option>
+              <option value="SHEEP">عنبر أغنام/ماعز</option>
+            </select>
+          </label>
+          <label><span>السعة *</span><input name="capacity" type="number" min={1} required /></label>
+          <button className="button" type="submit">حفظ العنبر</button>
+        </form>
+      ) : null}
+
+      {openForm === 'animal' ? (
+        <form
+          className="card"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void addAnimal(new FormData(event.currentTarget));
+          }}
+        >
+          <h2>إضافة رأس جديدة</h2>
+          <label><span>رقم الأذن/الكود *</span><input name="tag" required /></label>
+          <label>
+            <span>العنبر *</span>
+            <select name="barnId" required defaultValue="">
+              <option value="" disabled>اختار العنبر</option>
+              {barns.map((barn) => <option key={barn.id} value={barn.id}>{barn.name}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>النوع/السلالة *</span>
+            <select name="breed" defaultValue={BREEDS[0]}>
+              {BREEDS.map((breed) => <option key={breed} value={breed}>{breed}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>الجنس *</span>
+            <select name="sex" defaultValue="FEMALE">
+              <option value="FEMALE">أنثى أم / عجلة</option>
+              <option value="MALE">ذكر تسمين / طلوقة</option>
+            </select>
+          </label>
+          <label><span>سعر الشراء *</span><input name="purchasePrice" type="number" min={0} step="0.01" required /></label>
+          <label><span>تاريخ الدخول/الشراء *</span><input name="entryDate" type="date" defaultValue={today()} required /></label>
+          <label><span>الوزن الابتدائي (كجم) *</span><input name="initialWeight" type="number" min={0} step="0.1" required /></label>
+          <button className="button" type="submit" disabled={barns.length === 0}>حفظ الرأس</button>
+          {barns.length === 0 ? <p className="muted">اعمل عنبر الأول، الرأس بيتحط في عنبر.</p> : null}
+        </form>
+      ) : null}
+
+      <section>
+        <h2>العنابر</h2>
+        {barns.length === 0 ? (
+          <div className="empty-inline"><p className="muted"><strong>مفيش عنابر.</strong> — ابدأ بـ«عنبر جديد»، وبعدها سجّل الرؤوس.</p></div>
+        ) : (
+          <div className="stat-grid">
+            {barns.map((barn) => (
+              <div className="stat" key={barn.id}>
+                <span className="stat-label">{barn.name}</span>
+                <strong className="stat-value">{activeIn(barn.id)} رأس</strong>
+                <small className="stat-hint">{CATEGORY_LABEL[barn.category]} · السعة {barn.capacity}</small>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2>الرؤوس</h2>
+        {visible.length === 0 ? (
+          <div className="empty-inline"><p className="muted"><strong>مفيش رؤوس في الفلتر ده.</strong> — سجّل رأس جديدة أو غيّر الفلتر.</p></div>
+        ) : (
+          <div className="table-wrap">
+            <table className="table-stackable">
+              <caption className="sr-only">الرؤوس: الرقم والسلالة والجنس والعنبر والوزن والحالة</caption>
+              <thead>
+                <tr>
+                  <th scope="col">الرقم</th>
+                  <th scope="col">السلالة</th>
+                  <th scope="col">الجنس</th>
+                  <th scope="col">العنبر</th>
+                  <th scope="col">الوزن</th>
+                  <th scope="col">الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((animal) => {
+                  const lastWeight = animal.weights.at(-1)?.kg ?? animal.initialWeight;
+                  return (
+                    <tr key={animal.id}>
+                      <td data-label="الرقم"><strong>{animal.tag}</strong></td>
+                      <td data-label="السلالة">{animal.breed}</td>
+                      <td data-label="الجنس">{animal.sex === 'MALE' ? 'ذكر' : 'أنثى'}</td>
+                      <td data-label="العنبر">{barnName.get(animal.barnId) ?? '—'}</td>
+                      <td data-label="الوزن">{lastWeight} كجم</td>
+                      <td data-label="الحالة">{animal.status === 'SOLD' ? 'مباع' : 'نشط'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </section>
+  );
+}
