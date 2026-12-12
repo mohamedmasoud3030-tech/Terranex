@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import shell from './farm-shell.module.css';
 import { listAnimals, listBarns, newId, saveAnimal, type Animal, type Barn, type WeightEntry } from './store';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -74,16 +75,29 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
 
   return (
     <section className="stack-lg">
-      <header className="page-header">
-        <div className="page-header-main">
-          <Link className="muted back-link" href="/farm">→ العنابر والقطيع</Link>
-          <p className="muted eyebrow">{barnName}</p>
-          <h1>الرأس {current.tag}</h1>
-          <p className="muted page-description">
-            {current.breed} · {current.sex === 'MALE' ? 'ذكر' : 'أنثى'} · {current.status === 'SOLD' ? 'مباع' : 'نشط'}
-          </p>
+      <nav className={shell.crumbs} aria-label="مسار التنقل">
+        <Link href="/farm">العنابر</Link>
+        <span>›</span>
+        <Link href={`/farm/barns/${current.barnId}`}>{barnName}</Link>
+        <span>›</span>
+        <span>رأس #{current.tag}</span>
+      </nav>
+
+      <section className={shell.headHero}>
+        <div className={shell.headHeroTop}>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>{current.breed}</div>
+            <div className={shell.headHeroSub}>
+              {current.sex === 'MALE' ? 'ذكر' : 'أنثى'} • {barnName} • تاريخ الدخول: {current.entryDate}
+            </div>
+          </div>
+          <span className={shell.headHeroTag}>#{current.tag}</span>
         </div>
-      </header>
+        <div className={shell.heroActions}>
+          <a className={shell.heroPrimary} href="#weight">⏱ تسجيل وزن / متابعة</a>
+          <Link className={shell.heroSecondary} href="/farm/money">💰 تسجيل بيع / حساب الربح</Link>
+        </div>
+      </section>
 
       <div className="stat-grid" role="group" aria-label="أرقام الرأس">
         <div className="stat"><span className="stat-label">الوزن الحالي</span><strong className="stat-value">{kilos(currentWeight)}</strong></div>
@@ -96,6 +110,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
       </div>
 
       <form
+        id="weight"
         className="card"
         onSubmit={(event) => {
           event.preventDefault();
@@ -112,7 +127,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
       </form>
 
       <section>
-        <h2>سجل الأوزان</h2>
+        <h2>السجل الزمني للأوزان والمتابعة الصحية</h2>
         <div className="table-wrap">
           <table className="table-stackable">
             <caption className="sr-only">سجل الأوزان: التاريخ والوزن والفرق والملاحظة</caption>
