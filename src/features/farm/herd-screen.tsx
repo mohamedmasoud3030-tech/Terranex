@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import shell from './farm-shell.module.css';
 import {
@@ -33,7 +34,10 @@ export function HerdScreen() {
   const [barns, setBarns] = useState<Barn[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [rounds, setRounds] = useState<InspectionRound[]>([]);
-  const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(null);
+  const searchParams = useSearchParams();
+  const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(
+    searchParams.get('form') === 'animal' ? 'animal' : null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   const reload = useCallback(async () => {

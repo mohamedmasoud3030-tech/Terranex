@@ -16,6 +16,7 @@ export function MoneyScreen() {
   const [selected, setSelected] = useState('');
   const [salePrice, setSalePrice] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const reload = useCallback(async () => {
     const [nextAnimals, nextBarns] = await Promise.all([listAnimals(), listBarns()]);
@@ -56,6 +57,7 @@ export function MoneyScreen() {
     setNotice(`اتسجل بيع ${chosen.tag}، وصافي الربح ${money(price - chosen.purchasePrice)}.`);
     setSelected('');
     setSalePrice('');
+    setFormOpen(false);
     await reload();
   }
 
@@ -71,6 +73,7 @@ export function MoneyScreen() {
         <div className="stat"><span className="stat-label">متوسط ربح الرأس</span><strong className="stat-value">{money(summary.averageProfit)}</strong></div>
       </div>
 
+      {formOpen ? (
       <form
         className="card"
         onSubmit={(event) => {
@@ -91,8 +94,12 @@ export function MoneyScreen() {
         <label><span>تاريخ البيع *</span><input name="saleDate" type="date" defaultValue={today()} required /></label>
         <p className="muted">صافي الربح المحسوب: <strong>{money(preview)}</strong></p>
         <button className="button" type="submit">تأكيد البيع وترحيل الربح</button>
+        <button className="button secondary" type="button" onClick={() => setFormOpen(false)}>إلغاء</button>
         {notice ? <p className="muted" role="status">{notice}</p> : null}
       </form>
+      ) : (
+        <button className="button" type="button" onClick={() => setFormOpen(true)}>+ تسجيل بيع</button>
+      )}
 
       <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }} role="group" aria-label="فلاتر الربحية">
         {([['ALL', 'الكل'], ['SOLD', 'المباعة (أرباح محققة)'], ['ACTIVE', 'النشطة']] as [Filter, string][]).map(([value, label]) => (

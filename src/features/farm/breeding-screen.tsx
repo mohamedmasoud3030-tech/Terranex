@@ -38,6 +38,7 @@ export function BreedingScreen() {
   const [gestation, setGestation] = useState(283);
   const [date, setDate] = useState(today());
   const [notice, setNotice] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState<'none' | 'breeding' | 'birth'>('none');
 
   const reload = useCallback(async () => {
     const [nextBarns, nextAnimals, nextBreedings, nextBirths] = await Promise.all([
@@ -88,6 +89,7 @@ export function BreedingScreen() {
       createdAt: new Date().toISOString(),
     };
     await saveBreeding(breeding);
+    setFormOpen('none');
     setNotice(`اتسجل التلقيح، الولادة المتوقعة ${breeding.dueDate}.`);
     await reload();
   }
@@ -125,6 +127,7 @@ export function BreedingScreen() {
       weights: [],
       createdAt: new Date().toISOString(),
     });
+    setFormOpen('none');
     setNotice(`اتسجلت الولادة، والمولود ${calfTag} بقى في نفس العنبر.`);
     await reload();
   }
@@ -135,6 +138,12 @@ export function BreedingScreen() {
         <div className="empty-inline"><p className="muted"><strong>مفيش إناث نشطة مسجلة.</strong> — سجّل أمهاتك الأول من تبويب العنابر والقطيع.</p></div>
       ) : null}
 
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <button className="button" type="button" onClick={() => setFormOpen(formOpen === 'breeding' ? 'none' : 'breeding')}>+ تسجيل تلقيح</button>
+        <button className="button secondary" type="button" onClick={() => setFormOpen(formOpen === 'birth' ? 'none' : 'birth')}>+ تسجيل ولادة</button>
+      </div>
+
+      {formOpen === 'breeding' ? (
       <form
         className="card"
         onSubmit={(event) => {
@@ -161,7 +170,9 @@ export function BreedingScreen() {
         <label><span>ملاحظات</span><input name="notes" /></label>
         <button className="button" type="submit">حفظ التلقيح</button>
       </form>
+      ) : null}
 
+      {formOpen === 'birth' ? (
       <form
         className="card"
         onSubmit={(event) => {
@@ -187,6 +198,7 @@ export function BreedingScreen() {
         <button className="button" type="submit">حفظ الولادة</button>
         {notice ? <p className="muted" role="status">{notice}</p> : null}
       </form>
+      ) : null}
 
       <section>
         <h2>التلقيحات</h2>

@@ -25,6 +25,7 @@ export function RoundsScreen() {
   const [rounds, setRounds] = useState<InspectionRound[]>([]);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [notice, setNotice] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const reload = useCallback(async () => {
     const [nextBarns, nextRounds] = await Promise.all([listBarns(), listRounds()]);
@@ -62,12 +63,14 @@ export function RoundsScreen() {
     };
     await saveRound(round);
     setScores({});
+    setFormOpen(false);
     setNotice('اتحفظت الجولة.');
     await reload();
   }
 
   return (
     <section className="stack-lg">
+      {formOpen ? (
       <form
         className="card"
         onSubmit={(event) => {
@@ -106,8 +109,12 @@ export function RoundsScreen() {
         </fieldset>
         <label><span>ملاحظات سريعة</span><textarea name="notes" rows={2} /></label>
         <button className="button" type="submit">اعتماد وحفظ الجولة</button>
+        <button className="button secondary" type="button" onClick={() => setFormOpen(false)}>إلغاء</button>
         {notice ? <p className="muted" role="status">{notice}</p> : null}
       </form>
+      ) : (
+        <button className="button" type="button" onClick={() => setFormOpen(true)}>+ تسجيل جولة</button>
+      )}
 
       <section>
         <h2>سجل الجولات</h2>

@@ -15,6 +15,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
   const [loaded, setLoaded] = useState(false);
   const [nowMs, setNowMs] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const [weightOpen, setWeightOpen] = useState(false);
 
   const reload = useCallback(async () => {
     const [animals, nextBarns] = await Promise.all([listAnimals(), listBarns()]);
@@ -69,6 +70,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
       note: String(form.get('note') ?? '').trim() || null,
     };
     await saveAnimal({ ...current, weights: [...current.weights, entry] });
+    setWeightOpen(false);
     setNotice(`اتسجل وزن ${kg} كجم.`);
     await reload();
   }
@@ -94,7 +96,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
           <span className={shell.headHeroTag}>#{current.tag}</span>
         </div>
         <div className={shell.heroActions}>
-          <a className={shell.heroPrimary} href="#weight">⏱ تسجيل وزن / متابعة</a>
+          <button className={shell.heroPrimary} type="button" onClick={() => setWeightOpen((open) => !open)}>⏱ تسجيل وزن / متابعة</button>
           <Link className={shell.heroSecondary} href="/farm/money">💰 تسجيل بيع / حساب الربح</Link>
         </div>
       </section>
@@ -109,6 +111,7 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
         </div>
       </div>
 
+      {weightOpen ? (
       <form
         id="weight"
         className="card"
@@ -123,8 +126,10 @@ export function HeadScreen({ animalId }: Readonly<{ animalId: string }>) {
         <label><span>التاريخ</span><input name="date" type="date" defaultValue={today()} /></label>
         <label><span>ملاحظة صحية أو تغذية (اختياري)</span><input name="note" /></label>
         <button className="button" type="submit">حفظ الوزن</button>
+        <button className="button secondary" type="button" onClick={() => setWeightOpen(false)}>إلغاء</button>
         {notice ? <p className="muted" role="status">{notice}</p> : null}
       </form>
+      ) : null}
 
       <section>
         <h2>السجل الزمني للأوزان والمتابعة الصحية</h2>
