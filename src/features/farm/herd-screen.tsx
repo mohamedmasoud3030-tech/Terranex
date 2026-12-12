@@ -40,6 +40,8 @@ export function HerdScreen() {
   );
   // العنبر اللي المستخدم جاي منه، عشان النموذج يفتح عليه والرجوع يبقى لنفس العنبر.
   const [originBarn, setOriginBarn] = useState<string | null>(barnParam);
+  // اختيار العنبر في النموذج: بيتحدد من اللي جاي منه، والمستخدم يقدر يغيّره.
+  const [barnChoice, setBarnChoice] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
 
   // الزرار اللي فوق بيوصل بـ ?form=animal؛ بنفتح النموذج ونشيل الباراميتر
@@ -186,7 +188,12 @@ export function HerdScreen() {
           <label><span>رقم الأذن/الكود *</span><input name="tag" required /></label>
           <label>
             <span>العنبر *</span>
-            <select name="barnId" required defaultValue={barns.some((barn) => barn.id === originBarn) ? originBarn ?? '' : ''}>
+            <select
+              name="barnId"
+              required
+              value={barnChoice || originBarn || ''}
+              onChange={(event) => setBarnChoice(event.target.value)}
+            >
               <option value="" disabled>اختار العنبر</option>
               {barns.map((barn) => <option key={barn.id} value={barn.id}>{barn.name}</option>)}
             </select>
