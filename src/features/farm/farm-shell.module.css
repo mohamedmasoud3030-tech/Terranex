@@ -80,3 +80,109 @@
   color: var(--surface);
   font-weight: 700;
 }
+
+.cardGrid {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--brand-soft);
+  border-radius: 1rem;
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cardTitle {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.cardSub {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+.pillOk {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.pillAlert {
+  background: var(--danger-wash);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger-edge);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.fillTrack {
+  height: 0.4rem;
+  background: var(--brand-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fillBar {
+  height: 100%;
+  background: var(--brand);
+}
+
+.headTag {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  border-radius: 0.8rem;
+  padding: 0.25rem 0.7rem;
+  font-weight: 800;
+}
+
+.cardLink {
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.pairRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.pairBox {
+  background: var(--brand-softer);
+  border-radius: 0.8rem;
+  padding: 0.5rem 0.6rem;
+  text-align: center;
+}
+
+.pairLabel {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-2);
+}
+
+.pairValue {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.gain {
+  color: var(--brand);
+  font-size: 0.75rem;
+  font-weight: 700;
+}

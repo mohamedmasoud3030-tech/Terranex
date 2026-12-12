@@ -2,17 +2,20 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import shell from './farm-shell.module.css';
 import {
   BREEDS,
   herdCounts,
   listAnimals,
   listBarns,
+  listRounds,
   newId,
   saveAnimal,
   saveBarn,
   type Animal,
   type Barn,
   type BarnCategory,
+  type InspectionRound,
 } from './store';
 
 const CATEGORY_LABEL: Record<BarnCategory, string> = {
@@ -39,23 +42,26 @@ const today = () => new Date().toISOString().slice(0, 10);
 export function HerdScreen() {
   const [barns, setBarns] = useState<Barn[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
+  const [rounds, setRounds] = useState<InspectionRound[]>([]);
   const [filter, setFilter] = useState<Filter>('ALL');
   const [openForm, setOpenForm] = useState<'barn' | 'animal' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    const [nextBarns, nextAnimals] = await Promise.all([listBarns(), listAnimals()]);
+    const [nextBarns, nextAnimals, nextRounds] = await Promise.all([listBarns(), listAnimals(), listRounds()]);
     setBarns(nextBarns);
     setAnimals(nextAnimals);
+    setRounds(nextRounds);
   }, []);
 
   useEffect(() => {
     let alive = true;
     void (async () => {
-      const [nextBarns, nextAnimals] = await Promise.all([listBarns(), listAnimals()]);
+      const [nextBarns, nextAnimals, nextRounds] = await Promise.all([listBarns(), listAnimals(), listRounds()]);
       if (!alive) return;
       setBarns(nextBarns);
       setAnimals(nextAnimals);
+      setRounds(nextRounds);
     })();
     return () => {
       alive = false;
@@ -213,14 +219,29 @@ export function HerdScreen() {
         {barns.length === 0 ? (
           <div className="empty-inline"><p className="muted"><strong>مفيش عنابر.</strong> — ابدأ بـ«عنبر جديد»، وبعدها سجّل الرؤوس.</p></div>
         ) : (
-          <div className="stat-grid">
-            {barns.map((barn) => (
-              <div className="stat" key={barn.id}>
-                <span className="stat-label">{barn.name}</span>
-                <strong className="stat-value">{activeIn(barn.id)} رأس</strong>
-                <small className="stat-hint">{CATEGORY_LABEL[barn.category]} · السعة {barn.capacity}</small>
-              </div>
-            ))}
+          <div className={shell.cardGrid}>
+            {barns.map((barn) => {
+              const inside = animals.filter((animal) => animal.barnId === barn.id && animal.status === 'ACTIVE');
+              const males = inside.filter((animal) => animal.sex === 'MALE').length;
+              const females = inside.length - males;
+              const unhealthy = rounds.some((round) => round.barnId === barn.id && Object.values(round.scores).some((score) => score < 3));
+              const percent = barn.capacity > 0 ? Math.min(100, Math.round((inside.length / barn.capacity) * 100)) : 0;
+              return (
+                <article className={shell.card} key={barn.id}>
+                  <div className={shell.cardTop}>
+                    <div>
+                      <div className={shell.cardTitle}>{barn.name}</div>
+                      <div className={shell.cardSub}>{CATEGORY_LABEL[barn.category]}</div>
+                    </div>
+                    <span className={unhealthy ? shell.pillAlert : shell.pillOk}>{unhealthy ? '⚠ تنبيه صحي' : '✓ مستقر'}</span>
+                  </div>
+                  <div className={shell.cardSub}>العدد الحالي: {inside.length} / {barn.capacity}</div>
+                  <div className={shell.cardSub}>ذكور: {males} | إناث: {females}</div>
+                  <div className={shell.fillTrack}><div className={shell.fillBar} style={{ width: `${percent}%` }} /></div>
+                  <Link className={shell.cardLink} href={`/farm/barns/${barn.id}`}>فتح قائمة المواشي ←</Link>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
