@@ -26,6 +26,7 @@ import type {
   Vaccination,
 } from '../domain/types';
 import {
+  formatDateNumeric,
   formatArabicDate,
   formatNumber,
   purposeLabel,
@@ -93,7 +94,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
   // Add Vaccination
   const [vaxName, setVaxName] = useState('');
-  const [vaxDose, setVaxDose] = useState('٢ مل');
+  const [vaxDose, setVaxDose] = useState('2 مل');
   const [vaxBarnId, setVaxBarnId] = useState('');
   const [vaxDate, setVaxDate] = useState(getTodayIsoDate());
 
@@ -431,6 +432,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 onChange={(e) => setEntryDate(e.target.value)}
                 className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
+              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(entryDate)}</span>
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الميلاد التقريبي</label>
@@ -440,6 +442,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 onChange={(e) => setApproxBirthDate(e.target.value)}
                 className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
+              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(approxBirthDate)}</span>
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الأم (إن وجدت)</label>
@@ -793,6 +796,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               onChange={(e) => setVaxDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(vaxDate)}</span>
             <input
               type="text"
               value={vaxDose}

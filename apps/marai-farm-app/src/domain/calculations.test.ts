@@ -148,7 +148,7 @@ describe('Barn expense & feed consumption allocation by animal-days', () => {
       barn_id: 'barn-1',
       health_event_id: null,
       category: 'labor',
-      description: 'عمالة ١٠ أيام',
+      description: 'عمالة 10 أيام',
       amount: 1500,
       expense_date: '2026-12-01',
       period_start: '2026-12-01',

@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   Skull,
   Tag,
+  Wallet,
 } from 'lucide-react';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getActiveWithdrawalWarning, getTodayIsoDate } from '../domain/calculations';
@@ -29,6 +30,7 @@ interface QuickRegisterSheetProps {
   isOpen: boolean;
   onClose: () => void;
   onSaved: (undo: UndoToken) => void;
+  onOpenFinancials?: () => void;
 }
 
 const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'مسح', '0', 'حذف'] as const;
@@ -37,6 +39,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
   isOpen,
   onClose,
   onSaved,
+  onOpenFinancials,
 }) => {
   const [step, setStep] = useState<'choose' | 'pick_animal' | 'form'>('choose');
   const [action, setAction] = useState<QuickActionType | null>(null);
@@ -367,6 +370,14 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
             sub="تسجيل نفوق رأس"
             onClick={() => chooseAction('dead')}
           />
+          {onOpenFinancials && (
+            <ActionTile
+              icon={<Wallet className="w-7 h-7 text-[#B45309]" />}
+              label="مصروف"
+              sub="عمالة أو كهرباء أو بيطري"
+              onClick={onOpenFinancials}
+            />
+          )}
         </div>
       )}
 
@@ -493,7 +504,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 step="0.5"
                 min="1"
                 inputMode="decimal"
-                placeholder="مثال: ٤٢٠"
+                placeholder="مثال: 420"
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
                 className="w-full min-h-[56px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-2xl font-bold tabular-nums text-center"

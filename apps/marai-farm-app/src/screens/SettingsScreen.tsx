@@ -379,7 +379,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 type="password"
                 dir="ltr"
                 minLength={6}
-                placeholder="كلمة المرور (٦ أحرف على الأقل)"
+                placeholder="كلمة المرور (6 أحرف على الأقل)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"

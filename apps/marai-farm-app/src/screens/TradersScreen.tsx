@@ -10,6 +10,7 @@ import type {
   TraderType,
 } from '../domain/types';
 import {
+  formatDateNumeric,
   formatArabicDate,
   formatMoney,
   traderTypeLabel,
@@ -409,6 +410,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
                   onChange={(e) => setPaymentDate(e.target.value)}
                   className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 />
+                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(paymentDate)}</span>
               </div>
             </div>
 
