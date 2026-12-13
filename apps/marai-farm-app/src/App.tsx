@@ -351,7 +351,7 @@ const AppShell: React.FC = () => {
   };
 
   const handleResetDemo = async () => {
-    await farmRepo.resetToDemoData();
+    await farmRepo.resetAllData();
     scrollPositionsRef.current = {};
     setUndoToken(null);
     commitView(INITIAL_VIEW);
@@ -576,6 +576,7 @@ const AppShell: React.FC = () => {
                 onOpenAnimal={openAnimal}
                 onOpenFeed={() => navigateTo('feed')}
                 onOpenBreeding={() => navigateTo('breeding')}
+                onOpenBarns={() => navigateTo('barns')}
                 onDataChanged={triggerRefresh}
                 onSavedWithUndo={handleSavedWithUndo}
               />

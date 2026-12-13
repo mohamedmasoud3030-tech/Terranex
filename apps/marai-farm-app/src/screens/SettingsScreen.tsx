@@ -572,9 +572,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* Reset Demo Data */}
       <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-[#141C16]">بيانات التجربة</h3>
+          <h3 className="text-sm font-bold text-[#141C16]">مسح البيانات</h3>
           <p className="text-xs text-[#2F3A32]">
-            إرجاع الأرقام والقطيع لحالة التجربة الأولى على هذا الجهاز
+            مسح كل السجلات المحلية على الجهاز والبدء من جديد
           </p>
         </div>
         <button
@@ -583,7 +583,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] text-xs font-bold text-[#141C16] hover:bg-[#F7F8F6] flex items-center gap-1.5"
         >
           <RotateCcw className="w-4 h-4" />
-          <span>إعادة بيانات التجربة</span>
+          <span>مسح كل البيانات</span>
         </button>
       </section>
 
@@ -591,7 +591,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <BottomSheetModal
         isOpen={resetConfirmOpen}
         onClose={() => setResetConfirmOpen(false)}
-        title="إعادة بيانات التجربة؟"
+        title="مسح كل البيانات؟"
         maxWidthClass="sm:max-w-md"
         footer={
           <div className="grid grid-cols-2 gap-2.5">
@@ -610,14 +610,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               }}
               className="min-h-[48px] rounded-xl bg-[#C81E1E] text-white font-bold"
             >
-              أيوة، امسح وأعد التجربة
+              أيوة، امسح كل حاجة
             </button>
           </div>
         }
       >
         <p className="text-sm leading-relaxed text-[#2F3A32]">
-          ده هيمسح كل السجلات على الجهاز — الرؤوس والأوزان والمصروفات والمبيعات — ويرجّع بيانات
-          التجربة الأصلية. الخطوة دي مفيش رجوع فيها.
+          ده هيمسح كل السجلات على الجهاز — الرؤوس والأوزان والمصروفات والمبيعات — والتطبيق يرجع
+          فاضي من الأول. الخطوة دي مفيش رجوع فيها.
         </p>
         <p className="mt-2 text-xs font-bold text-[#B42318]">
           لو عندك بيانات حقيقية، نزّل نسخة احتياطية الأول.
