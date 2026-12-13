@@ -26,6 +26,7 @@ interface TodayRequiredScreenProps {
   onOpenAnimal: (animalId: string) => void;
   onOpenFeed: () => void;
   onOpenBreeding: () => void;
+  onOpenBarns: () => void;
   onDataChanged: () => void;
   onSavedWithUndo?: (token: UndoToken) => void;
 }
@@ -37,6 +38,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
   onOpenAnimal,
   onOpenFeed,
   onOpenBreeding,
+  onOpenBarns,
   onDataChanged,
   onSavedWithUndo,
 }) => {
@@ -184,7 +186,19 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
             </button>
           </div>
 
-          {summary.uncheckedBarnsToday.length === 0 && summary.openAbnormalCases.length === 0 ? (
+          {summary.totalBarns === 0 ? (
+            <div className="rounded-xl bg-[#F7F8F6] border border-dashed border-[#D1D7CF] p-4 text-sm font-medium text-[#2F3A32] space-y-2">
+              <p className="font-bold text-[#141C16]">لسه مفيش عنابر في المزرعة.</p>
+              <p>ابدأ بإضافة أول عنبر، وبعدها سجّل الرؤوس اللي فيه.</p>
+              <button
+                type="button"
+                onClick={onOpenBarns}
+                className="min-h-[44px] px-4 rounded-xl bg-[#15693E] text-white text-sm font-bold"
+              >
+                إضافة عنبر
+              </button>
+            </div>
+          ) : summary.uncheckedBarnsToday.length === 0 && summary.openAbnormalCases.length === 0 ? (
             <div className="rounded-xl bg-[#F0F7F3] p-3 text-sm font-medium text-[#15693E] flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>تمت جولات جميع العنابر ولا توجد بلاغات مفتوحة.</span>

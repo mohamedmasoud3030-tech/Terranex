@@ -67,7 +67,6 @@ import {
   isSupabaseConfigured,
 } from '../lib/supabase';
 import { db } from './db';
-import { buildSeedDataset } from './seed';
 import { syncWithSupabase } from './supabaseSync';
 
 export interface SyncStatusInfo {
@@ -90,6 +89,7 @@ export interface UndoToken {
 
 export interface TodayRequiredSummary {
   totalPresent: number;
+  totalBarns: number;
   bySpecies: Record<Species, number>;
   uncheckedBarnsToday: Barn[];
   openAbnormalCases: Array<{
@@ -136,8 +136,31 @@ export interface AnimalProfileBundle {
 }
 
 const META_LAST_SYNCED = 'last_synced_at';
-const META_SEEDED = 'seeded_v2';
+const META_BOOTSTRAPPED = 'bootstrapped_v3';
+const META_DEMO_PURGE = 'demo_purge_v3';
 export const META_DEMO_IDS = 'demo_record_ids';
+
+const DEFAULT_FARM_ID = '11111111-1111-4111-8111-111111111111';
+const DEFAULT_SETTINGS_ID = '55555555-5555-4555-8555-555555555501';
+
+function buildDefaultSettings(farmId: string, stamp: string): FarmSettings {
+  return {
+    id: DEFAULT_SETTINGS_ID,
+    farm_id: farmId,
+    cow_gestation_days: 283,
+    buffalo_gestation_days: 310,
+    sheep_gestation_days: 150,
+    large_birth_alert_days: 30,
+    sheep_birth_alert_days: 14,
+    stalled_weight_min_days: 14,
+    stalled_cattle_min_adg_kg: 0.3,
+    stalled_sheep_min_adg_kg: 0.08,
+    currency: 'ج.م',
+    created_at: stamp,
+    updated_at: stamp,
+    deleted_at: null,
+  };
+}
 
 const DEMO_FK_FIELDS = [
   'barn_id',
@@ -152,42 +175,6 @@ const DEMO_FK_FIELDS = [
   'fattening_cycle_id',
   'health_event_id',
 ] as const;
-
-function extractDemoIdsFromSeed(data: ReturnType<typeof buildSeedDataset>): string[] {
-  const ids = new Set<string>();
-  ids.add(data.farm.id);
-  const lists = [
-    data.members,
-    [data.settings],
-    data.barns,
-    data.fattening_cycles,
-    data.animals,
-    data.animal_moves,
-    data.animal_financials,
-    data.expenses,
-    data.feed_items,
-    data.feed_purchases,
-    data.feed_consumptions,
-    data.weights,
-    data.daily_checks,
-    data.abnormal_cases,
-    data.breedings,
-    data.health_events,
-    data.vaccinations,
-    data.isolations,
-    data.traders,
-    data.trader_transactions,
-    data.trader_payments,
-    data.audit_logs,
-    data.monthly_closings,
-  ];
-  for (const list of lists) {
-    for (const item of list) {
-      if (item && typeof item.id === 'string') ids.add(item.id);
-    }
-  }
-  return Array.from(ids);
-}
 
 function newUuid(): string {
   return crypto.randomUUID();
@@ -204,95 +191,76 @@ export class FarmRepository {
 
   async ensureInitialized(): Promise<void> {
     if (!this.initPromise) {
-      this.initPromise = this._seedIfNeeded();
+      this.initPromise = this._bootstrapIfNeeded();
     }
     await this.initPromise;
   }
 
-  private async _seedIfNeeded(): Promise<void> {
-    const existingFlag = await db.app_state.get(META_SEEDED);
-    const farmCount = await db.farms.count();
-    if (existingFlag && farmCount > 0) return;
+  /**
+   * The app never seeds demo rows. A fresh device gets exactly one farm row and
+   * one settings row (owner-scoped defaults); every screen starts empty.
+   */
+  private async _bootstrapIfNeeded(): Promise<void> {
+    await this._purgeLegacyDemoRows();
 
-    const data = buildSeedDataset();
-    if (isSupabaseConfigured) {
-      await db.transaction('rw', [db.farms, db.settings, db.app_state], async () => {
-        await db.farms.put({ ...data.farm, name: 'TerraNex' });
-        await db.settings.put(data.settings);
-        // Replace this local defaults row with the authoritative settings on first sync.
-        await db.app_state.put({ key: META_DEMO_IDS, value: JSON.stringify([data.settings.id]) });
-        await db.app_state.put({ key: META_SEEDED, value: 'true' });
-      });
-      return;
-    }
-    await db.transaction(
-      'rw',
-      [
-        db.farms,
-        db.members,
-        db.settings,
-        db.barns,
-        db.fattening_cycles,
-        db.animals,
-        db.animal_moves,
-        db.animal_financials,
-        db.expenses,
-        db.feed_items,
-        db.feed_purchases,
-        db.feed_consumptions,
-        db.weights,
-        db.daily_checks,
-        db.abnormal_cases,
-        db.breedings,
-        db.health_events,
-        db.vaccinations,
-        db.isolations,
-        db.traders,
-        db.trader_transactions,
-        db.trader_payments,
-        db.audit_logs,
-        db.monthly_closings,
-        db.app_state,
-      ],
-      async () => {
-        await db.farms.put(data.farm);
-        await db.members.bulkPut(data.members);
-        await db.settings.put(data.settings);
-        await db.barns.bulkPut(data.barns);
-        await db.fattening_cycles.bulkPut(data.fattening_cycles);
-        await db.animals.bulkPut(data.animals);
-        await db.animal_moves.bulkPut(data.animal_moves);
-        await db.animal_financials.bulkPut(data.animal_financials);
-        await db.expenses.bulkPut(data.expenses);
-        await db.feed_items.bulkPut(data.feed_items);
-        await db.feed_purchases.bulkPut(data.feed_purchases);
-        await db.feed_consumptions.bulkPut(data.feed_consumptions);
-        await db.weights.bulkPut(data.weights);
-        await db.daily_checks.bulkPut(data.daily_checks);
-        await db.abnormal_cases.bulkPut(data.abnormal_cases);
-        await db.breedings.bulkPut(data.breedings);
-        await db.health_events.bulkPut(data.health_events);
-        await db.vaccinations.bulkPut(data.vaccinations);
-        await db.isolations.bulkPut(data.isolations);
-        await db.traders.bulkPut(data.traders);
-        await db.trader_transactions.bulkPut(data.trader_transactions);
-        await db.trader_payments.bulkPut(data.trader_payments);
-        await db.audit_logs.bulkPut(data.audit_logs);
-        await db.monthly_closings.bulkPut(data.monthly_closings);
-        await db.app_state.put({
-          key: META_DEMO_IDS,
-          value: JSON.stringify(extractDemoIdsFromSeed(data)),
-        });
-        await db.app_state.put({ key: META_SEEDED, value: 'true' });
-      },
-    );
+    const farmCount = await db.farms.count();
+    if (farmCount > 0) return;
+
+    const stamp = nowIso();
+    const farm: Farm = {
+      id: DEFAULT_FARM_ID,
+      name: 'TerraNex',
+      created_at: stamp,
+      updated_at: stamp,
+      deleted_at: null,
+    };
+    const settings = buildDefaultSettings(farm.id, stamp);
+
+    await db.transaction('rw', [db.farms, db.settings, db.app_state], async () => {
+      await db.farms.put(farm);
+      await db.settings.put(settings);
+      await db.app_state.put({ key: META_BOOTSTRAPPED, value: 'true' });
+    });
   }
 
-  async resetToDemoData(): Promise<void> {
-    const client = getSupabaseClient();
-    if (client) {
-      await client.auth.signOut().catch(() => {});
+  /**
+   * One-shot cleanup for devices that still hold rows from the old demo seed.
+   * Runs once (flagged in app_state) and removes only records the seed created.
+   */
+  private async _purgeLegacyDemoRows(): Promise<void> {
+    const already = await db.app_state.get(META_DEMO_PURGE);
+    if (already) return;
+
+    const demoRow = await db.app_state.get(META_DEMO_IDS);
+    let demoIds: string[] = [];
+    if (demoRow?.value) {
+      try {
+        const parsed = JSON.parse(demoRow.value) as unknown;
+        if (Array.isArray(parsed)) demoIds = parsed.map(String);
+      } catch {
+        demoIds = [];
+      }
     }
+
+    if (demoIds.length > 0) {
+      const demoSet = new Set(demoIds);
+      await db.transaction('rw', db.tables, async () => {
+        for (const table of db.tables) {
+          if (table.name === 'app_state') continue;
+          const keys = await table.toCollection().primaryKeys();
+          const stale = keys.filter((key) => demoSet.has(String(key)));
+          if (stale.length > 0) await table.bulkDelete(stale);
+        }
+        await db.sync_queue.clear();
+        await db.app_state.delete(META_DEMO_IDS);
+      });
+    }
+
+    await db.app_state.put({ key: META_DEMO_PURGE, value: 'true' });
+  }
+
+  /** Clears every local record and re-creates the empty farm + settings shell. */
+  async resetAllData(): Promise<void> {
     await db.transaction('rw', db.tables, async () => {
       await Promise.all(db.tables.map((t) => t.clear()));
     });
@@ -2325,6 +2293,7 @@ export class FarmRepository {
     const currentMonthClosed = currentClosing?.status === 'closed';
 
     return {
+      totalBarns: barns.length,
       totalPresent: presentAnimals.length,
       bySpecies,
       uncheckedBarnsToday,
