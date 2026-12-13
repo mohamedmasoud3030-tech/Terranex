@@ -137,8 +137,27 @@ export interface AnimalProfileBundle {
 
 const META_LAST_SYNCED = 'last_synced_at';
 const META_BOOTSTRAPPED = 'bootstrapped_v3';
-const META_DEMO_PURGE = 'demo_purge_v3';
+const META_DEMO_PURGE = 'demo_purge_v4';
 export const META_DEMO_IDS = 'demo_record_ids';
+
+/**
+ * The retired demo seed used fixed, recognisable UUID prefixes. Rows with these
+ * ids are demo/test artefacts and must never reach the cloud — even on devices
+ * where the old `demo_record_ids` marker was already lost.
+ */
+const DEMO_ID_PREFIXES = [
+  '22222222-',
+  '33333333-',
+  '35555555-',
+  '44444444-',
+  '61111111-',
+  '62222222-',
+] as const;
+
+export function isDemoRecordId(id: string | null | undefined): boolean {
+  if (!id) return false;
+  return DEMO_ID_PREFIXES.some((prefix) => id.startsWith(prefix));
+}
 
 const DEFAULT_FARM_ID = '11111111-1111-4111-8111-111111111111';
 const DEFAULT_SETTINGS_ID = '55555555-5555-4555-8555-555555555501';
@@ -242,21 +261,56 @@ export class FarmRepository {
       }
     }
 
-    if (demoIds.length > 0) {
-      const demoSet = new Set(demoIds);
-      await db.transaction('rw', db.tables, async () => {
-        for (const table of db.tables) {
-          if (table.name === 'app_state') continue;
-          const keys = await table.toCollection().primaryKeys();
-          const stale = keys.filter((key) => demoSet.has(String(key)));
-          if (stale.length > 0) await table.bulkDelete(stale);
-        }
-        await db.sync_queue.clear();
-        await db.app_state.delete(META_DEMO_IDS);
-      });
-    }
+    const demoSet = new Set(demoIds);
 
+    await db.transaction('rw', db.tables, async () => {
+      for (const table of db.tables) {
+        if (table.name === 'app_state') continue;
+        if (table.name === 'farms' || table.name === 'settings') continue;
+        const keys = await table.toCollection().primaryKeys();
+        const stale = keys.filter((key) => {
+          const id = String(key);
+          return demoSet.has(id) || isDemoRecordId(id);
+        });
+        if (stale.length > 0) await table.bulkDelete(stale);
+      }
+
+      const queued = await db.sync_queue.toArray();
+      for (const item of queued) {
+        const payload = item.payload as Record<string, unknown>;
+        const referencesDemo = Object.values(payload).some(
+          (value) => typeof value === 'string' && isDemoRecordId(value),
+        );
+        if (isDemoRecordId(item.record_id) || referencesDemo) {
+          await db.sync_queue.delete(item.id);
+        }
+      }
+
+      await db.app_state.delete(META_DEMO_IDS);
+    });
+
+    await this._pruneOrphanQueueItems();
     await db.app_state.put({ key: META_DEMO_PURGE, value: 'true' });
+  }
+
+  /**
+   * Drops queue entries whose local row no longer exists. They can never be
+   * pushed meaningfully and would otherwise re-upload deleted (demo/test) rows.
+   */
+  private async _pruneOrphanQueueItems(): Promise<void> {
+    const queued = await db.sync_queue.toArray();
+    if (queued.length === 0) return;
+
+    for (const item of queued) {
+      if (item.table_name === 'farms' || item.table_name === 'members') {
+        // Server-managed tables are skipped by the push step anyway.
+        await db.sync_queue.delete(item.id);
+        continue;
+      }
+      const table = db.table<Record<string, unknown>, string>(item.table_name);
+      const exists = await table.get(item.record_id);
+      if (!exists) await db.sync_queue.delete(item.id);
+    }
   }
 
   /** Clears every local record and re-creates the empty farm + settings shell. */
