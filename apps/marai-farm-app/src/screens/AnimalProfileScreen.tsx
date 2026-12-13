@@ -595,7 +595,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
       {/* TWO PRIMARY BUTTONS: وزن & علاج + إجراءات أخرى */}
       {animal.status === 'present' && (
         <div className="space-y-2">
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => setModal('weight')}
@@ -617,7 +617,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
             <button
               type="button"
               onClick={() => setOtherActionsOpen((prev) => !prev)}
-              className="min-h-[50px] px-3 py-2 rounded-xl bg-white border border-[#E2E6DF] text-[#141C16] text-sm font-bold flex items-center justify-center gap-1.5"
+              className="col-span-2 min-h-[48px] px-3 py-2 rounded-xl bg-white border border-[#E2E6DF] text-[#141C16] text-sm font-bold flex items-center justify-center gap-1.5"
             >
               <span>إجراءات أخرى</span>
               {otherActionsOpen ? (

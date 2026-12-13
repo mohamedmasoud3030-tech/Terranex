@@ -6,6 +6,7 @@ import {
 } from '../domain/calculations';
 import type { AnimalStatus, FatteningCycleMetrics, Species, WeightRecord } from '../domain/types';
 import {
+  formatNumber,
   purposeLabel,
   sourceLabel,
   speciesLabel,
@@ -368,7 +369,7 @@ export async function buildFarmReportSnapshot(): Promise<FarmReportSnapshot> {
       isStalled: Boolean(stalled),
       stalledNote: stalled
         ? stalled.latestWeightKg - stalled.previousWeightKg < 0
-          ? `نزل ${Math.abs(Math.round((stalled.latestWeightKg - stalled.previousWeightKg) * 10) / 10)} كجم`
+          ? `نزل ${formatNumber(Math.abs(stalled.latestWeightKg - stalled.previousWeightKg), 1)} كجم`
           : 'نمو بطيء أو ثابت'
         : null,
     };

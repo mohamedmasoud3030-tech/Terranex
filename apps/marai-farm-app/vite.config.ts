@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'مراعي — إدارة مزرعة المواشي',
-          short_name: 'مراعي',
+          name: 'TerraNex — إدارة مزرعة المواشي',
+          short_name: 'TerraNex',
           description: 'تطبيق لإدارة مزرعة الأبقار والجاموس والأغنام بدون إنترنت وحساب الربحية.',
           theme_color: '#15693E',
           background_color: '#F7F8F6',
