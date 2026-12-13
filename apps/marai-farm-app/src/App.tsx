@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Wallet,
   Warehouse,
   WifiOff,
 } from 'lucide-react';
@@ -28,11 +29,12 @@ import { BarnsScreen } from './screens/BarnsScreen';
 import { BreedingScreen } from './screens/BreedingScreen';
 import { DailyCheckScreen } from './screens/DailyCheckScreen';
 import { FeedScreen } from './screens/FeedScreen';
+import { FinancialsScreen } from './screens/FinancialsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { TodayRequiredScreen } from './screens/TodayRequiredScreen';
 import { formatNumber } from './utils/formatters';
 
-type TabKey = 'today' | 'barns' | 'daily_check' | 'feed' | 'breeding' | 'settings';
+type TabKey = 'today' | 'barns' | 'daily_check' | 'feed' | 'breeding' | 'financials' | 'settings';
 
 interface PageViewState {
   activeTab: TabKey;
@@ -373,6 +375,7 @@ const AppShell: React.FC = () => {
     { key: 'daily_check', label: 'الجولة اليومية', icon: <ClipboardCheck className="w-5 h-5" /> },
     { key: 'feed', label: 'العلف', icon: <Package className="w-5 h-5" /> },
     { key: 'breeding', label: 'الولادات', icon: <Baby className="w-5 h-5" /> },
+    { key: 'financials', label: 'الحسابات والمصروفات', icon: <Wallet className="w-5 h-5" /> },
     { key: 'settings', label: 'الإعدادات والحساب', icon: <Settings className="w-5 h-5" /> },
   ];
 
@@ -380,6 +383,7 @@ const AppShell: React.FC = () => {
     { key: 'daily_check', label: 'الجولة اليومية', icon: <ClipboardCheck className="w-6 h-6 text-[#15693E]" /> },
     { key: 'feed', label: 'مخزون العلف', icon: <Package className="w-6 h-6 text-[#B45309]" /> },
     { key: 'breeding', label: 'الولادات والتربية', icon: <Baby className="w-6 h-6 text-[#15693E]" /> },
+    { key: 'financials', label: 'الحسابات والمصروفات', icon: <Wallet className="w-6 h-6 text-[#0F766E]" /> },
     { key: 'settings', label: 'الحساب والإعدادات', icon: <Settings className="w-6 h-6 text-[#2F3A32]" /> },
   ];
 
@@ -557,6 +561,12 @@ const AppShell: React.FC = () => {
               <FeedScreen refreshTick={refreshTick} onDataChanged={triggerRefresh} />
             ) : activeTab === 'breeding' ? (
               <BreedingScreen
+                refreshTick={refreshTick}
+                onOpenAnimal={openAnimal}
+                onDataChanged={triggerRefresh}
+              />
+            ) : activeTab === 'financials' ? (
+              <FinancialsScreen
                 refreshTick={refreshTick}
                 onOpenAnimal={openAnimal}
                 onDataChanged={triggerRefresh}
