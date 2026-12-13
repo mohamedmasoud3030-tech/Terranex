@@ -54,6 +54,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [settings, setSettings] = useState<FarmSettings | null>(null);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
   // Supabase Owner Auth
   const [cloudUser, setCloudUser] = useState<User | null>(null);
@@ -646,13 +647,50 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </div>
         <button
           type="button"
-          onClick={onResetDemo}
+          onClick={() => setResetConfirmOpen(true)}
           className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] text-xs font-bold text-[#141C16] hover:bg-[#F7F8F6] flex items-center gap-1.5"
         >
           <RotateCcw className="w-4 h-4" />
           <span>إعادة بيانات التجربة</span>
         </button>
       </section>
+
+      {/* Reset demo data confirmation */}
+      <BottomSheetModal
+        isOpen={resetConfirmOpen}
+        onClose={() => setResetConfirmOpen(false)}
+        title="إعادة بيانات التجربة؟"
+        maxWidthClass="sm:max-w-md"
+        footer={
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setResetConfirmOpen(false)}
+              className="min-h-[48px] rounded-xl bg-white border border-[#E2E6DF] text-[#141C16] font-bold"
+            >
+              إلغاء
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                setResetConfirmOpen(false);
+                await onResetDemo();
+              }}
+              className="min-h-[48px] rounded-xl bg-[#C81E1E] text-white font-bold"
+            >
+              أيوة، امسح وأعد التجربة
+            </button>
+          </div>
+        }
+      >
+        <p className="text-sm leading-relaxed text-[#2F3A32]">
+          ده هيمسح كل السجلات على الجهاز — الرؤوس والأوزان والمصروفات والمبيعات — ويرجّع بيانات
+          التجربة الأصلية. الخطوة دي مفيش رجوع فيها.
+        </p>
+        <p className="mt-2 text-xs font-bold text-[#B42318]">
+          لو عندك بيانات حقيقية، نزّل نسخة احتياطية الأول.
+        </p>
+      </BottomSheetModal>
 
       {/* Report Preview Bottom Sheet Modal */}
       <BottomSheetModal
