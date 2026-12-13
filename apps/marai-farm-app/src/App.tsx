@@ -34,6 +34,45 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { TodayRequiredScreen } from './screens/TodayRequiredScreen';
 import { formatNumber } from './utils/formatters';
 
+
+/**
+ * Publishes the visual viewport height and on-screen keyboard offset as CSS
+ * variables so every modal/sheet in the app can shrink above the iOS keyboard.
+ */
+function useKeyboardViewportVars() {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const root = document.documentElement;
+    const vv = window.visualViewport;
+
+    const update = () => {
+      const height = vv ? vv.height : window.innerHeight;
+      const offset = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      const keyboardOpen = offset > 90;
+      root.style.setProperty('--app-vv-height', `${Math.round(height)}px`);
+      root.style.setProperty('--app-kb-offset', keyboardOpen ? `${Math.round(offset)}px` : '0px');
+      root.classList.toggle('kb-open', keyboardOpen);
+      // iOS Safari scrolls the layout viewport when the keyboard opens; pin it back.
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+
+    update();
+    if (vv) {
+      vv.addEventListener('resize', update);
+      vv.addEventListener('scroll', update);
+    }
+    window.addEventListener('orientationchange', update);
+    return () => {
+      if (vv) {
+        vv.removeEventListener('resize', update);
+        vv.removeEventListener('scroll', update);
+      }
+      window.removeEventListener('orientationchange', update);
+      root.classList.remove('kb-open');
+    };
+  }, []);
+}
+
 type TabKey = 'today' | 'barns' | 'daily_check' | 'feed' | 'breeding' | 'financials' | 'settings';
 
 interface PageViewState {
@@ -695,6 +734,7 @@ const AppShell: React.FC = () => {
 };
 
 export default function App() {
+  useKeyboardViewportVars();
   return (
     <ModalHistoryProvider>
       <AppShell />

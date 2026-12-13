@@ -130,10 +130,12 @@ export function useVisualViewport(active: boolean) {
     maxHeight: number | null;
     keyboardOpen: boolean;
     bottomOffset: number;
+    viewportHeight: number | null;
   }>({
     maxHeight: null,
     keyboardOpen: false,
     bottomOffset: 0,
+    viewportHeight: null,
   });
 
   useEffect(() => {
@@ -144,10 +146,14 @@ export function useVisualViewport(active: boolean) {
     const update = () => {
       const keyboardOffset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       const isKeyboard = keyboardOffset > 90;
+      // iOS Safari scrolls the layout viewport up when the keyboard opens even with
+      // body overflow hidden; pinning the scroll back to 0 keeps the fixed shell stable.
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
       setMetrics({
         maxHeight: Math.max(240, Math.floor(vv.height - 12)),
         keyboardOpen: isKeyboard,
         bottomOffset: isKeyboard ? Math.floor(keyboardOffset) : 0,
+        viewportHeight: Math.floor(vv.height),
       });
     };
 

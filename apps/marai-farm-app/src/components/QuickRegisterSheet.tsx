@@ -499,7 +499,6 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
               </label>
               <input
                 required
-                autoFocus
                 type="number"
                 step="0.5"
                 min="1"
@@ -589,7 +588,6 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
             <div className="space-y-3">
               <input
                 required
-                autoFocus
                 type="text"
                 placeholder="رقم أذن المولود *"
                 value={newbornEarTag}
@@ -636,7 +634,6 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
             <div className="space-y-3">
               <input
                 required
-                autoFocus
                 type="text"
                 placeholder="رقم الأذن *"
                 value={buyEarTag}
