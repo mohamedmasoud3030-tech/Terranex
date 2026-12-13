@@ -311,24 +311,23 @@ const AppShell: React.FC = () => {
       });
   }, [ready, isOnline, triggerRefresh]);
 
+  // Keep Supabase work outside the auth callback lock. After a local save,
+  // flush the offline queue without asking the owner to press Sync.
   useEffect(() => {
-    const client = getSupabaseClient();
-    if (!client) return;
-    const { data: listener } = client.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN' && isOnline) {
-        farmRepo
-          .runManualSync(true)
-          .then(() => {
-            farmRepo.getSyncStatus().then(setSyncInfo);
-            triggerRefresh();
-          })
-          .catch(() => {});
+    if (!ready || !isOnline || !getSupabaseClient()) return;
+    const timeout = window.setTimeout(async () => {
+      try {
+        const status = await farmRepo.getSyncStatus();
+        if (!status.pendingCount) return;
+        const result = await farmRepo.runManualSync(true);
+        setSyncInfo(await farmRepo.getSyncStatus());
+        if (result.pulled || result.synced) triggerRefresh();
+      } catch (err) {
+        setSyncBannerMsg(err instanceof Error ? err.message : 'تعذر الحفظ السحابي حالياً');
       }
-    });
-    return () => {
-      listener.subscription.unsubscribe();
-    };
-  }, [isOnline, triggerRefresh]);
+    }, 400);
+    return () => window.clearTimeout(timeout);
+  }, [ready, isOnline, refreshTick, triggerRefresh]);
 
   const handleManualSync = async (): Promise<string> => {
     setSyncingNow(true);

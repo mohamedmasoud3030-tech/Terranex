@@ -10,12 +10,15 @@ export const isSupabaseConfigured =
   !supabaseUrl.includes('YOUR_PROJECT_REF') &&
   !supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY');
 
-let cachedClient: SupabaseClient | null = null;
+export type FarmSupabaseClient = SupabaseClient<any, 'marai_farm', 'marai_farm'>;
 
-export function getSupabaseClient(): SupabaseClient | null {
+let cachedClient: FarmSupabaseClient | null = null;
+
+export function getSupabaseClient(): FarmSupabaseClient | null {
   if (!isSupabaseConfigured) return null;
   if (!cachedClient) {
     cachedClient = createClient(supabaseUrl, supabaseAnonKey, {
+      db: { schema: 'marai_farm' },
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -45,33 +48,6 @@ export async function signInOwner(
   });
   if (error) return { user: null, error: translateAuthError(error.message) };
   return { user: data.user, error: null };
-}
-
-export async function signUpOwner(
-  email: string,
-  password: string,
-  ownerName: string,
-): Promise<{ user: User | null; needsConfirmation: boolean; error: string | null }> {
-  const client = getSupabaseClient();
-  if (!client) {
-    return {
-      user: null,
-      needsConfirmation: false,
-      error: 'السحابة غير مفعلة بعد في إعدادات الموقع.',
-    };
-  }
-  const { data, error } = await client.auth.signUp({
-    email: email.trim(),
-    password,
-    options: {
-      data: { name: ownerName.trim() || 'المالك', role: 'owner' },
-    },
-  });
-  if (error) {
-    return { user: null, needsConfirmation: false, error: translateAuthError(error.message) };
-  }
-  const needsConfirmation = Boolean(data.user && !data.session);
-  return { user: data.user, needsConfirmation, error: null };
 }
 
 export async function signOutOwner(): Promise<void> {

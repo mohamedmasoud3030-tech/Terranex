@@ -198,6 +198,7 @@ function nowIso(): string {
 }
 
 export class FarmRepository {
+  private cloudSyncPromise: Promise<{ synced: number; pulled: number; message: string }> | null = null;
   private initPromise: Promise<void> | null = null;
   private activeUndoCapture: UndoSnapshotEntry[] | null = null;
 
@@ -214,6 +215,16 @@ export class FarmRepository {
     if (existingFlag && farmCount > 0) return;
 
     const data = buildSeedDataset();
+    if (isSupabaseConfigured) {
+      await db.transaction('rw', [db.farms, db.settings, db.app_state], async () => {
+        await db.farms.put({ ...data.farm, name: 'TerraNex' });
+        await db.settings.put(data.settings);
+        // Replace this local defaults row with the authoritative settings on first sync.
+        await db.app_state.put({ key: META_DEMO_IDS, value: JSON.stringify([data.settings.id]) });
+        await db.app_state.put({ key: META_SEEDED, value: 'true' });
+      });
+      return;
+    }
     await db.transaction(
       'rw',
       [
@@ -510,6 +521,13 @@ export class FarmRepository {
       };
     }
 
+    if (!this.cloudSyncPromise) {
+      this.cloudSyncPromise = this.syncCloudOnce(client).finally(() => { this.cloudSyncPromise = null; });
+    }
+    return this.cloudSyncPromise;
+  }
+
+  private async syncCloudOnce(client: NonNullable<ReturnType<typeof getSupabaseClient>>): Promise<{ synced: number; pulled: number; message: string }> {
     const farm = await this.getFarm();
     const lastSync = await db.app_state.get(META_LAST_SYNCED);
     const res = await syncWithSupabase(client, farm.id, farm.name, lastSync?.value ?? null);

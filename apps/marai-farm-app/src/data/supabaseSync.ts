@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { FarmSupabaseClient } from '../lib/supabase';
 import type { SyncTableName } from '../domain/types';
 import { db } from './db';
 
@@ -66,7 +66,7 @@ function getDexieTable(name: SyncTableName) {
  * Returns the authoritative cloud farm_id and whether it was newly created.
  */
 export async function ensureCloudFarmForUser(
-  client: SupabaseClient,
+  client: FarmSupabaseClient,
   localFarmId: string,
   localFarmName: string,
   ownerName = 'المالك',
@@ -193,7 +193,7 @@ async function purgeDemoDataBeforeCloudSync(): Promise<void> {
 }
 
 export async function syncWithSupabase(
-  client: SupabaseClient,
+  client: FarmSupabaseClient,
   localFarmId: string,
   localFarmName: string,
   lastSyncedAt: string | null,
@@ -204,7 +204,6 @@ export async function syncWithSupabase(
     localFarmName,
   );
   // Demo seed records must NEVER be uploaded to Supabase.
-  await purgeDemoDataBeforeCloudSync();
   await adoptCloudFarmIdIfNeeded(cloudFarmId, localFarmId);
 
   // 1. Push only real user-created queue items in dependency order
@@ -216,8 +215,8 @@ export async function syncWithSupabase(
     const batch = queueItems.filter((item) => item.table_name === tableName);
     if (batch.length === 0) continue;
 
-    // Skip client-only demo member rows when user_id isn't a real auth.uid()
-    if (tableName === 'members') {
+    // The server manages farm identity and owner memberships.
+    if (tableName === 'members' || tableName === 'farms') {
       for (const q of batch) {
         await db.sync_queue.delete(q.id);
       }
@@ -227,7 +226,7 @@ export async function syncWithSupabase(
     const rowsToUpsert = batch.map((q) => {
       pendingIds.add(`${tableName}:${q.record_id}`);
       const clean = { ...q.payload };
-      if (tableName !== 'farms') clean.farm_id = cloudFarmId;
+      clean.farm_id = cloudFarmId;
       return clean;
     });
 
@@ -245,10 +244,13 @@ export async function syncWithSupabase(
       throw new Error(`فشل رفع جدول ${tableName}: ${error.message}`);
     }
 
-    for (const q of batch) {
-      await db.sync_queue.delete(q.id);
-      pushed += 1;
-    }
+    await db.transaction('rw', db.sync_queue, async () => {
+      for (const q of batch) {
+        const current = await db.sync_queue.get(q.id);
+        if (current?.created_at === q.created_at) await db.sync_queue.delete(q.id);
+        pushed += 1;
+      }
+    });
   }
 
   // 2. Pull remote changes since lastSyncedAt (or full pull if first sync)
@@ -291,6 +293,10 @@ export async function syncWithSupabase(
       pulled += toSave.length;
     }
   }
+
+  // Only remove the local demo/default rows after a complete first pull. A failed
+  // pull must not leave this device with no local settings.
+  await purgeDemoDataBeforeCloudSync();
 
   return {
     pushed,
