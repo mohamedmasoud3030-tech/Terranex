@@ -1,29 +1,9 @@
-# دليل ربط المزرعة بالسحابة (Supabase — المرحلة ٢)
+# TerraNex cloud setup
 
-تم تجهيز التطبيق للعمل الكامل داخل العنابر بدون إنترنت (IndexedDB عبر Dexie) مع مزامنة ثنائية الاتجاه عند توفر الشبكة وحساب المالك على **Supabase**.
+1. In the intended Supabase project, run `supabase/schema.sql` in the SQL editor. It creates the `marai_farm` application schema and a separate `marai_private` owner allowlist without touching the legacy `public` schema.
+2. In Data API settings, append `marai_farm` to the current exposed schemas without removing any entries. Never expose `marai_private`.
+3. Add the verified UUID of the existing farm owner's confirmed Supabase Auth account to `marai_private.farm_owner_accounts`. The app does not offer public signup, and other authenticated accounts cannot create an owner membership or read cloud records.
+4. Set `VITE_SUPABASE_URL` to the project API URL and `VITE_SUPABASE_ANON_KEY` to its browser-safe publishable key. Never put a secret or service-role key in a Vite environment variable. Build and deploy.
+5. Under Account and Settings, sign in with the existing owner account. The first successful sync creates an empty farm with the default settings; seed records are not published. Verify persistence on a second browser or device, not just a refresh of the same local database.
 
-## خطوات التفعيل (٥ دقائق)
-
-### ١. إنشاء مشروع Supabase وتنفيذ الجداول وسياسات الأمان
-1. أنشئ مشروعاً جديداً في [Supabase](https://supabase.com).
-2. من لوحة المشروع افتح **SQL Editor**.
-3. انسخ محتوى الملف [`supabase/schema.sql`](./supabase/schema.sql) بالكامل ونفّذه (**Run**).
-   - يقوم السكربت بإنشاء جميع الجداول الـ ٢٤، وتفعيل **Row Level Security (RLS)** للمالك فقط عبر الدالة `public.is_farm_owner(farm_id)`، وإنشاء الدالة الآمنة `public.bootstrap_owner_farm` لربط المزرعة بأول تسجيل دخول للمالك.
-
-### ٢. تفعيل تسجيل الدخول بالبريد الإلكتروني
-1. من لوحة Supabase افتح **Authentication → Providers → Email** وتأكد من تفعيله.
-2. (اختياري للتجربة السريعة) يمكنك إيقاف **Confirm email** مؤقتاً من **Authentication → Providers → Email** ليعمل إنشاء الحساب والمزامنة فوراً دون انتظار رسالة التأكيد.
-
-### ٣. إضافة مفاتيح البيئة في `.env` (أو إعدادات الاستضافة)
-أضف القيمتين التاليتين من **Project Settings → API**:
-
-```env
-VITE_SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
-VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"
-```
-
-### ٤. التجربة من داخل التطبيق
-1. افتح التطبيق واذهب إلى **المزيد ← الحساب والإعدادات**.
-2. اختر **حساب مزرعة جديد** وأدخل بريدك الإلكتروني وكلمة المرور.
-3. سيقوم التطبيق تلقائياً بإنشاء مزرعتك السحابية، وحذف البيانات التجريبية من الجهاز (لا تُرفع البيانات التجريبية إلى Supabase نهائياً)، ومزامنة بياناتك الحقيقية فقط، وتحديث مؤشر السحابة أعلى الشاشة إلى **محفوظ**.
-4. عند تسجيل الدخول بنفس الحساب من هاتف آخر، تُسحب بيانات مزرعتك تلقائياً وتستمر المزامنة مع أي تعديل جديد حتى بعد انقطاع الإنترنت وعودته.
+Without the two build-time settings the local demo remains available. Records that reference demo items cannot be uploaded as real records.

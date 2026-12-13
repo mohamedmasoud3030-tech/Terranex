@@ -5,12 +5,10 @@ import {
   Eye,
   FileDown,
   FileText,
-  LogIn,
   LogOut,
   Printer,
   RefreshCw,
   RotateCcw,
-  UserPlus,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -25,7 +23,6 @@ import {
   isSupabaseConfigured,
   signInOwner,
   signOutOwner,
-  signUpOwner,
 } from '../lib/supabase';
 import { formatDateTime, formatNumber } from '../utils/formatters';
 import {
@@ -58,10 +55,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   // Supabase Owner Auth
   const [cloudUser, setCloudUser] = useState<User | null>(null);
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [ownerName, setOwnerName] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [authMsg, setAuthMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -124,33 +119,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     setAuthMsg(null);
     setAuthLoading(true);
     try {
-      if (authMode === 'signin') {
-        const res = await signInOwner(email, password);
-        if (res.error) {
-          setAuthMsg({ type: 'err', text: res.error });
-        } else {
-          setCloudUser(res.user);
-          setPassword('');
-          const syncText = await onManualSync();
-          setAuthMsg({ type: 'ok', text: `تم الدخول بنجاح. ${syncText}` });
-          onDataChanged();
-        }
+      const res = await signInOwner(email, password);
+      if (res.error) {
+        setAuthMsg({ type: 'err', text: res.error });
       } else {
-        const res = await signUpOwner(email, password, ownerName);
-        if (res.error) {
-          setAuthMsg({ type: 'err', text: res.error });
-        } else if (res.needsConfirmation) {
-          setAuthMsg({
-            type: 'ok',
-            text: 'تم إنشاء الحساب. افتح بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.',
-          });
-        } else {
-          setCloudUser(res.user);
-          setPassword('');
-          const syncText = await onManualSync();
-          setAuthMsg({ type: 'ok', text: `تم إنشاء حساب المزرعة. ${syncText}` });
-          onDataChanged();
-        }
+        setCloudUser(res.user);
+        setPassword('');
+        const syncText = await onManualSync();
+        setAuthMsg({ type: 'ok', text: syncText });
+        onDataChanged();
       }
     } finally {
       setAuthLoading(false);
@@ -322,48 +299,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         ) : (
           <form onSubmit={handleAuthSubmit} className="space-y-3 pt-1">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('signin');
-                  setAuthMsg(null);
-                }}
-                className={`min-h-[44px] rounded-xl text-sm font-bold border flex items-center justify-center gap-1.5 ${
-                  authMode === 'signin'
-                    ? 'bg-[#15693E] text-white border-[#15693E]'
-                    : 'bg-[#F7F8F6] border-[#E2E6DF]'
-                }`}
-              >
-                <LogIn className="w-4 h-4" />
-                <span>دخول المالك</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('signup');
-                  setAuthMsg(null);
-                }}
-                className={`min-h-[44px] rounded-xl text-sm font-bold border flex items-center justify-center gap-1.5 ${
-                  authMode === 'signup'
-                    ? 'bg-[#15693E] text-white border-[#15693E]'
-                    : 'bg-[#F7F8F6] border-[#E2E6DF]'
-                }`}
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>حساب مزرعة جديد</span>
-              </button>
-            </div>
-
-            {authMode === 'signup' && (
-              <input
-                type="text"
-                placeholder="اسم صاحب المزرعة"
-                value={ownerName}
-                onChange={(e) => setOwnerName(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-              />
-            )}
+            <p className="text-sm text-[#2F3A32]">ادخل بحساب المزرعة الحالي لتفعيل الحفظ السحابي.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 required
@@ -403,11 +339,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               disabled={authLoading}
               className="w-full sm:w-auto min-h-[46px] px-6 rounded-xl bg-[#15693E] text-white text-sm font-bold disabled:opacity-60"
             >
-              {authLoading
-                ? 'جاري التنفيذ...'
-                : authMode === 'signin'
-                  ? 'تسجيل الدخول وحفظ المزرعة'
-                  : 'إنشاء حساب وربط المزرعة'}
+              {authLoading ? 'جاري التنفيذ...' : 'تسجيل الدخول وحفظ المزرعة'}
             </button>
           </form>
         )}
