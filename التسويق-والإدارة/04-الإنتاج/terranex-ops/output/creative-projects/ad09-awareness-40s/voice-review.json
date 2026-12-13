@@ -1,0 +1,44 @@
+{
+  "campaign_id": "AD09",
+  "profile_id": "voice-01",
+  "language": "ar-EG",
+  "user_selected_after_audition": true,
+  "selection_date": "2026-12-06",
+  "scope": "this campaign only; not a change to the default TerraNex narrator",
+  "approval_note": "User selected this masculine Egyptian Arabic candidate through the audition UI for AD09.",
+  "audio_review": "pending owner listening to final rendered takes",
+  "transcript_verification": "pending owner listening; script text matches the supplied brief",
+  "project_policy_check": "pending: the existing global voice allowlist does not yet declare voice-01 for AD09",
+  "clips": [
+    {
+      "file": "voice/scene-01.mp3",
+      "transcript": "فاكر إن الاستثمار مجرد فلوس بتحطها؟",
+      "duration_seconds": 2.87,
+      "sha256": "22bdeafe6101323932c1b24955c549f4e332a9ae75cf9983b8aa539b5d5c25aa"
+    },
+    {
+      "file": "voice/scene-02.mp3",
+      "transcript": "الحقيقة إن الأهم… تعرف إنت بتحط فلوسك في إيه.",
+      "duration_seconds": 4.15,
+      "sha256": "d04cb30f53bd66302c095b823fe20672754f08563cbfac1ffd5d4154d2ee881c"
+    },
+    {
+      "file": "voice/scene-03.mp3",
+      "transcript": "الثروة الحيوانية مجال له أصوله، وإدارته، وتفاصيله.",
+      "duration_seconds": 4.79,
+      "sha256": "2b017cc3ae12781e330697f32e17edbe6dcd523bc302cbecc765025eae230edb"
+    },
+    {
+      "file": "voice/scene-04.mp3",
+      "transcript": "وتيرانكس بتعرفك على عالم الاستثمار الحيواني من أرض الواقع.",
+      "duration_seconds": 4.47,
+      "sha256": "85e1d6b2321c1a7339f26c278981eed3898ec627b2c2619f2271d40cf53e2a07"
+    },
+    {
+      "file": "voice/scene-05.mp3",
+      "transcript": "قبل ما تستثمر… افهم المجال، وشوف الواقع، واعرف التفاصيل.",
+      "duration_seconds": 5.11,
+      "sha256": "a9cb03abb1d007f36e3960b7c7eaa94c1714cc2ed4ef73b507ccff5956e6b8f3"
+    }
+  ]
+}

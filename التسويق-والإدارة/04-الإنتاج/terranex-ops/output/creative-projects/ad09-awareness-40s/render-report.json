@@ -1,0 +1,127 @@
+{
+  "campaign_id": "AD09",
+  "title": "مش كل اللي بيتشاف هو اللي بيتحسب",
+  "duration_seconds": 40.0,
+  "frame_size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "platforms": [
+    "Facebook Reels",
+    "Instagram Reels",
+    "TikTok"
+  ],
+  "status": "awaiting_owner_review",
+  "publish_approved": false,
+  "voice": {
+    "profile_id": "voice-01",
+    "language": "ar-EG",
+    "gender_constraint": "masculine (audition filter)",
+    "selection": "user selected the auditioned candidate for AD09 on 2026-12-06",
+    "approval_note": "Selection is campaign-scoped; does not replace the global TerraNex voice identity.",
+    "sha256_by_scene": {
+      "scene-01.mp3": "22bdeafe6101323932c1b24955c549f4e332a9ae75cf9983b8aa539b5d5c25aa",
+      "scene-02.mp3": "d04cb30f53bd66302c095b823fe20672754f08563cbfac1ffd5d4154d2ee881c",
+      "scene-03.mp3": "2b017cc3ae12781e330697f32e17edbe6dcd523bc302cbecc765025eae230edb",
+      "scene-04.mp3": "85e1d6b2321c1a7339f26c278981eed3898ec627b2c2619f2271d40cf53e2a07",
+      "scene-05.mp3": "a9cb03abb1d007f36e3960b7c7eaa94c1714cc2ed4ef73b507ccff5956e6b8f3"
+    },
+    "transcript_review": "pending owner listening to final rendered takes; source wording is in narration-ar-EG.txt",
+    "policy_validation": "pending: voice-01 is not in the repository allowlist (voice-00 / owner-eng-abdallah; Charon is AD08-only)"
+  },
+  "music": {
+    "source": "original locally synthesized cinematic bed and impacts; no third-party track",
+    "mixing": "ducked under narration, target -17 LUFS integrated with stereo output"
+  },
+  "visual_policy": {
+    "generated_visual": "generic cash insert only; no readable currency text or amount",
+    "livestock_and_farm": "real uploaded assets only",
+    "official_logo": "public/logo-full.png, used as supplied on the end card"
+  },
+  "sources": [
+    {
+      "asset_id": "gh-a51",
+      "role": "calf close-up",
+      "source": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a51.mp4",
+      "publish_approved": false
+    },
+    {
+      "asset_id": "gh-a48",
+      "role": "calf / pen detail",
+      "source": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a48.mov",
+      "publish_approved": false
+    },
+    {
+      "asset_id": "gh-a47",
+      "role": "cattle feeding close-up",
+      "source": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a47.mov",
+      "publish_approved": false
+    },
+    {
+      "asset_id": "gh-a61",
+      "role": "sheep feeding, slow motion",
+      "source": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a61.mov",
+      "publish_approved": false,
+      "reuse_note": "also referenced in AD-04-v3; this reuse is disclosed and requires a fresh owner decision"
+    },
+    {
+      "asset_id": "gh-a57",
+      "role": "farm walk / cattle",
+      "source": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a57.mp4",
+      "publish_approved": false
+    },
+    {
+      "asset_id": "gh-a50",
+      "role": "cattle feeding b-roll",
+      "source": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/فيديوهات-حيوانات-ومزارع/gh-a50.mp4",
+      "publish_approved": false,
+      "reuse_note": "also referenced in AD-04-v3; this reuse is disclosed and requires a fresh owner decision"
+    },
+    {
+      "asset_id": "gh-a59",
+      "role": "wide farm still",
+      "source": "التسويق-والإدارة/03-مكتبة-الوسائط/خام/2026-11/صور-حيوانات-ومزارع/gh-a59.jpg",
+      "publish_approved": false
+    }
+  ],
+  "deliverables": {
+    "mp4": "التسويق-والإدارة/05-التسليم-والنشر/بانتظار-مراجعة-المالك/فيديوهات/2026-12/AD09-مش-كل-اللي-بيتشاف-هو-اللي-بيتحسب-40ث.mp4",
+    "cover": "التسويق-والإدارة/05-التسليم-والنشر/بانتظار-مراجعة-المالك/فيديوهات/2026-12/AD09-cover-1080x1920.jpg",
+    "subtitles": "التسويق-والإدارة/05-التسليم-والنشر/بانتظار-مراجعة-المالك/فيديوهات/2026-12/AD09-مش-كل-اللي-بيتشاف-هو-اللي-بيتحسب-ar.srt"
+  },
+  "qa": {
+    "tool": "engine/qa_video.py",
+    "result": {
+      "pass": true,
+      "fails": [],
+      "warns": [],
+      "meta": {
+        "duration": 40.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "has_audio": true,
+        "loudness_lufs": -17.0,
+        "silence_share": 0.0,
+        "black_share": 0.0
+      }
+    }
+  },
+  "file_integrity": {
+    "mp4_sha256": "fbb1306702a799951e43ac6ac49e39e8e017ef185a81493152b889baa8bf32d1",
+    "cover_sha256": "8ceb72b28d2e606581ee826cd9ff2aa70d276fb21a92934090139ee9ef4894e4",
+    "subtitles_sha256": "db572b340979d7fb9679d0a04a4459b67b31213e4820382bef5b1734aec7f6b5",
+    "mp4_bytes": 58915140,
+    "cover_bytes": 600721,
+    "subtitles_bytes": 623
+  },
+  "review_gates": [
+    "Owner approval is required before publication.",
+    "All selected raw archive assets currently have publish_approved=false; manifest consent_required=false and no visible people in the selected clips, but this does not itself authorize publication.",
+    "gh-a50 and gh-a61 are disclosed reuses of clips referenced by AD-04-v3; fresh owner approval is required.",
+    "The owner-selected voice-01 is not yet declared in the repository narration allowlist; final rendered voice/transcript still needs owner listening and campaign-scoped policy registration."
+  ]
+}
