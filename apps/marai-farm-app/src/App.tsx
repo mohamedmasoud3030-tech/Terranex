@@ -672,6 +672,10 @@ const AppShell: React.FC = () => {
         isOpen={quickAddOpen}
         onClose={() => setQuickAddOpen(false)}
         onSaved={handleSavedWithUndo}
+          onOpenFinancials={() => {
+            setQuickAddOpen(false);
+            navigateTo('financials');
+          }}
       />
 
       <UndoToast

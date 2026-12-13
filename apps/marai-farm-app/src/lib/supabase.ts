@@ -84,7 +84,7 @@ function translateAuthError(msg: string): string {
   const lower = msg.toLowerCase();
   if (lower.includes('invalid login credentials')) return 'البريد أو كلمة المرور غير صحيحة';
   if (lower.includes('already registered')) return 'هذا البريد مسجل بالفعل';
-  if (lower.includes('password should be at least')) return 'كلمة المرور يجب أن تكون ٦ أحرف على الأقل';
+  if (lower.includes('password should be at least')) return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
   if (lower.includes('email not confirmed')) return 'يرجى تأكيد البريد الإلكتروني أولاً';
   return msg;
 }

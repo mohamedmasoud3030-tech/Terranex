@@ -12,7 +12,8 @@ import type {
   Species,
   Trader,
 } from '../domain/types';
-import { formatArabicDate, formatMoney, formatNumber, speciesSingleLabel } from '../utils/formatters';
+import {
+  formatDateNumeric, formatArabicDate, formatMoney, formatNumber, speciesSingleLabel } from '../utils/formatters';
 
 interface FatteningScreenProps {
   refreshTick: number;
@@ -342,7 +343,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 type="text"
                 value={cycleName}
                 onChange={(e) => setCycleName(e.target.value)}
-                placeholder="مثال: دورة تسمين الربيع ٢٠٢٧"
+                placeholder="مثال: دورة تسمين الربيع 2027"
                 className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               />
             </div>
@@ -382,6 +383,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 onChange={(e) => setCycleDate(e.target.value)}
                 className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               />
+              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(cycleDate)}</span>
             </div>
             <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
               بدء الدورة
@@ -501,6 +503,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                     onChange={(e) => setBatchDate(e.target.value)}
                     className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                   />
+                  <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(batchDate)}</span>
                 </div>
               )}
             </div>

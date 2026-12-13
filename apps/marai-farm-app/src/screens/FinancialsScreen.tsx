@@ -22,6 +22,7 @@ import type {
 } from '../domain/types';
 import { exportFarmWorkbookToExcel } from '../utils/excelExport';
 import {
+  formatDateNumeric,
   categoryLabel,
   formatArabicDate,
   formatDateTime,
@@ -619,6 +620,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                     onChange={(e) => setPeriodStart(e.target.value)}
                     className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                   />
+                  <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodStart)}</span>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#526056] mb-1">إلى تاريخ</label>
@@ -628,6 +630,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                     onChange={(e) => setPeriodEnd(e.target.value)}
                     className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                   />
+                  <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodEnd)}</span>
                 </div>
               </div>
             ) : (
@@ -639,6 +642,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                   onChange={(e) => setExpenseDate(e.target.value)}
                   className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 />
+                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(expenseDate)}</span>
               </div>
             )}
 

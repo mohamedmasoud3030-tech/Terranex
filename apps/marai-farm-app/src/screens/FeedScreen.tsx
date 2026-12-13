@@ -9,7 +9,8 @@ import type {
   FeedItem,
   FeedPurchase,
 } from '../domain/types';
-import { formatArabicDate, formatNumber } from '../utils/formatters';
+import {
+  formatDateNumeric, formatArabicDate, formatNumber } from '../utils/formatters';
 
 interface FeedScreenProps {
   refreshTick: number;
@@ -342,6 +343,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
                   onChange={(e) => setPeriodStart(e.target.value)}
                   className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
                 />
+                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodStart)}</span>
               </div>
               <div>
                 <label className="block text-sm font-semibold text-[#2F3A32] mb-1">إلى تاريخ</label>
@@ -351,6 +353,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
                   onChange={(e) => setPeriodEnd(e.target.value)}
                   className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
                 />
+                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodEnd)}</span>
               </div>
             </div>
           </form>
@@ -392,6 +395,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
                   onChange={(e) => setTxDate(e.target.value)}
                   className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
                 />
+                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(txDate)}</span>
               </div>
             </div>
           </form>

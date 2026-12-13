@@ -58,9 +58,9 @@ export const PWAInstallButton: React.FC<{ variant?: 'compact' | 'full' }> = ({
           }
         >
           <ol className="space-y-3 text-base text-[#141C16] leading-relaxed">
-            <li>١. اضغط على زر <strong>المشاركة (Share)</strong> أسفل متصفح Safari.</li>
-            <li>٢. مرر للأسفل واختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</li>
-            <li>٣. اضغط <strong>إضافة</strong> ليفتح التطبيق مثل أي تطبيق جوال ويعمل بدون إنترنت داخل العنابر.</li>
+            <li>1. اضغط على زر <strong>المشاركة (Share)</strong> أسفل متصفح Safari.</li>
+            <li>2. مرر للأسفل واختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</li>
+            <li>3. اضغط <strong>إضافة</strong> ليفتح التطبيق مثل أي تطبيق جوال ويعمل بدون إنترنت داخل العنابر.</li>
           </ol>
         </BottomSheetModal>
       </>

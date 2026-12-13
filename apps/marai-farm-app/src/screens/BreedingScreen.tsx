@@ -12,6 +12,7 @@ import type {
   MotherBreedingAnalytics,
 } from '../domain/types';
 import {
+  formatDateNumeric,
   formatArabicDate,
   formatNumber,
   pregnancyStatusLabel,
@@ -461,6 +462,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
               onChange={(e) => setInsemDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(insemDate)}</span>
           </div>
           <div>
             <label className="block text-sm font-semibold text-[#2F3A32] mb-1">بيانات الطلوقة</label>
@@ -507,6 +509,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
               onChange={(e) => setBirthDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(birthDate)}</span>
           </div>
 
           <div className="space-y-3">

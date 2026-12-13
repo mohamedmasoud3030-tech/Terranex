@@ -23,6 +23,7 @@ import type {
   SalePricingMode,
 } from '../domain/types';
 import {
+  formatDateNumeric,
   formatArabicDate,
   formatDateTime,
   formatMoney,
@@ -966,6 +967,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               onChange={(e) => setWeightDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(weightDate)}</span>
             <input
               type="text"
               placeholder="ملاحظة"
@@ -984,6 +986,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               onChange={(e) => setHealthDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(healthDate)}</span>
             <input
               required
               type="text"
@@ -1044,6 +1047,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               onChange={(e) => setMoveDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(moveDate)}</span>
             <input
               type="text"
               placeholder="ملاحظة"
@@ -1062,6 +1066,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               onChange={(e) => setIsoDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(isoDate)}</span>
             <input
               required
               type="text"
@@ -1097,6 +1102,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               onChange={(e) => setExitDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(exitDate)}</span>
             {(newStatus === 'sold' || newStatus === 'slaughtered') && (
               <>
                 <div className="grid grid-cols-2 gap-2">
@@ -1187,6 +1193,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               onChange={(e) => setInsemDate(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
+            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(insemDate)}</span>
             <input
               type="text"
               placeholder="بيانات الطلوقة"
