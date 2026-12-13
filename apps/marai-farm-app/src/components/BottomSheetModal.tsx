@@ -40,8 +40,10 @@ export const BottomSheetModal: React.FC<BottomSheetModalProps> = ({
         target.tagName === 'SELECT'
       ) {
         window.setTimeout(() => {
-          target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }, 180);
+          target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          // iOS can shift the layout viewport when the keyboard animates in
+          if (window.scrollY !== 0) window.scrollTo(0, 0);
+        }, 260);
       }
     };
 
@@ -65,9 +67,11 @@ export const BottomSheetModal: React.FC<BottomSheetModalProps> = ({
       <div
         onClick={(e) => e.stopPropagation()}
         style={
-          vv.maxHeight
-            ? { maxHeight: `${vv.maxHeight}px` }
-            : { maxHeight: '90dvh' }
+          vv.keyboardOpen && vv.viewportHeight
+            ? { maxHeight: `${Math.max(240, vv.viewportHeight - 16)}px` }
+            : vv.maxHeight
+              ? { maxHeight: `min(${vv.maxHeight}px, var(--app-vv-height, 90dvh))` }
+              : { maxHeight: 'min(90dvh, var(--app-vv-height, 90dvh))' }
         }
         className={`w-full ${maxWidthClass} flex flex-col rounded-t-3xl sm:rounded-3xl bg-white border border-[#E2E6DF] shadow-2xl overflow-hidden animate-sheet-up`}
       >
@@ -103,7 +107,9 @@ export const BottomSheetModal: React.FC<BottomSheetModalProps> = ({
         {/* Scrollable Content */}
         <div
           ref={bodyRef}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-5 py-4 space-y-4"
+          className={`flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-5 py-4 space-y-4 ${
+            vv.keyboardOpen ? 'pb-24' : ''
+          }`}
         >
           {children}
         </div>

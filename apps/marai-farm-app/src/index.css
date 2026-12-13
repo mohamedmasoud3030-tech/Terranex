@@ -39,6 +39,31 @@
   select,
   textarea {
     font-size: 16px;
+    line-height: 1.4;
+  }
+
+  /* iOS renders native date/select controls with its own metrics; normalise them so
+     they can never overflow their card or push the sheet wider than the screen. */
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'],
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    max-width: 100%;
+    min-height: 48px;
+    background-color: #f7f8f6;
+    background-image: none;
+    border-radius: 12px;
+  }
+
+  /* Leave room above the keyboard when a focused field is scrolled into view */
+  input,
+  select,
+  textarea,
+  button {
+    scroll-margin-block: 96px;
   }
 }
 
@@ -145,3 +170,45 @@
   }
 }
 
+
+/* iOS Safari: keep the app shell pinned to the layout viewport so opening the
+   keyboard can never scroll or shift the fixed shell (the "screen breaks" bug). */
+@supports (-webkit-touch-callout: none) {
+  html,
+  body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   iOS keyboard safety net for EVERY modal/sheet in the app.
+   A single root listener publishes the visual-viewport height and the keyboard
+   offset as CSS variables, so hand-rolled modals (which do not use the shared
+   BottomSheetModal) also shrink above the keyboard instead of pushing the
+   layout around.
+   --------------------------------------------------------------------------- */
+:root {
+  --app-vv-height: 100dvh;
+  --app-kb-offset: 0px;
+}
+
+/* Every sheet/modal overlay in this app is `fixed inset-0 z-50 ... items-end` */
+html.kb-open [class*='fixed inset-0 z-50'] {
+  padding-bottom: var(--app-kb-offset);
+  overscroll-behavior: contain;
+}
+
+html.kb-open [class*='fixed inset-0 z-50'] > div {
+  max-height: calc(var(--app-vv-height) - 16px);
+}
+
+/* The scroller inside a sheet keeps the save button reachable above the keyboard */
+html.kb-open [class*='fixed inset-0 z-50'] [class*='overflow-y-auto'] {
+  padding-bottom: 6rem;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
