@@ -430,7 +430,10 @@ const AppShell: React.FC = () => {
     moreDrawerItems.some((item) => item.key === activeTab) && !selectedAnimalId;
 
   return (
-    <div className="no-print fixed inset-0 bg-[#F7F8F6] text-[#141C16] flex flex-col md:flex-row overflow-hidden">
+    <div
+      className="no-print fixed inset-x-0 top-0 bg-[#F7F8F6] text-[#141C16] flex flex-col md:flex-row overflow-hidden"
+      style={{ height: 'var(--app-vv-height, 100dvh)' }}
+    >
       {/* Desktop RTL Sidebar */}
       <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col bg-white border-l border-[#E2E6DF] h-full">
         <div className="px-5 py-5 border-b border-[#E2E6DF] space-y-3">

@@ -212,3 +212,16 @@ html.kb-open [class*='fixed inset-0 z-50'] [class*='overflow-y-auto'] {
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* The app shell follows the visual viewport (see --app-vv-height), so the bottom
+   navigation stays above the iOS keyboard and nothing is left shifted after it
+   closes. Keep the shell scroll-free and pinned. */
+html,
+body {
+  overscroll-behavior: none;
+}
+
+html.kb-open body {
+  position: fixed;
+  inset: 0;
+}
