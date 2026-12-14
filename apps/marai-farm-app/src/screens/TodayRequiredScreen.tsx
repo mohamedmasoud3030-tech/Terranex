@@ -149,6 +149,27 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
           </div>
         </div>
 
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { value: summary.bySpecies.sheep, label: 'الأغنام', hint: 'كل الأعمار' },
+            { value: summary.calvesCount, label: 'العجول', hint: 'بقر وجاموس أقل من سنة' },
+            { value: summary.bornOnFarmCount, label: 'المواليد', hint: 'مولود بالمزرعة' },
+          ].map((card) => (
+            <div
+              key={card.label}
+              className="rounded-xl border border-[#E2E6DF] bg-white px-2 py-2.5 flex flex-col items-center justify-center text-center"
+            >
+              <span className="text-2xl font-extrabold tabular-nums leading-none text-[#141C16]">
+                {formatNumber(card.value)}
+              </span>
+              <span className="text-xs font-bold mt-1.5 text-[#141C16]">{card.label}</span>
+              <span className="text-[10px] leading-tight font-medium text-[#526056] mt-0.5">
+                {card.hint}
+              </span>
+            </div>
+          ))}
+        </div>
+
         <div className="grid grid-cols-4 gap-2">
           {summaryTiles.map((tile) => (
             <button

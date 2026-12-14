@@ -13,6 +13,7 @@ import {
   getStalledWeightAnimals,
   getTodayIsoDate,
   getUpcomingBirthAlerts,
+  parseIsoDateUTC,
 } from '../domain/calculations';
 import type {
   AbnormalCase,
@@ -91,6 +92,10 @@ export interface TodayRequiredSummary {
   totalPresent: number;
   totalBarns: number;
   bySpecies: Record<Species, number>;
+  /** بقر وجاموس أقل من سنة (العجول). */
+  calvesCount: number;
+  /** رؤوس مصدرها مولود بالمزرعة (المواليد). */
+  bornOnFarmCount: number;
   uncheckedBarnsToday: Barn[];
   openAbnormalCases: Array<{
     abnormalCase: AbnormalCase;
@@ -2302,6 +2307,18 @@ export class FarmRepository {
     const bySpecies: Record<Species, number> = { cow: 0, buffalo: 0, sheep: 0 };
     for (const a of presentAnimals) bySpecies[a.species] += 1;
 
+    // العجول: البقر والجاموس اللي عمرهم أقل من سنة، محسوبة من تاريخ الميلاد التقريبي.
+    const todayMs = parseIsoDateUTC(today);
+    let calvesCount = 0;
+    let bornOnFarmCount = 0;
+    for (const a of presentAnimals) {
+      if (a.source === 'born_on_farm') bornOnFarmCount += 1;
+      if (a.species !== 'cow' && a.species !== 'buffalo') continue;
+      if (!a.approx_birth_date) continue;
+      const ageDays = (todayMs - parseIsoDateUTC(a.approx_birth_date)) / 86400000;
+      if (ageDays >= 0 && ageDays < 365) calvesCount += 1;
+    }
+
     const checkedBarnIds = new Set(checksToday.map((c) => c.barn_id));
     const uncheckedBarnsToday = barns.filter((b) => !checkedBarnIds.has(b.id));
 
@@ -2352,6 +2369,8 @@ export class FarmRepository {
       totalBarns: barns.length,
       totalPresent: presentAnimals.length,
       bySpecies,
+      calvesCount,
+      bornOnFarmCount,
       uncheckedBarnsToday,
       openAbnormalCases,
       dueVaccinations,
