@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { useRegisterModal, useVisualViewport } from '../hooks/useModalHistory';
+import { createPortal } from 'react-dom';
 
 interface BottomSheetModalProps {
   isOpen: boolean;
@@ -55,9 +56,9 @@ export const BottomSheetModal: React.FC<BottomSheetModalProps> = ({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 px-0 pt-14 pb-0 sm:p-4 overscroll-none"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 px-0 pt-14 pb-0 sm:p-4 overscroll-none"
       style={vv.bottomOffset > 0 ? { paddingBottom: `${vv.bottomOffset}px` } : undefined}
       onClick={onClose}
       role="dialog"
@@ -125,6 +126,7 @@ export const BottomSheetModal: React.FC<BottomSheetModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
