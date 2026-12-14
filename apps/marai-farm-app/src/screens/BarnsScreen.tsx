@@ -16,6 +16,7 @@ import {
   ShieldAlert,
   Syringe,
   Warehouse,
+  Pencil,
 } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { PageHero } from '../components/PageHero';
@@ -87,6 +88,11 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [weightSort, setWeightSort] = useState<'none' | 'desc' | 'asc'>('none');
 
   const [showAddBarn, setShowAddBarn] = useState(false);
+  const [showEditBarn, setShowEditBarn] = useState(false);
+  const [editBarnName, setEditBarnName] = useState('');
+  const [editBarnFocus, setEditBarnFocus] = useState<Species | 'mixed'>('mixed');
+  const [editBarnCapacity, setEditBarnCapacity] = useState('');
+  const [editBarnNotes, setEditBarnNotes] = useState('');
   const [showAddAnimal, setShowAddAnimal] = useState(false);
   const [showAddVax, setShowAddVax] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -206,6 +212,34 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
     onDataChanged();
   };
 
+  const openEditBarn = (barn: Barn) => {
+    setErrorMsg(null);
+    setEditBarnName(barn.name);
+    setEditBarnFocus(barn.species_focus);
+    setEditBarnCapacity(String(barn.capacity));
+    setEditBarnNotes(barn.notes ?? '');
+    setShowEditBarn(true);
+  };
+
+  const handleUpdateBarn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeBarn) return;
+    setErrorMsg(null);
+    try {
+      await farmRepo.updateBarn({
+        barn_id: activeBarn.id,
+        name: editBarnName,
+        species_focus: editBarnFocus,
+        capacity: Number(editBarnCapacity) || activeBarn.capacity,
+        notes: editBarnNotes,
+      });
+      setShowEditBarn(false);
+      onDataChanged();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'تعذر تعديل العنبر');
+    }
+  };
+
   const handleCreateAnimal = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -265,6 +299,75 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
     else onDataChanged();
   };
 
+  const editBarnSheet = (
+    <BottomSheetModal
+      isOpen={showEditBarn}
+      onClose={() => setShowEditBarn(false)}
+      title="تعديل بيانات العنبر"
+      maxWidthClass="sm:max-w-md"
+      footer={
+        <button
+          type="submit"
+          form="edit-barn-form"
+          className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold"
+        >
+          حفظ التعديلات
+        </button>
+      }
+    >
+      <form id="edit-barn-form" onSubmit={handleUpdateBarn} className="space-y-3">
+        {errorMsg && (
+          <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3 text-sm font-bold text-[#C81E1E]">
+            {errorMsg}
+          </div>
+        )}
+        <div>
+          <label className="block text-xs font-semibold text-[#526056] mb-1">اسم العنبر *</label>
+          <input
+            required
+            type="text"
+            value={editBarnName}
+            onChange={(e) => setEditBarnName(e.target.value)}
+            className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold text-[#526056] mb-1">نوع العنبر</label>
+            <select
+              value={editBarnFocus}
+              onChange={(e) => setEditBarnFocus(e.target.value as Species | 'mixed')}
+              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            >
+              <option value="cow">أبقار</option>
+              <option value="buffalo">جاموس</option>
+              <option value="sheep">أغنام</option>
+              <option value="mixed">مختلط</option>
+            </select>
+          </div>
+          <div>
+            <KeypadNumberField
+              label="السعة"
+              suffix="رأس"
+              value={editBarnCapacity}
+              onChange={setEditBarnCapacity}
+            />
+          </div>
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-[#526056] mb-1">ملاحظات</label>
+          <input
+            type="text"
+            value={editBarnNotes}
+            onChange={(e) => setEditBarnNotes(e.target.value)}
+            placeholder="ملاحظات اختيارية..."
+            className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+          />
+        </div>
+      </form>
+    </BottomSheetModal>
+  );
+
   if (activeBarn) {
     const barnAnimals = animals.filter((a) => {
       if (a.barn_id !== activeBarn.id) return false;
@@ -317,6 +420,14 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => openEditBarn(activeBarn)}
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold flex items-center gap-2"
+            >
+              <Pencil className="w-4 h-4 text-[#15693E]" />
+              <span>تعديل العنبر</span>
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setErrorMsg(null);
                 setTargetBarnId(activeBarn.id);
@@ -329,6 +440,8 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             </button>
           </div>
         </div>
+
+        {editBarnSheet}
 
         <section className="rounded-2xl bg-[#15693E] text-white px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
           <div>

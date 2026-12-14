@@ -623,6 +623,54 @@ export class FarmRepository {
     return barn;
   }
 
+  async updateBarn(input: {
+    barn_id: string;
+    name: string;
+    species_focus: Species | 'mixed';
+    capacity: number;
+    notes?: string;
+    reason?: string;
+  }): Promise<Barn> {
+    await this.ensureInitialized();
+    const barn = await db.barns.get(input.barn_id);
+    if (!barn || barn.deleted_at) throw new Error('العنبر غير موجود');
+
+    const cleanName = input.name.trim();
+    if (!cleanName) throw new Error('اسم العنبر مطلوب');
+    const capacity = Math.max(1, Number(input.capacity) || barn.capacity);
+    const stamp = nowIso();
+    const reason = input.reason?.trim() || 'تعديل بيانات العنبر';
+    const updated: Barn = {
+      ...barn,
+      name: cleanName,
+      species_focus: input.species_focus,
+      capacity,
+      notes: input.notes?.trim() ?? barn.notes ?? '',
+      updated_at: stamp,
+    };
+
+    const auditIfChanged = async (field: string, oldValue: string, newValue: string) => {
+      if (oldValue === newValue) return;
+      await this.recordAudit({
+        farm_id: barn.farm_id,
+        table_name: 'barns',
+        record_id: barn.id,
+        field_name: `${field} (${cleanName})`,
+        old_value: oldValue,
+        new_value: newValue,
+        reason,
+      });
+    };
+
+    await auditIfChanged('اسم العنبر', barn.name, updated.name);
+    await auditIfChanged('نوع العنبر', barn.species_focus, updated.species_focus);
+    await auditIfChanged('سعة العنبر', String(barn.capacity), String(updated.capacity));
+    await auditIfChanged('ملاحظات العنبر', barn.notes ?? '', updated.notes ?? '');
+
+    await this.saveRow('barns', updated);
+    return updated;
+  }
+
   // ---- Animals & Batch Purchase ----
   async getAnimals(): Promise<Animal[]> {
     await this.ensureInitialized();
