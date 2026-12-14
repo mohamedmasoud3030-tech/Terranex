@@ -590,13 +590,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">رقم الأذن *</label>
-            <input
-              type="text"
-              value={editTag}
-              onChange={(e) => setEditTag(e.target.value)}
-              className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base font-mono"
-            />
+            <KeypadNumberField label="رقم الأذن *" value={editTag} onChange={setEditTag} />
           </div>
 
           <div>

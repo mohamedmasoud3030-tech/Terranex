@@ -1,3 +1,4 @@
+import { KeypadNumberField } from '../components/KeypadNumberField';
 import React, { useEffect, useState } from 'react';
 import { DateField } from '../components/DateField';
 import { AlertTriangle, Baby, Check, Plus } from 'lucide-react';
@@ -536,17 +537,14 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
             {newborns.map((nb, idx) => (
               <div key={idx} className="p-3 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] space-y-2">
                 <div className="grid grid-cols-2 gap-2">
-                  <input
-                    required
-                    type="text"
-                    placeholder="رقم الأذن *"
+                  <KeypadNumberField
+                    label="رقم الأذن *"
                     value={nb.ear_tag}
-                    onChange={(e) => {
+                    onChange={(v) => {
                       const next = [...newborns];
-                      next[idx].ear_tag = e.target.value;
+                      next[idx].ear_tag = v;
                       setNewborns(next);
                     }}
-                    className="min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-base font-mono"
                   />
                   <select
                     value={nb.sex}
@@ -560,18 +558,18 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                     <option value="female">أنثى</option>
                     <option value="male">ذكر</option>
                   </select>
-                  <input
-                    type="number"
-                    step="0.1"
-                    placeholder="الوزن (كجم)"
-                    value={nb.birth_weight_kg}
-                    onChange={(e) => {
-                      const next = [...newborns];
-                      next[idx].birth_weight_kg = e.target.value;
-                      setNewborns(next);
-                    }}
-                    className="col-span-2 min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-base tabular-nums"
-                  />
+                  <div className="col-span-2">
+                    <KeypadNumberField
+                      label="الوزن"
+                      suffix="كجم"
+                      value={nb.birth_weight_kg}
+                      onChange={(v) => {
+                        const next = [...newborns];
+                        next[idx].birth_weight_kg = v;
+                        setNewborns(next);
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             ))}

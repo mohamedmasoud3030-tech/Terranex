@@ -90,6 +90,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
   const [activeNumeric, setActiveNumeric] = useState<
     | 'weight'
     | 'newborn'
+    | 'newbornTag'
     | 'buyEarTag'
     | 'buyPrice'
     | 'buyWeight'
@@ -219,6 +220,8 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
         return weightKg;
       case 'newborn':
         return newbornWeight;
+      case 'newbornTag':
+        return newbornEarTag;
       case 'buyEarTag':
         return buyEarTag;
       case 'buyPrice':
@@ -240,6 +243,8 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
         return setWeightKg;
       case 'newborn':
         return setNewbornWeight;
+      case 'newbornTag':
+        return setNewbornEarTag;
       case 'buyEarTag':
         return setBuyEarTag;
       case 'buyPrice':
@@ -698,13 +703,11 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
 
           {action === 'birth' && (
             <div className="space-y-3">
-              <input
-                required
-                type="text"
-                placeholder="رقم أذن المولود *"
+              <KeypadField
+                label="رقم أذن المولود *"
                 value={newbornEarTag}
-                onChange={(e) => setNewbornEarTag(e.target.value)}
-                className="w-full min-h-[52px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-lg font-mono font-bold"
+                active={activeNumeric === 'newbornTag'}
+                onSelect={() => setActiveNumeric('newbornTag')}
               />
               <div className="grid grid-cols-2 gap-2">
                 <button

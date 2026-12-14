@@ -1053,13 +1053,9 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               ))}
             </select>
             <DateField value={vaxDate} onChange={setVaxDate} size="md" />
-            <input
-              type="text"
-              value={vaxDose}
-              onChange={(e) => setVaxDose(e.target.value)}
-              placeholder="الجرعة"
-              className="col-span-2 w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
+            <div className="col-span-2">
+              <KeypadNumberField label="الجرعة" value={vaxDose} onChange={setVaxDose} />
+            </div>
           </div>
         </form>
       </BottomSheetModal>

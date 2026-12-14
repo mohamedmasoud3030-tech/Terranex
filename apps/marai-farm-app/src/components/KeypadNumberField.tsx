@@ -13,6 +13,8 @@ interface KeypadNumberFieldProps {
   onChange: (value: string) => void;
   suffix?: string;
   hint?: string;
+  /** أرقام بتبدأ بصفر (زي الموبايل) مايتشالش الصفر بتاعها. */
+  keepLeadingZeros?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export const KeypadNumberField: React.FC<KeypadNumberFieldProps> = ({
   onChange,
   suffix,
   hint,
+  keepLeadingZeros = false,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -56,7 +59,13 @@ export const KeypadNumberField: React.FC<KeypadNumberFieldProps> = ({
           {suffix ? <span className="text-xs font-bold text-[#526056]">{suffix}</span> : null}
         </span>
       </button>
-      {open ? <NumericKeypad onKey={(key) => onChange(applyKeypadKey(value, key))} /> : null}
+      {open ? <NumericKeypad onKey={(key) =>
+                  onChange(
+                    keepLeadingZeros && key !== 'مسح' && key !== 'حذف'
+                      ? (value + key).slice(0, 15)
+                      : applyKeypadKey(value, key),
+                  )
+                } /> : null}
     </div>
   );
 };

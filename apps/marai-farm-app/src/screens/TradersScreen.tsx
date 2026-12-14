@@ -312,11 +312,11 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#526056] mb-1">رقم الهاتف</label>
-                <input
-                  type="tel"
+                <KeypadNumberField
+                  label="رقم الهاتف"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
+                  onChange={setPhone}
+                  keepLeadingZeros
                 />
               </div>
             </div>

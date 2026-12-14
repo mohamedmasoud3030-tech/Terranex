@@ -497,18 +497,19 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               </div>
 
               {batchHeads.map((h, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                  <input
-                    required
-                    type="text"
-                    placeholder="رقم الأذن"
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[#E2E6DF] bg-white p-2 space-y-2"
+                >
+                <div className="grid grid-cols-12 gap-2 items-center">
+                  <KeypadNumberField
+                    label="رقم الأذن"
                     value={h.ear_tag}
-                    onChange={(e) => {
+                    onChange={(v) => {
                       const next = [...batchHeads];
-                      next[idx].ear_tag = e.target.value;
+                      next[idx].ear_tag = v;
                       setBatchHeads(next);
                     }}
-                    className="col-span-4 min-h-[44px] px-2.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm font-mono"
                   />
                   <select
                     value={h.sex}
@@ -522,21 +523,20 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                     <option value="male">ذكر</option>
                     <option value="female">أنثى</option>
                   </select>
-                  <input
-                    type="number"
-                    step="0.1"
-                    placeholder="الوزن كجم"
-                    value={h.entry_weight_kg}
-                    onChange={(e) => {
-                      const next = [...batchHeads];
-                      next[idx].entry_weight_kg = e.target.value;
-                      setBatchHeads(next);
-                    }}
-                    className="col-span-3 min-h-[44px] px-2.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
-                  />
                   <div className="col-span-2 text-xs font-mono text-[#15693E] tabular-nums text-left">
                     {formatNumber(previewDistributed[idx] ?? 0)}
                   </div>
+                </div>
+                <KeypadNumberField
+                  label="الوزن"
+                  suffix="كجم"
+                  value={h.entry_weight_kg}
+                  onChange={(v) => {
+                    const next = [...batchHeads];
+                    next[idx].entry_weight_kg = v;
+                    setBatchHeads(next);
+                  }}
+                />
                 </div>
               ))}
             </div>
