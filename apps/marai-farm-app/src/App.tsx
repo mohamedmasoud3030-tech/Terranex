@@ -126,7 +126,6 @@ const AppShell: React.FC = () => {
   >(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [undoToken, setUndoToken] = useState<UndoToken | null>(null);
-  const [undoBusy, setUndoBusy] = useState(false);
   const [syncingNow, setSyncingNow] = useState(false);
   const [syncBannerMsg, setSyncBannerMsg] = useState<string | null>(null);
   const [syncInfo, setSyncInfo] = useState<SyncStatusInfo>({
@@ -268,17 +267,6 @@ const AppShell: React.FC = () => {
     },
     [triggerRefresh],
   );
-
-  const handleApplyUndo = async (token: UndoToken) => {
-    setUndoBusy(true);
-    try {
-      await farmRepo.applyUndo(token);
-      setUndoToken(null);
-      triggerRefresh();
-    } finally {
-      setUndoBusy(false);
-    }
-  };
 
   useEffect(() => {
     let active = true;
@@ -731,12 +719,7 @@ const AppShell: React.FC = () => {
           }}
       />
 
-      <UndoToast
-        token={undoToken}
-        busy={undoBusy}
-        onUndo={handleApplyUndo}
-        onDismiss={() => setUndoToken(null)}
-      />
+      <UndoToast token={undoToken} onDismiss={() => setUndoToken(null)} />
 
       <GlobalSearchModal
         isOpen={searchOpen}

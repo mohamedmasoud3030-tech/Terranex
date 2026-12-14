@@ -1,15 +1,17 @@
 import React, { useEffect } from 'react';
-import { CheckCircle2, RotateCcw, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import type { UndoToken } from '../data/repository';
 
 interface UndoToastProps {
   token: UndoToken | null;
-  busy?: boolean;
-  onUndo: (token: UndoToken) => Promise<void>;
   onDismiss: () => void;
 }
 
-export const UndoToast: React.FC<UndoToastProps> = ({ token, busy, onUndo, onDismiss }) => {
+/**
+ * رسالة تأكيد بعد الحفظ/الحذف. زر «تراجع» اتشال بطلب محمد (14 Dec 2026):
+ * الرسالة بتفضل، والتراجع مش متاح من الواجهة.
+ */
+export const UndoToast: React.FC<UndoToastProps> = ({ token, onDismiss }) => {
   useEffect(() => {
     if (!token) return;
     const timer = window.setTimeout(() => {
@@ -33,15 +35,6 @@ export const UndoToast: React.FC<UndoToastProps> = ({ token, busy, onUndo, onDis
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onUndo(token)}
-            className="min-h-[44px] px-4 py-1.5 rounded-xl bg-white text-[#141C16] text-sm font-extrabold hover:bg-[#F0F7F3] flex items-center gap-1.5 disabled:opacity-60"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>تراجع</span>
-          </button>
           <button
             type="button"
             onClick={onDismiss}
