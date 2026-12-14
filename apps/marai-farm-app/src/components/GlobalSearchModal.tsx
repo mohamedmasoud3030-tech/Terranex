@@ -4,6 +4,7 @@ import { farmRepo } from '../data/repository';
 import type { Animal, Barn } from '../domain/types';
 import { speciesSingleLabel, statusLabel } from '../utils/formatters';
 import { BottomSheetModal } from './BottomSheetModal';
+import { NumericKeypad, type NumericKeypadKey } from './NumericKeypad';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -19,6 +20,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Animal[]>([]);
   const [barns, setBarns] = useState<Map<string, Barn>>(new Map());
+
+  // أرقام الأذن أرقام بس، فالبحث بيتكتب على كيبورد التطبيق نفسه (مفيش كيبورد آيفون).
+  const handleKey = (key: NumericKeypadKey) => {
+    if (key === 'مسح') setQuery('');
+    else if (key === 'حذف') setQuery((prev) => prev.slice(0, -1));
+    else setQuery((prev) => (prev + key).replace(/^0+(?=\d)/, '').slice(0, 12));
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -52,17 +60,27 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       }
     >
       <div className="space-y-3">
-        <div className="flex items-center gap-2.5 px-3.5 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6]">
-          <Search className="w-5 h-5 text-[#2F3A32] shrink-0" />
-          <input
-            type="text"
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث برقم الأذن (مثال: B-101 أو 301)..."
-            className="w-full min-h-[48px] bg-transparent text-base text-[#141C16] placeholder:text-[#2F3A32]/70 focus:outline-none"
-          />
+        <div className="flex items-center gap-2.5 px-3.5 min-h-[56px] rounded-2xl border-2 border-[#15693E] bg-[#F0F7F3]">
+          <Search className="w-5 h-5 text-[#15693E] shrink-0" />
+          <span
+            dir="ltr"
+            className={`flex-1 font-mono text-2xl font-extrabold tracking-wider tabular-nums ${
+              query ? 'text-[#141C16]' : 'text-[#8A938C]'
+            }`}
+          >
+            {query || 'رقم الأذن'}
+          </span>
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="min-h-[40px] px-2 text-sm font-bold text-[#15693E]"
+            >
+              مسح
+            </button>
+          ) : null}
         </div>
+        <NumericKeypad onKey={handleKey} />
 
         <div className="divide-y divide-[#E2E6DF] rounded-2xl border border-[#E2E6DF] bg-white">
           {results.length === 0 ? (
