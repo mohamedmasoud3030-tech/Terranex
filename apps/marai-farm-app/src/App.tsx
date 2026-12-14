@@ -19,6 +19,7 @@ import {
 import { BottomSheetModal } from './components/BottomSheetModal';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { NoteSheet } from './components/NoteSheet';
+import { playConfirm, playTick, warmUpAudio } from './utils/sounds';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { QuickRegisterSheet } from './components/QuickRegisterSheet';
 import { UndoToast } from './components/UndoToast';
@@ -416,6 +417,25 @@ const AppShell: React.FC = () => {
       selectedBarnId: barnId,
     });
   };
+
+  // الأصوات: تكة خفيفة على أي ضغطة، وتأكيد على أزرار الحفظ.
+  useEffect(() => {
+    const onPointerDown = () => warmUpAudio();
+    document.addEventListener('pointerdown', onPointerDown, { once: true, capture: true });
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const el = target?.closest('button, [role="button"]') as HTMLElement | null;
+      if (!el) return;
+      const label = (el.textContent ?? '').trim();
+      if (/حفظ|تأكيد|تسجيل|احفظ/.test(label)) playConfirm();
+      else playTick();
+    };
+    document.addEventListener('click', onClick, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, []);
 
   const desktopNavItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
     { key: 'today', label: 'اليوم', icon: <CheckSquare className="w-5 h-5" /> },

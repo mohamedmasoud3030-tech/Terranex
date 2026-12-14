@@ -679,17 +679,22 @@ export class FarmRepository {
     return rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
 
-  async addFarmNote(input: { body: string; author: string }): Promise<FarmNote> {
+  async addFarmNote(input: {
+    body: string;
+    author: string;
+    audioDataUrl?: string | null;
+  }): Promise<FarmNote> {
     await this.ensureInitialized();
     const farm = await this.getFarm();
     const body = input.body.trim();
-    if (!body) throw new Error('اكتب نص الملاحظة');
+    if (!body && !input.audioDataUrl) throw new Error('اكتب الملاحظة أو سجّل صوتها');
     const stamp = nowIso();
     const note: FarmNote = {
       id: newUuid(),
       farm_id: farm.id,
       body,
       author: input.author.trim() || 'بدون اسم',
+      audio_data_url: input.audioDataUrl ?? null,
       created_at: stamp,
       updated_at: stamp,
       deleted_at: null,
@@ -697,6 +702,14 @@ export class FarmRepository {
     // الملاحظات محفوظة على الجهاز دلوقتي (مفيش جدول مقابل في السحابة بعد).
     await db.farm_notes.put(note);
     return note;
+  }
+
+  async deleteFarmNote(noteId: string): Promise<void> {
+    await this.ensureInitialized();
+    const note = await db.farm_notes.get(noteId);
+    if (!note) return;
+    // حذف الصف بيحذف معاه الملاحظة الصوتية المحفوظة جواه.
+    await db.farm_notes.delete(noteId);
   }
 
   // ---- Animals & Batch Purchase ----

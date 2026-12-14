@@ -27,6 +27,8 @@ export interface FarmNote extends BaseRecord {
   body: string;
   /** اسم اللي كتب الملاحظة، بيظهر معاها في القايمة. */
   author: string;
+  /** ملاحظة صوتية (data URL) محفوظة مع الملاحظة، وبتتمسح معاها. */
+  audio_data_url?: string | null;
 }
 
 export interface Farm {

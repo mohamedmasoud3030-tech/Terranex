@@ -13,6 +13,7 @@ import {
 import { farmRepo, type TodayRequiredSummary, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import { herdCardColors, barnFocusColor } from '../utils/colors';
+import { playAlert } from '../utils/sounds';
 import type { AnimalFilter } from '../domain/types';
 import {
   abnormalStatusLabel,
@@ -58,6 +59,14 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
     farmRepo.getTodayRequiredSummary().then((sum) => {
       if (!active) return;
       setSummary(sum);
+      // تنبيه صوتي مرة واحدة في الجلسة لو فيه علف قرب ينفد.
+      if (sum.lowFeedAlerts.length > 0) {
+        const flag = 'terranex_feed_alerted';
+        if (window.sessionStorage.getItem(flag) !== '1') {
+          window.sessionStorage.setItem(flag, '1');
+          playAlert();
+        }
+      }
     });
     return () => {
       active = false;

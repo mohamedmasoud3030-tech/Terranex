@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { KeypadNumberField } from '../components/KeypadNumberField';
+import {
+  getSoundVolume,
+  isSoundEnabled,
+  playAlert,
+  playConfirm,
+  playTick,
+  setSoundEnabled,
+  setSoundVolume,
+  type SoundVolume,
+} from '../utils/sounds';
 import { createPortal } from 'react-dom';
 import {
   Cloud,
@@ -10,6 +20,7 @@ import {
   Printer,
   RefreshCw,
   RotateCcw,
+  Volume2,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -56,6 +67,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   // Supabase Owner Auth
   const [cloudUser, setCloudUser] = useState<User | null>(null);
+  const [soundOn, setSoundOn] = useState(isSoundEnabled());
+  const [soundVol, setSoundVol] = useState<SoundVolume>(getSoundVolume());
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -241,6 +254,80 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </div>
 
       {/* Owner Cloud Account & Backup Sync */}
+      <section
+        className="rounded-2xl bg-white border-2 p-5 space-y-4"
+        style={{ borderColor: '#2A8A57' }}
+      >
+        <div className="flex items-center gap-2.5">
+          <Volume2 className="w-5 h-5 text-[#2A8A57]" />
+          <h3 className="text-base font-bold text-[#141C16]">أصوات التطبيق</h3>
+        </div>
+        <div className="space-y-3">
+          <div>
+            <div className="text-xs font-semibold text-[#526056] mb-1">الصوت</div>
+            <div className="seg">
+              <button
+                type="button"
+                onClick={() => {
+                  setSoundEnabled(true);
+                  setSoundOn(true);
+                  playConfirm();
+                }}
+                className={`seg-item ${soundOn ? 'seg-item-active' : ''}`}
+              >
+                مفعل
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSoundEnabled(false);
+                  setSoundOn(false);
+                }}
+                className={`seg-item ${!soundOn ? 'seg-item-active' : ''}`}
+              >
+                مقفول
+              </button>
+            </div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-[#526056] mb-1">مستوى الصوت</div>
+            <div className="seg">
+              {(
+                [
+                  ['low', 'منخفض'],
+                  ['mid', 'متوسط'],
+                  ['high', 'عالي'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => {
+                    setSoundVolume(value as SoundVolume);
+                    setSoundVol(value as SoundVolume);
+                    playTick();
+                  }}
+                  className={`seg-item ${soundVol === value ? 'seg-item-active' : ''}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="btn-row">
+            <button type="button" onClick={() => playTick()} className="btn btn-secondary">
+              تجربة التكة
+            </button>
+            <button type="button" onClick={() => playConfirm()} className="btn btn-secondary">
+              تجربة التأكيد
+            </button>
+            <button type="button" onClick={() => playAlert()} className="btn btn-secondary">
+              تجربة التنبيه
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section
         className="rounded-2xl bg-white border-2 p-5 space-y-4"
         style={{ borderColor: '#15693E' }}
