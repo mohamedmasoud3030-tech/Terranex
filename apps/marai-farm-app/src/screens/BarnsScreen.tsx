@@ -68,6 +68,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [checksToday, setChecksToday] = useState<DailyCheck[]>([]);
   const [isolations, setIsolations] = useState<IsolationRecord[]>([]);
   const [vaccinations, setVaccinations] = useState<Vaccination[]>([]);
+  const [latestWeights, setLatestWeights] = useState<Map<string, number>>(new Map());
   const [overviewTab, setOverviewTab] = useState<'barns' | 'isolations' | 'vaccinations'>(
     initialOverviewTab,
   );
@@ -117,13 +118,15 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
       farmRepo.getDailyChecks(today),
       farmRepo.getIsolations(),
       farmRepo.getVaccinations(),
-    ]).then(([b, a, ch, iso, vax]) => {
+      farmRepo.getLatestWeightsMap(),
+    ]).then(([b, a, ch, iso, vax, weightsMap]) => {
       if (!active) return;
       setBarns(b);
       setAnimals(a);
       setChecksToday(ch);
       setIsolations(iso);
       setVaccinations(vax.sort((x, y) => y.scheduled_date.localeCompare(x.scheduled_date)));
+      setLatestWeights(weightsMap);
       if (selectedBarnId) setTargetBarnId(selectedBarnId);
       else if (b.length > 0 && !targetBarnId) setTargetBarnId(b[0].id);
       if (b.length > 0 && !vaxBarnId) setVaxBarnId(b[0].id);
@@ -312,6 +315,17 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span
+                    className={`text-xs font-bold px-2 py-1 rounded-lg tabular-nums whitespace-nowrap ${
+                      latestWeights.has(animal.id)
+                        ? 'bg-[#F0F7F3] text-[#15693E]'
+                        : 'bg-[#F7F8F6] text-[#526056]'
+                    }`}
+                  >
+                    {latestWeights.has(animal.id)
+                      ? `${formatNumber(latestWeights.get(animal.id) as number)} كجم`
+                      : 'مفيش وزن'}
+                  </span>
                   <StatusBadge
                     status={animal.status}
                     isolated={activeIsolatedIds.has(animal.id)}
