@@ -235,13 +235,17 @@ export async function syncWithSupabase(
       .upsert(rowsToUpsert, { onConflict: 'id' });
 
     if (error) {
+      const err = error as { message?: string; code?: string; details?: string; hint?: string };
+      const detail = [err.message ?? 'خطأ غير معروف', err.code ? `code=${err.code}` : '', err.details ?? '', err.hint ?? '']
+        .filter(Boolean)
+        .join(' · ');
       for (const q of batch) {
         await db.sync_queue.update(q.id, {
           attempts: q.attempts + 1,
-          last_error: error.message,
+          last_error: detail,
         });
       }
-      throw new Error(`فشل رفع جدول ${tableName}: ${error.message}`);
+      throw new Error(`فشل رفع جدول ${tableName}: ${detail}`);
     }
 
     await db.transaction('rw', db.sync_queue, async () => {
