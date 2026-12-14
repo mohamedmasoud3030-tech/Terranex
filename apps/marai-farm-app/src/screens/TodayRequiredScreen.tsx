@@ -32,6 +32,7 @@ interface TodayRequiredScreenProps {
   onSavedWithUndo?: (token: UndoToken) => void;
   onQuickRegister: (action: 'weight' | 'health' | 'birth' | 'purchase' | 'sale' | 'dead') => void;
   onOpenBarn: (barnId: string) => void;
+  onOpenAnimalFilter: (filter: 'calves' | 'sheep' | 'born') => void;
 }
 
 export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
@@ -46,6 +47,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
   onSavedWithUndo,
   onQuickRegister,
   onOpenBarn,
+  onOpenAnimalFilter,
 }) => {
   const [summary, setSummary] = useState<TodayRequiredSummary | null>(null);
 
@@ -231,18 +233,24 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
             </span>
           </div>
 
-          <div className="mt-3.5 grid grid-cols-3 divide-x divide-x-reverse divide-white/20 rounded-2xl bg-white/10 py-2.5 text-center">
+          <div className="mt-3.5 grid grid-cols-3 divide-x divide-x-reverse divide-white/20 rounded-2xl bg-white/10 py-1 text-center">
             {[
-              { value: summary.calvesCount, label: 'عجول' },
-              { value: summary.bySpecies.sheep, label: 'أغنام' },
-              { value: summary.bornOnFarmCount, label: 'مواليد' },
+              { value: summary.calvesCount, label: 'عجول', filter: 'calves' as const },
+              { value: summary.bySpecies.sheep, label: 'أغنام', filter: 'sheep' as const },
+              { value: summary.bornOnFarmCount, label: 'مواليد', filter: 'born' as const },
             ].map((item) => (
-              <div key={item.label} className="px-1">
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => onOpenAnimalFilter(item.filter)}
+                className="px-1 min-h-[64px] rounded-xl flex flex-col items-center justify-center active:bg-white/10"
+                aria-label={`عرض قايمة ${item.label}`}
+              >
                 <div className="text-xl font-extrabold tabular-nums leading-none">
                   {formatNumber(item.value)}
                 </div>
                 <div className="mt-1 text-xs font-bold text-white/85">{item.label}</div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { KeypadNumberField } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import {
+  X,
   AlertTriangle,
   ArrowRight,
   Check,
@@ -42,6 +43,8 @@ import {
 
 interface BarnsScreenProps {
   selectedBarnId: string | null;
+  animalFilter: 'all' | 'calves' | 'sheep' | 'born';
+  onChangeAnimalFilter: (filter: 'all' | 'calves' | 'sheep' | 'born') => void;
   initialOverviewTab?: 'barns' | 'isolations' | 'vaccinations';
   refreshTick: number;
   onSelectBarn: (barnId: string | null) => void;
@@ -55,6 +58,8 @@ export const ANIMAL_COLORS = ['أسود', 'أبيض', 'بني', 'رمادي', '�
 
 export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   selectedBarnId,
+  animalFilter,
+  onChangeAnimalFilter,
   initialOverviewTab = 'barns',
   refreshTick,
   onSelectBarn,
@@ -520,6 +525,18 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const bornOnFarm = presentAnimals.filter((a) => a.source === 'born_on_farm').length;
   const barnsCheckedToday = new Set(checksToday.map((c) => c.barn_id));
 
+  const filterLabel =
+    animalFilter === 'calves' ? 'عجول' : animalFilter === 'sheep' ? 'أغنام' : animalFilter === 'born' ? 'مواليد' : '';
+  const filteredAnimals = presentAnimals.filter((a) => {
+    if (animalFilter === 'all') return true;
+    if (animalFilter === 'sheep') return a.species === 'sheep';
+    if (animalFilter === 'born') return a.source === 'born_on_farm';
+    if (!a.approx_birth_date) return false;
+    if (a.species !== 'cow' && a.species !== 'buffalo') return false;
+    const ageDays = (Date.parse(todayIso) - Date.parse(a.approx_birth_date)) / 86400000;
+    return ageDays >= 0 && ageDays < 365;
+  });
+
   return (
     <div className="space-y-6">
       <PageHero
@@ -528,9 +545,9 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
         unit="رأس"
         chip={`${formatNumber(barns.length)} عنابر`}
         stats={[
-          { value: formatNumber(calves), label: 'عجول' },
-          { value: formatNumber(sheepCount), label: 'أغنام' },
-          { value: formatNumber(bornOnFarm), label: 'مواليد' },
+          { value: formatNumber(calves), label: 'عجول', onClick: () => onChangeAnimalFilter('calves') },
+          { value: formatNumber(sheepCount), label: 'أغنام', onClick: () => onChangeAnimalFilter('sheep') },
+          { value: formatNumber(bornOnFarm), label: 'مواليد', onClick: () => onChangeAnimalFilter('born') },
         ]}
         footer={
           barns.length === 0 ? (
@@ -545,6 +562,74 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           )
         }
       />
+
+      {animalFilter !== 'all' ? (
+        <section className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-sm font-bold px-3 py-1.5 rounded-xl bg-[#15693E] text-white">
+                {filterLabel}
+              </span>
+              <span className="text-sm font-medium text-[#2F3A32] tabular-nums">
+                {formatNumber(filteredAnimals.length)} رأس
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onChangeAnimalFilter('all')}
+              className="min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-sm font-bold text-[#2F3A32] flex items-center gap-1.5"
+            >
+              <X className="w-4 h-4" />
+              <span>إزالة الفلتر</span>
+            </button>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
+            {filteredAnimals.length === 0 ? (
+              <div className="p-6 text-center text-sm font-medium text-[#2F3A32]">
+                مفيش رؤوس مطابقة للفلتر ده.
+              </div>
+            ) : (
+              filteredAnimals.map((animal) => (
+                <button
+                  key={animal.id}
+                  type="button"
+                  onClick={() => onOpenAnimal(animal.id)}
+                  className="w-full min-h-[68px] px-4 py-3.5 flex items-center justify-between gap-4 text-right hover:bg-[#F7F8F6]"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-bold text-lg text-[#141C16]">{animal.ear_tag}</span>
+                      <span className="text-[#2F3A32]">·</span>
+                      <span className="text-sm font-semibold text-[#141C16]">
+                        {speciesSingleLabel(animal.species)} ({sexLabel(animal.sex)})
+                        {animal.color ? <span className="text-[#526056]"> · {animal.color}</span> : null}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#2F3A32] mt-1">
+                      {barns.find((b) => b.id === animal.barn_id)?.name ?? '—'} · {purposeLabel(animal.purpose)}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span
+                      className={`text-xs font-bold px-2 py-1 rounded-lg tabular-nums whitespace-nowrap ${
+                        latestWeights.has(animal.id)
+                          ? 'bg-[#F0F7F3] text-[#15693E]'
+                          : 'bg-[#F7F8F6] text-[#526056]'
+                      }`}
+                    >
+                      {latestWeights.has(animal.id)
+                        ? `${formatNumber(latestWeights.get(animal.id) as number)} كجم`
+                        : 'مفيش وزن'}
+                    </span>
+                    <span className="text-xs font-semibold text-[#15693E]">عرض الملف</span>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </section>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

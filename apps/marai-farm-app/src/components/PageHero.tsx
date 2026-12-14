@@ -3,6 +3,8 @@ import React from 'react';
 export interface HeroStat {
   value: string;
   label: string;
+  /** لو موجودة، الرقم بيتحول لزرار بيفتح القايمة المفلترة. */
+  onClick?: () => void;
 }
 
 interface PageHeroProps {
@@ -44,12 +46,24 @@ export const PageHero: React.FC<PageHeroProps> = ({ kicker, value, unit, chip, s
 
       {stats && stats.length > 0 ? (
         <div className="mt-3.5 grid grid-cols-3 divide-x divide-x-reverse divide-white/20 rounded-2xl bg-white/10 py-2.5 text-center">
-          {stats.slice(0, 3).map((stat) => (
-            <div key={stat.label} className="px-1">
-              <div className="text-xl font-extrabold tabular-nums leading-none">{stat.value}</div>
-              <div className="mt-1 text-xs font-bold text-white/85">{stat.label}</div>
-            </div>
-          ))}
+          {stats.slice(0, 3).map((stat) =>
+            stat.onClick ? (
+              <button
+                key={stat.label}
+                type="button"
+                onClick={stat.onClick}
+                className="px-1 min-h-[56px] rounded-xl flex flex-col items-center justify-center active:bg-white/10"
+              >
+                <div className="text-xl font-extrabold tabular-nums leading-none">{stat.value}</div>
+                <div className="mt-1 text-xs font-bold text-white/85">{stat.label}</div>
+              </button>
+            ) : (
+              <div key={stat.label} className="px-1 py-2.5">
+                <div className="text-xl font-extrabold tabular-nums leading-none">{stat.value}</div>
+                <div className="mt-1 text-xs font-bold text-white/85">{stat.label}</div>
+              </div>
+            ),
+          )}
         </div>
       ) : null}
     </div>

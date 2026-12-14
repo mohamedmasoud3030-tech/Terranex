@@ -81,6 +81,7 @@ interface PageViewState {
   barnsOverviewTab: 'barns' | 'isolations' | 'vaccinations';
   selectedAnimalId: string | null;
   dailyCheckBarnId: string | null;
+  barnsFilter: 'all' | 'calves' | 'sheep' | 'born';
 }
 
 const INITIAL_VIEW: PageViewState = {
@@ -89,12 +90,13 @@ const INITIAL_VIEW: PageViewState = {
   barnsOverviewTab: 'barns',
   selectedAnimalId: null,
   dailyCheckBarnId: null,
+  barnsFilter: 'all',
 };
 
 function getScrollKey(v: PageViewState): string {
   if (v.selectedAnimalId) return `animal:${v.selectedAnimalId}`;
   if (v.activeTab === 'barns' && v.selectedBarnId) return `barn:${v.selectedBarnId}`;
-  if (v.activeTab === 'barns') return `tab:barns:${v.barnsOverviewTab}`;
+  if (v.activeTab === 'barns') return `tab:barns:${v.barnsOverviewTab}:${v.barnsFilter}`;
   if (v.activeTab === 'daily_check') return `tab:daily_check:${v.dailyCheckBarnId ?? ''}`;
   return `tab:${v.activeTab}`;
 }
@@ -105,7 +107,8 @@ function viewsEqual(a: PageViewState, b: PageViewState): boolean {
     a.selectedBarnId === b.selectedBarnId &&
     a.barnsOverviewTab === b.barnsOverviewTab &&
     a.selectedAnimalId === b.selectedAnimalId &&
-    a.dailyCheckBarnId === b.dailyCheckBarnId
+    a.dailyCheckBarnId === b.dailyCheckBarnId &&
+    a.barnsFilter === b.barnsFilter
   );
 }
 
@@ -357,6 +360,7 @@ const AppShell: React.FC = () => {
       barnsOverviewTab: 'barns',
       selectedAnimalId: null,
       dailyCheckBarnId: null,
+      barnsFilter: 'all',
     });
   };
 
@@ -368,6 +372,7 @@ const AppShell: React.FC = () => {
       barnsOverviewTab: 'vaccinations',
       selectedAnimalId: null,
       dailyCheckBarnId: null,
+      barnsFilter: 'all',
     });
   };
 
@@ -386,6 +391,16 @@ const AppShell: React.FC = () => {
       activeTab: 'daily_check',
       selectedAnimalId: null,
       dailyCheckBarnId: barnId ?? null,
+    });
+  };
+
+  const openAnimalFilter = (filter: 'calves' | 'sheep' | 'born' | 'all') => {
+    commitView({
+      ...viewRef.current,
+      activeTab: 'barns',
+      selectedAnimalId: null,
+      selectedBarnId: null,
+      barnsFilter: filter,
     });
   };
 
@@ -575,10 +590,13 @@ const AppShell: React.FC = () => {
                   setQuickAddOpen(true);
                 }}
                 onOpenBarn={(barnId) => handleSelectBarn(barnId)}
+                onOpenAnimalFilter={openAnimalFilter}
               />
             ) : activeTab === 'barns' ? (
               <BarnsScreen
                 selectedBarnId={selectedBarnId}
+                animalFilter={view.barnsFilter}
+                onChangeAnimalFilter={openAnimalFilter}
                 initialOverviewTab={barnsOverviewTab}
                 refreshTick={refreshTick}
                 onSelectBarn={handleSelectBarn}
