@@ -701,20 +701,26 @@ const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('today')}
-              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
-                !selectedAnimalId && activeTab === 'today' ? 'text-[#15693E]' : 'text-[#2F3A32]'
-              }`}
+              className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs"
+              style={{
+                color: '#15693E',
+                opacity: !selectedAnimalId && activeTab === 'today' ? 1 : 0.6,
+                fontWeight: !selectedAnimalId && activeTab === 'today' ? 800 : 600,
+              }}
             >
               <CheckSquare className="w-5 h-5" />
-              <span>اليوم</span>
+              <span>الرئيسية</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigateTo('barns')}
-              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
-                !selectedAnimalId && activeTab === 'barns' ? 'text-[#15693E]' : 'text-[#2F3A32]'
-              }`}
+              className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs"
+              style={{
+                color: '#3F5A6B',
+                opacity: !selectedAnimalId && activeTab === 'barns' ? 1 : 0.6,
+                fontWeight: !selectedAnimalId && activeTab === 'barns' ? 800 : 600,
+              }}
             >
               <Warehouse className="w-5 h-5" />
               <span>الرؤوس</span>
@@ -726,7 +732,8 @@ const AppShell: React.FC = () => {
                 setMoreMenuOpen(false);
                 setQuickAddOpen(true);
               }}
-              className="min-h-[48px] mx-1 rounded-2xl bg-[#15693E] text-white flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold shadow-sm active:scale-[0.97]"
+              className="min-h-[48px] mx-1 rounded-2xl text-white flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold shadow-sm active:scale-[0.97]"
+              style={{ background: '#1C7A4A' }}
             >
               <Plus className="w-5 h-5" />
               <span>تسجيل</span>
@@ -735,9 +742,12 @@ const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => setMoreMenuOpen((prev) => !prev)}
-              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
-                isMoreActive || moreMenuOpen ? 'text-[#15693E]' : 'text-[#2F3A32]'
-              }`}
+              className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs"
+              style={{
+                color: '#526056',
+                opacity: isMoreActive || moreMenuOpen ? 1 : 0.6,
+                fontWeight: isMoreActive || moreMenuOpen ? 800 : 600,
+              }}
             >
               <Menu className="w-5 h-5" />
               <span>المزيد</span>

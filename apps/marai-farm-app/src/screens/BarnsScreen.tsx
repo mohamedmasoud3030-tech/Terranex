@@ -81,6 +81,8 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [isolations, setIsolations] = useState<IsolationRecord[]>([]);
   const [vaccinations, setVaccinations] = useState<Vaccination[]>([]);
   const [latestWeights, setLatestWeights] = useState<Map<string, number>>(new Map());
+  const [financials, setFinancials] = useState<Map<string, number>>(new Map());
+  const [currency, setCurrency] = useState('ج.م');
   const [overviewTab, setOverviewTab] = useState<'barns' | 'isolations' | 'vaccinations'>(
     initialOverviewTab,
   );
@@ -174,7 +176,9 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
       farmRepo.getIsolations(),
       farmRepo.getVaccinations(),
       farmRepo.getLatestWeightsMap(),
-    ]).then(([b, a, ch, iso, vax, weightsMap]) => {
+      farmRepo.getAnimalFinancials(),
+      farmRepo.getSettings(),
+    ]).then(([b, a, ch, iso, vax, weightsMap, fins, settings]) => {
       if (!active) return;
       setBarns(b);
       setAnimals(a);
@@ -182,6 +186,15 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
       setIsolations(iso);
       setVaccinations(vax.sort((x, y) => y.scheduled_date.localeCompare(x.scheduled_date)));
       setLatestWeights(weightsMap);
+      // سعر الشراء لكل رأس: بيستخدم في قيمة العنبر.
+      setFinancials(
+        new Map(
+          fins
+            .filter((f) => typeof f.purchase_price === 'number' && f.purchase_price > 0)
+            .map((f) => [f.animal_id, Number(f.purchase_price)]),
+        ),
+      );
+      setCurrency(settings.currency || 'ج.م');
       if (selectedBarnId) setTargetBarnId(selectedBarnId);
       else if (b.length > 0 && !targetBarnId) setTargetBarnId(b[0].id);
       if (b.length > 0 && !vaxBarnId) setVaxBarnId(b[0].id);
@@ -1023,6 +1036,18 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             const checkedToday = barnChecks.length > 0;
             const hasAbnormal = barnChecks.some((c) => !c.is_all_ok);
 
+            // تفاصيل العنبر: إجمالي الوزن، متوسط وزن الرأس، والقيمة.
+            const barnAnimals = animals.filter(
+              (a) => a.barn_id === barn.id && a.status === 'present',
+            );
+            const weighed = barnAnimals.filter((a) => latestWeights.has(a.id));
+            const totalWeight = weighed.reduce((sum, a) => sum + (latestWeights.get(a.id) ?? 0), 0);
+            const avgWeight = weighed.length > 0 ? totalWeight / weighed.length : null;
+            const priced = barnAnimals.filter((a) => financials.has(a.id));
+            const totalValue = priced.reduce((sum, a) => sum + (financials.get(a.id) ?? 0), 0);
+            const money = (value: number) =>
+              `${formatNumber(Math.round(value))} ${currency}`;
+
             return (
               <div
                 key={barn.id}
@@ -1047,6 +1072,26 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                       {formatNumber(presentCount)}
                     </div>
                     <div className="text-xs text-[#2F3A32]">موجودة</div>
+                  </div>
+                </div>
+
+                <div className="text-xs text-[#2F3A32] tabular-nums leading-5">
+                  <div>
+                    الوزن:{' '}
+                    <span className="font-bold text-[#141C16]">
+                      {weighed.length > 0 ? `${formatNumber(Math.round(totalWeight))} كجم` : '—'}
+                    </span>{' '}
+                    · المتوسط:{' '}
+                    <span className="font-bold text-[#141C16]">
+                      {avgWeight !== null ? `${formatNumber(Math.round(avgWeight))} كجم` : '—'}
+                    </span>
+                  </div>
+                  <div>
+                    القيمة:{' '}
+                    <span className="font-bold text-[#141C16]">
+                      {priced.length > 0 ? money(totalValue) : '—'}
+                    </span>{' '}
+                    · {formatNumber(presentCount)} رأس
                   </div>
                 </div>
 

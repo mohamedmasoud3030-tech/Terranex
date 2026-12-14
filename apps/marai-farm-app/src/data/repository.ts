@@ -672,6 +672,11 @@ export class FarmRepository {
     return updated;
   }
 
+  async getAnimalFinancials(): Promise<AnimalFinancial[]> {
+    await this.ensureInitialized();
+    return db.animal_financials.filter((f) => !f.deleted_at).toArray();
+  }
+
   // ---- ملاحظات المزرعة ----
   async getFarmNotes(): Promise<FarmNote[]> {
     await this.ensureInitialized();
