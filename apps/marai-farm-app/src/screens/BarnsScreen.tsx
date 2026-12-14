@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import {
   AlertTriangle,
@@ -416,14 +417,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">وزن الدخول (كجم)</label>
-              <input
-                type="number"
-                step="0.1"
-                value={entryWeight}
-                onChange={(e) => setEntryWeight(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-              />
+              <KeypadNumberField label="وزن الدخول (كجم)" suffix="كجم" value={entryWeight} onChange={setEntryWeight} />
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الدخول</label>
@@ -451,14 +445,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
             {source === 'purchase' && (
               <div>
-                <label className="block text-sm font-semibold text-[#2F3A32] mb-1">سعر الشراء</label>
-                <input
-                  type="number"
-                  min="0"
-                  value={purchasePrice}
-                  onChange={(e) => setPurchasePrice(e.target.value)}
-                  className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="سعر الشراء" suffix="ج.م" value={purchasePrice} onChange={setPurchasePrice} />
               </div>
             )}
           </div>
@@ -731,13 +718,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               <option value="sheep">أغنام</option>
               <option value="mixed">مختلط</option>
             </select>
-            <input
-              type="number"
-              min="1"
-              value={barnCapacity}
-              onChange={(e) => setBarnCapacity(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-            />
+            <KeypadNumberField label="السعة" suffix="رأس" value={barnCapacity} onChange={setBarnCapacity} />
           </div>
         </form>
       </BottomSheetModal>

@@ -23,6 +23,8 @@ import type {
 } from '../domain/types';
 import { formatArabicDate, formatNumber, sexLabel, speciesSingleLabel } from '../utils/formatters';
 import { BottomSheetModal } from './BottomSheetModal';
+import { KeypadField } from './KeypadField';
+import { NumericKeypad, type NumericKeypadKey } from './NumericKeypad';
 
 export type QuickActionType = 'weight' | 'health' | 'birth' | 'purchase' | 'sale' | 'dead';
 
@@ -76,6 +78,11 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
   const [saleHeadPrice, setSaleHeadPrice] = useState('');
 
   const [deadNotes, setDeadNotes] = useState('');
+
+  // Which number the shared keypad is typing into. No native keyboard anywhere.
+  const [activeNumeric, setActiveNumeric] = useState<
+    'weight' | 'newborn' | 'buyPrice' | 'saleWeight' | 'salePrice' | 'saleHead' | null
+  >(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -157,6 +164,17 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
     if (action === 'sale' && lastW) {
       setSaleWeightKg(String(lastW));
     }
+    setActiveNumeric(
+      action === 'weight'
+        ? 'weight'
+        : action === 'birth'
+          ? 'newborn'
+          : action === 'purchase'
+            ? 'buyPrice'
+            : action === 'sale'
+              ? 'saleWeight'
+              : null,
+    );
     setStep('form');
   };
 
@@ -168,6 +186,49 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
     } else {
       setEarDigits((prev) => (prev.length < 10 ? prev + key : prev));
     }
+  };
+
+  const numericFieldValue = (key: NonNullable<typeof activeNumeric>): string => {
+    switch (key) {
+      case 'weight':
+        return weightKg;
+      case 'newborn':
+        return newbornWeight;
+      case 'buyPrice':
+        return buyPrice;
+      case 'saleWeight':
+        return saleWeightKg;
+      case 'salePrice':
+        return salePricePerKg;
+      case 'saleHead':
+        return saleHeadPrice;
+    }
+  };
+
+  const numericFieldSetter = (key: NonNullable<typeof activeNumeric>): ((v: string) => void) => {
+    switch (key) {
+      case 'weight':
+        return setWeightKg;
+      case 'newborn':
+        return setNewbornWeight;
+      case 'buyPrice':
+        return setBuyPrice;
+      case 'saleWeight':
+        return setSaleWeightKg;
+      case 'salePrice':
+        return setSalePricePerKg;
+      case 'saleHead':
+        return setSaleHeadPrice;
+    }
+  };
+
+  const handleNumericKey = (key: NumericKeypadKey) => {
+    if (!activeNumeric) return;
+    const current = numericFieldValue(activeNumeric);
+    const set = numericFieldSetter(activeNumeric);
+    if (key === 'مسح') set('');
+    else if (key === 'حذف') set(current.slice(0, -1));
+    else set((current + key).replace(/^0+(?=\d)/, '').slice(0, 10));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -441,25 +502,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
           </div>
 
           {/* Large Barn-Floor Numeric Keypad */}
-          <div dir="ltr" className="grid grid-cols-3 gap-2 pt-1">
-            {KEYPAD_KEYS.map((key) => {
-              const isControl = key === 'مسح' || key === 'حذف';
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleKeypadPress(key)}
-                  className={`min-h-[52px] rounded-2xl text-xl font-extrabold flex items-center justify-center select-none active:scale-[0.98] ${
-                    isControl
-                      ? 'bg-[#F7F8F6] border border-[#E2E6DF] text-sm text-[#2F3A32]'
-                      : 'bg-[#F0F7F3] border border-[#CBE4D4] text-[#141C16]'
-                  }`}
-                >
-                  {key === 'حذف' ? <Delete className="w-5 h-5" /> : key}
-                </button>
-              );
-            })}
-          </div>
+          <NumericKeypad onKey={handleKeypadPress} />
         </div>
       )}
 
@@ -497,16 +540,12 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                   </span>
                 ) : null}
               </label>
-              <input
-                required
-                type="number"
-                step="0.5"
-                min="1"
-                inputMode="decimal"
-                placeholder="مثال: 420"
+              <KeypadField
+                label="الوزن اليوم"
+                suffix="كجم"
                 value={weightKg}
-                onChange={(e) => setWeightKg(e.target.value)}
-                className="w-full min-h-[56px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-2xl font-bold tabular-nums text-center"
+                active={activeNumeric === 'weight'}
+                onSelect={() => setActiveNumeric('weight')}
               />
               {selectedAnimal && latestWeights.get(selectedAnimal.id) && (
                 <div className="grid grid-cols-4 gap-2">
@@ -618,14 +657,12 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                   ذكر
                 </button>
               </div>
-              <input
-                type="number"
-                step="0.5"
-                inputMode="decimal"
-                placeholder="الوزن عند الولادة كجم (اختياري)"
+              <KeypadField
+                label="الوزن عند الولادة (اختياري)"
+                suffix="كجم"
                 value={newbornWeight}
-                onChange={(e) => setNewbornWeight(e.target.value)}
-                className="w-full min-h-[48px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
+                active={activeNumeric === 'newborn'}
+                onSelect={() => setActiveNumeric('newborn')}
               />
             </div>
           )}
@@ -697,15 +734,12 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                   </option>
                 ))}
               </select>
-              <input
-                required
-                type="number"
-                min="0"
-                inputMode="decimal"
-                placeholder="سعر الشراء *"
+              <KeypadField
+                label="سعر الشراء"
+                suffix="ج.م"
                 value={buyPrice}
-                onChange={(e) => setBuyPrice(e.target.value)}
-                className="w-full min-h-[52px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-lg font-bold tabular-nums"
+                active={activeNumeric === 'buyPrice'}
+                onSelect={() => setActiveNumeric('buyPrice')}
               />
             </div>
           )}
@@ -747,37 +781,28 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
               </div>
               {saleMode === 'per_kg' ? (
                 <div className="grid grid-cols-2 gap-3">
-                  <input
-                    required
-                    type="number"
-                    step="0.5"
-                    inputMode="decimal"
-                    placeholder="الوزن كجم *"
+                  <KeypadField
+                    label="الوزن"
+                    suffix="كجم"
                     value={saleWeightKg}
-                    onChange={(e) => setSaleWeightKg(e.target.value)}
-                    className="min-h-[52px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-lg font-bold tabular-nums"
+                    active={activeNumeric === 'saleWeight'}
+                    onSelect={() => setActiveNumeric('saleWeight')}
                   />
-                  <input
-                    required
-                    type="number"
-                    step="0.5"
-                    inputMode="decimal"
-                    placeholder="سعر الكيلو *"
+                  <KeypadField
+                    label="سعر الكيلو"
+                    suffix="ج.م"
                     value={salePricePerKg}
-                    onChange={(e) => setSalePricePerKg(e.target.value)}
-                    className="min-h-[52px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-lg font-bold tabular-nums"
+                    active={activeNumeric === 'salePrice'}
+                    onSelect={() => setActiveNumeric('salePrice')}
                   />
                 </div>
               ) : (
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  inputMode="decimal"
-                  placeholder="سعر البيع بالرأس *"
+                <KeypadField
+                  label="سعر البيع بالرأس"
+                  suffix="ج.م"
                   value={saleHeadPrice}
-                  onChange={(e) => setSaleHeadPrice(e.target.value)}
-                  className="w-full min-h-[52px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-lg font-bold tabular-nums"
+                  active={activeNumeric === 'saleHead'}
+                  onSelect={() => setActiveNumeric('saleHead')}
                 />
               )}
             </div>
@@ -795,6 +820,11 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 onChange={(e) => setDeadNotes(e.target.value)}
                 className="w-full min-h-[48px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
+            </div>
+          )}
+          {activeNumeric && (
+            <div className="pt-1">
+              <NumericKeypad onKey={handleNumericKey} />
             </div>
           )}
         </form>

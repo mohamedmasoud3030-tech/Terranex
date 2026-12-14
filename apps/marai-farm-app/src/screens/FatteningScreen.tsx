@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import { CheckCircle2, Lock, Plus, ShoppingCart, X } from 'lucide-react';
 import { farmRepo } from '../data/repository';
@@ -445,16 +446,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">السعر الإجمالي للدفعة *</label>
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={batchTotalPrice}
-                  onChange={(e) => setBatchTotalPrice(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="السعر الإجمالي للدفعة *" suffix="ج.م" value={batchTotalPrice} onChange={setBatchTotalPrice} />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#526056] mb-1">توزيع السعر</label>
@@ -480,14 +472,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               </div>
               {batchPayMode === 'credit' ? (
                 <div>
-                  <label className="block text-xs font-semibold text-[#526056] mb-1">المبلغ المدفوع مقدماً</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={batchPaid}
-                    onChange={(e) => setBatchPaid(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
-                  />
+                  <KeypadNumberField label="المبلغ المدفوع مقدماً" suffix="ج.م" value={batchPaid} onChange={setBatchPaid} />
                 </div>
               ) : (
                 <div>

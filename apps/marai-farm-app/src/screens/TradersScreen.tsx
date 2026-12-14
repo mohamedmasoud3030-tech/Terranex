@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import { ArrowDownLeft, ArrowUpRight, FileText, Plus, Users, X } from 'lucide-react';
 import { farmRepo } from '../data/repository';
@@ -392,16 +393,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">المبلغ *</label>
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  step="any"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="المبلغ *" suffix="ج.م" value={amount} onChange={setAmount} />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#526056] mb-1">التاريخ</label>

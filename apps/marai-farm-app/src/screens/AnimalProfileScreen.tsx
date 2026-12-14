@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import {
   AlertTriangle,
@@ -953,15 +954,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
 
         {modal === 'weight' && (
           <form id="animal-modal-weight" onSubmit={handleAddWeight} className="space-y-3">
-            <input
-              required
-              type="number"
-              step="0.1"
-              placeholder="الوزن (كجم) *"
-              value={weightKg}
-              onChange={(e) => setWeightKg(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-            />
+            <KeypadNumberField label="الوزن (كجم)" suffix="كجم" value={weightKg} onChange={setWeightKg} />
             <DateField value={weightDate} onChange={setWeightDate} size="md" />
             <input
               type="text"
@@ -993,16 +986,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
             <div>
-              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">
-                فترة الأمان (أيام)
-              </label>
-              <input
-                type="number"
-                min="0"
-                value={withdrawalDays}
-                onChange={(e) => setWithdrawalDays(e.target.value)}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-              />
+              <KeypadNumberField label="فترة الأمان (أيام)" value={withdrawalDays} onChange={setWithdrawalDays} />
             </div>
             <input
               type="text"
@@ -1102,34 +1086,11 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                 </div>
                 {pricingMode === 'per_kg' ? (
                   <div className="grid grid-cols-2 gap-3">
-                    <input
-                      required
-                      type="number"
-                      step="0.1"
-                      placeholder="الوزن كجم *"
-                      value={saleWeightKg}
-                      onChange={(e) => setSaleWeightKg(e.target.value)}
-                      className="min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                    />
-                    <input
-                      required
-                      type="number"
-                      step="0.5"
-                      placeholder="سعر الكيلو *"
-                      value={pricePerKg}
-                      onChange={(e) => setPricePerKg(e.target.value)}
-                      className="min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                    />
+                    <KeypadNumberField label="الوزن كجم" suffix="كجم" value={saleWeightKg} onChange={setSaleWeightKg} />
+                    <KeypadNumberField label="سعر الكيلو" suffix="ج.م" value={pricePerKg} onChange={setPricePerKg} />
                   </div>
                 ) : (
-                  <input
-                    required
-                    type="number"
-                    placeholder="سعر الرأس *"
-                    value={salePrice}
-                    onChange={(e) => setSalePrice(e.target.value)}
-                    className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                  />
+                  <KeypadNumberField label="سعر الرأس" suffix="ج.م" value={salePrice} onChange={setSalePrice} />
                 )}
                 <div className="text-sm font-bold text-[#15693E] tabular-nums">
                   إجمالي البيع المحسوب: {formatMoney(computedSalePreview, currency)}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import {
   CheckCircle2,
@@ -666,16 +667,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">المبلغ *</label>
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  step="any"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="المبلغ *" suffix="ج.م" value={amount} onChange={setAmount} />
               </div>
             </div>
 
@@ -744,18 +736,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               </strong>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">
-                القيمة الصحيحة *
-              </label>
-              <input
-                required
-                type="number"
-                min="0"
-                step="any"
-                value={correctedAmount}
-                onChange={(e) => setCorrectedAmount(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-              />
+              <KeypadNumberField label="القيمة الصحيحة *" suffix="ج.م" value={correctedAmount} onChange={setCorrectedAmount} />
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#526056] mb-1">
