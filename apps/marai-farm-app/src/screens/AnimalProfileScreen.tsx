@@ -367,6 +367,12 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               <span>{purposeLabel(animal.purpose)}</span>
               <span>·</span>
               <span>{sourceLabel(animal.source)}</span>
+              {animal.color ? (
+                <>
+                  <span>·</span>
+                  <span className="font-bold text-[#141C16]">{animal.color}</span>
+                </>
+              ) : null}
               <span>·</span>
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-xs font-bold ${

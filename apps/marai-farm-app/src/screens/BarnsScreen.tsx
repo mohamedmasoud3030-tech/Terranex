@@ -50,6 +50,8 @@ interface BarnsScreenProps {
   onSavedWithUndo?: (token: UndoToken) => void;
 }
 
+export const ANIMAL_COLORS = ['أسود', 'أبيض', 'بني', 'رمادي', 'أحمر', 'أبلق'] as const;
+
 export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   selectedBarnId,
   initialOverviewTab = 'barns',
@@ -93,6 +95,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [entryWeight, setEntryWeight] = useState('');
   const [purchasePrice, setPurchasePrice] = useState('');
   const [animalNotes, setAnimalNotes] = useState('');
+  const [animalColor, setAnimalColor] = useState('');
 
   // Add Vaccination
   const [vaxName, setVaxName] = useState('');
@@ -170,12 +173,14 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             purchase_trader_id: null,
             payment_mode: 'cash',
             notes: animalNotes,
+            color: animalColor,
           }),
       );
       setEarTag('');
       setEntryWeight('');
       setPurchasePrice('');
       setAnimalNotes('');
+      setAnimalColor('');
       setMotherId('');
       setShowAddAnimal(false);
       if (onSavedWithUndo) onSavedWithUndo(undo);
@@ -298,6 +303,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                     <span className="text-[#2F3A32]">·</span>
                     <span className="text-sm font-semibold text-[#141C16]">
                       {speciesSingleLabel(animal.species)} ({sexLabel(animal.sex)})
+                      {animal.color ? <span className="text-[#526056]"> · {animal.color}</span> : null}
                     </span>
                   </div>
                   <div className="text-xs text-[#2F3A32] mt-1">
@@ -418,6 +424,29 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             </div>
             <div>
               <KeypadNumberField label="وزن الدخول (كجم)" suffix="كجم" value={entryWeight} onChange={setEntryWeight} />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">لون الرأس</label>
+              <div className="flex flex-wrap gap-2">
+                {ANIMAL_COLORS.map((c) => {
+                  const active = animalColor === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setAnimalColor(active ? '' : c)}
+                      aria-pressed={active}
+                      className={`min-h-[42px] px-4 rounded-xl text-sm font-bold border ${
+                        active
+                          ? 'bg-[#15693E] text-white border-[#15693E]'
+                          : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الدخول</label>
