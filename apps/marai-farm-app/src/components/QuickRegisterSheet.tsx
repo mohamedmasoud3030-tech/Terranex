@@ -77,6 +77,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
   const [buySex, setBuySex] = useState<AnimalSex>('male');
   const [buyBarnId, setBuyBarnId] = useState('');
   const [buyPrice, setBuyPrice] = useState('');
+  const [buyWeight, setBuyWeight] = useState('');
 
   const [saleMode, setSaleMode] = useState<SalePricingMode>('per_kg');
   const [saleWeightKg, setSaleWeightKg] = useState('');
@@ -87,7 +88,15 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
 
   // Which number the shared keypad is typing into. No native keyboard anywhere.
   const [activeNumeric, setActiveNumeric] = useState<
-    'weight' | 'newborn' | 'buyPrice' | 'saleWeight' | 'salePrice' | 'saleHead' | null
+    | 'weight'
+    | 'newborn'
+    | 'buyEarTag'
+    | 'buyPrice'
+    | 'buyWeight'
+    | 'saleWeight'
+    | 'salePrice'
+    | 'saleHead'
+    | null
   >(null);
 
   useEffect(() => {
@@ -108,6 +117,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
     setBuySpecies('cow');
     setBuySex('male');
     setBuyPrice('');
+    setBuyWeight('');
     setSaleMode('per_kg');
     setSaleWeightKg('');
     setSalePricePerKg('');
@@ -156,6 +166,8 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
     setEarDigits('');
     setSelectedAnimal(null);
     if (nextAction === 'purchase') {
+      // الشراء بيبدأ بخانة رقم الأذن، فالكيبورد بيتفتح عليها على طول.
+      setActiveNumeric('buyEarTag');
       setStep('form');
     } else {
       setStep('pick_animal');
@@ -183,7 +195,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
         : action === 'birth'
           ? 'newborn'
           : action === 'purchase'
-            ? 'buyPrice'
+            ? 'buyEarTag'
             : action === 'sale'
               ? 'saleWeight'
               : null,
@@ -207,8 +219,12 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
         return weightKg;
       case 'newborn':
         return newbornWeight;
+      case 'buyEarTag':
+        return buyEarTag;
       case 'buyPrice':
         return buyPrice;
+      case 'buyWeight':
+        return buyWeight;
       case 'saleWeight':
         return saleWeightKg;
       case 'salePrice':
@@ -224,8 +240,12 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
         return setWeightKg;
       case 'newborn':
         return setNewbornWeight;
+      case 'buyEarTag':
+        return setBuyEarTag;
       case 'buyPrice':
         return setBuyPrice;
+      case 'buyWeight':
+        return setBuyWeight;
       case 'saleWeight':
         return setSaleWeightKg;
       case 'salePrice':
@@ -316,6 +336,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
               barn_id: buyBarnId,
               entry_date: today,
               purchase_price: buyPrice ? Number(buyPrice) : 0,
+              entry_weight_kg: buyWeight ? Number(buyWeight) : null,
             }),
         );
         onSaved(undo);
@@ -721,13 +742,11 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
 
           {action === 'purchase' && (
             <div className="space-y-3">
-              <input
-                required
-                type="text"
-                placeholder="رقم الأذن *"
+              <KeypadField
+                label="رقم الأذن *"
                 value={buyEarTag}
-                onChange={(e) => setBuyEarTag(e.target.value)}
-                className="w-full min-h-[52px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-lg font-mono font-bold"
+                active={activeNumeric === 'buyEarTag'}
+                onSelect={() => setActiveNumeric('buyEarTag')}
               />
               <div className="grid grid-cols-3 gap-2">
                 {(
@@ -792,6 +811,13 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 value={buyPrice}
                 active={activeNumeric === 'buyPrice'}
                 onSelect={() => setActiveNumeric('buyPrice')}
+              />
+              <KeypadField
+                label="الوزن عند الشراء"
+                suffix="كجم"
+                value={buyWeight}
+                active={activeNumeric === 'buyWeight'}
+                onSelect={() => setActiveNumeric('buyWeight')}
               />
             </div>
           )}
