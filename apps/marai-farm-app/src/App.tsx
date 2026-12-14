@@ -574,6 +574,7 @@ const AppShell: React.FC = () => {
                   setQuickAddAction(action);
                   setQuickAddOpen(true);
                 }}
+                onOpenBarn={(barnId) => handleSelectBarn(barnId)}
               />
             ) : activeTab === 'barns' ? (
               <BarnsScreen

@@ -31,6 +31,7 @@ interface TodayRequiredScreenProps {
   onDataChanged: () => void;
   onSavedWithUndo?: (token: UndoToken) => void;
   onQuickRegister: (action: 'weight' | 'health' | 'birth' | 'purchase' | 'sale' | 'dead') => void;
+  onOpenBarn: (barnId: string) => void;
 }
 
 export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
@@ -44,6 +45,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
   onDataChanged,
   onSavedWithUndo,
   onQuickRegister,
+  onOpenBarn,
 }) => {
   const [summary, setSummary] = useState<TodayRequiredSummary | null>(null);
 
@@ -247,33 +249,16 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
 
         <div className="bg-[#115433] px-4 py-2.5 flex items-center justify-between gap-2 text-sm font-bold">
           {summary.totalBarns === 0 ? (
-            <>
-              <span className="flex items-center gap-1.5">
-                <ClipboardCheck className="w-4 h-4" />
-                لسه مفيش عنابر
-              </span>
-              <button
-                type="button"
-                onClick={onOpenBarns}
-                className="min-h-[36px] px-3 rounded-lg bg-white text-[#15693E] text-xs font-bold"
-              >
-                أضف أول عنبر
-              </button>
-            </>
+            <span className="flex items-center gap-1.5">
+              <ClipboardCheck className="w-4 h-4" />
+              لسه مفيش عنابر
+            </span>
           ) : summary.uncheckedBarnsToday.length > 0 ? (
-            <>
-              <span className="flex items-center gap-1.5">
-                <ClipboardCheck className="w-4 h-4" />
-                متبقي {formatNumber(summary.uncheckedBarnsToday.length)} عنبر
-              </span>
-              <button
-                type="button"
-                onClick={() => onOpenDailyCheck()}
-                className="min-h-[36px] px-3 rounded-lg bg-white text-[#15693E] text-xs font-bold"
-              >
-                ابدأ الجولة
-              </button>
-            </>
+            <span className="flex items-center gap-1.5">
+              <ClipboardCheck className="w-4 h-4" />
+              متبقي {formatNumber(summary.uncheckedBarnsToday.length)} عنبر من{' '}
+              {formatNumber(summary.totalBarns)}
+            </span>
           ) : (
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4" />
@@ -283,6 +268,48 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
           )}
         </div>
       </section>
+
+      {/* 1ب) كروت العنابر */}
+      {summary.barnsOverview.length > 0 ? (
+        <section className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-extrabold text-[#141C16]">العنابر</h3>
+            <button
+              type="button"
+              onClick={onOpenBarns}
+              className="text-sm font-bold text-[#15693E]"
+            >
+              كل العنابر
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {summary.barnsOverview.map(({ barn, presentCount, checkedToday, hasAbnormal }) => (
+              <button
+                key={barn.id}
+                type="button"
+                onClick={() => onOpenBarn(barn.id)}
+                className="rounded-2xl bg-white border border-[#E2E6DF] p-3 text-right flex flex-col gap-2 active:scale-[0.98] transition-transform"
+              >
+                <span className="text-base font-bold text-[#141C16] truncate">{barn.name}</span>
+                <span className="text-sm font-medium text-[#2F3A32] tabular-nums">
+                  {formatNumber(presentCount)} / {formatNumber(barn.capacity)} رأس
+                </span>
+                <span
+                  className={`self-start text-xs font-bold px-2 py-1 rounded-lg ${
+                    !checkedToday
+                      ? 'bg-[#FFF7ED] text-[#C2410C]'
+                      : hasAbnormal
+                        ? 'bg-[#FEF2F2] text-[#C81E1E]'
+                        : 'bg-[#F0F7F3] text-[#15693E]'
+                  }`}
+                >
+                  {!checkedToday ? 'لم تتم جولة اليوم' : hasAbnormal ? 'جولة فيها بلاغ' : 'تمت الجولة'}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* 2) المطلوب منك النهاردة */}
       <section className="space-y-2">

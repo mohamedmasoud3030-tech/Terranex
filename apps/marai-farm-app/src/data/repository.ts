@@ -96,6 +96,13 @@ export interface TodayRequiredSummary {
   calvesCount: number;
   /** رؤوس مصدرها مولود بالمزرعة (المواليد). */
   bornOnFarmCount: number;
+  /** كروت العنابر في شاشة اليوم: العدد الموجود والسعة وحالة جولة النهاردة. */
+  barnsOverview: Array<{
+    barn: Barn;
+    presentCount: number;
+    checkedToday: boolean;
+    hasAbnormal: boolean;
+  }>;
   /** وقت آخر جولة مسجلة النهاردة (ISO) أو null. */
   lastCheckAt: string | null;
   /** أقل عدد أيام يكفيها المخزون الحالي من العلف، أو null لو مفيش معدل استهلاك. */
@@ -2538,6 +2545,17 @@ export class FarmRepository {
       bySpecies,
       calvesCount,
       bornOnFarmCount,
+      barnsOverview: barns
+        .filter((b) => !b.deleted_at)
+        .map((barn) => {
+          const barnChecks = checksToday.filter((c) => c.barn_id === barn.id);
+          return {
+            barn,
+            presentCount: presentAnimals.filter((a) => a.barn_id === barn.id).length,
+            checkedToday: barnChecks.length > 0,
+            hasAbnormal: barnChecks.some((c) => !c.is_all_ok),
+          };
+        }),
       lastCheckAt:
         checksToday.length > 0
           ? checksToday.map((c) => c.created_at).sort()[checksToday.length - 1]
