@@ -94,6 +94,10 @@ export interface TodayRequiredSummary {
   bySpecies: Record<Species, number>;
   /** بقر وجاموس أقل من سنة (العجول). */
   calvesCount: number;
+  /** العجول مفصولة بالجنس (بقر وجاموس أقل من سنة). */
+  calvesBySex: { male: number; female: number };
+  /** الأغنام مفصولة بالجنس. */
+  sheepBySex: { male: number; female: number };
   /** رؤوس مصدرها مولود بالمزرعة (المواليد). */
   bornOnFarmCount: number;
   /** آخر العمليات المسجلة فعليًا (الأحدث أولًا) لجدول «آخر العمليات» في شاشة اليوم. */
@@ -2502,12 +2506,23 @@ export class FarmRepository {
     const todayMs = parseIsoDateUTC(today);
     let calvesCount = 0;
     let bornOnFarmCount = 0;
+    const calvesBySex = { male: 0, female: 0 };
+    const sheepBySex = { male: 0, female: 0 };
     for (const a of presentAnimals) {
       if (a.source === 'born_on_farm') bornOnFarmCount += 1;
+      if (a.species === 'sheep') {
+        if (a.sex === 'male') sheepBySex.male += 1;
+        else sheepBySex.female += 1;
+        continue;
+      }
       if (a.species !== 'cow' && a.species !== 'buffalo') continue;
       if (!a.approx_birth_date) continue;
       const ageDays = (todayMs - parseIsoDateUTC(a.approx_birth_date)) / 86400000;
-      if (ageDays >= 0 && ageDays < 365) calvesCount += 1;
+      if (ageDays >= 0 && ageDays < 365) {
+        calvesCount += 1;
+        if (a.sex === 'male') calvesBySex.male += 1;
+        else calvesBySex.female += 1;
+      }
     }
 
     const checkedBarnIds = new Set(checksToday.map((c) => c.barn_id));
@@ -2561,6 +2576,8 @@ export class FarmRepository {
       totalPresent: presentAnimals.length,
       bySpecies,
       calvesCount,
+      calvesBySex,
+      sheepBySex,
       bornOnFarmCount,
       recentActivity: (() => {
         const animalById = new Map(animals.map((a) => [a.id, a]));

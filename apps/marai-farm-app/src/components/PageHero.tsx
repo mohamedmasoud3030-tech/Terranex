@@ -5,6 +5,8 @@ export interface HeroStat {
   label: string;
   /** لو موجودة، الرقم بيتحول لزرار بيفتح القايمة المفلترة. */
   onClick?: () => void;
+  /** الرقم بياخد عرض الصف كله (في الشبكة اللي فيها أكتر من ٣ أرقام). */
+  wide?: boolean;
 }
 
 interface PageHeroProps {
@@ -16,7 +18,7 @@ interface PageHeroProps {
   unit?: string;
   /** شارة على الطرف الآخر من الكارت (عدد العنابر، عدد الأصناف...). */
   chip?: string;
-  /** حتى ٣ أرقام صغيرة تحت الرقم الأساسي. */
+  /** أرقام صغيرة تحت الرقم الأساسي (٣ في شريط واحد، وأكتر في شبكة كروت). */
   stats?: HeroStat[];
   /** شريط سفلي داخل الكارت (حالة الجولة، آخر تحديث...). */
   footer?: React.ReactNode;
@@ -44,15 +46,16 @@ export const PageHero: React.FC<PageHeroProps> = ({ kicker, value, unit, chip, s
         ) : null}
       </div>
 
-      {stats && stats.length > 0 ? (
+      {stats && stats.length === 3 ? (
         <div className="mt-3.5 grid grid-cols-3 divide-x divide-x-reverse divide-white/20 rounded-2xl bg-white/10 py-2.5 text-center">
-          {stats.slice(0, 3).map((stat) =>
+          {stats.map((stat) =>
             stat.onClick ? (
               <button
                 key={stat.label}
                 type="button"
                 onClick={stat.onClick}
                 className="px-1 min-h-[56px] rounded-xl flex flex-col items-center justify-center active:bg-white/10"
+                aria-label={`عرض قايمة ${stat.label}`}
               >
                 <div className="text-xl font-extrabold tabular-nums leading-none">{stat.value}</div>
                 <div className="mt-1 text-xs font-bold text-white/85">{stat.label}</div>
@@ -64,6 +67,40 @@ export const PageHero: React.FC<PageHeroProps> = ({ kicker, value, unit, chip, s
               </div>
             ),
           )}
+        </div>
+      ) : stats && stats.length > 0 ? (
+        <div className="mt-3.5 grid grid-cols-2 gap-2">
+          {stats.map((stat) => {
+            const inner = stat.wide ? (
+              <>
+                <span className="text-xs font-bold text-white/85">{stat.label}</span>
+                <span className="text-lg font-extrabold tabular-nums leading-none">{stat.value}</span>
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-extrabold tabular-nums leading-none">{stat.value}</div>
+                <div className="mt-1.5 text-xs font-bold text-white/85">{stat.label}</div>
+              </>
+            );
+            const cls = stat.wide
+              ? 'col-span-2 min-h-[48px] rounded-2xl bg-white/10 px-3 flex items-center justify-between gap-3'
+              : 'min-h-[64px] rounded-2xl bg-white/10 px-2 py-2 flex flex-col items-center justify-center';
+            return stat.onClick ? (
+              <button
+                key={stat.label}
+                type="button"
+                onClick={stat.onClick}
+                className={`${cls} active:bg-white/20`}
+                aria-label={`عرض قايمة ${stat.label}`}
+              >
+                {inner}
+              </button>
+            ) : (
+              <div key={stat.label} className={cls}>
+                {inner}
+              </div>
+            );
+          })}
         </div>
       ) : null}
     </div>

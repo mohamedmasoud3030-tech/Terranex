@@ -21,6 +21,7 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { QuickRegisterSheet } from './components/QuickRegisterSheet';
 import { UndoToast } from './components/UndoToast';
 import { farmRepo, type SyncStatusInfo, type UndoToken } from './data/repository';
+import type { AnimalFilter } from './domain/types';
 import { ModalHistoryProvider, useModalHistoryContext } from './hooks/useModalHistory';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { getSupabaseClient } from './lib/supabase';
@@ -81,7 +82,7 @@ interface PageViewState {
   barnsOverviewTab: 'barns' | 'isolations' | 'vaccinations';
   selectedAnimalId: string | null;
   dailyCheckBarnId: string | null;
-  barnsFilter: 'all' | 'calves' | 'sheep' | 'born';
+  barnsFilter: AnimalFilter;
 }
 
 const INITIAL_VIEW: PageViewState = {
@@ -394,7 +395,7 @@ const AppShell: React.FC = () => {
     });
   };
 
-  const openAnimalFilter = (filter: 'calves' | 'sheep' | 'born' | 'all') => {
+  const openAnimalFilter = (filter: AnimalFilter) => {
     commitView({
       ...viewRef.current,
       activeTab: 'barns',

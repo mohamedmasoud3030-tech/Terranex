@@ -398,3 +398,14 @@ export interface LowFeedAlert {
   feedItem: FeedItem;
   estimatedDaysRemaining: number | null;
 }
+
+/** فلتر قايمة الرؤوس: أنواع مجمّعة أو مفصّلة بالنوع والجنس. */
+export type AnimalFilter =
+  | 'all'
+  | 'calves'
+  | 'sheep'
+  | 'born'
+  | 'calves_male'
+  | 'calves_female'
+  | 'sheep_male'
+  | 'sheep_female';

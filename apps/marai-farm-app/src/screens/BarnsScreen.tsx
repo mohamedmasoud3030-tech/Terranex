@@ -22,6 +22,7 @@ import { getTodayIsoDate } from '../domain/calculations';
 import type {
   Animal,
   AnimalPurpose,
+  AnimalFilter,
   AnimalSex,
   AnimalSource,
   AnimalStatus,
@@ -45,8 +46,8 @@ import {
 
 interface BarnsScreenProps {
   selectedBarnId: string | null;
-  animalFilter: 'all' | 'calves' | 'sheep' | 'born';
-  onChangeAnimalFilter: (filter: 'all' | 'calves' | 'sheep' | 'born') => void;
+  animalFilter: AnimalFilter;
+  onChangeAnimalFilter: (filter: AnimalFilter) => void;
   initialOverviewTab?: 'barns' | 'isolations' | 'vaccinations';
   refreshTick: number;
   onSelectBarn: (barnId: string | null) => void;
@@ -589,25 +590,53 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const presentCowBuffalo = presentAnimals.filter(
     (a) => a.species === 'cow' || a.species === 'buffalo',
   );
-  const calves = presentCowBuffalo.filter((a) => {
+  const isCalf = (a: { species: Species; approx_birth_date?: string | null }) => {
+    if (a.species !== 'cow' && a.species !== 'buffalo') return false;
     if (!a.approx_birth_date) return false;
     const ageDays = (Date.parse(todayIso) - Date.parse(a.approx_birth_date)) / 86400000;
     return ageDays >= 0 && ageDays < 365;
-  }).length;
-  const sheepCount = presentAnimals.filter((a) => a.species === 'sheep').length;
+  };
+  const calvesMale = presentCowBuffalo.filter((a) => isCalf(a) && a.sex === 'male').length;
+  const calvesFemale = presentCowBuffalo.filter((a) => isCalf(a) && a.sex === 'female').length;
+  const calves = calvesMale + calvesFemale;
+  const sheepMale = presentAnimals.filter((a) => a.species === 'sheep' && a.sex === 'male').length;
+  const sheepFemale = presentAnimals.filter((a) => a.species === 'sheep' && a.sex === 'female').length;
+  const sheepCount = sheepMale + sheepFemale;
   const bornOnFarm = presentAnimals.filter((a) => a.source === 'born_on_farm').length;
   const barnsCheckedToday = new Set(checksToday.map((c) => c.barn_id));
 
-  const filterLabel =
-    animalFilter === 'calves' ? 'عجول' : animalFilter === 'sheep' ? 'أغنام' : animalFilter === 'born' ? 'مواليد' : '';
+  const FILTER_LABELS: Record<AnimalFilter, string> = {
+    all: '',
+    calves: 'عجول',
+    sheep: 'أغنام',
+    born: 'مواليد',
+    calves_male: 'عجول ذكور',
+    calves_female: 'عجول إناث',
+    sheep_male: 'خرفان ذكور',
+    sheep_female: 'خرفان إناث',
+  };
+  const filterLabel = FILTER_LABELS[animalFilter];
   const filteredAnimals = presentAnimals.filter((a) => {
-    if (animalFilter === 'all') return true;
-    if (animalFilter === 'sheep') return a.species === 'sheep';
-    if (animalFilter === 'born') return a.source === 'born_on_farm';
-    if (!a.approx_birth_date) return false;
-    if (a.species !== 'cow' && a.species !== 'buffalo') return false;
-    const ageDays = (Date.parse(todayIso) - Date.parse(a.approx_birth_date)) / 86400000;
-    return ageDays >= 0 && ageDays < 365;
+    switch (animalFilter) {
+      case 'all':
+        return true;
+      case 'sheep':
+        return a.species === 'sheep';
+      case 'born':
+        return a.source === 'born_on_farm';
+      case 'calves':
+        return isCalf(a);
+      case 'calves_male':
+        return isCalf(a) && a.sex === 'male';
+      case 'calves_female':
+        return isCalf(a) && a.sex === 'female';
+      case 'sheep_male':
+        return a.species === 'sheep' && a.sex === 'male';
+      case 'sheep_female':
+        return a.species === 'sheep' && a.sex === 'female';
+      default:
+        return true;
+    }
   });
 
   return (
@@ -618,9 +647,32 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
         unit="رأس"
         chip={`${formatNumber(barns.length)} عنابر`}
         stats={[
-          { value: formatNumber(calves), label: 'عجول', onClick: () => onChangeAnimalFilter('calves') },
-          { value: formatNumber(sheepCount), label: 'أغنام', onClick: () => onChangeAnimalFilter('sheep') },
-          { value: formatNumber(bornOnFarm), label: 'مواليد', onClick: () => onChangeAnimalFilter('born') },
+          {
+            value: formatNumber(calvesMale),
+            label: 'عجول ذكور',
+            onClick: () => onChangeAnimalFilter('calves_male'),
+          },
+          {
+            value: formatNumber(calvesFemale),
+            label: 'عجول إناث',
+            onClick: () => onChangeAnimalFilter('calves_female'),
+          },
+          {
+            value: formatNumber(sheepMale),
+            label: 'خرفان ذكور',
+            onClick: () => onChangeAnimalFilter('sheep_male'),
+          },
+          {
+            value: formatNumber(sheepFemale),
+            label: 'خرفان إناث',
+            onClick: () => onChangeAnimalFilter('sheep_female'),
+          },
+          {
+            value: formatNumber(bornOnFarm),
+            label: 'مواليد',
+            onClick: () => onChangeAnimalFilter('born'),
+            wide: true,
+          },
         ]}
         footer={
           barns.length === 0 ? (

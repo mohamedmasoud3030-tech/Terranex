@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { farmRepo, type TodayRequiredSummary, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
+import type { AnimalFilter } from '../domain/types';
 import {
   abnormalStatusLabel,
   formatArabicDate,
@@ -32,7 +33,7 @@ interface TodayRequiredScreenProps {
   onSavedWithUndo?: (token: UndoToken) => void;
   onQuickRegister: (action: 'weight' | 'health' | 'birth' | 'purchase' | 'sale' | 'dead') => void;
   onOpenBarn: (barnId: string) => void;
-  onOpenAnimalFilter: (filter: 'calves' | 'sheep' | 'born') => void;
+  onOpenAnimalFilter: (filter: AnimalFilter) => void;
 }
 
 export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
@@ -233,25 +234,37 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
             </span>
           </div>
 
-          <div className="mt-3.5 grid grid-cols-3 divide-x divide-x-reverse divide-white/20 rounded-2xl bg-white/10 py-1 text-center">
+          <div className="mt-3.5 grid grid-cols-2 gap-2">
             {[
-              { value: summary.calvesCount, label: 'عجول', filter: 'calves' as const },
-              { value: summary.bySpecies.sheep, label: 'أغنام', filter: 'sheep' as const },
-              { value: summary.bornOnFarmCount, label: 'مواليد', filter: 'born' as const },
+              { value: summary.calvesBySex.male, label: 'عجول ذكور', filter: 'calves_male' as const },
+              { value: summary.calvesBySex.female, label: 'عجول إناث', filter: 'calves_female' as const },
+              { value: summary.sheepBySex.male, label: 'خرفان ذكور', filter: 'sheep_male' as const },
+              { value: summary.sheepBySex.female, label: 'خرفان إناث', filter: 'sheep_female' as const },
             ].map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => onOpenAnimalFilter(item.filter)}
-                className="px-1 min-h-[64px] rounded-xl flex flex-col items-center justify-center active:bg-white/10"
+                className="min-h-[64px] rounded-2xl bg-white/10 px-2 py-2 flex flex-col items-center justify-center active:bg-white/20"
                 aria-label={`عرض قايمة ${item.label}`}
               >
-                <div className="text-xl font-extrabold tabular-nums leading-none">
+                <div className="text-2xl font-extrabold tabular-nums leading-none">
                   {formatNumber(item.value)}
                 </div>
-                <div className="mt-1 text-xs font-bold text-white/85">{item.label}</div>
+                <div className="mt-1.5 text-xs font-bold text-white/85">{item.label}</div>
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => onOpenAnimalFilter('born')}
+              className="col-span-2 min-h-[48px] rounded-2xl bg-white/10 px-3 flex items-center justify-between active:bg-white/20"
+              aria-label="عرض قايمة المواليد"
+            >
+              <span className="text-xs font-bold text-white/85">مواليد المزرعة</span>
+              <span className="text-lg font-extrabold tabular-nums leading-none">
+                {formatNumber(summary.bornOnFarmCount)}
+              </span>
+            </button>
           </div>
         </div>
 
