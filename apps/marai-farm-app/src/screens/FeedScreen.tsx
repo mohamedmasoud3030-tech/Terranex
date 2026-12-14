@@ -3,6 +3,7 @@ import { KeypadNumberField } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import { AlertTriangle, ArrowDownLeft, Plus, ShoppingBag } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
+import { PageHero } from '../components/PageHero';
 import { farmRepo } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import type {
@@ -122,8 +123,38 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
     onDataChanged();
   };
 
+  const totalStockKg = items
+    .filter((i) => !i.deleted_at)
+    .reduce((sum, i) => sum + Math.max(0, i.current_stock_kg), 0);
+  const feedDaysList = items
+    .filter((i) => !i.deleted_at && i.daily_ration_hint_kg > 0)
+    .map((i) => Math.floor(i.current_stock_kg / i.daily_ration_hint_kg));
+  const feedDaysCover = feedDaysList.length > 0 ? Math.min(...feedDaysList) : null;
+  const lowCount = items.filter(
+    (i) => !i.deleted_at && (i.current_stock_kg <= i.reorder_threshold_kg || i.current_stock_kg <= 0),
+  ).length;
+
   return (
     <div className="space-y-6">
+      <PageHero
+        kicker="إجمالي العلف في المخزن"
+        value={formatNumber(Math.round(totalStockKg))}
+        unit="كجم"
+        chip={`${formatNumber(items.filter((i) => !i.deleted_at).length)} أصناف`}
+        footer={
+          feedDaysCover === null ? (
+            <span>مفيش معدل استهلاك مسجل</span>
+          ) : (
+            <>
+              <span>يكفي {formatNumber(feedDaysCover)} يوم</span>
+              <span className="text-white/80">
+                {lowCount > 0 ? `${formatNumber(lowCount)} صنف قارب على النفاد` : 'الأرصدة آمنة'}
+              </span>
+            </>
+          )
+        }
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">مخزون العلف والعليقة اليومية</h2>

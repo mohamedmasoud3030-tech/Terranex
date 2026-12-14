@@ -13,6 +13,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
+import { PageHero } from '../components/PageHero';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import type {
@@ -491,8 +492,44 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
     );
   }
 
+  const presentAnimals = animals.filter((a) => a.status === 'present');
+  const todayIso = getTodayIsoDate();
+  const presentCowBuffalo = presentAnimals.filter(
+    (a) => a.species === 'cow' || a.species === 'buffalo',
+  );
+  const calves = presentCowBuffalo.filter((a) => {
+    if (!a.approx_birth_date) return false;
+    const ageDays = (Date.parse(todayIso) - Date.parse(a.approx_birth_date)) / 86400000;
+    return ageDays >= 0 && ageDays < 365;
+  }).length;
+  const sheepCount = presentAnimals.filter((a) => a.species === 'sheep').length;
+  const bornOnFarm = presentAnimals.filter((a) => a.source === 'born_on_farm').length;
+  const barnsCheckedToday = new Set(checksToday.map((c) => c.barn_id));
+
   return (
     <div className="space-y-6">
+      <PageHero
+        kicker="الرؤوس الموجودة في المزرعة"
+        value={formatNumber(presentAnimals.length)}
+        unit="رأس"
+        chip={`${formatNumber(barns.length)} عنابر`}
+        stats={[
+          { value: formatNumber(calves), label: 'عجول' },
+          { value: formatNumber(sheepCount), label: 'أغنام' },
+          { value: formatNumber(bornOnFarm), label: 'مواليد' },
+        ]}
+        footer={
+          barns.length > 0 && barns.every((b) => barnsCheckedToday.has(b.id)) ? (
+            <span>جولات العنابر خلصت النهاردة</span>
+          ) : (
+            <>
+              <span>متبقي {formatNumber(barns.filter((b) => !barnsCheckedToday.has(b.id)).length)} عنبر</span>
+              <span className="text-white/80">من {formatNumber(barns.length)}</span>
+            </>
+          )
+        }
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">العنابر والرؤوس والعزل والتحصين</h2>
