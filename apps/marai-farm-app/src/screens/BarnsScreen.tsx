@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DateField } from '../components/DateField';
 import {
   AlertTriangle,
   ArrowRight,
@@ -426,23 +427,11 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الدخول</label>
-              <input
-                type="date"
-                value={entryDate}
-                onChange={(e) => setEntryDate(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-              />
-              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(entryDate)}</span>
+              <DateField value={entryDate} onChange={setEntryDate} size="md" />
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الميلاد التقريبي</label>
-              <input
-                type="date"
-                value={approxBirthDate}
-                onChange={(e) => setApproxBirthDate(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-              />
-              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(approxBirthDate)}</span>
+              <DateField value={approxBirthDate} onChange={setApproxBirthDate} size="md" />
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الأم (إن وجدت)</label>
@@ -790,13 +779,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 </option>
               ))}
             </select>
-            <input
-              type="date"
-              value={vaxDate}
-              onChange={(e) => setVaxDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(vaxDate)}</span>
+            <DateField value={vaxDate} onChange={setVaxDate} size="md" />
             <input
               type="text"
               value={vaxDose}

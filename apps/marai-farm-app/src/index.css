@@ -42,11 +42,12 @@
     line-height: 1.4;
   }
 
-  /* iOS renders native date/select controls with its own metrics; normalise them so
-     they can never overflow their card or push the sheet wider than the screen. */
-  input[type='date'],
-  input[type='time'],
-  input[type='datetime-local'],
+  /* iOS renders native select controls with its own metrics; normalise them so
+     they can never overflow their card or push the sheet wider than the screen.
+     Date inputs are deliberately NOT in this list: `-webkit-appearance: none` on
+     input[type=date] makes iOS Safari collapse the control to zero height, so the
+     field vanishes under its label. Dates go through <DateField>, which draws its
+     own visible box and keeps the native input transparent on top of it. */
   select {
     -webkit-appearance: none;
     appearance: none;
@@ -55,6 +56,21 @@
     min-height: 48px;
     background-color: #f7f8f6;
     background-image: none;
+    border-radius: 12px;
+  }
+
+  /* Never let a native date control collapse: keep the platform's own rendering,
+     with a box the size of every other field. */
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    -webkit-appearance: auto;
+    appearance: auto;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
     border-radius: 12px;
   }
 
@@ -98,14 +114,16 @@
   }
 }
 
+/* Opacity only: a transform here (even translateY(0) kept by `both`) turns the
+   page wrapper into the containing block for every `position: fixed` sheet
+   inside it, so modals stop being anchored to the visible viewport and get
+   clipped/offset as soon as the iOS keyboard shrinks the visual viewport. */
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -204,6 +222,43 @@ html.kb-open [class*='fixed inset-0 z-50'] {
 
 html.kb-open [class*='fixed inset-0 z-50'] > div {
   max-height: calc(var(--app-vv-height) - 16px);
+}
+
+/* Hand-rolled sheets (the screens that do not use BottomSheetModal) are plain
+   `<form>`/`<div>` children of the overlay with no height limit and no scroller,
+   so with the keyboard open their save button sits under it. Cap them to the
+   visible viewport and let them scroll. `:not(.animate-sheet-up)` keeps this off
+   BottomSheetModal's own sheet, which manages its own internal scroller. */
+/* Same for the always-on case: a tall sheet must never slide under the 56px app
+   header, otherwise its title and close button are painted over. */
+[class*='fixed inset-0 z-50'] > form,
+[class*='fixed inset-0 z-50'] > div:not(.animate-sheet-up),
+[class*='fixed inset-0 z-50'] > section {
+  max-height: calc(var(--app-vv-height, 100dvh) - 5rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.kb-open [class*='fixed inset-0 z-50'] > form,
+html.kb-open [class*='fixed inset-0 z-50'] > div:not(.animate-sheet-up),
+html.kb-open [class*='fixed inset-0 z-50'] > section {
+  max-height: calc(var(--app-vv-height, 100dvh) - 4.5rem);
+  padding-bottom: 1rem;
+}
+
+/* The primary action of a hand-rolled sheet stays pinned to the bottom of its
+   scroller, so it is reachable with the keyboard open without hunting for it. */
+[class*='fixed inset-0 z-50'] > form > button[type='submit'] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  box-shadow: 0 -8px 16px -8px rgba(20, 28, 22, 0.25);
+}
+
+/* Keep a focused field clear of the on-screen keyboard and the tab bar. */
+main {
+  scroll-padding-block-end: calc(var(--app-kb-offset, 0px) + 96px);
 }
 
 /* The scroller inside a sheet keeps the save button reachable above the keyboard */

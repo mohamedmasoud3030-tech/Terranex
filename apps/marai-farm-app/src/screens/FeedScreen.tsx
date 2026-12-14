@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DateField } from '../components/DateField';
 import { AlertTriangle, ArrowDownLeft, Plus, ShoppingBag } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { farmRepo } from '../data/repository';
@@ -337,23 +338,11 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-semibold text-[#2F3A32] mb-1">من تاريخ</label>
-                <input
-                  type="date"
-                  value={periodStart}
-                  onChange={(e) => setPeriodStart(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-                />
-                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodStart)}</span>
+                <DateField value={periodStart} onChange={setPeriodStart} size="md" />
               </div>
               <div>
                 <label className="block text-sm font-semibold text-[#2F3A32] mb-1">إلى تاريخ</label>
-                <input
-                  type="date"
-                  value={periodEnd}
-                  onChange={(e) => setPeriodEnd(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-                />
-                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodEnd)}</span>
+                <DateField value={periodEnd} onChange={setPeriodEnd} size="md" />
               </div>
             </div>
           </form>
@@ -389,13 +378,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
               </div>
               <div>
                 <label className="block text-sm font-semibold text-[#2F3A32] mb-1">التاريخ</label>
-                <input
-                  type="date"
-                  value={txDate}
-                  onChange={(e) => setTxDate(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-                />
-                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(txDate)}</span>
+                <DateField value={txDate} onChange={setTxDate} size="md" />
               </div>
             </div>
           </form>

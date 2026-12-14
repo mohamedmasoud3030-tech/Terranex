@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DateField } from '../components/DateField';
 import { AlertTriangle, Baby, Check, Plus } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { farmRepo } from '../data/repository';
@@ -214,7 +215,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
       )}
 
       {/* Tabs */}
-      <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl w-full sm:w-fit">
         <button
           type="button"
           onClick={() => setTab('active')}
@@ -456,13 +457,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
           </div>
           <div>
             <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ التلقيح</label>
-            <input
-              type="date"
-              value={insemDate}
-              onChange={(e) => setInsemDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(insemDate)}</span>
+            <DateField value={insemDate} onChange={setInsemDate} size="md" />
           </div>
           <div>
             <label className="block text-sm font-semibold text-[#2F3A32] mb-1">بيانات الطلوقة</label>
@@ -503,13 +498,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
           )}
           <div>
             <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الولادة</label>
-            <input
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(birthDate)}</span>
+            <DateField value={birthDate} onChange={setBirthDate} size="md" />
           </div>
 
           <div className="space-y-3">

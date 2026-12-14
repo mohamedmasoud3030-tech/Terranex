@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DateField } from '../components/DateField';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -961,13 +962,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               onChange={(e) => setWeightKg(e.target.value)}
               className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
             />
-            <input
-              type="date"
-              value={weightDate}
-              onChange={(e) => setWeightDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(weightDate)}</span>
+            <DateField value={weightDate} onChange={setWeightDate} size="md" />
             <input
               type="text"
               placeholder="ملاحظة"
@@ -980,13 +975,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
 
         {modal === 'health' && (
           <form id="animal-modal-health" onSubmit={handleAddHealth} className="space-y-3">
-            <input
-              type="date"
-              value={healthDate}
-              onChange={(e) => setHealthDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(healthDate)}</span>
+            <DateField value={healthDate} onChange={setHealthDate} size="md" />
             <input
               required
               type="text"
@@ -1041,13 +1030,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                   </option>
                 ))}
             </select>
-            <input
-              type="date"
-              value={moveDate}
-              onChange={(e) => setMoveDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(moveDate)}</span>
+            <DateField value={moveDate} onChange={setMoveDate} size="md" />
             <input
               type="text"
               placeholder="ملاحظة"
@@ -1060,13 +1043,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
 
         {modal === 'isolation' && (
           <form id="animal-modal-isolation" onSubmit={handleEnterIsolation} className="space-y-3">
-            <input
-              type="date"
-              value={isoDate}
-              onChange={(e) => setIsoDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(isoDate)}</span>
+            <DateField value={isoDate} onChange={setIsoDate} size="md" />
             <input
               required
               type="text"
@@ -1096,13 +1073,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               <option value="slaughtered">مذبوحة</option>
               <option value="dead">نافقة (خسارة)</option>
             </select>
-            <input
-              type="date"
-              value={exitDate}
-              onChange={(e) => setExitDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(exitDate)}</span>
+            <DateField value={exitDate} onChange={setExitDate} size="md" />
             {(newStatus === 'sold' || newStatus === 'slaughtered') && (
               <>
                 <div className="grid grid-cols-2 gap-2">
@@ -1187,13 +1158,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
             }}
             className="space-y-3"
           >
-            <input
-              type="date"
-              value={insemDate}
-              onChange={(e) => setInsemDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(insemDate)}</span>
+            <DateField value={insemDate} onChange={setInsemDate} size="md" />
             <input
               type="text"
               placeholder="بيانات الطلوقة"

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DateField } from '../components/DateField';
 import { CheckCircle2, Lock, Plus, ShoppingCart, X } from 'lucide-react';
 import { farmRepo } from '../data/repository';
 import { distributeBatchPurchasePrice, getTodayIsoDate } from '../domain/calculations';
@@ -377,13 +378,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ البداية</label>
-              <input
-                type="date"
-                value={cycleDate}
-                onChange={(e) => setCycleDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              />
-              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(cycleDate)}</span>
+              <DateField value={cycleDate} onChange={setCycleDate} size="sm" />
             </div>
             <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
               بدء الدورة
@@ -497,13 +492,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               ) : (
                 <div>
                   <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ الشراء</label>
-                  <input
-                    type="date"
-                    value={batchDate}
-                    onChange={(e) => setBatchDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-                  />
-                  <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(batchDate)}</span>
+                  <DateField value={batchDate} onChange={setBatchDate} size="sm" />
                 </div>
               )}
             </div>

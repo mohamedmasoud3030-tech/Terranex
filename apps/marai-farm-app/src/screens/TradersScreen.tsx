@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DateField } from '../components/DateField';
 import { ArrowDownLeft, ArrowUpRight, FileText, Plus, Users, X } from 'lucide-react';
 import { farmRepo } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
@@ -404,13 +405,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#526056] mb-1">التاريخ</label>
-                <input
-                  type="date"
-                  value={paymentDate}
-                  onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-                />
-                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(paymentDate)}</span>
+                <DateField value={paymentDate} onChange={setPaymentDate} size="sm" />
               </div>
             </div>
 
