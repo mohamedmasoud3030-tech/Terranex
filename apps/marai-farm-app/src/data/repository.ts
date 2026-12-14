@@ -61,6 +61,7 @@ import type {
   WeightMetrics,
   WeightRecord,
   WithdrawalWarning,
+  FarmNote,
 } from '../domain/types';
 import {
   getCurrentSession,
@@ -669,6 +670,33 @@ export class FarmRepository {
 
     await this.saveRow('barns', updated);
     return updated;
+  }
+
+  // ---- ملاحظات المزرعة ----
+  async getFarmNotes(): Promise<FarmNote[]> {
+    await this.ensureInitialized();
+    const rows = await db.farm_notes.filter((n) => !n.deleted_at).toArray();
+    return rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+
+  async addFarmNote(input: { body: string; author: string }): Promise<FarmNote> {
+    await this.ensureInitialized();
+    const farm = await this.getFarm();
+    const body = input.body.trim();
+    if (!body) throw new Error('اكتب نص الملاحظة');
+    const stamp = nowIso();
+    const note: FarmNote = {
+      id: newUuid(),
+      farm_id: farm.id,
+      body,
+      author: input.author.trim() || 'بدون اسم',
+      created_at: stamp,
+      updated_at: stamp,
+      deleted_at: null,
+    };
+    // الملاحظات محفوظة على الجهاز دلوقتي (مفيش جدول مقابل في السحابة بعد).
+    await db.farm_notes.put(note);
+    return note;
   }
 
   // ---- Animals & Batch Purchase ----

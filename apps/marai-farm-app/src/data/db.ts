@@ -26,6 +26,7 @@ import type {
   TraderTransaction,
   Vaccination,
   WeightRecord,
+  FarmNote,
 } from '../domain/types';
 
 export class FarmDatabase extends Dexie {
@@ -51,6 +52,7 @@ export class FarmDatabase extends Dexie {
   trader_transactions!: Table<TraderTransaction, string>;
   trader_payments!: Table<TraderPayment, string>;
   audit_logs!: Table<AuditLog, string>;
+  farm_notes!: Table<FarmNote, string>;
   monthly_closings!: Table<MonthlyClosing, string>;
   settings!: Table<FarmSettings, string>;
   sync_queue!: Table<SyncQueueItem, string>;
@@ -87,6 +89,10 @@ export class FarmDatabase extends Dexie {
       settings: 'id, farm_id, deleted_at',
       sync_queue: 'id, table_name, record_id, created_at',
       app_state: 'key',
+    });
+    // v2: ملاحظات المزرعة (اسم الكاتب + النص + الوقت).
+    this.version(2).stores({
+      farm_notes: 'id, farm_id, created_at, deleted_at',
     });
   }
 }

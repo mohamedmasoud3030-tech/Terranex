@@ -11,12 +11,14 @@ import {
   RefreshCw,
   Search,
   Settings,
+  StickyNote,
   Wallet,
   Warehouse,
   WifiOff,
 } from 'lucide-react';
 import { BottomSheetModal } from './components/BottomSheetModal';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { NoteSheet } from './components/NoteSheet';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { QuickRegisterSheet } from './components/QuickRegisterSheet';
 import { UndoToast } from './components/UndoToast';
@@ -129,6 +131,7 @@ const AppShell: React.FC = () => {
     'weight' | 'health' | 'birth' | 'purchase' | 'sale' | 'dead' | null
   >(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [undoToken, setUndoToken] = useState<UndoToken | null>(null);
   const [syncingNow, setSyncingNow] = useState(false);
   const [syncBannerMsg, setSyncBannerMsg] = useState<string | null>(null);
@@ -432,13 +435,6 @@ const AppShell: React.FC = () => {
     tint: string;
   }> = [
     {
-      key: 'daily_check',
-      label: 'الجولة اليومية',
-      icon: <ClipboardCheck className="w-6 h-6" />,
-      color: '#15693E',
-      tint: '#F0F7F3',
-    },
-    {
       key: 'feed',
       label: 'مخزون العلف',
       icon: <Package className="w-6 h-6" />,
@@ -737,6 +733,18 @@ const AppShell: React.FC = () => {
         title="أقسام المزرعة"
       >
         <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setMoreMenuOpen(false);
+              setNoteOpen(true);
+            }}
+            className="min-h-[84px] p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 text-sm font-bold"
+            style={{ borderColor: '#2A8A57', background: '#FFFFFF', color: '#141C16' }}
+          >
+            <StickyNote className="w-6 h-6" style={{ color: '#2A8A57' }} />
+            <span>تسجيل ملاحظة</span>
+          </button>
           {moreDrawerItems.map((item, index) => {
             const active = activeTab === item.key && !selectedAnimalId;
             const isLastOdd =
@@ -780,6 +788,8 @@ const AppShell: React.FC = () => {
       />
 
       <UndoToast token={undoToken} onDismiss={() => setUndoToken(null)} />
+
+      <NoteSheet isOpen={noteOpen} onClose={() => setNoteOpen(false)} onSaved={triggerRefresh} />
 
       <GlobalSearchModal
         isOpen={searchOpen}

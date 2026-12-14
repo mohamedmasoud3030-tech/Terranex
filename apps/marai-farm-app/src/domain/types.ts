@@ -23,6 +23,12 @@ export interface BaseRecord {
   deleted_at: string | null;
 }
 
+export interface FarmNote extends BaseRecord {
+  body: string;
+  /** اسم اللي كتب الملاحظة، بيظهر معاها في القايمة. */
+  author: string;
+}
+
 export interface Farm {
   id: string;
   name: string;
