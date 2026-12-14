@@ -183,7 +183,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="page-head">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">المالية والربحية والإقفال</h2>
           <p className="text-sm text-[#526056] mt-0.5">
@@ -191,12 +191,12 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="btn-row">
           <button
             type="button"
             disabled={exporting}
             onClick={handleExportExcel}
-            className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] bg-white text-[#141C16] text-sm font-semibold hover:bg-[#F7F8F6] flex items-center gap-2 whitespace-nowrap disabled:opacity-60"
+            className="btn btn-secondary disabled:opacity-60"
           >
             <Download className="w-4 h-4 text-[#15693E]" />
             <span>{exporting ? 'جارٍ التصدير...' : 'تصدير Excel'}</span>
@@ -207,7 +207,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               setErrorMsg(null);
               setShowAddExpense(true);
             }}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold hover:bg-[#115532] flex items-center gap-2 whitespace-nowrap"
+            className="btn btn-primary"
           >
             <Plus className="w-4 h-4" />
             <span>إضافة مصروف</span>

@@ -121,24 +121,26 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="page-head">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">التجار والآجل والدفعات</h2>
           <p className="text-sm text-[#526056] mt-0.5">
             حسابات الموردين والمشترين، المشتريات والمبيعات الآجلة، وتسجيل الدفعات
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setErrorMsg(null);
-            setShowAddTrader(true);
-          }}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold hover:bg-[#115532] flex items-center gap-2 whitespace-nowrap"
-        >
-          <Plus className="w-4 h-4" />
-          <span>إضافة تاجر</span>
-        </button>
+        <div className="btn-row">
+          <button
+            type="button"
+            onClick={() => {
+              setErrorMsg(null);
+              setShowAddTrader(true);
+            }}
+            className="btn btn-primary"
+          >
+            <Plus className="w-4 h-4" />
+            <span>إضافة تاجر</span>
+          </button>
+        </div>
       </div>
 
       {/* Summary Strip */}

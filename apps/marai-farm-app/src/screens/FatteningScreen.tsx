@@ -162,7 +162,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="page-head">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">التسمين والدورات</h2>
           <p className="text-sm text-[#526056] mt-0.5">
@@ -170,14 +170,14 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="btn-row">
           <button
             type="button"
             onClick={() => {
               setErrorMsg(null);
               setShowBatchBuy(true);
             }}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold hover:bg-[#115532] flex items-center gap-2 whitespace-nowrap"
+            className="btn btn-primary"
           >
             <ShoppingCart className="w-4 h-4" />
             <span>شراء دفعة عجول</span>
@@ -188,7 +188,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               setErrorMsg(null);
               setShowNewCycle(true);
             }}
-            className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold text-[#141C16] flex items-center gap-2 whitespace-nowrap"
+            className="btn btn-secondary"
           >
             <Plus className="w-4 h-4 text-[#15693E]" />
             <span>دورة جديدة</span>

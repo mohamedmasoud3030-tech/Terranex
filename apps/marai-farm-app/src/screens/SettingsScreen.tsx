@@ -276,14 +276,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <div className="text-xs text-[#2F3A32]">الحساب المسجل</div>
               <div className="font-bold text-sm text-[#141C16] mt-0.5">{cloudUser.email}</div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="btn-row">
               <button
                 type="button"
                 onClick={async () => {
                   const msg = await onManualSync();
                   setSyncMsg(msg);
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-bold flex items-center gap-2"
+                className="btn btn-primary"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>حفظ على السحابة</span>
@@ -291,7 +291,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#E2E6DF] text-xs font-bold text-[#141C16] flex items-center gap-1.5"
+                className="btn btn-secondary"
               >
                 <LogOut className="w-4 h-4" />
                 <span>خروج</span>

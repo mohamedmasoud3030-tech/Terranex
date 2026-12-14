@@ -110,14 +110,12 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   };
 
   const weightSortControl = (
-    <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
+    <div className="seg">
       <button
         type="button"
         onClick={() => setWeightSort((prev) => (prev === 'desc' ? 'none' : 'desc'))}
         aria-pressed={weightSort === 'desc'}
-        className={`min-h-[40px] px-3 py-1.5 text-sm font-bold rounded-lg flex items-center gap-1.5 ${
-          weightSort === 'desc' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
-        }`}
+        className={`seg-item ${weightSort === 'desc' ? 'seg-item-active' : ''}`}
       >
         <ArrowUp className="w-4 h-4" />
         <span>الأعلى وزنًا</span>
@@ -126,9 +124,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
         type="button"
         onClick={() => setWeightSort((prev) => (prev === 'asc' ? 'none' : 'asc'))}
         aria-pressed={weightSort === 'asc'}
-        className={`min-h-[40px] px-3 py-1.5 text-sm font-bold rounded-lg flex items-center gap-1.5 ${
-          weightSort === 'asc' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
-        }`}
+        className={`seg-item ${weightSort === 'asc' ? 'seg-item-active' : ''}`}
       >
         <ArrowDown className="w-4 h-4" />
         <span>الأخف وزنًا</span>
@@ -389,12 +385,12 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => onSelectBarn(null)}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white border border-[#E2E6DF]"
+              className="btn btn-secondary btn-icon"
               aria-label="رجوع"
             >
               <ArrowRight className="w-5 h-5" />
@@ -409,23 +405,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenDailyCheck(activeBarn.id)}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold flex items-center gap-2"
-            >
-              <ClipboardCheck className="w-4 h-4 text-[#15693E]" />
-              <span>{checkedToday ? 'جولة اليوم مسجلة' : 'تنفيذ الجولة'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => openEditBarn(activeBarn)}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold flex items-center gap-2"
-            >
-              <Pencil className="w-4 h-4 text-[#15693E]" />
-              <span>تعديل العنبر</span>
-            </button>
+          <div className="btn-row">
             <button
               type="button"
               onClick={() => {
@@ -433,10 +413,26 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 setTargetBarnId(activeBarn.id);
                 setShowAddAnimal(true);
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold flex items-center gap-2"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
               <span>تسجيل رأس</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenDailyCheck(activeBarn.id)}
+              className="btn btn-secondary"
+            >
+              <ClipboardCheck className="w-4 h-4 text-[#15693E]" />
+              <span>{checkedToday ? 'الجولة مسجلة' : 'تنفيذ الجولة'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openEditBarn(activeBarn)}
+              className="btn btn-secondary"
+            >
+              <Pencil className="w-4 h-4 text-[#15693E]" />
+              <span>تعديل العنبر</span>
             </button>
           </div>
         </div>
@@ -460,28 +456,24 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           </div>
         </section>
 
-        <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('present')}
-            className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
-              statusFilter === 'present' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
-            }`}
-          >
-            الموجودة حالياً
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('all')}
-            className={`min-h-[40px] px-4 py-1.5 text-sm font-semibold rounded-lg ${
-              statusFilter === 'all' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
-            }`}
-          >
-            الكل
-          </button>
-        </div>
-        {weightSortControl}
+        <div className="space-y-2">
+          <div className="seg">
+            <button
+              type="button"
+              onClick={() => setStatusFilter('present')}
+              className={`seg-item ${statusFilter === 'present' ? 'seg-item-active' : ''}`}
+            >
+              الموجودة حالياً
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('all')}
+              className={`seg-item ${statusFilter === 'all' ? 'seg-item-active' : ''}`}
+            >
+              الكل
+            </button>
+          </div>
+          {weightSortControl}
         </div>
 
         <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
@@ -943,37 +935,29 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
         </section>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="page-head">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">العنابر والرؤوس</h2>
           <p className="text-sm text-[#2F3A32] mt-0.5">إدارة العنابر، حالات العزل، وجدول التحصينات</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="btn-row">
           <button
             type="button"
             onClick={() => {
               setErrorMsg(null);
               setShowAddAnimal(true);
             }}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold flex items-center gap-2"
+            className="btn btn-primary"
           >
             <Plus className="w-4 h-4" />
             <span>تسجيل رأس</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setShowAddVax(true)}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold flex items-center gap-1.5"
-          >
+          <button type="button" onClick={() => setShowAddVax(true)} className="btn btn-secondary">
             <Syringe className="w-4 h-4 text-[#15693E]" />
             <span>جدولة تحصين</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setShowAddBarn(true)}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold flex items-center gap-1.5"
-          >
+          <button type="button" onClick={() => setShowAddBarn(true)} className="btn btn-secondary">
             <Warehouse className="w-4 h-4 text-[#15693E]" />
             <span>إضافة عنبر</span>
           </button>

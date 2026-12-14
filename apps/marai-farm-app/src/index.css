@@ -283,3 +283,97 @@ html.kb-open body {
   position: fixed;
   inset: 0;
 }
+
+/* ---- نظام الأزرار الموحد (نفس الارتفاع/الحواف/الخط في كل الشاشات) ---- */
+.btn-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .btn-row {
+    grid-auto-columns: minmax(0, 200px);
+    justify-content: start;
+  }
+}
+.btn {
+  min-height: 46px;
+  border-radius: 14px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #e2e6df;
+  background: #fff;
+  color: #141c16;
+  text-align: center;
+}
+.btn:active {
+  opacity: 0.9;
+}
+.btn-primary {
+  background: #15693e;
+  border-color: #15693e;
+  color: #fff;
+}
+.btn-secondary {
+  background: #fff;
+  color: #141c16;
+}
+.btn-ghost {
+  background: #f7f8f6;
+}
+.btn-danger {
+  background: #c81e1e;
+  border-color: #c81e1e;
+  color: #fff;
+}
+.btn-icon {
+  min-width: 46px;
+  padding: 6px;
+}
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .page-head {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+/* ---- صف الفلاتر الموحد ---- */
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #e2e6df;
+  border-radius: 14px;
+}
+.seg-item {
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #2f3a32;
+  text-align: center;
+}
+.seg-item-active {
+  background: #15693e;
+  color: #fff;
+}
