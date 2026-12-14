@@ -17,6 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
+import { PageHero } from '../components/PageHero';
 import { farmRepo, type AnimalProfileBundle, type UndoToken } from '../data/repository';
 import { computeSalePrice, daysDiff, getTodayIsoDate } from '../domain/calculations';
 import type {
@@ -418,6 +419,10 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
       ? formatWeightChangeSummary(weightMetrics.totalGainKg, weightMetrics.daysTracked)
       : null;
 
+  const ageDays = Math.max(
+    0,
+    Math.round((Date.parse(getTodayIsoDate()) - Date.parse(animal.approx_birth_date)) / 86400000),
+  );
   const isWeightLoss = (weightMetrics.totalGainKg ?? 0) < 0;
   const isWeightFlat = weightMetrics.totalGainKg === 0;
 
@@ -515,6 +520,42 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
           )}
         </div>
       </div>
+
+      <PageHero
+        kicker={`آخر وزن مسجل · ${formatArabicDate(latestWeightRecord?.measured_at ?? animal.entry_date)}`}
+        value={
+          weightMetrics.latestWeightKg !== null ? formatNumber(weightMetrics.latestWeightKg) : '—'
+        }
+        unit="كجم"
+        chip={statusLabel(animal.status)}
+        stats={[
+          {
+            value:
+              weightMetrics.entryWeightKg !== null
+                ? formatNumber(weightMetrics.entryWeightKg)
+                : '—',
+            label: 'وزن الدخول',
+          },
+          {
+            value:
+              weightMetrics.avgDailyGainKg !== null
+                ? formatNumber(Math.round(weightMetrics.avgDailyGainKg * 1000) / 1000)
+                : '—',
+            label: 'نمو يومي (كجم)',
+          },
+          { value: formatNumber(ageDays), label: 'العمر (يوم)' },
+        ]}
+        footer={
+          <>
+            <span>
+              {animal.ear_tag} · {barn?.name ?? 'بدون عنبر'}
+            </span>
+            <span className="text-white/80">
+              {weightMetrics.count > 0 ? `${formatNumber(weightMetrics.count)} قياس وزن` : 'مفيش قياسات'}
+            </span>
+          </>
+        }
+      />
 
       {/* زر تعديل ظاهر — مش مخبّي في القائمة */}
       <button
