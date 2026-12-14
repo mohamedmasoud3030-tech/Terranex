@@ -424,12 +424,48 @@ const AppShell: React.FC = () => {
     { key: 'settings', label: 'الإعدادات والحساب', icon: <Settings className="w-5 h-5" /> },
   ];
 
-  const moreDrawerItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
-    { key: 'daily_check', label: 'الجولة اليومية', icon: <ClipboardCheck className="w-6 h-6 text-[#15693E]" /> },
-    { key: 'feed', label: 'مخزون العلف', icon: <Package className="w-6 h-6 text-[#B45309]" /> },
-    { key: 'breeding', label: 'الولادات والتربية', icon: <Baby className="w-6 h-6 text-[#15693E]" /> },
-    { key: 'financials', label: 'الحسابات والمصروفات', icon: <Wallet className="w-6 h-6 text-[#0F766E]" /> },
-    { key: 'settings', label: 'الحساب والإعدادات', icon: <Settings className="w-6 h-6 text-[#2F3A32]" /> },
+  const moreDrawerItems: Array<{
+    key: TabKey;
+    label: string;
+    icon: React.ReactNode;
+    color: string;
+    tint: string;
+  }> = [
+    {
+      key: 'daily_check',
+      label: 'الجولة اليومية',
+      icon: <ClipboardCheck className="w-6 h-6" />,
+      color: '#15693E',
+      tint: '#F0F7F3',
+    },
+    {
+      key: 'feed',
+      label: 'مخزون العلف',
+      icon: <Package className="w-6 h-6" />,
+      color: '#B45309',
+      tint: '#FFF7ED',
+    },
+    {
+      key: 'breeding',
+      label: 'الولادات والتربية',
+      icon: <Baby className="w-6 h-6" />,
+      color: '#8A6A2F',
+      tint: '#FBF5E9',
+    },
+    {
+      key: 'financials',
+      label: 'الحسابات والمصروفات',
+      icon: <Wallet className="w-6 h-6" />,
+      color: '#3F5A6B',
+      tint: '#EEF3F6',
+    },
+    {
+      key: 'settings',
+      label: 'الحساب والإعدادات',
+      icon: <Settings className="w-6 h-6" />,
+      color: '#526056',
+      tint: '#F4F6F4',
+    },
   ];
 
   const isMoreActive =
@@ -700,27 +736,31 @@ const AppShell: React.FC = () => {
         onClose={() => setMoreMenuOpen(false)}
         title="أقسام المزرعة"
       >
-        <div className="grid grid-cols-2 gap-3">
-          {moreDrawerItems.map((item) => {
+        <div className="grid grid-cols-2 gap-2.5">
+          {moreDrawerItems.map((item, index) => {
             const active = activeTab === item.key && !selectedAnimalId;
+            const isLastOdd =
+              index === moreDrawerItems.length - 1 && moreDrawerItems.length % 2 === 1;
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => navigateTo(item.key)}
-                className={`min-h-[76px] p-4 rounded-2xl border flex flex-col items-center justify-center gap-2 text-sm font-bold ${
-                  active
-                    ? 'bg-[#F0F7F3] text-[#15693E] border-[#15693E]'
-                    : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
-                }`}
+                className="min-h-[84px] p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 text-sm font-bold"
+                style={{
+                  borderColor: item.color,
+                  background: active ? item.tint : '#FFFFFF',
+                  color: active ? item.color : '#141C16',
+                  gridColumn: isLastOdd ? 'span 2' : undefined,
+                }}
               >
-                {item.icon}
+                <span style={{ color: item.color }}>{item.icon}</span>
                 <span>{item.label}</span>
               </button>
             );
           })}
         </div>
-        <div className="pt-1">
+        <div className="pt-2">
           <PWAInstallButton variant="full" />
         </div>
       </BottomSheetModal>

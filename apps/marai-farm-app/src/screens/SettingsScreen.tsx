@@ -241,7 +241,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </div>
 
       {/* Owner Cloud Account & Backup Sync */}
-      <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-4">
+      <section
+        className="rounded-2xl bg-white border-2 p-5 space-y-4"
+        style={{ borderColor: '#15693E' }}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Cloud className="w-5 h-5 text-[#15693E]" />
@@ -372,7 +375,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </section>
 
       {/* Farm, Profitability & Weights Reports (PDF & Direct Print) */}
-      <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-4">
+      <section
+        className="rounded-2xl bg-white border-2 p-5 space-y-4"
+        style={{ borderColor: '#3F5A6B' }}
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <FileText className="w-5 h-5 text-[#15693E] shrink-0" />
@@ -396,10 +402,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   setSelectedReport(opt.key);
                   setReportMsg(null);
                 }}
-                className={`min-h-[60px] p-3 rounded-xl border text-right transition-colors ${
+                className={`min-h-[64px] p-3 rounded-xl border-2 text-right transition-colors ${
                   active
                     ? 'bg-[#F0F7F3] border-[#15693E] text-[#15693E]'
-                    : 'bg-[#F7F8F6] border-[#E2E6DF] text-[#141C16] hover:bg-[#EFF2EC]'
+                    : 'bg-white border-[#CBE4D4] text-[#141C16] hover:bg-[#F0F7F3]'
                 }`}
               >
                 <div className="text-sm font-extrabold">{opt.title}</div>
@@ -456,7 +462,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
       {/* Gestation & Weight Alert Settings */}
       {settings && (
-        <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-4">
+        <section
+          className="rounded-2xl bg-white border-2 p-5 space-y-4"
+          style={{ borderColor: '#8A6A2F' }}
+        >
           <h3 className="text-base font-bold text-[#141C16]">مواعيد الحمل وتنبيهات الوزن</h3>
           {savedMsg && (
             <div className="rounded-xl bg-[#F0F7F3] p-3 text-sm font-medium text-[#15693E]">
@@ -493,7 +502,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <button
               type="submit"
-              className="min-h-[46px] px-6 py-2 rounded-xl bg-[#15693E] text-white text-sm font-bold hover:bg-[#115532]"
+              className="btn btn-primary w-full sm:w-auto"
             >
               حفظ الإعدادات
             </button>
@@ -502,7 +511,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       )}
 
       {/* Reset Demo Data */}
-      <section className="rounded-2xl bg-white border border-[#E2E6DF] p-5 flex flex-wrap items-center justify-between gap-3">
+      <section
+        className="rounded-2xl bg-white border-2 p-5 flex flex-wrap items-center justify-between gap-3"
+        style={{ borderColor: '#C81E1E' }}
+      >
         <div>
           <h3 className="text-sm font-bold text-[#141C16]">مسح البيانات</h3>
           <p className="text-xs text-[#2F3A32]">
