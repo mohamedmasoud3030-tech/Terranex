@@ -519,11 +519,15 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           { value: formatNumber(bornOnFarm), label: 'مواليد' },
         ]}
         footer={
-          barns.length > 0 && barns.every((b) => barnsCheckedToday.has(b.id)) ? (
+          barns.length === 0 ? (
+            <span>لسه مفيش عنابر — ابدأ بإضافة أول عنبر</span>
+          ) : barns.every((b) => barnsCheckedToday.has(b.id)) ? (
             <span>جولات العنابر خلصت النهاردة</span>
           ) : (
             <>
-              <span>متبقي {formatNumber(barns.filter((b) => !barnsCheckedToday.has(b.id)).length)} عنبر</span>
+              <span>
+                متبقي {formatNumber(barns.filter((b) => !barnsCheckedToday.has(b.id)).length)} عنبر
+              </span>
               <span className="text-white/80">من {formatNumber(barns.length)}</span>
             </>
           )
