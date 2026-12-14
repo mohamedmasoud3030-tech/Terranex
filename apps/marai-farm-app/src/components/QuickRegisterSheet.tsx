@@ -53,6 +53,9 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
   const [isolations, setIsolations] = useState<IsolationRecord[]>([]);
   const [healthEvents, setHealthEvents] = useState<HealthEvent[]>([]);
   const [latestWeights, setLatestWeights] = useState<Map<string, number>>(new Map());
+  const [latestWeightInfo, setLatestWeightInfo] = useState<
+    Map<string, { weightKg: number; measuredAt: string }>
+  >(new Map());
 
   const [earDigits, setEarDigits] = useState('');
   const [selectedAnimal, setSelectedAnimal] = useState<Animal | null>(null);
@@ -117,12 +120,14 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
       farmRepo.getIsolations(),
       farmRepo.getHealthEventsAll(),
       farmRepo.getLatestWeightsMap(),
-    ]).then(([a, b, iso, he, lw]) => {
+      farmRepo.getLatestWeightInfoMap(),
+    ]).then(([a, b, iso, he, lw, lwi]) => {
       setAnimals(a.filter((item) => item.status === 'present'));
       setBarns(b);
       setIsolations(iso.filter((i) => !i.exit_date));
       setHealthEvents(he);
       setLatestWeights(lw);
+      setLatestWeightInfo(lwi);
       if (b.length > 0) setBuyBarnId(b[0].id);
     });
   }, [isOpen]);
@@ -469,7 +474,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
           <div className="max-h-44 overflow-y-auto overscroll-y-contain space-y-2">
             {matchingAnimals.length === 0 ? (
               <div className="rounded-xl bg-[#F7F8F6] p-4 text-center text-sm font-medium text-[#2F3A32]">
-                لا توجد رأس مطابقة لهذا الرقم
+                مفيش رأس بالرقم ده
               </div>
             ) : (
               matchingAnimals.map((animal) => {
@@ -518,17 +523,56 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
       {step === 'form' && (
         <form id="quick-register-form" onSubmit={handleSubmit} className="space-y-4">
           {selectedAnimal && (
-            <div className="rounded-2xl bg-[#F0F7F3] border border-[#CBE4D4] px-4 py-3 flex items-center justify-between">
-              <div>
-                <span className="font-mono text-lg font-extrabold text-[#141C16]">
+            <div className="rounded-2xl bg-[#F0F7F3] border border-[#CBE4D4] px-4 py-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xl font-extrabold text-[#141C16]">
                   {selectedAnimal.ear_tag}
                 </span>
-                <span className="text-sm font-medium text-[#2F3A32] mr-2">
-                  {speciesSingleLabel(selectedAnimal.species)} ({sexLabel(selectedAnimal.sex)}) ·{' '}
-                  {barnMap.get(selectedAnimal.barn_id) ?? ''}
+                <span
+                  className={`text-xs font-bold px-2 py-1 rounded-lg ${
+                    isolatedSet.has(selectedAnimal.id)
+                      ? 'bg-[#FFF7ED] text-[#C2410C]'
+                      : 'bg-white text-[#15693E]'
+                  }`}
+                >
+                  {isolatedSet.has(selectedAnimal.id) ? 'في العزل' : 'موجودة'}
                 </span>
               </div>
-              <span className="text-xs font-bold text-[#15693E]">اليوم</span>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+                <div className="text-[#2F3A32]">
+                  العنبر: <span className="font-bold text-[#141C16]">{barnMap.get(selectedAnimal.barn_id) ?? '—'}</span>
+                </div>
+                <div className="text-[#2F3A32]">
+                  النوع:{' '}
+                  <span className="font-bold text-[#141C16]">
+                    {speciesSingleLabel(selectedAnimal.species)} ({sexLabel(selectedAnimal.sex)})
+                  </span>
+                </div>
+                <div className="text-[#2F3A32]">
+                  آخر وزن:{' '}
+                  <span className="font-bold text-[#141C16] tabular-nums">
+                    {latestWeightInfo.has(selectedAnimal.id)
+                      ? `${formatNumber(latestWeightInfo.get(selectedAnimal.id)!.weightKg)} كجم`
+                      : 'مفيش وزن'}
+                  </span>
+                </div>
+                <div className="text-[#2F3A32]">
+                  تاريخ آخر وزن:{' '}
+                  <span className="font-bold text-[#141C16] tabular-nums">
+                    {latestWeightInfo.has(selectedAnimal.id)
+                      ? formatArabicDate(latestWeightInfo.get(selectedAnimal.id)!.measuredAt)
+                      : '—'}
+                  </span>
+                </div>
+                <div className="text-[#2F3A32]">
+                  الحالة: <span className="font-bold text-[#141C16]">{selectedAnimal.status === 'present' ? 'موجودة' : 'خارج القطيع'}</span>
+                </div>
+                {selectedAnimal.color ? (
+                  <div className="text-[#2F3A32]">
+                    لون الرأس: <span className="font-bold text-[#141C16]">{selectedAnimal.color}</span>
+                  </div>
+                ) : null}
+              </div>
             </div>
           )}
 

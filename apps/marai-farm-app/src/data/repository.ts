@@ -1588,6 +1588,15 @@ export class FarmRepository {
     return map;
   }
 
+  async getLatestWeightInfoMap(): Promise<Map<string, { weightKg: number; measuredAt: string }>> {
+    await this.ensureInitialized();
+    const all = await db.weights.filter((w) => !w.deleted_at).toArray();
+    all.sort((a, b) => a.measured_at.localeCompare(b.measured_at));
+    const map = new Map<string, { weightKg: number; measuredAt: string }>();
+    for (const w of all) map.set(w.animal_id, { weightKg: w.weight_kg, measuredAt: w.measured_at });
+    return map;
+  }
+
   async getHealthEventsAll(): Promise<HealthEvent[]> {
     await this.ensureInitialized();
     return db.health_events.filter((h) => !h.deleted_at).toArray();
