@@ -2,10 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { KeypadNumberField } from '../components/KeypadNumberField';
 import { AlertTriangle, CheckCircle2, ClipboardCheck } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
+import { PageHero } from '../components/PageHero';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import type { AbnormalCase, AbnormalCaseStatus, Animal, Barn, CheckItemStatus, DailyCheck } from '../domain/types';
-import { abnormalStatusLabel, formatArabicDate, speciesSingleLabel } from '../utils/formatters';
+import {
+  abnormalStatusLabel,
+  formatArabicDate,
+  formatNumber,
+  speciesSingleLabel,
+} from '../utils/formatters';
 
 interface DailyCheckScreenProps {
   preselectedBarnId: string | null;
@@ -160,8 +166,28 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
     activityStatus === 'abnormal' ||
     behaviorStatus === 'abnormal';
 
+  const doneBarns = barns.filter((b) => checksToday.some((c) => c.barn_id === b.id)).length;
+  const openCases = abnormalCases.filter((c) => c.status !== 'closed');
+
   return (
     <div className="space-y-4">
+      <PageHero
+        kicker="جولات مسجلة النهاردة"
+        value={formatNumber(doneBarns)}
+        unit={`من ${formatNumber(barns.length)} عنبر`}
+        chip={`${formatNumber(openCases.length)} بلاغ مفتوح`}
+        footer={
+          doneBarns === barns.length && barns.length > 0 ? (
+            <span>كل العنابر اتجولت النهاردة</span>
+          ) : (
+            <span>
+              متبقي {formatNumber(Math.max(0, barns.length - doneBarns))} عنبر من{' '}
+              {formatNumber(barns.length)}
+            </span>
+          )
+        }
+      />
+
       <div>
         <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">الجولة اليومية والحالات غير الطبيعية</h2>
         <p className="text-sm font-medium text-[#2F3A32] mt-0.5">

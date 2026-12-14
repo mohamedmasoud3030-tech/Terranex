@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { DateField } from '../components/DateField';
 import { AlertTriangle, Baby, Check, Plus } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
+import { PageHero } from '../components/PageHero';
 import { farmRepo } from '../data/repository';
 import { getTodayIsoDate, getUpcomingBirthAlerts } from '../domain/calculations';
 import type {
@@ -137,8 +138,38 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
     );
   });
 
+  const activePregnancies = breedings.filter((b) => b.pregnancy_status === 'confirmed');
+  const pendingPregnancies = breedings.filter((b) => b.pregnancy_status === 'pending');
+  const closedPregnancies = breedings.filter(
+    (b) =>
+      b.pregnancy_status === 'born' ||
+      b.pregnancy_status === 'aborted' ||
+      b.pregnancy_status === 'negative',
+  );
+  const nearestBirth = activePregnancies
+    .map((b) => b.expected_birth_date)
+    .filter(Boolean)
+    .sort()[0];
+
   return (
     <div className="space-y-6">
+      <PageHero
+        kicker="حوامل مؤكد"
+        value={formatNumber(activePregnancies.length)}
+        unit="رأس"
+        chip={`${formatNumber(presentFemales.length)} أنثى موجودة`}
+        stats={[
+          { value: formatNumber(pendingPregnancies.length), label: 'في انتظار التأكيد' },
+          { value: formatNumber(closedPregnancies.length), label: 'منتهية' },
+          { value: formatNumber(animals.filter((a) => a.status === 'present' && a.sex === 'male').length), label: 'ذكور' },
+        ]}
+        footer={
+          <span>
+            {nearestBirth ? `أقرب ولادة متوقعة ${formatArabicDate(nearestBirth)}` : 'مفيش ولادات متوقعة مسجلة'}
+          </span>
+        }
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">التربية والتناسل والأمهات</h2>

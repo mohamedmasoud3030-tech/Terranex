@@ -524,19 +524,17 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           ) : barns.every((b) => barnsCheckedToday.has(b.id)) ? (
             <span>جولات العنابر خلصت النهاردة</span>
           ) : (
-            <>
-              <span>
-                متبقي {formatNumber(barns.filter((b) => !barnsCheckedToday.has(b.id)).length)} عنبر
-              </span>
-              <span className="text-white/80">من {formatNumber(barns.length)}</span>
-            </>
+            <span>
+              متبقي {formatNumber(barns.filter((b) => !barnsCheckedToday.has(b.id)).length)} عنبر من{' '}
+              {formatNumber(barns.length)}
+            </span>
           )
         }
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">العنابر والرؤوس والعزل والتحصين</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-[#141C16]">العنابر والرؤوس</h2>
           <p className="text-sm text-[#2F3A32] mt-0.5">إدارة العنابر، حالات العزل، وجدول التحصينات</p>
         </div>
 
