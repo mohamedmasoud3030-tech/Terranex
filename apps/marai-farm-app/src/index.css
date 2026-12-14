@@ -132,7 +132,10 @@
 }
 
 .animate-page-enter {
-  animation: pageEnter 150ms ease-out both;
+  /* No `both`: a filling opacity animation keeps a stacking context on this
+     wrapper forever, which traps every sheet inside it below the bottom tab
+     bar (z-40) and makes the sheet's save button untappable. */
+  animation: pageEnter 150ms ease-out;
 }
 
 @media print {
