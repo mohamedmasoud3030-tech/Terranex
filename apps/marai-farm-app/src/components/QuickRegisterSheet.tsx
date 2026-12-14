@@ -7,6 +7,7 @@ import {
   Scale,
   ShoppingBag,
   Skull,
+  StickyNote,
   Tag,
   Wallet,
 } from 'lucide-react';
@@ -28,11 +29,15 @@ import { NumericKeypad, type NumericKeypadKey } from './NumericKeypad';
 
 export type QuickActionType = 'weight' | 'health' | 'birth' | 'purchase' | 'sale' | 'dead';
 
+/** إجراء إضافي مش بيسجل على رأس معينة: ملاحظة على المزرعة. */
+
 interface QuickRegisterSheetProps {
   isOpen: boolean;
   onClose: () => void;
   onSaved: (undo: UndoToken) => void;
   onOpenFinancials?: () => void;
+  /** فتح شيت «تسجيل ملاحظة» من نفس شبكة إجراءات التسجيل. */
+  onOpenNote?: () => void;
   /** فتح الشيت على إجراء محدد مباشرة (من أزرار التسجيل السريع في شاشة اليوم). */
   initialAction?: QuickActionType | null;
 }
@@ -43,6 +48,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
   isOpen,
   onClose,
   onSaved,
+  onOpenNote,
   onOpenFinancials,
   initialAction,
 }) => {
@@ -470,6 +476,17 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
             sub="تسجيل نفوق رأس"
             onClick={() => chooseAction('dead')}
           />
+          {onOpenNote && (
+            <ActionTile
+              icon={<StickyNote className="w-7 h-7 text-[#2A8A57]" />}
+              label="ملاحظة"
+              sub="نص أو صوت"
+              onClick={() => {
+                onClose();
+                onOpenNote();
+              }}
+            />
+          )}
           {onOpenFinancials && (
             <ActionTile
               icon={<Wallet className="w-7 h-7 text-[#B45309]" />}

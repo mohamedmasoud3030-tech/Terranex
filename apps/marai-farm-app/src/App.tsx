@@ -753,22 +753,10 @@ const AppShell: React.FC = () => {
         title="أقسام المزرعة"
       >
         <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setMoreMenuOpen(false);
-              setNoteOpen(true);
-            }}
-            className="min-h-[84px] p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 text-sm font-bold"
-            style={{ borderColor: '#2A8A57', background: '#FFFFFF', color: '#141C16' }}
-          >
-            <StickyNote className="w-6 h-6" style={{ color: '#2A8A57' }} />
-            <span>تسجيل ملاحظة</span>
-          </button>
           {moreDrawerItems.map((item, index) => {
             const active = activeTab === item.key && !selectedAnimalId;
-            // الشبكة فيها كارت الملاحظة + الأقسام، فآخر كارت لوحده بياخد عرض الصف.
-            const gridCount = moreDrawerItems.length + 1;
+            // آخر كارت لوحده بياخد عرض الصف عشان الشبكة تفضل متساوية.
+            const gridCount = moreDrawerItems.length;
             const isLastOdd = index === moreDrawerItems.length - 1 && gridCount % 2 === 1;
             return (
               <button
@@ -802,6 +790,10 @@ const AppShell: React.FC = () => {
           setQuickAddAction(null);
         }}
         onSaved={handleSavedWithUndo}
+        onOpenNote={() => {
+          setQuickAddOpen(false);
+          setNoteOpen(true);
+        }}
           onOpenFinancials={() => {
             setQuickAddOpen(false);
             navigateTo('financials');
