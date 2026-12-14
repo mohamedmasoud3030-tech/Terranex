@@ -197,11 +197,11 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
     });
   }
 
-  const toneClasses: Record<string, { row: string; box: string }> = {
-    amber: { row: 'bg-[#FFF7ED] border-[#FED7AA]', box: 'bg-white' },
-    indigo: { row: 'bg-[#EEF2FF] border-[#C7D2FE]', box: 'bg-white' },
-    green: { row: 'bg-[#F0F7F3] border-[#CBE4D4]', box: 'bg-white' },
-    rose: { row: 'bg-[#FEF2F2] border-[#FECACA]', box: 'bg-white' },
+  const toneClasses: Record<string, { row: string; box: string; edge: string }> = {
+    amber: { row: 'bg-[#FFF7ED] border-[#FED7AA]', box: 'bg-white', edge: '#C2410C' },
+    indigo: { row: 'bg-[#EEF2FF] border-[#C7D2FE]', box: 'bg-white', edge: '#3F5A6B' },
+    green: { row: 'bg-[#F0F7F3] border-[#CBE4D4]', box: 'bg-white', edge: '#15693E' },
+    rose: { row: 'bg-[#FEF2F2] border-[#FECACA]', box: 'bg-white', edge: '#C81E1E' },
   };
 
   const feedDays = summary.feedDaysCover;
@@ -377,6 +377,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
                 type="button"
                 onClick={row.onClick}
                 className={`w-full min-h-[68px] rounded-2xl border px-3 py-2.5 flex items-center justify-between gap-2.5 text-right ${toneClasses[row.tone].row}`}
+                style={{ boxShadow: `inset -4px 0 0 ${toneClasses[row.tone].edge}` }}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span

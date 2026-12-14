@@ -16,6 +16,7 @@ import type {
 } from '../domain/types';
 import {
   formatDateNumeric, formatArabicDate, formatMoney, formatNumber, speciesSingleLabel } from '../utils/formatters';
+import { speciesColors } from '../utils/colors';
 
 interface FatteningScreenProps {
   refreshTick: number;
@@ -210,7 +211,8 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
           return (
             <div
               key={m.cycle.id}
-              className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-4"
+              className="rounded-2xl bg-white border-2 p-5 space-y-4"
+              style={{ borderColor: speciesColors[m.cycle.species].dot, opacity: isOpen ? 1 : 0.85 }}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>

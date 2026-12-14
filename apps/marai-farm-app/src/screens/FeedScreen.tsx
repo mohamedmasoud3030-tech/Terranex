@@ -219,7 +219,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
                   ? 'border-[#C81E1E] bg-[#FEF2F2]/60'
                   : isLow
                     ? 'border-[#F97316] bg-[#FFF7ED]/70'
-                    : 'border-[#E2E6DF]'
+                    : 'border-[#CBE4D4]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">

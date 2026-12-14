@@ -17,6 +17,7 @@ import {
   formatMoney,
   traderTypeLabel,
 } from '../utils/formatters';
+import { statusColors } from '../utils/colors';
 
 interface TradersScreenProps {
   refreshTick: number;
@@ -145,19 +146,19 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
 
       {/* Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl bg-white border border-[#E2E6DF] p-4">
+        <div className="rounded-2xl bg-white border-2 border-[#CBE4D4] p-4">
           <div className="text-xs text-[#526056]">إجمالي التجار</div>
           <div className="text-2xl font-bold text-[#141C16] tabular-nums mt-1">
             {balances.length}
           </div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E2E6DF] p-4">
+        <div className="rounded-2xl bg-white border-2 border-[#FECACA] p-4">
           <div className="text-xs text-[#526056]">مستحق علينا للتجار</div>
           <div className="text-xl sm:text-2xl font-bold text-[#C81E1E] tabular-nums mt-1">
             {formatMoney(totalPayable, currency)}
           </div>
         </div>
-        <div className="rounded-2xl bg-white border border-[#E2E6DF] p-4">
+        <div className="rounded-2xl bg-white border-2 border-[#CBE4D4] p-4">
           <div className="text-xs text-[#526056]">مستحق لنا عند التجار</div>
           <div className="text-xl sm:text-2xl font-bold text-[#15693E] tabular-nums mt-1">
             {formatMoney(totalReceivable, currency)}
@@ -175,7 +176,15 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
           balances.map((b) => (
             <div
               key={b.trader.id}
-              className="rounded-2xl bg-white border border-[#E2E6DF] p-5 space-y-4"
+              className="rounded-2xl bg-white border-2 p-5 space-y-4"
+              style={{
+                borderColor:
+                  b.netPayableToTrader > 0
+                    ? statusColors.dead.dot
+                    : b.netReceivableFromTrader > 0
+                      ? statusColors.present.dot
+                      : '#E2E6DF',
+              }}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>

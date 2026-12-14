@@ -21,6 +21,7 @@ import {
   pregnancyStatusLabel,
   speciesSingleLabel,
 } from '../utils/formatters';
+import { speciesColors } from '../utils/colors';
 
 interface BreedingScreenProps {
   refreshTick: number;
@@ -374,7 +375,15 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
             filtered.map((b) => {
               const mother = animalMap.get(b.animal_id);
               return (
-                <div key={b.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                <div
+                  key={b.id}
+                  className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4"
+                  style={{
+                    boxShadow: mother
+                      ? `inset -4px 0 0 ${speciesColors[mother.species].dot}`
+                      : undefined,
+                  }}
+                >
                   <div>
                     <div className="flex items-center gap-2">
                       {mother ? (
@@ -389,11 +398,22 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                         <span className="font-bold text-sm">رأس محذوفة</span>
                       )}
                       <span className="text-[#2F3A32]">·</span>
-                      <span className="text-sm text-[#141C16]">
+                      <span
+                        className="text-sm font-bold"
+                        style={{ color: mother ? speciesColors[mother.species].text : undefined }}
+                      >
                         {mother ? speciesSingleLabel(mother.species) : ''}
                       </span>
                       <span className="text-[#2F3A32]">·</span>
-                      <span className="text-xs font-bold text-[#15693E]">
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded-lg border ${
+                          b.pregnancy_status === 'confirmed'
+                            ? 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]'
+                            : b.pregnancy_status === 'pending'
+                              ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
+                              : 'bg-[#EEF3F6] border-[#CBD9E2] text-[#3F5A6B]'
+                        }`}
+                      >
                         {pregnancyStatusLabel(b.pregnancy_status)}
                       </span>
                     </div>

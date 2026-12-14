@@ -1093,7 +1093,15 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               const animal = animalMap.get(iso.animal_id);
               const isOpen = !iso.exit_date;
               return (
-                <div key={iso.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div
+                  key={iso.id}
+                  className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+                  style={{
+                    boxShadow: `inset -4px 0 0 ${
+                      isOpen ? statusColors.isolated.dot : statusColors.sold.dot
+                    }`,
+                  }}
+                >
                   <div>
                     <div className="flex items-center gap-2">
                       <ShieldAlert className={`w-4 h-4 ${isOpen ? 'text-[#C2410C]' : 'text-[#2F3A32]'}`} />
@@ -1140,7 +1148,15 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             <div className="p-8 text-center text-sm text-[#2F3A32]">لا توجد تحصينات مسجلة.</div>
           ) : (
             vaccinations.map((v) => (
-              <div key={v.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div
+                key={v.id}
+                className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+                style={{
+                  boxShadow: `inset -4px 0 0 ${
+                    v.status === 'scheduled' ? '#C2410C' : statusColors.present.dot
+                  }`,
+                }}
+              >
                 <div>
                   <div className="font-bold text-sm text-[#141C16]">{v.vaccine_name}</div>
                   <div className="text-xs text-[#2F3A32] mt-0.5">
