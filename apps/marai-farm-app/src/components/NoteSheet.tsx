@@ -14,12 +14,17 @@ interface NoteSheetProps {
 
 const AUTHOR_KEY = 'terranex_note_author';
 
+/** أسماء اللي بيكتبوا الملاحظات — اختيار مش كتابة حرة. */
+export const NOTE_AUTHORS = ['محمد', 'عبدالله', 'الحاج بدر'] as const;
+export type NoteAuthor = (typeof NOTE_AUTHORS)[number];
+const DEFAULT_AUTHOR: NoteAuthor = 'محمد';
+
 /**
  * تسجيل ملاحظة على المزرعة: النص + اسم اللي كتبها، والاسم بيفضل محفوظ
  * عشان المرة الجاية. الملاحظات بتظهر تحتها باسم كاتبها ووقتها.
  */
 export const NoteSheet: React.FC<NoteSheetProps> = ({ isOpen, onClose, onSaved }) => {
-  const [author, setAuthor] = useState('');
+  const [author, setAuthor] = useState<NoteAuthor>(DEFAULT_AUTHOR);
   const [body, setBody] = useState('');
   const [notes, setNotes] = useState<FarmNote[]>([]);
   const [saving, setSaving] = useState(false);
@@ -30,15 +35,10 @@ export const NoteSheet: React.FC<NoteSheetProps> = ({ isOpen, onClose, onSaved }
     setErrorMsg(null);
     setBody('');
     const savedAuthor = window.localStorage.getItem(AUTHOR_KEY);
-    if (savedAuthor) setAuthor(savedAuthor);
-    else {
-      getCurrentSession()
-        .then((session) => {
-          const email = session?.user?.email ?? '';
-          const guessed = (session?.user?.user_metadata?.full_name as string | undefined) || email.split('@')[0] || '';
-          setAuthor((prev) => prev || guessed);
-        })
-        .catch(() => undefined);
+    if (savedAuthor && (NOTE_AUTHORS as readonly string[]).includes(savedAuthor)) {
+      setAuthor(savedAuthor as NoteAuthor);
+    } else {
+      setAuthor(DEFAULT_AUTHOR);
     }
     farmRepo.getFarmNotes().then(setNotes).catch(() => setNotes([]));
   }, [isOpen]);
@@ -49,7 +49,7 @@ export const NoteSheet: React.FC<NoteSheetProps> = ({ isOpen, onClose, onSaved }
     setSaving(true);
     try {
       await farmRepo.addFarmNote({ body, author });
-      window.localStorage.setItem(AUTHOR_KEY, author.trim());
+      window.localStorage.setItem(AUTHOR_KEY, author);
       setBody('');
       setNotes(await farmRepo.getFarmNotes());
       onSaved?.();
@@ -85,16 +85,22 @@ export const NoteSheet: React.FC<NoteSheetProps> = ({ isOpen, onClose, onSaved }
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-[#526056] mb-1">اسم الكاتب</label>
-          <div className="flex items-center gap-2 px-3 rounded-xl border-2 border-[#CBE4D4] bg-white">
-            <UserRound className="w-4 h-4 text-[#15693E] shrink-0" />
-            <input
-              type="text"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              placeholder="اكتب اسمك"
-              className="w-full min-h-[46px] bg-transparent text-base text-[#141C16] focus:outline-none"
-            />
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-[#526056] mb-1">
+            <UserRound className="w-3.5 h-3.5 text-[#15693E]" />
+            <span>الملاحظة باسم مين؟</span>
+          </label>
+          <div className="seg">
+            {NOTE_AUTHORS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => setAuthor(name)}
+                aria-pressed={author === name}
+                className={`seg-item ${author === name ? 'seg-item-active' : ''}`}
+              >
+                {name}
+              </button>
+            ))}
           </div>
         </div>
 
