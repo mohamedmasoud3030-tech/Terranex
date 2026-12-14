@@ -231,6 +231,16 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
     const barnChecks = checksToday.filter((c) => c.barn_id === activeBarn.id);
     const checkedToday = barnChecks.length > 0;
 
+    // مجموع موازين العنبر: آخر وزن مسجل لكل رأس موجودة فيه.
+    const barnPresentAnimals = animals.filter(
+      (a) => a.barn_id === activeBarn.id && a.status === 'present',
+    );
+    const barnWeightTotal = barnPresentAnimals.reduce(
+      (sum, a) => sum + (latestWeights.get(a.id) ?? 0),
+      0,
+    );
+    const barnWeighedCount = barnPresentAnimals.filter((a) => latestWeights.has(a.id)).length;
+
     return (
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -276,6 +286,23 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             </button>
           </div>
         </div>
+
+        <section className="rounded-2xl bg-[#15693E] text-white px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+          <div>
+            <div className="text-xs font-bold text-white/85">مجموع موازين العنبر</div>
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <span className="text-3xl font-extrabold tabular-nums leading-none">
+                {formatNumber(Math.round(barnWeightTotal))}
+              </span>
+              <span className="text-sm font-bold text-white/85">كجم</span>
+            </div>
+          </div>
+          <div className="text-xs font-bold text-white/85 text-left leading-5 tabular-nums">
+            {formatNumber(barnWeighedCount)} من {formatNumber(barnPresentAnimals.length)} رأس
+            <br />
+            ليها وزن مسجل
+          </div>
+        </section>
 
         <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
           <button
