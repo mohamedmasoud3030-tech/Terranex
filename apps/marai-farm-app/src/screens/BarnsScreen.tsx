@@ -7,6 +7,8 @@ import {
   X,
   AlertTriangle,
   ArrowRight,
+  ArrowUp,
+  ArrowDown,
   Check,
   CheckCircle2,
   ClipboardCheck,
@@ -81,11 +83,52 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
     initialOverviewTab,
   );
   const [statusFilter, setStatusFilter] = useState<'present' | 'all'>('present');
+  // ترتيب الرؤوس بالوزن: الأعلى وزنًا أو الأخف وزنًا. اللي من غير وزن بيتجمع في الآخر.
+  const [weightSort, setWeightSort] = useState<'none' | 'desc' | 'asc'>('none');
 
   const [showAddBarn, setShowAddBarn] = useState(false);
   const [showAddAnimal, setShowAddAnimal] = useState(false);
   const [showAddVax, setShowAddVax] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const sortByWeight = <T extends { id: string }>(list: T[]): T[] => {
+    if (weightSort === 'none') return list;
+    const weighed = list.filter((a) => latestWeights.has(a.id));
+    const unweighed = list.filter((a) => !latestWeights.has(a.id));
+    weighed.sort((x, y) => {
+      const wx = latestWeights.get(x.id) ?? 0;
+      const wy = latestWeights.get(y.id) ?? 0;
+      return weightSort === 'desc' ? wy - wx : wx - wy;
+    });
+    return [...weighed, ...unweighed];
+  };
+
+  const weightSortControl = (
+    <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
+      <button
+        type="button"
+        onClick={() => setWeightSort((prev) => (prev === 'desc' ? 'none' : 'desc'))}
+        aria-pressed={weightSort === 'desc'}
+        className={`min-h-[40px] px-3 py-1.5 text-sm font-bold rounded-lg flex items-center gap-1.5 ${
+          weightSort === 'desc' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
+        }`}
+      >
+        <ArrowUp className="w-4 h-4" />
+        <span>الأعلى وزنًا</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => setWeightSort((prev) => (prev === 'asc' ? 'none' : 'asc'))}
+        aria-pressed={weightSort === 'asc'}
+        className={`min-h-[40px] px-3 py-1.5 text-sm font-bold rounded-lg flex items-center gap-1.5 ${
+          weightSort === 'asc' ? 'bg-[#15693E] text-white' : 'text-[#2F3A32]'
+        }`}
+      >
+        <ArrowDown className="w-4 h-4" />
+        <span>الأخف وزنًا</span>
+      </button>
+    </div>
+  );
 
   // Add Barn
   const [barnName, setBarnName] = useState('');
@@ -304,6 +347,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           </div>
         </section>
 
+        <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E6DF] rounded-xl">
           <button
             type="button"
@@ -324,12 +368,14 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             الكل
           </button>
         </div>
+        {weightSortControl}
+        </div>
 
         <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
           {barnAnimals.length === 0 ? (
             <div className="p-8 text-center text-sm text-[#2F3A32]">لا توجد رؤوس مطابقة.</div>
           ) : (
-            barnAnimals.map((animal) => (
+            sortByWeight(barnAnimals).map((animal) => (
               <button
                 key={animal.id}
                 type="button"
@@ -735,6 +781,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               <span>إزالة الفلتر</span>
             </button>
           </div>
+          {weightSortControl}
 
           <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
             {filteredAnimals.length === 0 ? (
@@ -742,7 +789,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 مفيش رؤوس مطابقة للفلتر ده.
               </div>
             ) : (
-              filteredAnimals.map((animal) => (
+              sortByWeight(filteredAnimals).map((animal) => (
                 <button
                   key={animal.id}
                   type="button"
