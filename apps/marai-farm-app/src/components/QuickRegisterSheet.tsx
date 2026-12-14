@@ -33,6 +33,8 @@ interface QuickRegisterSheetProps {
   onClose: () => void;
   onSaved: (undo: UndoToken) => void;
   onOpenFinancials?: () => void;
+  /** فتح الشيت على إجراء محدد مباشرة (من أزرار التسجيل السريع في شاشة اليوم). */
+  initialAction?: QuickActionType | null;
 }
 
 const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'مسح', '0', 'حذف'] as const;
@@ -42,6 +44,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
   onClose,
   onSaved,
   onOpenFinancials,
+  initialAction,
 }) => {
   const [step, setStep] = useState<'choose' | 'pick_animal' | 'form'>('choose');
   const [action, setAction] = useState<QuickActionType | null>(null);
@@ -153,6 +156,11 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
       setStep('pick_animal');
     }
   };
+
+  useEffect(() => {
+    if (isOpen && initialAction) chooseAction(initialAction);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialAction]);
 
   const handlePickAnimal = (animal: Animal) => {
     setSelectedAnimal(animal);

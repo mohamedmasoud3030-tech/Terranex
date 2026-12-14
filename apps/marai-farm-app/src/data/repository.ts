@@ -96,6 +96,10 @@ export interface TodayRequiredSummary {
   calvesCount: number;
   /** رؤوس مصدرها مولود بالمزرعة (المواليد). */
   bornOnFarmCount: number;
+  /** وقت آخر جولة مسجلة النهاردة (ISO) أو null. */
+  lastCheckAt: string | null;
+  /** أقل عدد أيام يكفيها المخزون الحالي من العلف، أو null لو مفيش معدل استهلاك. */
+  feedDaysCover: number | null;
   uncheckedBarnsToday: Barn[];
   openAbnormalCases: Array<{
     abnormalCase: AbnormalCase;
@@ -2534,6 +2538,16 @@ export class FarmRepository {
       bySpecies,
       calvesCount,
       bornOnFarmCount,
+      lastCheckAt:
+        checksToday.length > 0
+          ? checksToday.map((c) => c.created_at).sort()[checksToday.length - 1]
+          : null,
+      feedDaysCover: (() => {
+        const days = feedItems
+          .filter((f) => !f.deleted_at && f.daily_ration_hint_kg > 0)
+          .map((f) => Math.floor(f.current_stock_kg / f.daily_ration_hint_kg));
+        return days.length > 0 ? Math.min(...days) : null;
+      })(),
       uncheckedBarnsToday,
       openAbnormalCases,
       dueVaccinations,

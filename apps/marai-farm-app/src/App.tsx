@@ -121,6 +121,9 @@ const AppShell: React.FC = () => {
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddAction, setQuickAddAction] = useState<
+    'weight' | 'health' | 'birth' | 'purchase' | 'sale' | 'dead' | null
+  >(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [undoToken, setUndoToken] = useState<UndoToken | null>(null);
   const [undoBusy, setUndoBusy] = useState(false);
@@ -579,6 +582,10 @@ const AppShell: React.FC = () => {
                 onOpenBarns={() => navigateTo('barns')}
                 onDataChanged={triggerRefresh}
                 onSavedWithUndo={handleSavedWithUndo}
+                onQuickRegister={(action) => {
+                  setQuickAddAction(action);
+                  setQuickAddOpen(true);
+                }}
               />
             ) : activeTab === 'barns' ? (
               <BarnsScreen
@@ -712,7 +719,11 @@ const AppShell: React.FC = () => {
 
       <QuickRegisterSheet
         isOpen={quickAddOpen}
-        onClose={() => setQuickAddOpen(false)}
+        initialAction={quickAddAction}
+        onClose={() => {
+          setQuickAddOpen(false);
+          setQuickAddAction(null);
+        }}
         onSaved={handleSavedWithUndo}
           onOpenFinancials={() => {
             setQuickAddOpen(false);
