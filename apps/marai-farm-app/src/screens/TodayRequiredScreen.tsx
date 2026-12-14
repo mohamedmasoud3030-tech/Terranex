@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { farmRepo, type TodayRequiredSummary, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
+import { herdCardColors, barnFocusColor } from '../utils/colors';
 import type { AnimalFilter } from '../domain/types';
 import {
   abnormalStatusLabel,
@@ -236,16 +237,37 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
 
           <div className="mt-2 grid grid-cols-4 gap-1.5">
             {[
-              { value: summary.calvesBySex.male, label: 'عجول ذكور', filter: 'calves_male' as const },
-              { value: summary.calvesBySex.female, label: 'عجول إناث', filter: 'calves_female' as const },
-              { value: summary.sheepBySex.male, label: 'خرفان ذكور', filter: 'sheep_male' as const },
-              { value: summary.sheepBySex.female, label: 'خرفان إناث', filter: 'sheep_female' as const },
+              {
+                value: summary.calvesBySex.male,
+                label: 'عجول ذكور',
+                filter: 'calves_male' as const,
+                tint: herdCardColors.calvesMale,
+              },
+              {
+                value: summary.calvesBySex.female,
+                label: 'عجول إناث',
+                filter: 'calves_female' as const,
+                tint: herdCardColors.calvesFemale,
+              },
+              {
+                value: summary.sheepBySex.male,
+                label: 'خرفان ذكور',
+                filter: 'sheep_male' as const,
+                tint: herdCardColors.sheepMale,
+              },
+              {
+                value: summary.sheepBySex.female,
+                label: 'خرفان إناث',
+                filter: 'sheep_female' as const,
+                tint: herdCardColors.sheepFemale,
+              },
             ].map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => onOpenAnimalFilter(item.filter)}
-                className="min-h-[46px] rounded-xl bg-white/10 px-1 py-1.5 flex flex-col items-center justify-center active:bg-white/20"
+                className="min-h-[46px] rounded-xl px-1 py-1.5 flex flex-col items-center justify-center active:opacity-90"
+                style={{ background: item.tint }}
                 aria-label={`عرض قايمة ${item.label}`}
               >
                 <div className="text-base font-extrabold tabular-nums leading-none">
@@ -309,7 +331,8 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
                 key={barn.id}
                 type="button"
                 onClick={() => onOpenBarn(barn.id)}
-                className="rounded-2xl bg-white border border-[#E2E6DF] p-3 text-right flex flex-col gap-2 active:scale-[0.98] transition-transform"
+                className="rounded-2xl bg-white border-2 p-3 text-right flex flex-col gap-2 active:scale-[0.98] transition-transform"
+                style={{ borderColor: barnFocusColor(barn.species_focus) }}
               >
                 <span className="text-base font-bold text-[#141C16] truncate">{barn.name}</span>
                 <span className="text-sm font-medium text-[#2F3A32] tabular-nums">

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { PageHero } from '../components/PageHero';
+import { speciesColors, statusColors, herdCardColors, barnFocusColor } from '../utils/colors';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import type {
@@ -439,7 +440,10 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
         {editBarnSheet}
 
-        <section className="rounded-2xl bg-[#15693E] text-white px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+        <section
+          className="rounded-2xl bg-[#15693E] text-white px-4 py-3 flex items-center justify-between gap-3 shadow-sm border-2"
+          style={{ borderColor: barnFocusColor(activeBarn.species_focus) }}
+        >
           <div>
             <div className="text-xs font-bold text-white/85">مجموع موازين العنبر</div>
             <div className="mt-1 flex items-baseline gap-1.5">
@@ -486,6 +490,9 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 type="button"
                 onClick={() => onOpenAnimal(animal.id)}
                 className="w-full min-h-[68px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-right hover:bg-[#F7F8F6]"
+                style={{
+                  boxShadow: `inset -4px 0 0 ${speciesColors[animal.species].dot}`,
+                }}
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -493,10 +500,13 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                       {animal.ear_tag}
                     </span>
                     <span className="text-[#2F3A32]">·</span>
-                    <span className="text-sm font-semibold text-[#141C16]">
+                    <span
+                      className="text-sm font-bold"
+                      style={{ color: speciesColors[animal.species].text }}
+                    >
                       {speciesSingleLabel(animal.species)} ({sexLabel(animal.sex)})
-                      {animal.color ? <span className="text-[#526056]"> · {animal.color}</span> : null}
                     </span>
+                    {animal.color ? <span className="text-[#526056] text-sm"> · {animal.color}</span> : null}
                   </div>
                   <div className="text-xs text-[#2F3A32] mt-1">
                     {purposeLabel(animal.purpose)} · {sourceLabel(animal.source)}
@@ -828,21 +838,25 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           {
             value: formatNumber(calvesMale),
             label: 'عجول ذكور',
+            tint: herdCardColors.calvesMale,
             onClick: () => onChangeAnimalFilter('calves_male'),
           },
           {
             value: formatNumber(calvesFemale),
             label: 'عجول إناث',
+            tint: herdCardColors.calvesFemale,
             onClick: () => onChangeAnimalFilter('calves_female'),
           },
           {
             value: formatNumber(sheepMale),
             label: 'خرفان ذكور',
+            tint: herdCardColors.sheepMale,
             onClick: () => onChangeAnimalFilter('sheep_male'),
           },
           {
             value: formatNumber(sheepFemale),
             label: 'خرفان إناث',
+            tint: herdCardColors.sheepFemale,
             onClick: () => onChangeAnimalFilter('sheep_female'),
           },
           {
@@ -900,15 +914,19 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                   type="button"
                   onClick={() => onOpenAnimal(animal.id)}
                   className="w-full min-h-[68px] px-4 py-3.5 flex items-center justify-between gap-4 text-right hover:bg-[#F7F8F6]"
+                  style={{ boxShadow: `inset -4px 0 0 ${speciesColors[animal.species].dot}` }}
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono font-bold text-lg text-[#141C16]">{animal.ear_tag}</span>
                       <span className="text-[#2F3A32]">·</span>
-                      <span className="text-sm font-semibold text-[#141C16]">
+                      <span
+                        className="text-sm font-bold"
+                        style={{ color: speciesColors[animal.species].text }}
+                      >
                         {speciesSingleLabel(animal.species)} ({sexLabel(animal.sex)})
-                        {animal.color ? <span className="text-[#526056]"> · {animal.color}</span> : null}
                       </span>
+                      {animal.color ? <span className="text-[#526056] text-sm"> · {animal.color}</span> : null}
                     </div>
                     <div className="text-xs text-[#2F3A32] mt-1">
                       {barns.find((b) => b.id === animal.barn_id)?.name ?? '—'} · {purposeLabel(animal.purpose)}
@@ -1008,13 +1026,20 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             return (
               <div
                 key={barn.id}
-                className="rounded-2xl bg-white border border-[#E2E6DF] p-5 flex flex-col justify-between gap-4"
+                className="rounded-2xl bg-white border-2 p-5 flex flex-col justify-between gap-4"
+                style={{ borderColor: barnFocusColor(barn.species_focus) }}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="text-lg font-bold text-[#141C16]">{barn.name}</h3>
-                    <div className="text-xs text-[#2F3A32] mt-1">
-                      {speciesLabel(barn.species_focus)} · السعة {formatNumber(barn.capacity)} رأس
+                    <div className="text-xs text-[#2F3A32] mt-1 flex items-center gap-1.5">
+                      <span
+                        className="inline-block w-2 h-2 rounded-full"
+                        style={{ background: barnFocusColor(barn.species_focus) }}
+                      />
+                      <span>
+                        {speciesLabel(barn.species_focus)} · السعة {formatNumber(barn.capacity)} رأس
+                      </span>
                     </div>
                   </div>
                   <div className="text-left">
@@ -1248,24 +1273,14 @@ const StatusBadge: React.FC<{ status: AnimalStatus; isolated?: boolean }> = ({
       </span>
     );
   }
-  const style =
-    status === 'present'
-      ? 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]'
-      : status === 'dead'
-        ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]'
-        : 'bg-[#F7F8F6] border-[#E2E6DF] text-[#141C16]';
-  const dot =
-    status === 'present'
-      ? 'bg-[#15693E]'
-      : status === 'dead'
-        ? 'bg-[#C81E1E]'
-        : 'bg-[#2F3A32]';
+  const tone = status === 'present' ? 'present' : status === 'dead' ? 'dead' : 'sold';
+  const palette = statusColors[tone];
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${style}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${palette.badge}`}
     >
-      <span className={`w-2 h-2 rounded-full ${dot}`} />
+      <span className="w-2 h-2 rounded-full" style={{ background: palette.dot }} />
       <span>{statusLabel(status)}</span>
     </span>
   );

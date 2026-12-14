@@ -7,6 +7,8 @@ export interface HeroStat {
   onClick?: () => void;
   /** الرقم بياخد عرض الصف كله (في الشبكة اللي فيها أكتر من ٣ أرقام). */
   wide?: boolean;
+  /** لون خلفية الكارت (درجة من درجات نظام الألوان). */
+  tint?: string;
 }
 
 interface PageHeroProps {
@@ -90,13 +92,14 @@ export const PageHero: React.FC<PageHeroProps> = ({ kicker, value, unit, chip, s
                 key={stat.label}
                 type="button"
                 onClick={stat.onClick}
-                className={`${cls} active:bg-white/20`}
+                className={`${cls} active:opacity-90`}
+                style={stat.tint ? { background: stat.tint } : undefined}
                 aria-label={`عرض قايمة ${stat.label}`}
               >
                 {inner}
               </button>
             ) : (
-              <div key={stat.label} className={cls}>
+              <div key={stat.label} className={cls} style={stat.tint ? { background: stat.tint } : undefined}>
                 {inner}
               </div>
             );
