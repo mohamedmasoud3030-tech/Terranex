@@ -435,7 +435,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
             type="button"
             onClick={onBack}
             aria-label="رجوع"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white border border-[#E2E6DF] text-[#141C16]"
+            className="btn btn-secondary btn-icon"
           >
             <ArrowRight className="w-5 h-5" />
           </button>
@@ -498,7 +498,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
             type="button"
             onClick={() => setHeaderMenuOpen((prev) => !prev)}
             aria-label="قائمة الملف"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#E2E6DF] bg-white text-[#141C16]"
+            className="btn btn-secondary btn-icon"
           >
             <MoreVertical className="w-5 h-5" />
           </button>
@@ -911,29 +911,21 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
       {/* TWO PRIMARY BUTTONS: وزن & علاج + إجراءات أخرى */}
       {animal.status === 'present' && (
         <div className="space-y-2">
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setModal('weight')}
-              className="min-h-[50px] px-3 py-2 rounded-xl bg-[#15693E] text-white text-base font-bold flex items-center justify-center gap-2"
-            >
-              <Scale className="w-5 h-5" />
+          <div className="btn-row">
+            <button type="button" onClick={() => setModal('weight')} className="btn btn-primary">
+              <Scale className="w-4 h-4" />
               <span>وزن</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setModal('health')}
-              className="min-h-[50px] px-3 py-2 rounded-xl bg-[#15693E] text-white text-base font-bold flex items-center justify-center gap-2"
-            >
-              <HeartPulse className="w-5 h-5" />
+            <button type="button" onClick={() => setModal('health')} className="btn btn-secondary">
+              <HeartPulse className="w-4 h-4" />
               <span>علاج</span>
             </button>
 
             <button
               type="button"
               onClick={() => setOtherActionsOpen((prev) => !prev)}
-              className="col-span-2 min-h-[48px] px-3 py-2 rounded-xl bg-white border border-[#E2E6DF] text-[#141C16] text-sm font-bold flex items-center justify-center gap-1.5"
+              className="btn btn-secondary"
             >
               <span>إجراءات أخرى</span>
               {otherActionsOpen ? (
@@ -952,7 +944,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                   setOtherActionsOpen(false);
                   setModal('move');
                 }}
-                className="min-h-[46px] px-3 py-2 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-sm font-bold text-[#141C16] flex items-center justify-center gap-1.5"
+                className="btn btn-ghost"
               >
                 <ArrowLeftRight className="w-4 h-4 text-[#15693E]" />
                 <span>نقل عنبر</span>
@@ -965,7 +957,8 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                     setOtherActionsOpen(false);
                     setModal('isolation');
                   }}
-                  className="min-h-[46px] px-3 py-2 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-sm font-bold text-[#C2410C] flex items-center justify-center gap-1.5"
+                  className="btn"
+                  style={{ background: '#FFF7ED', borderColor: '#FED7AA', color: '#C2410C' }}
                 >
                   <ShieldAlert className="w-4 h-4" />
                   <span>عزل</span>
@@ -979,7 +972,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                     setOtherActionsOpen(false);
                     setModal('insemination');
                   }}
-                  className="min-h-[46px] px-3 py-2 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-sm font-bold text-[#141C16] flex items-center justify-center gap-1.5"
+                  className="btn btn-ghost"
                 >
                   <Baby className="w-4 h-4 text-[#15693E]" />
                   <span>تلقيح</span>

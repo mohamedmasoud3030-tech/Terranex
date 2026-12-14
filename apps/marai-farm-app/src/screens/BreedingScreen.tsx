@@ -405,11 +405,11 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                   </div>
 
                   {b.pregnancy_status === 'pending' && (
-                    <div className="flex items-center gap-2">
+                    <div className="btn-row w-full sm:w-auto">
                       <button
                         type="button"
                         onClick={() => handleStatusUpdate(b.id, 'confirmed')}
-                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#15693E] text-white text-xs font-semibold flex items-center gap-1.5"
+                        className="btn btn-primary"
                       >
                         <Check className="w-4 h-4" />
                         <span>تأكيد الحمل</span>
@@ -417,7 +417,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => handleStatusUpdate(b.id, 'negative')}
-                        className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E2E6DF] bg-white text-xs font-semibold text-[#2F3A32]"
+                        className="btn btn-secondary"
                       >
                         نفي الحمل
                       </button>
@@ -425,21 +425,22 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                   )}
 
                   {b.pregnancy_status === 'confirmed' && (
-                    <div className="flex items-center gap-2">
+                    <div className="btn-row w-full sm:w-auto">
                       <button
                         type="button"
                         onClick={() => {
                           setErrorMsg(null);
                           setBirthTarget(b);
                         }}
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-xs font-semibold"
+                        className="btn btn-primary"
                       >
                         تسجيل ولادة
                       </button>
                       <button
                         type="button"
                         onClick={() => handleStatusUpdate(b.id, 'aborted')}
-                        className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] text-xs font-semibold text-[#C81E1E]"
+                        className="btn"
+                        style={{ background: '#FEF2F2', borderColor: '#FECACA', color: '#C81E1E' }}
                       >
                         إجهاض
                       </button>

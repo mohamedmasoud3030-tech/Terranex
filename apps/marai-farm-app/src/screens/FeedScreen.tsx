@@ -163,14 +163,14 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="btn-row">
           <button
             type="button"
             onClick={() => {
               setErrorMsg(null);
               setModal('issue');
             }}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold hover:bg-[#115532] flex items-center gap-2"
+            className="btn btn-primary"
           >
             <ArrowDownLeft className="w-4 h-4" />
             <span>صرف عليقة لعنبر</span>
@@ -181,7 +181,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
               setErrorMsg(null);
               setModal('purchase');
             }}
-            className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold text-[#141C16] flex items-center gap-2"
+            className="btn btn-secondary"
           >
             <ShoppingBag className="w-4 h-4 text-[#15693E]" />
             <span>إضافة رصيد للمخزن</span>
@@ -192,7 +192,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
               setErrorMsg(null);
               setModal('new_item');
             }}
-            className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E2E6DF] bg-white text-sm font-semibold text-[#141C16] flex items-center gap-1"
+            className="btn btn-secondary"
           >
             <Plus className="w-4 h-4" />
             <span>صنف جديد</span>

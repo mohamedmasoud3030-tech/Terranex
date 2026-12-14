@@ -216,25 +216,25 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
     <div className="space-y-4">
       {/* 1) كارت القطيع الأخضر */}
       <section className="rounded-3xl bg-[#15693E] text-white overflow-hidden shadow-sm">
-        <div className="px-4 pt-4 pb-3.5">
-          <div className="flex items-start justify-between gap-3">
+        <div className="px-3.5 pt-3 pb-2.5">
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-sm font-medium text-white/85">
+              <div className="text-[11px] font-medium text-white/85">
                 {formatArabicDate(today)} · القطيع في المزرعة
               </div>
-              <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="text-6xl font-extrabold tabular-nums leading-none">
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-4xl font-extrabold tabular-nums leading-none">
                   {formatNumber(summary.totalPresent)}
                 </span>
-                <span className="text-base font-bold text-white/85">رأس</span>
+                <span className="text-xs font-bold text-white/85">رأس</span>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-bold whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">
               {formatNumber(summary.totalBarns)} عنابر
             </span>
           </div>
 
-          <div className="mt-3.5 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-4 gap-1.5">
             {[
               { value: summary.calvesBySex.male, label: 'عجول ذكور', filter: 'calves_male' as const },
               { value: summary.calvesBySex.female, label: 'عجول إناث', filter: 'calves_female' as const },
@@ -245,30 +245,30 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
                 key={item.label}
                 type="button"
                 onClick={() => onOpenAnimalFilter(item.filter)}
-                className="min-h-[64px] rounded-2xl bg-white/10 px-2 py-2 flex flex-col items-center justify-center active:bg-white/20"
+                className="min-h-[46px] rounded-xl bg-white/10 px-1 py-1.5 flex flex-col items-center justify-center active:bg-white/20"
                 aria-label={`عرض قايمة ${item.label}`}
               >
-                <div className="text-2xl font-extrabold tabular-nums leading-none">
+                <div className="text-base font-extrabold tabular-nums leading-none">
                   {formatNumber(item.value)}
                 </div>
-                <div className="mt-1.5 text-xs font-bold text-white/85">{item.label}</div>
+                <div className="mt-1 text-[10px] font-bold text-white/85">{item.label}</div>
               </button>
             ))}
             <button
               type="button"
               onClick={() => onOpenAnimalFilter('born')}
-              className="col-span-2 min-h-[48px] rounded-2xl bg-white/10 px-3 flex items-center justify-between active:bg-white/20"
+              className="col-span-4 min-h-[34px] rounded-xl bg-white/10 px-2.5 flex items-center justify-between active:bg-white/20"
               aria-label="عرض قايمة المواليد"
             >
-              <span className="text-xs font-bold text-white/85">مواليد المزرعة</span>
-              <span className="text-lg font-extrabold tabular-nums leading-none">
+              <span className="text-[11px] font-bold text-white/85">مواليد المزرعة</span>
+              <span className="text-sm font-extrabold tabular-nums leading-none">
                 {formatNumber(summary.bornOnFarmCount)}
               </span>
             </button>
           </div>
         </div>
 
-        <div className="bg-[#115433] px-4 py-2.5 flex items-center justify-between gap-2 text-sm font-bold">
+        <div className="bg-[#115433] px-3.5 py-1.5 flex items-center justify-between gap-2 text-xs font-bold">
           {summary.totalBarns === 0 ? (
             <span className="flex items-center gap-1.5">
               <ClipboardCheck className="w-4 h-4" />
