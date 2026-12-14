@@ -747,8 +747,9 @@ const AppShell: React.FC = () => {
           </button>
           {moreDrawerItems.map((item, index) => {
             const active = activeTab === item.key && !selectedAnimalId;
-            const isLastOdd =
-              index === moreDrawerItems.length - 1 && moreDrawerItems.length % 2 === 1;
+            // الشبكة فيها كارت الملاحظة + الأقسام، فآخر كارت لوحده بياخد عرض الصف.
+            const gridCount = moreDrawerItems.length + 1;
+            const isLastOdd = index === moreDrawerItems.length - 1 && gridCount % 2 === 1;
             return (
               <button
                 key={item.key}
