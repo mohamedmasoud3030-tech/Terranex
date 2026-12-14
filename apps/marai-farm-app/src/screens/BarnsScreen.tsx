@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { KeypadNumberField } from '../components/KeypadNumberField';
+import { NumericKeypad } from '../components/NumericKeypad';
+import { applyKeypadKey } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import {
   X,
@@ -103,6 +105,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [purchasePrice, setPurchasePrice] = useState('');
   const [animalNotes, setAnimalNotes] = useState('');
   const [animalColor, setAnimalColor] = useState('');
+  const [tagKeypadOpen, setTagKeypadOpen] = useState(false);
 
   // Add Vaccination
   const [vaxName, setVaxName] = useState('');
@@ -191,6 +194,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
       setAnimalNotes('');
       setAnimalColor('');
       setMotherId('');
+      setTagKeypadOpen(false);
       setShowAddAnimal(false);
       if (onSavedWithUndo) onSavedWithUndo(undo);
       else onDataChanged();
@@ -348,6 +352,11 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
   function renderAddAnimalModal() {
     const femaleAnimals = animals.filter((a) => a.sex === 'female');
+    const typedTag = earTag.trim().toLowerCase();
+    const existingTagMatch = typedTag
+      ? (animals.find((a) => a.ear_tag.trim().toLowerCase() === typedTag) ?? null)
+      : null;
+    const matchWeight = existingTagMatch ? latestWeights.get(existingTagMatch.id) : undefined;
     return (
       <BottomSheetModal
         isOpen={showAddAnimal}
@@ -357,9 +366,10 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           <button
             type="submit"
             form="add-animal-form"
-            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold"
+            disabled={Boolean(existingTagMatch)}
+            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold disabled:opacity-50"
           >
-            حفظ ملف الرأس
+            {existingTagMatch ? 'الرقم ده مسجل بالفعل' : 'حفظ ملف الرأس'}
           </button>
         }
       >
@@ -373,13 +383,76 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">رقم الأذن *</label>
-              <input
-                required
-                type="text"
-                value={earTag}
-                onChange={(e) => setEarTag(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base font-mono"
-              />
+              <button
+                type="button"
+                onClick={() => setTagKeypadOpen((prev) => !prev)}
+                aria-label="رقم الأذن"
+                className={`w-full min-h-[56px] px-4 rounded-2xl border flex items-center justify-between gap-3 ${
+                  existingTagMatch
+                    ? 'bg-[#FEF2F2] border-[#C81E1E]'
+                    : tagKeypadOpen
+                      ? 'bg-[#F0F7F3] border-[#15693E]'
+                      : 'bg-[#F7F8F6] border-[#E2E6DF]'
+                }`}
+              >
+                <span className="text-sm font-bold text-[#2F3A32]">رقم الأذن</span>
+                <span
+                  dir="ltr"
+                  className="font-mono text-xl font-extrabold text-[#141C16] tabular-nums"
+                >
+                  {earTag || '—'}
+                </span>
+              </button>
+              {tagKeypadOpen ? (
+                <div className="mt-2">
+                  <NumericKeypad
+                    onKey={(key) => setEarTag((prev) => applyKeypadKey(prev, key))}
+                  />
+                </div>
+              ) : null}
+              {existingTagMatch ? (
+                <div className="mt-2 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-2.5 space-y-1.5">
+                  <div className="text-sm font-bold text-[#C81E1E]">
+                    الرقم ده مسجل بالفعل لرأس موجودة
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                    <div className="text-[#2F3A32]">
+                      العنبر:{' '}
+                      <span className="font-bold text-[#141C16]">
+                        {barns.find((b) => b.id === existingTagMatch.barn_id)?.name ?? '—'}
+                      </span>
+                    </div>
+                    <div className="text-[#2F3A32]">
+                      النوع:{' '}
+                      <span className="font-bold text-[#141C16]">
+                        {speciesSingleLabel(existingTagMatch.species)} ({sexLabel(existingTagMatch.sex)})
+                      </span>
+                    </div>
+                    <div className="text-[#2F3A32]">
+                      آخر وزن:{' '}
+                      <span className="font-bold text-[#141C16] tabular-nums">
+                        {matchWeight !== undefined ? `${formatNumber(matchWeight)} كجم` : 'مفيش وزن'}
+                      </span>
+                    </div>
+                    <div className="text-[#2F3A32]">
+                      الحالة:{' '}
+                      <span className="font-bold text-[#141C16]">
+                        {existingTagMatch.status === 'present' ? 'موجودة' : 'خارج القطيع'}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddAnimal(false);
+                      onOpenAnimal(existingTagMatch.id);
+                    }}
+                    className="min-h-[40px] px-3 rounded-xl bg-white border border-[#FECACA] text-sm font-bold text-[#C81E1E]"
+                  >
+                    افتح ملف الرأس
+                  </button>
+                </div>
+              ) : null}
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">العنبر</label>
