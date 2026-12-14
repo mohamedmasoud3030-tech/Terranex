@@ -867,6 +867,169 @@ export class FarmRepository {
     return move;
   }
 
+  /**
+   * تعديل كل بيانات الرأس من ملف الرأس، مع تسجيل كل تغيير في سجل التصحيحات.
+   */
+  async updateAnimalDetails(input: {
+    animal_id: string;
+    ear_tag: string;
+    color: string;
+    species: Species;
+    sex: AnimalSex;
+    purpose: AnimalPurpose;
+    source: AnimalSource;
+    barn_id: string;
+    mother_id: string | null;
+    approx_birth_date: string;
+    entry_date: string;
+    entry_weight_kg: number | null;
+    purchase_price: number | null;
+    notes: string;
+    reason?: string;
+  }): Promise<Animal> {
+    await this.ensureInitialized();
+    const animal = await db.animals.get(input.animal_id);
+    if (!animal || animal.deleted_at) throw new Error('الرأس غير موجودة');
+
+    const cleanTag = input.ear_tag.trim();
+    if (!cleanTag) throw new Error('رقم الأذن مطلوب');
+    const allAnimals = await this.getAnimals();
+    const duplicated = allAnimals.some(
+      (a) => a.id !== animal.id && a.ear_tag.trim().toLowerCase() === cleanTag.toLowerCase(),
+    );
+    if (duplicated) throw new Error(`رقم الأذن "${cleanTag}" مستخدم بالفعل لرأس أخرى`);
+
+    const today = getTodayIsoDate();
+    if (!input.entry_date) throw new Error('تاريخ الدخول مطلوب');
+    if (!input.approx_birth_date) throw new Error('تاريخ الميلاد التقريبي مطلوب');
+    if (input.entry_date > today) throw new Error('تاريخ الدخول لا يمكن أن يكون في المستقبل');
+    if (input.approx_birth_date > today)
+      throw new Error('تاريخ الميلاد التقريبي لا يمكن أن يكون في المستقبل');
+    if (input.approx_birth_date > input.entry_date)
+      throw new Error('تاريخ الميلاد التقريبي لا يمكن أن يكون بعد تاريخ الدخول');
+
+    const barns = await this.getBarns();
+    if (!barns.some((b) => b.id === input.barn_id)) throw new Error('العنبر غير موجود');
+
+    let motherId: string | null = input.mother_id || null;
+    if (motherId === animal.id) throw new Error('لا يمكن أن تكون الرأس أمًّا لنفسها');
+    if (motherId) {
+      const mother = allAnimals.find((a) => a.id === motherId);
+      if (!mother) throw new Error('الأم غير موجودة');
+      if (mother.sex !== 'female') throw new Error('الأم المختارة ليست أنثى');
+    }
+
+    const stamp = nowIso();
+    const reason = input.reason?.trim() || 'تعديل بيانات الرأس';
+    const updated: Animal = {
+      ...animal,
+      ear_tag: cleanTag,
+      color: input.color.trim(),
+      species: input.species,
+      sex: input.sex,
+      purpose: input.purpose,
+      source: input.source,
+      barn_id: input.barn_id,
+      mother_id: motherId,
+      approx_birth_date: input.approx_birth_date,
+      entry_date: input.entry_date,
+      notes: input.notes.trim(),
+      updated_at: stamp,
+    };
+
+    const auditIfChanged = async (field: string, oldValue: string, newValue: string) => {
+      if (oldValue === newValue) return;
+      await this.recordAudit({
+        farm_id: animal.farm_id,
+        table_name: 'animals',
+        record_id: animal.id,
+        field_name: `${field} (${cleanTag})`,
+        old_value: oldValue,
+        new_value: newValue,
+        reason,
+      });
+    };
+
+    await auditIfChanged('رقم الأذن', animal.ear_tag, updated.ear_tag);
+    await auditIfChanged('لون الرأس', animal.color ?? '', updated.color ?? '');
+    await auditIfChanged('النوع', animal.species, updated.species);
+    await auditIfChanged('الجنس', animal.sex, updated.sex);
+    await auditIfChanged('الغرض', animal.purpose, updated.purpose);
+    await auditIfChanged('المصدر', animal.source, updated.source);
+    await auditIfChanged(
+      'العنبر',
+      barns.find((b) => b.id === animal.barn_id)?.name ?? animal.barn_id,
+      barns.find((b) => b.id === updated.barn_id)?.name ?? updated.barn_id,
+    );
+    await auditIfChanged('الأم', animal.mother_id ?? '', updated.mother_id ?? '');
+    await auditIfChanged('تاريخ الميلاد التقريبي', animal.approx_birth_date, updated.approx_birth_date);
+    await auditIfChanged('تاريخ الدخول', animal.entry_date, updated.entry_date);
+    await auditIfChanged('ملاحظات', animal.notes ?? '', updated.notes);
+
+    await this.saveRow('animals', updated);
+
+    if (animal.barn_id !== updated.barn_id) {
+      const move: AnimalMove = {
+        id: newUuid(),
+        farm_id: animal.farm_id,
+        animal_id: animal.id,
+        from_barn_id: animal.barn_id,
+        to_barn_id: updated.barn_id,
+        moved_at: today,
+        notes: 'تعديل بيانات الرأس',
+        created_at: stamp,
+        updated_at: stamp,
+        deleted_at: null,
+      };
+      await this.saveRow('animal_moves', move);
+    }
+
+    // وزن الدخول
+    const entryWeight = Math.max(0, Number(input.entry_weight_kg) || 0);
+    const weights = await db.weights
+      .where('animal_id')
+      .equals(animal.id)
+      .filter((w) => !w.deleted_at)
+      .toArray();
+    const entryWeightRow = weights
+      .filter((w) => w.notes === 'وزن الدخول' || w.measured_at === animal.entry_date)
+      .sort((a, b) => (a.measured_at < b.measured_at ? -1 : 1))[0];
+    if (entryWeight > 0) {
+      const row: WeightRecord = entryWeightRow
+        ? { ...entryWeightRow, weight_kg: entryWeight, measured_at: input.entry_date, updated_at: stamp }
+        : {
+            id: newUuid(),
+            farm_id: animal.farm_id,
+            animal_id: animal.id,
+            weight_kg: entryWeight,
+            measured_at: input.entry_date,
+            notes: 'وزن الدخول',
+            created_at: stamp,
+            updated_at: stamp,
+            deleted_at: null,
+          };
+      await this.saveRow('weights', row);
+      await auditIfChanged('وزن الدخول (كجم)', String(entryWeightRow?.weight_kg ?? 0), String(entryWeight));
+    }
+
+    // سعر الشراء
+    const fin = await db.animal_financials
+      .where('animal_id')
+      .equals(animal.id)
+      .filter((r) => !r.deleted_at)
+      .first();
+    const price =
+      updated.source === 'born_on_farm' ? 0 : Math.max(0, Number(input.purchase_price) || 0);
+    if (fin) {
+      if (fin.purchase_price !== price) {
+        await this.saveRow('animal_financials', { ...fin, purchase_price: price, updated_at: stamp });
+        await auditIfChanged('سعر الشراء', String(fin.purchase_price ?? 0), String(price));
+      }
+    }
+
+    return updated;
+  }
+
   async updateAnimalStatus(input: {
     animal_id: string;
     status: AnimalStatus;

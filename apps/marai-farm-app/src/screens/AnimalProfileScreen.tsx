@@ -11,6 +11,7 @@ import {
   HeartPulse,
   History,
   MoreVertical,
+  Pencil,
   Scale,
   ShieldAlert,
   Trash2,
@@ -19,11 +20,17 @@ import { BottomSheetModal } from '../components/BottomSheetModal';
 import { farmRepo, type AnimalProfileBundle, type UndoToken } from '../data/repository';
 import { computeSalePrice, daysDiff, getTodayIsoDate } from '../domain/calculations';
 import type {
+  Animal,
+  AnimalPurpose,
+  AnimalSex,
+  AnimalSource,
   AnimalStatus,
   Barn,
   FarmSettings,
   SalePricingMode,
+  Species,
 } from '../domain/types';
+import { ANIMAL_COLORS } from './BarnsScreen';
 import {
   formatDateNumeric,
   formatArabicDate,
@@ -67,6 +74,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
 }) => {
   const [bundle, setBundle] = useState<AnimalProfileBundle | null>(null);
   const [barns, setBarns] = useState<Barn[]>([]);
+  const [allAnimals, setAllAnimals] = useState<Animal[]>([]);
   const [settings, setSettings] = useState<FarmSettings | null>(null);
   const [modal, setModal] = useState<ActiveModal>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -107,6 +115,24 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
   const [isoDate, setIsoDate] = useState(getTodayIsoDate());
   const [isoReason, setIsoReason] = useState('');
 
+  // تعديل بيانات الرأس
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTag, setEditTag] = useState('');
+  const [editColor, setEditColor] = useState('');
+  const [editSpecies, setEditSpecies] = useState<Species>('cow');
+  const [editSex, setEditSex] = useState<AnimalSex>('female');
+  const [editPurpose, setEditPurpose] = useState<AnimalPurpose>('breeding');
+  const [editSource, setEditSource] = useState<AnimalSource>('purchase');
+  const [editBarnId, setEditBarnId] = useState('');
+  const [editMotherId, setEditMotherId] = useState('');
+  const [editBirthDate, setEditBirthDate] = useState('');
+  const [editEntryDate, setEditEntryDate] = useState('');
+  const [editEntryWeight, setEditEntryWeight] = useState('');
+  const [editPrice, setEditPrice] = useState('');
+  const [editNotes, setEditNotes] = useState('');
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
+
   useEffect(() => {
     let active = true;
     setHeaderMenuOpen(false);
@@ -117,12 +143,14 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
       farmRepo.getAnimalProfile(animalId),
       farmRepo.getBarns(),
       farmRepo.getSettings(),
+      farmRepo.getAnimals(),
     ])
-      .then(([prof, b, s]) => {
+      .then(([prof, b, s, all]) => {
         if (!active) return;
         setBundle(prof);
         setBarns(b);
         setSettings(s);
+        setAllAnimals(all);
         const otherBarn = b.find((item) => item.id !== prof.animal.barn_id);
         if (otherBarn) setMoveBarnId(otherBarn.id);
       })
@@ -303,6 +331,59 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
     }
   };
 
+  const openEditSheet = () => {
+    if (!bundle) return;
+    const a = bundle.animal;
+    setEditTag(a.ear_tag);
+    setEditColor(a.color ?? '');
+    setEditSpecies(a.species);
+    setEditSex(a.sex);
+    setEditPurpose(a.purpose);
+    setEditSource(a.source);
+    setEditBarnId(a.barn_id);
+    setEditMotherId(a.mother_id ?? '');
+    setEditBirthDate(a.approx_birth_date);
+    setEditEntryDate(a.entry_date);
+    const entryWeightRow = bundle.weights.find(
+      (w) => w.notes === 'وزن الدخول' || w.measured_at === a.entry_date,
+    );
+    setEditEntryWeight(entryWeightRow ? String(entryWeightRow.weight_kg) : '');
+    setEditPrice(bundle.financial ? String(bundle.financial.purchase_price ?? 0) : '');
+    setEditNotes(a.notes ?? '');
+    setEditError(null);
+    setEditOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!bundle) return;
+    setEditError(null);
+    setEditSaving(true);
+    try {
+      await farmRepo.updateAnimalDetails({
+        animal_id: bundle.animal.id,
+        ear_tag: editTag,
+        color: editColor,
+        species: editSpecies,
+        sex: editSex,
+        purpose: editPurpose,
+        source: editSource,
+        barn_id: editBarnId,
+        mother_id: editMotherId || null,
+        approx_birth_date: editBirthDate,
+        entry_date: editEntryDate,
+        entry_weight_kg: Number(editEntryWeight) || null,
+        purchase_price: Number(editPrice) || 0,
+        notes: editNotes,
+      });
+      setEditOpen(false);
+      onDataChanged();
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'تعذر حفظ التعديل');
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
   const handleConfirmDelete = async () => {
     setErrorMsg(null);
     try {
@@ -434,6 +515,197 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
           )}
         </div>
       </div>
+
+      {/* زر تعديل ظاهر — مش مخبّي في القائمة */}
+      <button
+        type="button"
+        onClick={openEditSheet}
+        className="w-full min-h-[48px] rounded-xl border-2 border-[#15693E] bg-white text-[#15693E] text-base font-bold flex items-center justify-center gap-2"
+      >
+        <Pencil className="w-4 h-4" />
+        <span>تعديل بيانات الرأس</span>
+      </button>
+
+      <BottomSheetModal
+        isOpen={editOpen}
+        onClose={() => setEditOpen(false)}
+        title={`تعديل بيانات الرأس ${bundle.animal.ear_tag}`}
+        footer={
+          <button
+            type="button"
+            onClick={handleSaveEdit}
+            disabled={editSaving}
+            className="w-full min-h-[50px] rounded-xl bg-[#15693E] text-white text-base font-bold disabled:opacity-60"
+          >
+            {editSaving ? 'جاري الحفظ...' : 'حفظ التعديل'}
+          </button>
+        }
+      >
+        <div className="space-y-3">
+          {editError && (
+            <div className="rounded-xl bg-[#FEF2F2] p-3 text-sm font-bold text-[#C81E1E]">
+              {editError}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">رقم الأذن *</label>
+            <input
+              type="text"
+              value={editTag}
+              onChange={(e) => setEditTag(e.target.value)}
+              className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">العنبر</label>
+            <select
+              value={editBarnId}
+              onChange={(e) => setEditBarnId(e.target.value)}
+              className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            >
+              {barns.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">النوع</label>
+              <select
+                value={editSpecies}
+                onChange={(e) => setEditSpecies(e.target.value as Species)}
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              >
+                <option value="cow">أبقار</option>
+                <option value="buffalo">جاموس</option>
+                <option value="sheep">أغنام</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الجنس</label>
+              <select
+                value={editSex}
+                onChange={(e) => setEditSex(e.target.value as AnimalSex)}
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              >
+                <option value="female">أنثى</option>
+                <option value="male">ذكر</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الغرض</label>
+              <select
+                value={editPurpose}
+                onChange={(e) => setEditPurpose(e.target.value as AnimalPurpose)}
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              >
+                <option value="breeding">تربية</option>
+                <option value="fattening">تسمين</option>
+                <option value="general">عام</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">المصدر</label>
+              <select
+                value={editSource}
+                onChange={(e) => setEditSource(e.target.value as AnimalSource)}
+                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              >
+                <option value="purchase">شراء</option>
+                <option value="born_on_farm">مولود بالمزرعة</option>
+              </select>
+            </div>
+          </div>
+
+          <KeypadNumberField
+            label="وزن الدخول (كجم)"
+            value={editEntryWeight}
+            onChange={setEditEntryWeight}
+            suffix="كجم"
+          />
+
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الدخول</label>
+            <DateField value={editEntryDate} onChange={setEditEntryDate} label="تاريخ الدخول" />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">لون الرأس</label>
+            <div className="flex flex-wrap gap-2">
+              {ANIMAL_COLORS.map((c) => {
+                const active = editColor === c;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setEditColor(active ? '' : c)}
+                    className={`min-h-[44px] px-3.5 rounded-xl border text-sm font-bold ${
+                      active
+                        ? 'bg-[#15693E] text-white border-[#15693E]'
+                        : 'bg-white text-[#141C16] border-[#E2E6DF]'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">
+              الميلاد التقريبي
+            </label>
+            <DateField
+              value={editBirthDate}
+              onChange={setEditBirthDate}
+              label="الميلاد التقريبي"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الأم</label>
+            <select
+              value={editMotherId}
+              onChange={(e) => setEditMotherId(e.target.value)}
+              className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            >
+              <option value="">بدون</option>
+              {allAnimals
+                .filter((a) => a.id !== bundle.animal.id && a.sex === 'female' && !a.deleted_at)
+                .map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.ear_tag}
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          {editSource === 'purchase' && (
+            <KeypadNumberField
+              label="سعر الشراء"
+              value={editPrice}
+              onChange={setEditPrice}
+              suffix="ج.م"
+            />
+          )}
+
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">ملاحظات</label>
+            <textarea
+              value={editNotes}
+              onChange={(e) => setEditNotes(e.target.value)}
+              rows={3}
+              className="w-full px-3 py-2 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            />
+          </div>
+        </div>
+      </BottomSheetModal>
 
       {/* Delete Confirmation Bottom Sheet */}
       <BottomSheetModal
