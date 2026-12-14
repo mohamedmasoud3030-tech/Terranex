@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
+import { DateField } from '../components/DateField';
 import { AlertTriangle, ArrowDownLeft, Plus, ShoppingBag } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { farmRepo } from '../data/repository';
@@ -323,37 +325,16 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الكمية (كجم) *</label>
-              <input
-                required
-                type="number"
-                min="1"
-                step="0.5"
-                value={qtyKg}
-                onChange={(e) => setQtyKg(e.target.value)}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-              />
+              <KeypadNumberField label="الكمية (كجم) *" suffix="كجم" value={qtyKg} onChange={setQtyKg} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-semibold text-[#2F3A32] mb-1">من تاريخ</label>
-                <input
-                  type="date"
-                  value={periodStart}
-                  onChange={(e) => setPeriodStart(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-                />
-                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodStart)}</span>
+                <DateField value={periodStart} onChange={setPeriodStart} size="md" />
               </div>
               <div>
                 <label className="block text-sm font-semibold text-[#2F3A32] mb-1">إلى تاريخ</label>
-                <input
-                  type="date"
-                  value={periodEnd}
-                  onChange={(e) => setPeriodEnd(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-                />
-                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodEnd)}</span>
+                <DateField value={periodEnd} onChange={setPeriodEnd} size="md" />
               </div>
             </div>
           </form>
@@ -377,25 +358,11 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الكمية (كجم) *</label>
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  value={qtyKg}
-                  onChange={(e) => setQtyKg(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="الكمية (كجم) *" suffix="كجم" value={qtyKg} onChange={setQtyKg} />
               </div>
               <div>
                 <label className="block text-sm font-semibold text-[#2F3A32] mb-1">التاريخ</label>
-                <input
-                  type="date"
-                  value={txDate}
-                  onChange={(e) => setTxDate(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-                />
-                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(txDate)}</span>
+                <DateField value={txDate} onChange={setTxDate} size="md" />
               </div>
             </div>
           </form>
@@ -416,22 +383,10 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-semibold text-[#2F3A32] mb-1">حد التنبيه (كجم)</label>
-                <input
-                  type="number"
-                  value={newThreshold}
-                  onChange={(e) => setNewThreshold(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="حد التنبيه (كجم)" suffix="كجم" value={newThreshold} onChange={setNewThreshold} />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-[#2F3A32] mb-1">استهلاك يومي تقديري</label>
-                <input
-                  type="number"
-                  value={newDailyHint}
-                  onChange={(e) => setNewDailyHint(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="استهلاك يومي تقديري" suffix="يوم" value={newDailyHint} onChange={setNewDailyHint} />
               </div>
             </div>
           </form>

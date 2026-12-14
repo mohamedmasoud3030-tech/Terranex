@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
+import { DateField } from '../components/DateField';
 import {
   AlertTriangle,
   ArrowRight,
@@ -48,6 +50,8 @@ interface BarnsScreenProps {
   onSavedWithUndo?: (token: UndoToken) => void;
 }
 
+export const ANIMAL_COLORS = ['أسود', 'أبيض', 'بني', 'رمادي', 'أحمر', 'أبلق'] as const;
+
 export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   selectedBarnId,
   initialOverviewTab = 'barns',
@@ -91,6 +95,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [entryWeight, setEntryWeight] = useState('');
   const [purchasePrice, setPurchasePrice] = useState('');
   const [animalNotes, setAnimalNotes] = useState('');
+  const [animalColor, setAnimalColor] = useState('');
 
   // Add Vaccination
   const [vaxName, setVaxName] = useState('');
@@ -168,12 +173,14 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             purchase_trader_id: null,
             payment_mode: 'cash',
             notes: animalNotes,
+            color: animalColor,
           }),
       );
       setEarTag('');
       setEntryWeight('');
       setPurchasePrice('');
       setAnimalNotes('');
+      setAnimalColor('');
       setMotherId('');
       setShowAddAnimal(false);
       if (onSavedWithUndo) onSavedWithUndo(undo);
@@ -296,6 +303,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                     <span className="text-[#2F3A32]">·</span>
                     <span className="text-sm font-semibold text-[#141C16]">
                       {speciesSingleLabel(animal.species)} ({sexLabel(animal.sex)})
+                      {animal.color ? <span className="text-[#526056]"> · {animal.color}</span> : null}
                     </span>
                   </div>
                   <div className="text-xs text-[#2F3A32] mt-1">
@@ -415,34 +423,38 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">وزن الدخول (كجم)</label>
-              <input
-                type="number"
-                step="0.1"
-                value={entryWeight}
-                onChange={(e) => setEntryWeight(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-              />
+              <KeypadNumberField label="وزن الدخول (كجم)" suffix="كجم" value={entryWeight} onChange={setEntryWeight} />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">لون الرأس</label>
+              <div className="flex flex-wrap gap-2">
+                {ANIMAL_COLORS.map((c) => {
+                  const active = animalColor === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setAnimalColor(active ? '' : c)}
+                      aria-pressed={active}
+                      className={`min-h-[42px] px-4 rounded-xl text-sm font-bold border ${
+                        active
+                          ? 'bg-[#15693E] text-white border-[#15693E]'
+                          : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الدخول</label>
-              <input
-                type="date"
-                value={entryDate}
-                onChange={(e) => setEntryDate(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-              />
-              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(entryDate)}</span>
+              <DateField value={entryDate} onChange={setEntryDate} size="md" />
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الميلاد التقريبي</label>
-              <input
-                type="date"
-                value={approxBirthDate}
-                onChange={(e) => setApproxBirthDate(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-              />
-              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(approxBirthDate)}</span>
+              <DateField value={approxBirthDate} onChange={setApproxBirthDate} size="md" />
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">الأم (إن وجدت)</label>
@@ -462,14 +474,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
             {source === 'purchase' && (
               <div>
-                <label className="block text-sm font-semibold text-[#2F3A32] mb-1">سعر الشراء</label>
-                <input
-                  type="number"
-                  min="0"
-                  value={purchasePrice}
-                  onChange={(e) => setPurchasePrice(e.target.value)}
-                  className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="سعر الشراء" suffix="ج.م" value={purchasePrice} onChange={setPurchasePrice} />
               </div>
             )}
           </div>
@@ -742,13 +747,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               <option value="sheep">أغنام</option>
               <option value="mixed">مختلط</option>
             </select>
-            <input
-              type="number"
-              min="1"
-              value={barnCapacity}
-              onChange={(e) => setBarnCapacity(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-            />
+            <KeypadNumberField label="السعة" suffix="رأس" value={barnCapacity} onChange={setBarnCapacity} />
           </div>
         </form>
       </BottomSheetModal>
@@ -790,13 +789,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 </option>
               ))}
             </select>
-            <input
-              type="date"
-              value={vaxDate}
-              onChange={(e) => setVaxDate(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
-            />
-            <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(vaxDate)}</span>
+            <DateField value={vaxDate} onChange={setVaxDate} size="md" />
             <input
               type="text"
               value={vaxDose}

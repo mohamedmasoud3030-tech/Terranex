@@ -57,7 +57,7 @@ export const BottomSheetModal: React.FC<BottomSheetModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 overscroll-none"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 px-0 pt-14 pb-0 sm:p-4 overscroll-none"
       style={vv.bottomOffset > 0 ? { paddingBottom: `${vv.bottomOffset}px` } : undefined}
       onClick={onClose}
       role="dialog"

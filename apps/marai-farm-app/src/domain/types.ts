@@ -56,6 +56,8 @@ export interface FatteningCycle extends BaseRecord {
 
 export interface Animal extends BaseRecord {
   ear_tag: string;
+  /** لون الرأس كما يوصفه صاحب المزرعة (أسود، أبيض، بني…). نص حر، فاضي لو مش مسجل. */
+  color?: string;
   species: Species;
   sex: AnimalSex;
   purpose: AnimalPurpose;

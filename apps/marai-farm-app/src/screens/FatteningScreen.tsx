@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
+import { DateField } from '../components/DateField';
 import { CheckCircle2, Lock, Plus, ShoppingCart, X } from 'lucide-react';
 import { farmRepo } from '../data/repository';
 import { distributeBatchPurchasePrice, getTodayIsoDate } from '../domain/calculations';
@@ -377,13 +379,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ البداية</label>
-              <input
-                type="date"
-                value={cycleDate}
-                onChange={(e) => setCycleDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-              />
-              <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(cycleDate)}</span>
+              <DateField value={cycleDate} onChange={setCycleDate} size="sm" />
             </div>
             <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
               بدء الدورة
@@ -450,16 +446,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">السعر الإجمالي للدفعة *</label>
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={batchTotalPrice}
-                  onChange={(e) => setBatchTotalPrice(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="السعر الإجمالي للدفعة *" suffix="ج.م" value={batchTotalPrice} onChange={setBatchTotalPrice} />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#526056] mb-1">توزيع السعر</label>
@@ -485,25 +472,12 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               </div>
               {batchPayMode === 'credit' ? (
                 <div>
-                  <label className="block text-xs font-semibold text-[#526056] mb-1">المبلغ المدفوع مقدماً</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={batchPaid}
-                    onChange={(e) => setBatchPaid(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm tabular-nums"
-                  />
+                  <KeypadNumberField label="المبلغ المدفوع مقدماً" suffix="ج.م" value={batchPaid} onChange={setBatchPaid} />
                 </div>
               ) : (
                 <div>
                   <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ الشراء</label>
-                  <input
-                    type="date"
-                    value={batchDate}
-                    onChange={(e) => setBatchDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-                  />
-                  <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(batchDate)}</span>
+                  <DateField value={batchDate} onChange={setBatchDate} size="sm" />
                 </div>
               )}
             </div>

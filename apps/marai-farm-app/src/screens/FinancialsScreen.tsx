@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
+import { DateField } from '../components/DateField';
 import {
   CheckCircle2,
   Download,
@@ -214,7 +216,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
       </div>
 
       {/* Sub Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white border border-[#E2E6DF] rounded-xl w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white border border-[#E2E6DF] rounded-xl w-full sm:w-fit">
         {[
           { key: 'profit', label: 'ربحية الرؤوس' },
           { key: 'expenses', label: `المصروفات (${expenses.length})` },
@@ -235,7 +237,86 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
       </div>
 
       {tab === 'profit' ? (
-        <div className="rounded-2xl bg-white border border-[#E2E6DF] overflow-x-auto">
+        <>
+          {/* Mobile: one card per head. The 7-column table needs 780px, which on a
+              phone means sideways scrolling to read half the numbers. */}
+          <div className="md:hidden space-y-2.5">
+            {animals.map((animal) => {
+              const p = profitMap.get(animal.id);
+              if (!p) return null;
+              const exitMonth = animal.exit_date?.slice(0, 7);
+              const isFinalized = exitMonth ? closedMonthsSet.has(exitMonth) : false;
+              const statusColor =
+                animal.status === 'present'
+                  ? 'text-[#15693E]'
+                  : animal.status === 'dead'
+                    ? 'text-[#C81E1E]'
+                    : 'text-[#141C16]';
+              return (
+                <button
+                  key={animal.id}
+                  type="button"
+                  onClick={() => onOpenAnimal(animal.id)}
+                  className="w-full text-right rounded-2xl bg-white border border-[#E2E6DF] p-3.5 space-y-2.5 active:bg-[#F7F8F6]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-base text-[#141C16] tabular-nums">
+                      {animal.ear_tag}
+                    </span>
+                    <span className="text-sm text-[#526056]">
+                      {speciesSingleLabel(animal.species)}
+                      <span className="mx-1.5">·</span>
+                      <span className={`text-xs font-bold ${statusColor}`}>{statusLabel(animal.status)}</span>
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#526056]">الشراء</span>
+                      <span className="tabular-nums text-[#141C16]">{formatMoney(p.purchasePrice, currency)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#526056]">نصيب العلف</span>
+                      <span className="tabular-nums text-[#141C16]">{formatMoney(p.feedCostShare, currency)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#526056]">مباشر</span>
+                      <span className="tabular-nums text-[#141C16]">{formatMoney(p.directExpenses, currency)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#526056]">نصيب العنبر</span>
+                      <span className="tabular-nums text-[#141C16]">{formatMoney(p.barnExpensesShare, currency)}</span>
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-[#E2E6DF] flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#526056]">
+                      {p.status === 'present' ? 'التكلفة حتى الآن' : p.status === 'dead' ? 'خسارة' : 'ربح'}
+                    </span>
+                    <span
+                      className={`text-sm font-bold tabular-nums ${
+                        p.status === 'present'
+                          ? 'text-[#141C16]'
+                          : (p.netProfit ?? 0) >= 0
+                            ? 'text-[#15693E]'
+                            : 'text-[#C81E1E]'
+                      }`}
+                    >
+                      {formatMoney(
+                        p.status === 'present' ? p.totalCostToDate : (p.netProfit ?? 0),
+                        currency,
+                      )}
+                      {p.status !== 'present' && (
+                        <span className="text-[11px] font-normal text-[#526056] mr-1.5">
+                          ({isFinalized ? 'مُقفل' : 'مبدئي'})
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block rounded-2xl bg-white border border-[#E2E6DF] overflow-x-auto">
           <table className="w-full text-right border-collapse min-w-[780px]">
             <thead>
               <tr className="border-b border-[#E2E6DF] text-xs font-semibold text-[#526056]">
@@ -319,7 +400,8 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       ) : tab === 'expenses' ? (
         <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF]">
           {expenses.length === 0 ? (
@@ -585,16 +667,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#526056] mb-1">المبلغ *</label>
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  step="any"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="المبلغ *" suffix="ج.م" value={amount} onChange={setAmount} />
               </div>
             </div>
 
@@ -614,35 +687,17 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#526056] mb-1">من تاريخ</label>
-                  <input
-                    type="date"
-                    value={periodStart}
-                    onChange={(e) => setPeriodStart(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-                  />
-                  <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodStart)}</span>
+                  <DateField value={periodStart} onChange={setPeriodStart} size="sm" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#526056] mb-1">إلى تاريخ</label>
-                  <input
-                    type="date"
-                    value={periodEnd}
-                    onChange={(e) => setPeriodEnd(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-                  />
-                  <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(periodEnd)}</span>
+                  <DateField value={periodEnd} onChange={setPeriodEnd} size="sm" />
                 </div>
               </div>
             ) : (
               <div>
                 <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ المصروف</label>
-                <input
-                  type="date"
-                  value={expenseDate}
-                  onChange={(e) => setExpenseDate(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
-                />
-                <span className="mt-1 block text-xs font-semibold text-[#526056]">{formatDateNumeric(expenseDate)}</span>
+                <DateField value={expenseDate} onChange={setExpenseDate} size="sm" />
               </div>
             )}
 
@@ -681,18 +736,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               </strong>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#526056] mb-1">
-                القيمة الصحيحة *
-              </label>
-              <input
-                required
-                type="number"
-                min="0"
-                step="any"
-                value={correctedAmount}
-                onChange={(e) => setCorrectedAmount(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-              />
+              <KeypadNumberField label="القيمة الصحيحة *" suffix="ج.م" value={correctedAmount} onChange={setCorrectedAmount} />
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#526056] mb-1">

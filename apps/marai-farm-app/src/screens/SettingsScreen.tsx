@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
 import { createPortal } from 'react-dom';
 import {
   Cloud,
@@ -465,97 +466,28 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <form onSubmit={handleSaveSettings} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
-                  حمل الأبقار (يوم)
-                </label>
-                <input
-                  type="number"
-                  value={cowDays}
-                  onChange={(e) => setCowDays(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="حمل الأبقار (يوم)" suffix="يوم" value={cowDays} onChange={setCowDays} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
-                  حمل الجاموس (يوم)
-                </label>
-                <input
-                  type="number"
-                  value={buffaloDays}
-                  onChange={(e) => setBuffaloDays(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="حمل الجاموس (يوم)" suffix="يوم" value={buffaloDays} onChange={setBuffaloDays} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
-                  حمل الأغنام (يوم)
-                </label>
-                <input
-                  type="number"
-                  value={sheepDays}
-                  onChange={(e) => setSheepDays(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="حمل الأغنام (يوم)" suffix="يوم" value={sheepDays} onChange={setSheepDays} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
-                  تنبيه ولادة البقر والجاموس قبل (يوم)
-                </label>
-                <input
-                  type="number"
-                  value={largeAlert}
-                  onChange={(e) => setLargeAlert(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="تنبيه ولادة البقر والجاموس قبل (يوم)" suffix="يوم" value={largeAlert} onChange={setLargeAlert} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
-                  تنبيه ولادة الأغنام قبل (يوم)
-                </label>
-                <input
-                  type="number"
-                  value={sheepAlert}
-                  onChange={(e) => setSheepAlert(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="تنبيه ولادة الأغنام قبل (يوم)" suffix="يوم" value={sheepAlert} onChange={setSheepAlert} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
-                  أيام متابعة توقف الوزن
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  value={stalledDays}
-                  onChange={(e) => setStalledDays(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="أيام متابعة توقف الوزن" suffix="كجم" value={stalledDays} onChange={setStalledDays} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
-                  أقل زيادة يومية للبقر والجاموس (كجم)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.05"
-                  value={stalledCattleAdg}
-                  onChange={(e) => setStalledCattleAdg(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="أقل زيادة يومية للبقر والجاموس (كجم)" suffix="يوم" value={stalledCattleAdg} onChange={setStalledCattleAdg} />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2F3A32] mb-1">
-                  أقل زيادة يومية للأغنام (كجم)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={stalledSheepAdg}
-                  onChange={(e) => setStalledSheepAdg(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="أقل زيادة يومية للأغنام (كجم)" suffix="يوم" value={stalledSheepAdg} onChange={setStalledSheepAdg} />
               </div>
             </div>
 

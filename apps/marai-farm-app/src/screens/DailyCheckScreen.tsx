@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KeypadNumberField } from '../components/KeypadNumberField';
 import { AlertTriangle, CheckCircle2, ClipboardCheck } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { farmRepo, type UndoToken } from '../data/repository';
@@ -433,16 +434,7 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
                 className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
               <div>
-                <label className="block text-sm font-semibold text-[#2F3A32] mb-1">
-                  فترة الأمان (يوم)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={withdrawalDays}
-                  onChange={(e) => setWithdrawalDays(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base tabular-nums"
-                />
+                <KeypadNumberField label="فترة الأمان (يوم)" suffix="يوم" value={withdrawalDays} onChange={setWithdrawalDays} />
               </div>
             </>
           )}

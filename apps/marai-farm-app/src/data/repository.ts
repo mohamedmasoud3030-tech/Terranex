@@ -611,6 +611,7 @@ export class FarmRepository {
 
   async addAnimal(input: {
     ear_tag: string;
+    color?: string;
     species: Species;
     sex: AnimalSex;
     purpose?: AnimalPurpose;
@@ -644,6 +645,7 @@ export class FarmRepository {
       id: animalId,
       farm_id: farm.id,
       ear_tag: cleanTag,
+      color: input.color?.trim() || '',
       species: input.species,
       sex: input.sex,
       purpose: input.purpose ?? (input.fattening_cycle_id ? 'fattening' : 'breeding'),
