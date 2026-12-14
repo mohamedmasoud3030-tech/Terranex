@@ -96,6 +96,14 @@ export interface TodayRequiredSummary {
   calvesCount: number;
   /** رؤوس مصدرها مولود بالمزرعة (المواليد). */
   bornOnFarmCount: number;
+  /** آخر العمليات المسجلة فعليًا (الأحدث أولًا) لجدول «آخر العمليات» في شاشة اليوم. */
+  recentActivity: Array<{
+    id: string;
+    type: 'وزن' | 'تحصين' | 'ولادة' | 'بلاغ' | 'جولة' | 'علاج';
+    title: string;
+    detail: string;
+    at: string;
+  }>;
   /** كروت العنابر في شاشة اليوم: العدد الموجود والسعة وحالة جولة النهاردة. */
   barnsOverview: Array<{
     barn: Barn;
@@ -2545,6 +2553,76 @@ export class FarmRepository {
       bySpecies,
       calvesCount,
       bornOnFarmCount,
+      recentActivity: (() => {
+        const animalById = new Map(animals.map((a) => [a.id, a]));
+        const barnById = new Map(barns.map((b) => [b.id, b]));
+        const rows: Array<{
+          id: string;
+          type: 'وزن' | 'تحصين' | 'ولادة' | 'بلاغ' | 'جولة' | 'علاج';
+          title: string;
+          detail: string;
+          at: string;
+        }> = [];
+
+        for (const w of weights) {
+          const a = animalById.get(w.animal_id);
+          if (!a) continue;
+          rows.push({
+            id: `w-${w.id}`,
+            type: 'وزن',
+            title: `رأس ${a.ear_tag}`,
+            detail: `${w.weight_kg} كجم`,
+            at: w.created_at || `${w.measured_at}T00:00:00.000Z`,
+          });
+        }
+        for (const v of vaccinations) {
+          if (v.status !== 'done') continue;
+          const a = v.animal_id ? animalById.get(v.animal_id) : undefined;
+          const b = v.barn_id ? barnById.get(v.barn_id) : undefined;
+          rows.push({
+            id: `v-${v.id}`,
+            type: 'تحصين',
+            title: v.vaccine_name,
+            detail: a ? `رأس ${a.ear_tag}` : (b?.name ?? 'المزرعة'),
+            at: v.created_at,
+          });
+        }
+        for (const br of breedings) {
+          if (!br.actual_birth_date) continue;
+          const a = animalById.get(br.animal_id);
+          rows.push({
+            id: `b-${br.id}`,
+            type: 'ولادة',
+            title: a ? `رأس ${a.ear_tag}` : 'ولادة',
+            detail: br.actual_birth_date,
+            at: br.created_at,
+          });
+        }
+        for (const ac of abnormalCases) {
+          const b = barnById.get(ac.barn_id);
+          rows.push({
+            id: `a-${ac.id}`,
+            type: 'بلاغ',
+            title: b?.name ?? 'بلاغ',
+            detail: ac.report_notes?.slice(0, 40) || 'حالة غير طبيعية',
+            at: ac.created_at,
+          });
+        }
+        for (const c of checksToday) {
+          const b = barnById.get(c.barn_id);
+          rows.push({
+            id: `c-${c.id}`,
+            type: 'جولة',
+            title: b?.name ?? 'جولة',
+            detail: c.is_all_ok ? 'كله سليم' : 'فيها بلاغ',
+            at: c.created_at,
+          });
+        }
+        return rows
+          .filter((r) => Boolean(r.at))
+          .sort((x, y) => (x.at < y.at ? 1 : -1))
+          .slice(0, 8);
+      })(),
       barnsOverview: barns
         .filter((b) => !b.deleted_at)
         .map((barn) => {

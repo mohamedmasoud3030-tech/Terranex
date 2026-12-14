@@ -354,43 +354,53 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
         )}
       </section>
 
-      {/* 3) سجل بسرعة */}
+      {/* 3) آخر العمليات */}
       <section className="space-y-2">
-        <h3 className="text-lg font-extrabold text-[#141C16]">سجل بسرعة</h3>
-        <div className="grid grid-cols-4 gap-2">
-          {[
-            {
-              label: 'ولادة',
-              icon: <Baby className="w-5 h-5 text-[#15693E]" />,
-              onClick: () => onQuickRegister('birth'),
-            },
-            {
-              label: 'تحصين',
-              icon: <Syringe className="w-5 h-5 text-[#15693E]" />,
-              onClick: onOpenVaccinations,
-            },
-            {
-              label: 'وزن',
-              icon: <Scale className="w-5 h-5 text-[#15693E]" />,
-              onClick: () => onQuickRegister('weight'),
-            },
-            {
-              label: 'بلاغ',
-              icon: <AlertTriangle className="w-5 h-5 text-[#C2410C]" />,
-              onClick: () => onOpenDailyCheck(),
-            },
-          ].map((action) => (
-            <button
-              key={action.label}
-              type="button"
-              onClick={action.onClick}
-              className="min-h-[84px] rounded-2xl bg-white border border-[#E2E6DF] flex flex-col items-center justify-center gap-1.5 active:scale-[0.98] transition-transform"
-            >
-              {action.icon}
-              <span className="text-sm font-bold text-[#141C16]">{action.label}</span>
-            </button>
-          ))}
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-extrabold text-[#141C16]">آخر العمليات</h3>
+
         </div>
+
+        {summary.recentActivity.length === 0 ? (
+          <div className="rounded-2xl bg-white border border-[#E2E6DF] p-4 text-sm font-medium text-[#2F3A32]">
+            لسه مفيش عمليات مسجلة.
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF] overflow-hidden">
+            {summary.recentActivity.map((row) => {
+              const tone =
+                row.type === 'بلاغ'
+                  ? 'bg-[#FEF2F2] text-[#C81E1E]'
+                  : row.type === 'ولادة'
+                    ? 'bg-[#F0F7F3] text-[#15693E]'
+                    : row.type === 'تحصين'
+                      ? 'bg-[#FFF7ED] text-[#C2410C]'
+                      : row.type === 'جولة'
+                        ? 'bg-[#EEF2FF] text-[#3B4E8C]'
+                        : 'bg-[#F7F8F6] text-[#2F3A32]';
+              const when = new Date(row.at);
+              const dateText = Number.isNaN(when.getTime())
+                ? row.at.slice(0, 10)
+                : `${when.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' })} · ${when.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}`;
+              return (
+                <div key={row.id} className="px-3 py-2.5 flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={`text-xs font-bold px-2 py-1 rounded-lg shrink-0 ${tone}`}>
+                      {row.type}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-[#141C16] truncate">{row.title}</div>
+                      <div className="text-xs font-medium text-[#526056] truncate">{row.detail}</div>
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold text-[#526056] tabular-nums whitespace-nowrap shrink-0">
+                    {dateText}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* 4) العلف في المخزن */}
