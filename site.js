@@ -1,5 +1,5 @@
-// سكربت واحد للصفحات: الفورم (تحقق فوري + تحميل + تأكيد) والمعرض.
-// مفيش مكتبات، وكل حاجة بتشتغل لو الجافاسكريبت اتأخر: الفورم ليه noscript.
+// سكربت واحد للصفحات: الفورم (أزرار اختيار + تحقق فوري + تحميل + تأكيد) والمعرض.
+// مفيش مكتبات، والفورم ليه noscript لو الجافاسكريبت اتأخر.
 (() => {
   "use strict";
 
@@ -27,15 +27,34 @@
     const minDate = iso(tomorrow);
     date.min = minDate;
 
+    const group = n => form.querySelector('[data-set="' + n + '"]');
+
     const setErr = (name, msg) => {
       const box = form.querySelector('[data-err="' + name + '"]');
       if (box) box.textContent = msg || "";
-      const holder = name === "portion" ? form.querySelector("fieldset") : el(name) && el(name).closest(".field");
+      const holder = group(name) || (el(name) && el(name).closest && el(name).closest(".field"));
       if (holder) holder.classList.toggle("bad", !!msg);
       if (name !== "form") {
-        // «portion» مجموعة راديو مش عنصر واحد، فبتتعلّم على كل واحد لوحده.
-        const nodes = name === "portion" ? form.querySelectorAll('input[name="portion"]') : [el(name)];
+        // مجموعات الراديو مش عنصر واحد، فبتتعلّم على كل واحد لوحده.
+        const nodes = group(name) ? group(name).querySelectorAll('input[type=radio]') : [el(name)];
         nodes.forEach(n => { if (n && n.setAttribute) n.setAttribute("aria-invalid", msg ? "true" : "false"); });
+      }
+    };
+
+    // الأقسام اللي بتظهر وتختفي حسب نوع الطلب
+    const syncVisibility = () => {
+      const type = el("order_type").value;
+      const needCut = type === "لحمة";
+      const needQty = type === "لحمة" || type === "مصنّعات";
+      const cutSet = group("cut_type");
+      const qtyField = el("quantity_kg").closest(".field");
+      if (cutSet) {
+        cutSet.hidden = !needCut;
+        if (!needCut) { form.querySelectorAll('input[name="cut_type"]').forEach(r => { r.checked = false; }); setErr("cut_type", ""); }
+      }
+      if (qtyField) {
+        qtyField.hidden = !needQty;
+        if (!needQty) { el("quantity_kg").value = ""; setErr("quantity_kg", ""); }
       }
     };
 
@@ -52,7 +71,23 @@
         if (!/^(\+?20|0)?1[0125]\d{8}$/.test(v)) return "الرقم مش مظبوط. مثال: 01012345678";
         return "";
       },
+      order_type() { return el("order_type").value ? "" : "اختار نوع الطلب"; },
       portion() { return el("portion").value ? "" : "اختار ربع أو نصف أو كامل"; },
+      cut_type() {
+        if (el("order_type").value !== "لحمة") return "";
+        return el("cut_type").value ? "" : "اختار نوع القطعة";
+      },
+      cutting_style() { return ""; },
+      quantity_kg() {
+        const raw = toEn(el("quantity_kg").value).trim();
+        if (!raw) return el("order_type").value === "لحمة" ? "اكتب الكمية بالكيلو" : "";
+        const n = Number(raw);
+        if (!isFinite(n) || n < 0.5) return "أقل كمية نصف كيلو";
+        if (n > 500) return "الكمية كبيرة أوي، كلمنا على واتساب";
+        return "";
+      },
+      fulfillment() { return el("fulfillment").value ? "" : "اختار استلام ولا توصيل"; },
+      preferred_time() { return ""; },
       date() {
         const v = date.value;
         if (!v) return "اختار تاريخ التسليم";
@@ -68,19 +103,30 @@
       return !msg;
     };
 
-    ["name", "phone", "note"].forEach(n => {
+    ["name", "phone", "note", "quantity_kg"].forEach(n => {
       el(n).addEventListener("blur", () => { touched[n] = true; check(n); });
       el(n).addEventListener("input", () => { if (touched[n]) check(n); });
     });
     date.addEventListener("change", () => { touched.date = true; check("date"); });
     date.addEventListener("blur", () => { touched.date = true; check("date"); });
-    form.querySelectorAll('input[name="portion"]').forEach(r =>
-      r.addEventListener("change", () => { touched.portion = true; check("portion"); }));
+    form.querySelectorAll('input[type=radio]').forEach(r =>
+      r.addEventListener("change", () => {
+        const n = r.name;
+        touched[n] = true;
+        if (n === "order_type") { syncVisibility(); check("cut_type"); check("quantity_kg"); }
+        check(n);
+      }));
 
     const data = () => ({
       name: el("name").value.trim(),
       phone: toEn(el("phone").value).replace(/[\s-]/g, ""),
       portion: el("portion").value,
+      order_type: el("order_type").value,
+      cut_type: el("cut_type").value,
+      cutting_style: el("cutting_style").value,
+      quantity_kg: toEn(el("quantity_kg").value).trim(),
+      fulfillment: el("fulfillment").value,
+      preferred_time: el("preferred_time").value,
       date: date.value,
       note: el("note").value.trim().slice(0, 300),
       website: el("website").value
@@ -106,15 +152,18 @@
       .then(s => { if (s && s.ok && s.open === false) showClosed(s.message || "قناة الحجز مقفولة دلوقتي."); })
       .catch(() => {});
 
+    syncVisibility();
+
     form.addEventListener("submit", async ev => {
       ev.preventDefault();
       if (closed || busy) return;
       setErr("form", "");
-      ["name", "phone", "portion", "date", "note"].forEach(n => { touched[n] = true; });
-      const bad = ["name", "phone", "portion", "date", "note"].filter(n => !check(n));
+      const fields = ["name", "phone", "order_type", "portion", "cut_type", "quantity_kg", "fulfillment", "date", "note"];
+      fields.forEach(n => { touched[n] = true; });
+      const bad = fields.filter(n => !check(n));
       if (bad.length) {
-        const first = bad[0] === "portion" ? form.querySelector('input[name="portion"]') : el(bad[0]);
-        if (first) first.focus();
+        const first = group(bad[0]) ? group(bad[0]).querySelector("input") : el(bad[0]);
+        if (first && first.focus) first.focus();
         return;
       }
       loading(true);
@@ -129,8 +178,12 @@
         if (r.status === 429) { setErr("form", "طلبات كتير من جهازك. جرّب بعد ساعة أو كلمنا على واتساب."); loading(false); return; }
         if (!r.ok) throw new Error(String(r.status));
         const d = data();
+        const timePick = form.querySelector('input[name="preferred_time"]:checked');
         done.querySelector('[data-sum="name"]').textContent = d.name;
-        done.querySelector('[data-sum="portion"]').textContent = d.portion;
+        done.querySelector('[data-sum="order_type"]').textContent = [d.order_type, d.cutting_style].filter(Boolean).join(" · ");
+        done.querySelector('[data-sum="cut"]').textContent = d.cut_type || "—";
+        done.querySelector('[data-sum="quantity"]').textContent = d.quantity_kg ? d.quantity_kg + " كجم" : "—";
+        done.querySelector('[data-sum="fulfillment"]').textContent = [d.fulfillment, timePick ? timePick.dataset.label : ""].filter(Boolean).join(" · ");
         done.querySelector('[data-sum="date"]').textContent = d.date;
         form.hidden = true;
         done.hidden = false;

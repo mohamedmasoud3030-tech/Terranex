@@ -4,11 +4,22 @@
 const crypto = require("node:crypto");
 const { Client } = require("pg");
 const { readState } = require("./_lib/channel");
-const ALLOWED = ["name", "phone", "portion", "date", "note", "website"];
+const ALLOWED = ["name", "phone", "portion", "date", "note", "website",
+  "order_type", "cut_type", "cutting_style", "quantity_kg", "fulfillment", "preferred_time"];
 const PORTIONS = ["ربع", "نصف", "كامل"];
+const ORDER_TYPES = ["لحمة", "خروف كامل", "ذبيحة", "مصنّعات"];
+const CUT_TYPES = ["كتف", "رقبة", "ضلوع", "فخذ", "موزة", "ريش"];
+const CUTTING_STYLES = ["مكعبات", "شرائح", "مفروم", "صحيح", "حسب الطلب"];
+const FULFILLMENTS = ["استلام", "توصيل"];
 const LIMIT = 5, WINDOW_MS = 3600 * 1000;
 const toEn = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 const bad = (res, code, error) => res.status(code).json({ ok: false, error });
+// قيمة من قايمة معروفة: فاضية = null، وغير كده لازم تكون من القايمة.
+const oneOf = (v, list) => {
+  const s = String(v == null ? "" : v).trim();
+  if (!s) return { value: null };
+  return list.includes(s) ? { value: s } : { error: true };
+};
 
 module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
@@ -16,7 +27,7 @@ module.exports = async (req, res) => {
   const b = typeof req.body === "string" ? safeJson(req.body) : req.body;
   if (!b || typeof b !== "object" || Array.isArray(b)) return bad(res, 400, "invalid");
   if (Object.keys(b).some(k => !ALLOWED.includes(k))) return bad(res, 400, "extra_field");
-  if (Object.values(b).some(v => typeof v !== "string")) return bad(res, 400, "invalid");
+  if (Object.entries(b).some(([k, v]) => typeof v !== "string" && !(k === "quantity_kg" && typeof v === "number"))) return bad(res, 400, "invalid");
   if (b.website) return res.status(200).json({ ok: true }); // honeypot: pretend success, save nothing
   const name = b.name.trim(), note = (b.note || "").trim();
   const phone = toEn(b.phone || "").replace(/[\s-]/g, "");
@@ -26,6 +37,29 @@ module.exports = async (req, res) => {
       !PORTIONS.includes(portion) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date <= today || date > "2027-12-31") {
     return bad(res, 400, "invalid");
   }
+
+  // الاختيارات الجديدة: كلها اختيارية في السيرفر عشان أي صفحة قديمة عند عميل ما تفقدش الحجز،
+  // والقيم اللي بتيجي لازم تكون من القوايم المعروفة.
+  const orderType = oneOf(b.order_type, ORDER_TYPES);
+  const cutType = oneOf(b.cut_type, CUT_TYPES);
+  const cuttingStyle = oneOf(b.cutting_style, CUTTING_STYLES);
+  const fulfillment = oneOf(b.fulfillment, FULFILLMENTS);
+  if (orderType.error || cutType.error || cuttingStyle.error || fulfillment.error) return bad(res, 400, "invalid");
+  let quantity = null;
+  const rawQty = toEn(String(b.quantity_kg == null ? "" : b.quantity_kg)).trim();
+  if (rawQty) {
+    if (!/^\d{1,3}(\.\d{1,2})?$/.test(rawQty)) return bad(res, 400, "invalid");
+    const n = Number(rawQty);
+    if (!(n >= 0.5 && n <= 500)) return bad(res, 400, "invalid");
+    quantity = rawQty;
+  }
+  let preferredTime = null;
+  const rawTime = String(b.preferred_time == null ? "" : b.preferred_time).trim();
+  if (rawTime) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(rawTime)) return bad(res, 400, "invalid");
+    preferredTime = rawTime;
+  }
+
   const conn = process.env.LANDING_DATABASE_URL;
   if (!conn) return bad(res, 503, "storage_not_configured");
   const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
@@ -41,13 +75,36 @@ module.exports = async (req, res) => {
     if (state && !state.open) {
       return res.status(409).json({ ok: false, error: "closed", message: state.message });
     }
+    const params = [name, local, portion, date, note || null, ipHash, LIMIT,
+      orderType.value, cutType.value, cuttingStyle.value, quantity, fulfillment.value, preferredTime];
     // One statement: insert only if this IP has fewer than LIMIT bookings in the last hour.
-    const r = await client.query(
+    const withExtras =
+      `insert into public.landing_bookings
+         (name, phone, portion, delivery_date, note, ip_hash,
+          order_type, cut_type, cutting_style, quantity_kg, fulfillment, preferred_time)
+       select $1, $2, $3, $4::date, $5, $6, $8, $9, $10, $11, $12, $13
+       where (select count(*) from public.landing_bookings where ip_hash = $6 and created_at > now() - interval '1 hour') < $7
+       returning 1`;
+    // لو الأعمدة الجديدة لسه ما اتعملتش في قاعدة البيانات، الحجز بيتسجل بالحقول الأساسية
+    // بدل ما يضيع من العميل.
+    const base =
       `insert into public.landing_bookings (name, phone, portion, delivery_date, note, ip_hash)
        select $1, $2, $3, $4::date, $5, $6
        where (select count(*) from public.landing_bookings where ip_hash = $6 and created_at > now() - interval '1 hour') < $7
-       returning 1`,
-      [name, local, portion, date, note || null, ipHash, LIMIT]);
+       returning 1`;
+    const hasExtras = !!(orderType.value || cutType.value || cuttingStyle.value || quantity || fulfillment.value || preferredTime);
+    let r;
+    try {
+      r = await client.query(hasExtras ? withExtras : base, params);
+    } catch (e) {
+      const code = e && e.code;
+      // 42703 = عمود مش موجود، 42804/22P02 = نوع القيمة مش مطابق للعمود
+      if (hasExtras && (code === "42703" || code === "42804" || code === "22P02")) {
+        r = await client.query(base, params);
+      } else {
+        throw e;
+      }
+    }
     if (r.rowCount === 0) return bad(res, 429, "rate_limited");
     return res.status(200).json({ ok: true });
   } catch (e) {

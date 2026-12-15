@@ -1,22 +1,31 @@
 # -*- coding: utf-8 -*-
-from ..config import WA_BOOK_LINK
+"""فورم الحجز: أزرار اختيار جاهزة بدل الكتابة، وكل خانة ليها رسالة خطأ تحتها."""
+from ..config import CUT_TYPES, CUTTING_STYLES, FULFILLMENTS, ORDER_TYPES, TIME_WINDOWS, WA_BOOK_LINK
 
-PORTIONS = [("ربع", "ربع"), ("نصف", "نصف"), ("كامل", "كامل")]
+PORTIONS = ["ربع", "نصف", "كامل"]
 
 
-def _field(name, label, err, kind="text", extra=""):
-    return f'''    <div class="field">
-      <label for="{name}">{label}</label>
-      <input id="{name}" name="{name}"{extra} aria-describedby="e-{name}"{kind}>
+def _picks(name, options, legend, hint="", cols=3, extra=""):
+    """مجموعة أزرار (راديو) بشكل واحد لكل الاختيارات."""
+    items = "".join(
+        f'<label class="pick"><input type="radio" name="{name}" value="{v}"><span>{v}</span></label>'
+        for v in options
+    )
+    hint_html = f'<p class="hint">{hint}</p>' if hint else ""
+    return f'''    <fieldset class="pick-set" data-set="{name}" aria-describedby="e-{name}"{extra}>
+      <legend>{legend}</legend>
+      <div class="picks picks-{cols}">{items}</div>
+      {hint_html}
       <p class="err" id="e-{name}" data-err="{name}" role="alert"></p>
-    </div>'''
+    </fieldset>'''
 
 
 def book_form():
-    picks = "".join(
-        f'<label class="pick"><input type="radio" name="portion" value="{v}"><span>{t}</span></label>'
-        for v, t in PORTIONS
-    )
+    windows = _picks("preferred_time", [w for w, _ in TIME_WINDOWS], "الميعاد المفضل", "اختياري", cols=3)
+    # الميعاد بيتبعت كساعة (HH:MM)، والقيمة الحقيقية بتتحط في value
+    for label, value in TIME_WINDOWS:
+        windows = windows.replace(f'value="{label}"', f'value="{value}" data-label="{label}"', 1)
+
     return f'''<div id="channel" class="notice" hidden role="status"></div>
   <form id="book" class="form" novalidate>
     <div class="field">
@@ -29,16 +38,22 @@ def book_form():
       <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678" required aria-describedby="e-phone">
       <p class="err" id="e-phone" data-err="phone" role="alert"></p>
     </div>
-    <fieldset aria-describedby="e-portion">
-      <legend>الجزء</legend>
-      <div class="picks">{picks}</div>
-      <p class="err" id="e-portion" data-err="portion" role="alert"></p>
-    </fieldset>
+{_picks("order_type", ORDER_TYPES, "نوع الطلب")}
+{_picks("portion", PORTIONS, "الجزء")}
+{_picks("cut_type", CUT_TYPES, "نوع القطعة", cols=3)}
+{_picks("cutting_style", CUTTING_STYLES, "طريقة التقطيع", cols=3)}
+    <div class="field">
+      <label for="quantity_kg">الكمية بالكيلو (اختياري)</label>
+      <input id="quantity_kg" name="quantity_kg" type="number" inputmode="decimal" min="0.5" max="500" step="0.5" placeholder="مثال 5" aria-describedby="e-quantity_kg">
+      <p class="err" id="e-quantity_kg" data-err="quantity_kg" role="alert"></p>
+    </div>
+{_picks("fulfillment", FULFILLMENTS, "استلام ولا توصيل")}
     <div class="field">
       <label for="date">تاريخ التسليم</label>
       <input id="date" name="date" type="date" required aria-describedby="e-date">
       <p class="err" id="e-date" data-err="date" role="alert"></p>
     </div>
+{windows}
     <div class="field">
       <label for="note">ملاحظة (اختياري)</label>
       <textarea id="note" name="note" maxlength="300" aria-describedby="e-note"></textarea>
@@ -57,7 +72,10 @@ def book_form():
     <h2>وصلنا طلبك</h2>
     <dl class="done-sum">
       <div><dt>الاسم</dt><dd data-sum="name"></dd></div>
-      <div><dt>الجزء</dt><dd data-sum="portion"></dd></div>
+      <div><dt>نوع الطلب</dt><dd data-sum="order_type"></dd></div>
+      <div><dt>القطعة</dt><dd data-sum="cut"></dd></div>
+      <div><dt>الكمية</dt><dd data-sum="quantity"></dd></div>
+      <div><dt>استلام</dt><dd data-sum="fulfillment"></dd></div>
       <div><dt>التاريخ</dt><dd data-sum="date"></dd></div>
     </dl>
     <p>هنكلمك على رقمك نأكد السعر والتسليم.</p>
