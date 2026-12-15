@@ -9,13 +9,11 @@ import {
   Scale,
   Syringe,
   Plus,
-  FileDown,
 } from 'lucide-react';
 import { farmRepo, type TodayRequiredSummary, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import { herdCardColors, barnFocusColor } from '../utils/colors';
 import { playAlert } from '../utils/sounds';
-import { buildFarmReportSnapshot } from '../utils/reportBuilder';
 import type { AnimalFilter } from '../domain/types';
 import {
   formatArabicDate,
@@ -53,8 +51,6 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
 }) => {
   const [summary, setSummary] = useState<TodayRequiredSummary | null>(null);
   const [tomorrowVax, setTomorrowVax] = useState<Array<{ id: string; name: string; target: string }>>([]);
-  const [reportBusy, setReportBusy] = useState(false);
-  const [reportMsg, setReportMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -98,23 +94,6 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
       active = false;
     };
   }, [refreshTick]);
-
-  const handleWeeklyReport = async () => {
-    setReportBusy(true);
-    setReportMsg(null);
-    try {
-      const snap = await buildFarmReportSnapshot();
-      const { exportReportToPdf } = await import('../utils/pdfExport');
-      const fileName = await exportReportToPdf(snap, 'full');
-      setReportMsg(`تم حفظ تقرير الأسبوع (${fileName})`);
-    } catch (err) {
-      setReportMsg(err instanceof Error ? err.message : 'تعذر إنشاء التقرير');
-    } finally {
-      setReportBusy(false);
-    }
-  };
-
-
 
   if (!summary) {
     return (
@@ -204,76 +183,6 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* تسجيل سريع + آخر ٣ عمليات بضغطة تعديل */}
-      <button
-        type="button"
-        onClick={onOpenQuickRegister}
-        className="btn btn-primary w-full min-h-[56px] text-base"
-      >
-        <Plus className="w-5 h-5" />
-        <span>تسجيل سريع</span>
-      </button>
-
-      <section className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-[#141C16]">آخر العمليات</h3>
-          <span className="text-xs font-semibold text-[#526056]">اضغط على العملية لتعديلها</span>
-        </div>
-        {summary.recentActivity.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-[#E2E6DF] p-3 text-sm font-medium text-[#2F3A32]">
-            لسه مفيش عمليات مسجلة.
-          </div>
-        ) : (
-          <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF] overflow-hidden">
-            {summary.recentActivity.slice(0, 3).map((row) => {
-              const tone =
-                row.type === 'بلاغ'
-                  ? 'bg-[#FEF2F2] text-[#C81E1E]'
-                  : row.type === 'ولادة'
-                    ? 'bg-[#F0F7F3] text-[#15693E]'
-                    : row.type === 'تحصين'
-                      ? 'bg-[#FFF7ED] text-[#C2410C]'
-                      : row.type === 'جولة'
-                        ? 'bg-[#EEF2FF] text-[#3B4E8C]'
-                        : 'bg-[#F7F8F6] text-[#2F3A32]';
-              const when = new Date(row.at);
-              const dateText = Number.isNaN(when.getTime())
-                ? row.at.slice(0, 10)
-                : when.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' });
-              const content = (
-                <>
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className={`text-xs font-bold px-2 py-1 rounded-lg shrink-0 ${tone}`}>
-                      {row.type}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-[#141C16] truncate">{row.title}</div>
-                      <div className="text-xs font-medium text-[#526056] truncate">{row.detail}</div>
-                    </div>
-                  </div>
-                  <span className="text-xs font-semibold text-[#526056] tabular-nums whitespace-nowrap shrink-0">
-                    {dateText}
-                  </span>
-                </>
-              );
-              return row.animal_id ? (
-                <button
-                  key={row.id}
-                  type="button"
-                  onClick={() => onOpenAnimal(row.animal_id as string)}
-                  className="w-full px-3 py-2.5 flex items-center justify-between gap-2.5 text-right active:bg-[#F7F8F6]"
-                >
-                  {content}
-                </button>
-              ) : (
-                <div key={row.id} className="px-3 py-2.5 flex items-center justify-between gap-2.5">
-                  {content}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
       {tomorrowVax.length > 0 ? (
         <section className="rounded-2xl bg-[#FFF7ED] border-2 border-[#FED7AA] p-3 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
@@ -290,18 +199,6 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
             {tomorrowVax.length > 3 ? ` +${formatNumber(tomorrowVax.length - 3)}` : ''}
           </div>
         </section>
-      ) : null}
-
-      <div className="btn-row">
-        <button type="button" onClick={handleWeeklyReport} disabled={reportBusy} className="btn btn-secondary">
-          <FileDown className="w-4 h-4 text-[#15693E]" />
-          <span>{reportBusy ? 'جاري تجهيز التقرير...' : 'تقرير الأسبوع PDF'}</span>
-        </button>
-      </div>
-      {reportMsg ? (
-        <div className="rounded-xl bg-[#F0F7F3] border border-[#CBE4D4] p-2.5 text-xs font-bold text-[#15693E]">
-          {reportMsg}
-        </div>
       ) : null}
 
       {/* 1) كارت القطيع الأخضر */}
@@ -514,6 +411,66 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
             </div>
           </div>
         </button>
+      </section>
+      <section className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-extrabold text-[#141C16]">آخر العمليات</h3>
+          <span className="text-xs font-semibold text-[#526056]">اضغط على العملية لتعديلها</span>
+        </div>
+        {summary.recentActivity.length === 0 ? (
+          <div className="rounded-2xl bg-white border border-[#E2E6DF] p-3 text-sm font-medium text-[#2F3A32]">
+            لسه مفيش عمليات مسجلة.
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF] overflow-hidden">
+            {summary.recentActivity.slice(0, 3).map((row) => {
+              const tone =
+                row.type === 'بلاغ'
+                  ? 'bg-[#FEF2F2] text-[#C81E1E]'
+                  : row.type === 'ولادة'
+                    ? 'bg-[#F0F7F3] text-[#15693E]'
+                    : row.type === 'تحصين'
+                      ? 'bg-[#FFF7ED] text-[#C2410C]'
+                      : row.type === 'جولة'
+                        ? 'bg-[#EEF2FF] text-[#3B4E8C]'
+                        : 'bg-[#F7F8F6] text-[#2F3A32]';
+              const when = new Date(row.at);
+              const dateText = Number.isNaN(when.getTime())
+                ? row.at.slice(0, 10)
+                : when.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' });
+              const content = (
+                <>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={`text-xs font-bold px-2 py-1 rounded-lg shrink-0 ${tone}`}>
+                      {row.type}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-[#141C16] truncate">{row.title}</div>
+                      <div className="text-xs font-medium text-[#526056] truncate">{row.detail}</div>
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold text-[#526056] tabular-nums whitespace-nowrap shrink-0">
+                    {dateText}
+                  </span>
+                </>
+              );
+              return row.animal_id ? (
+                <button
+                  key={row.id}
+                  type="button"
+                  onClick={() => onOpenAnimal(row.animal_id as string)}
+                  className="w-full px-3 py-2.5 flex items-center justify-between gap-2.5 text-right active:bg-[#F7F8F6]"
+                >
+                  {content}
+                </button>
+              ) : (
+                <div key={row.id} className="px-3 py-2.5 flex items-center justify-between gap-2.5">
+                  {content}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

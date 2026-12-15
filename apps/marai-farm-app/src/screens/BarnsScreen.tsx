@@ -429,7 +429,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
-              <span>تسجيل رأس</span>
+              <span>إضافة رأس للعنبر</span>
             </button>
             <button
               type="button"
@@ -970,17 +970,6 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
         </div>
 
         <div className="btn-row">
-          <button
-            type="button"
-            onClick={() => {
-              setErrorMsg(null);
-              setShowAddAnimal(true);
-            }}
-            className="btn btn-primary"
-          >
-            <Plus className="w-4 h-4" />
-            <span>تسجيل رأس</span>
-          </button>
           <button type="button" onClick={() => setShowAddVax(true)} className="btn btn-secondary">
             <Syringe className="w-4 h-4 text-[#15693E]" />
             <span>جدولة تحصين</span>
