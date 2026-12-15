@@ -20,6 +20,6 @@ def contact_block():
     return f'''<section class="wrap sec" id="contact">
   <h2>تواصل</h2>
 {contact_list()}{branch_card()}
-  <div class="actions">{btn(WA_LINK, "كلمنا على واتساب", "main", ' rel="noopener"')}</div>
+  <div class="actions">{btn(WA_LINK, "كلمنا على واتساب", "line", ' rel="noopener"')}</div>
 </section>
 '''
