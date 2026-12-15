@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Sun,
   Wallet,
   Warehouse,
   WifiOff,
@@ -134,6 +135,9 @@ const AppShell: React.FC = () => {
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [savedFlash, setSavedFlash] = useState<string | null>(null);
+  const [sunMode, setSunMode] = useState(
+    () => typeof window !== 'undefined' && window.localStorage.getItem(SUN_KEY) === '1',
+  );
   const [undoToken, setUndoToken] = useState<UndoToken | null>(null);
   const [syncingNow, setSyncingNow] = useState(false);
   const [syncBannerMsg, setSyncBannerMsg] = useState<string | null>(null);
@@ -419,6 +423,12 @@ const AppShell: React.FC = () => {
     });
   };
 
+  // وضع الشمس: بيحفظ الاختيار وبيطبّقه على الصفحة كلها.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-sun', sunMode ? '1' : '0');
+    window.localStorage.setItem(SUN_KEY, sunMode ? '1' : '0');
+  }, [sunMode]);
+
   // شريط تأكيد أخضر بعد أي حفظ ناجح، بيختفي لوحده.
   useEffect(() => {
     let timer: number | null = null;
@@ -575,6 +585,19 @@ const AppShell: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSunMode((prev) => !prev)}
+                aria-pressed={sunMode}
+                title="وضع الشمس: خط أكبر وتباين أعلى"
+                className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center border ${
+                  sunMode
+                    ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
+                    : 'bg-white border-[#E2E6DF] text-[#526056]'
+                }`}
+              >
+                <Sun className="w-4 h-4" />
+              </button>
               {!isOnline && (
                 <span
                   title="تعمل الآن بدون إنترنت"
@@ -851,6 +874,8 @@ const AppShell: React.FC = () => {
     </div>
   );
 };
+
+const SUN_KEY = 'terranex_sun_mode';
 
 export default function App() {
   useKeyboardViewportVars();

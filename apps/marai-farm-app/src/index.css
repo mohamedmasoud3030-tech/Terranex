@@ -377,3 +377,20 @@ html.kb-open body {
   background: #15693e;
   color: #fff;
 }
+
+/* ---- وضع الشمس: خط أكبر وتباين أعلى لقراءة وسط النهار ---- */
+html[data-sun='1'] {
+  font-size: 17.5px;
+}
+html[data-sun='1'] .text-\[\#2F3A32\] {
+  color: #1b241e !important;
+}
+html[data-sun='1'] .text-\[\#526056\] {
+  color: #2f3a32 !important;
+}
+html[data-sun='1'] .text-\[\#8A938C\] {
+  color: #3c463f !important;
+}
+html[data-sun='1'] .border-\[\#E2E6DF\] {
+  border-color: #b9c2b8 !important;
+}
