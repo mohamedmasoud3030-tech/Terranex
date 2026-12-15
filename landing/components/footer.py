@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from ..components.branch import branch_foot
 from ..config import ADDRESS
 
 
@@ -7,5 +8,5 @@ def footer():
   <p class="foot-brand">TerraNex</p>
   <p class="addr">{ADDRESS}</p>
   <a class="foot-book" href="book.html">حجز الأجزاء</a>
-</footer>
+{branch_foot()}</footer>
 '''

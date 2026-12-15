@@ -193,6 +193,23 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:var(--s2)}
 .sticky-cta .btn{min-height:var(--tap)}
 .sticky-cta .btn-wa{width:auto;padding:0 var(--s4);font-size:.95rem;white-space:nowrap}
 
+
+/* ── فرع الجزارة ──────────────────────────────────────── */
+.branch{display:flex;align-items:center;gap:var(--s4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4) var(--s5);margin-top:var(--s3)}
+.branch-logo{width:84px;height:auto;flex:0 0 auto}
+.branch-body{min-width:0}
+.branch-name{font-weight:700;color:var(--gold);margin:0 0 var(--s1)}
+.branch-addr{margin:0 0 var(--s2);font-size:var(--fs-small)}
+.branch-tel{margin:0;font-size:var(--fs-small);display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4)}
+.tel-item{white-space:nowrap}
+.tel-label{color:var(--ink-dim)}
+.branch-tel a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.foot-branch{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--line-soft)}
+.foot-logo{width:48px;height:auto;flex:0 0 auto}
+.foot-branch-line{margin:0;flex:1 1 220px;font-size:var(--fs-small)}
+.foot-branch-tel{margin:0;font-size:var(--fs-small);display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3)}
+.foot-branch-tel a{color:var(--gold);font-weight:700}
+
 /* ── الشاشات الأكبر ───────────────────────────────────── */
 @media (min-width:760px){
   body{padding-bottom:0}
