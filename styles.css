@@ -176,16 +176,12 @@ dialog#lb .cap{text-align:center;margin:var(--s2) 0;font-size:.9rem}
 .branch-tel a{color:var(--ink);font-weight:700}
 
 /* ── الفوتر ───────────────────────────────────────────── */
+.contact-pics{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2);max-width:720px;margin:0 auto var(--s5)}
+.contact-pics img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .foot{border-top:1px solid var(--line-soft);padding-block:var(--s6) var(--s5);color:var(--ink-dim);font-size:var(--fs-small)}
 .foot-in{display:grid;gap:var(--s2)}
 .foot-brand{font-family:var(--display);font-size:1.3rem;color:var(--ink);margin:0}
 .foot .addr{margin:0}
-.foot-book{color:var(--gold);font-weight:700;justify-self:start}
-.foot-branch{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line-soft)}
-.foot-logo{width:44px;height:auto;flex:0 0 auto}
-.foot-branch-line{margin:0;flex:1 1 200px;font-size:var(--fs-small)}
-.foot-branch-tel{margin:0;font-size:var(--fs-small);display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3)}
-.foot-branch-tel a{color:var(--ink);font-weight:700}
 
 /* ── الزرار الثابت ────────────────────────────────────── */
 .sticky-cta{position:fixed;inset-inline:0;bottom:0;z-index:15;display:flex;justify-content:center;transform:translateY(130%);transition:transform .22s ease;padding:var(--s2) var(--pad) calc(var(--s2) + env(safe-area-inset-bottom));background:rgba(10,9,8,.94);border-top:1px solid var(--line-soft);backdrop-filter:blur(8px)}
@@ -262,5 +258,4 @@ fieldset[hidden]{display:none}
   .done{max-width:600px}
   .brand-block{padding-block:var(--s7)}
   .foot-in{grid-template-columns:1fr auto;align-items:start}
-  .foot-branch{grid-column:1 / -1}
 }
