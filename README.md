@@ -11,3 +11,5 @@ The booking form sends button choices, not free text: order type (لحمة / خ�
 - Photos are from the private marketing footage index and are not yet approved for publication (preview only).
 
 Reused: font files and brand palette/logo from terranex-marketing/brand, form/skip-link/button patterns from larabeauty-/website.
+
+# deploy touch 1797340848
