@@ -22,12 +22,7 @@
 <main id="main">
 <section class="wrap page book">
   <h1>احجز</h1>
-  <p class="lead">اختار الجزء والتاريخ. السعر هنأكده معاك على واتساب، ومفيش دفع على الموقع.</p>
-  <ol class="steps three">
-    <li><h3>اختار الجزء</h3><p>ربع أو نصف أو كامل، وحدد تاريخ التسليم اللي يناسبك.</p></li>
-    <li><h3>ابعت الطلب</h3><p>اكتب اسمك ورقمك، وبعدها الطلب بيوصلنا على طول.</p></li>
-    <li><h3>نكلمك نأكد</h3><p>بنكلمك على رقمك نأكد السعر والتسليم قبل أي حاجة.</p></li>
-  </ol>
+  <p class="lead">اختار من الأزرار، والسعر هنأكده على واتساب. مفيش دفع على الموقع.</p>
   <div id="channel" class="notice" hidden role="status"></div>
   <form id="book" class="form" novalidate>
     <div class="field">
@@ -42,7 +37,7 @@
     </div>
     <fieldset class="pick-set" data-set="order_type" aria-describedby="e-order_type">
       <legend>نوع الطلب</legend>
-      <div class="picks picks-3"><label class="pick"><input type="radio" name="order_type" value="لحمة"><span>لحمة</span></label><label class="pick"><input type="radio" name="order_type" value="خروف كامل"><span>خروف كامل</span></label><label class="pick"><input type="radio" name="order_type" value="ذبيحة"><span>ذبيحة</span></label><label class="pick"><input type="radio" name="order_type" value="مصنّعات"><span>مصنّعات</span></label></div>
+      <div class="picks picks-2"><label class="pick"><input type="radio" name="order_type" value="لحمة"><span>لحمة</span></label><label class="pick"><input type="radio" name="order_type" value="خروف كامل"><span>خروف كامل</span></label><label class="pick"><input type="radio" name="order_type" value="ذبيحة"><span>ذبيحة</span></label><label class="pick"><input type="radio" name="order_type" value="مصنّعات"><span>مصنّعات</span></label></div>
       
       <p class="err" id="e-order_type" data-err="order_type" role="alert"></p>
     </fieldset>
@@ -82,8 +77,8 @@
     </div>
     <fieldset class="pick-set" data-set="preferred_time" aria-describedby="e-preferred_time">
       <legend>الميعاد المفضل</legend>
-      <div class="picks picks-3"><label class="pick"><input type="radio" name="preferred_time" value="09:00" data-label="صباحًا ٨–١٢"><span>صباحًا ٨–١٢</span></label><label class="pick"><input type="radio" name="preferred_time" value="14:00" data-label="بعد الظهر ١٢–٤"><span>بعد الظهر ١٢–٤</span></label><label class="pick"><input type="radio" name="preferred_time" value="18:00" data-label="مساءً ٤–٨"><span>مساءً ٤–٨</span></label></div>
-      <p class="hint">اختياري</p>
+      <div class="picks picks-3"><label class="pick"><input type="radio" name="preferred_time" value="09:00" data-label="صباحًا"><span>صباحًا</span></label><label class="pick"><input type="radio" name="preferred_time" value="14:00" data-label="بعد الظهر"><span>بعد الظهر</span></label><label class="pick"><input type="radio" name="preferred_time" value="18:00" data-label="مساءً"><span>مساءً</span></label></div>
+      <p class="hint">اختياري، من ٨ الصبح لـ٨ بالليل</p>
       <p class="err" id="e-preferred_time" data-err="preferred_time" role="alert"></p>
     </fieldset>
     <div class="field">
@@ -115,11 +110,11 @@
   </div>
 
   <div class="after">
-    <h2>إيه اللي بيحصل بعد الإرسال</h2>
+    <h2>بعد الإرسال</h2>
     <ul class="why">
-      <li><b>بنراجع الطلب</b><span>الاسم والرقم والجزء والتاريخ بيوصلونا، وبنراجعهم قبل أي كلام.</span></li>
-      <li><b>بنكلمك</b><span>بنكلمك على رقمك نأكد السعر والميعاد، ولو فيه حاجة مش واضحة بنسأل.</span></li>
-      <li><b>بنحدد التسليم</b><span>بعد ما نتفق، بنحدد يوم التسليم، والدفع بيتم معانا مباشرة مش على الموقع.</span></li>
+      <li><b>بنراجع</b><span>بنشوف الطلب الأول.</span></li>
+      <li><b>بنكلمك</b><span>نأكد السعر والميعاد.</span></li>
+      <li><b>التسليم</b><span>بنتفق على اليوم، والدفع معانا.</span></li>
     </ul>
   </div>
 </section>

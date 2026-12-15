@@ -9,8 +9,8 @@ from ..ui import btn
 def body():
     return f'''<section class="wrap page">
   <h1>تواصل</h1>
-  <p class="lead">أسرع طريقة واتساب. ولو محتاج تزور المزرعة، الزيارات بمواعيد مسبقة.</p>
+  <p class="lead">أسرع طريقة واتساب. الزيارات بمواعيد مسبقة.</p>
   <div class="actions">{btn(WA_LINK, "واتساب", "main", ' rel="noopener"')}{btn(TEL_LINK, "اتصال", "line")}</div>
 {contact_list(with_delivery=True)}{branch_card()}</section>
-{faq_mod.faq(faq_mod.CONTACT, id=None, title="أسئلة سريعة قبل التواصل")}
+{faq_mod.faq(faq_mod.CONTACT, id=None, title="أسئلة سريعة")}
 '''

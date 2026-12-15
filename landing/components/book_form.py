@@ -21,7 +21,7 @@ def _picks(name, options, legend, hint="", cols=3, extra=""):
 
 
 def book_form():
-    windows = _picks("preferred_time", [w for w, _ in TIME_WINDOWS], "الميعاد المفضل", "اختياري", cols=3)
+    windows = _picks("preferred_time", [w for w, _ in TIME_WINDOWS], "الميعاد المفضل", "اختياري، من ٨ الصبح لـ٨ بالليل", cols=3)
     # الميعاد بيتبعت كساعة (HH:MM)، والقيمة الحقيقية بتتحط في value
     for label, value in TIME_WINDOWS:
         windows = windows.replace(f'value="{label}"', f'value="{value}" data-label="{label}"', 1)
@@ -38,7 +38,7 @@ def book_form():
       <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678" required aria-describedby="e-phone">
       <p class="err" id="e-phone" data-err="phone" role="alert"></p>
     </div>
-{_picks("order_type", ORDER_TYPES, "نوع الطلب")}
+{_picks("order_type", ORDER_TYPES, "نوع الطلب", cols=2)}
 {_picks("portion", PORTIONS, "الجزء")}
 {_picks("cut_type", CUT_TYPES, "نوع القطعة", cols=3)}
 {_picks("cutting_style", CUTTING_STYLES, "طريقة التقطيع", cols=3)}

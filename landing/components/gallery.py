@@ -32,12 +32,12 @@ def gallery():
         if not items:  # قسم من غير صور مش بيظهر خالص
             continue
         blocks.append(
-            f'  <div class="gset">\n    <h3>{title}</h3>\n    <p class="gdesc">{desc}</p>\n    '
+            f'  <div class="gset">\n    <h3>{title}</h3>\n    '
             + _grid(items) + '  </div>\n'
         )
     return f'''<section class="wrap sec" id="gallery">
   <h2>شفنا بعينك</h2>
-  <p>كل صورة هنا من تصوير المزرعة نفسه: مفيش لقطة مولّدة ولا صورة ستوك. الصور مقسّمة على أقسام، واضغط على أي صورة تكبر.</p>
+  <p>كل صورة من تصوير المزرعة.</p>
 {"".join(blocks)}</section>
 <dialog id="lb" aria-label="صورة كبيرة">
   <img alt="">
