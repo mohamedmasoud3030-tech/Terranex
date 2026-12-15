@@ -678,10 +678,6 @@ const AppShell: React.FC = () => {
                 onOpenBarns={() => navigateTo('barns')}
                 onDataChanged={triggerRefresh}
                 onSavedWithUndo={handleSavedWithUndo}
-                onQuickRegister={(action) => {
-                  setQuickAddAction(action);
-                  setQuickAddOpen(true);
-                }}
                 onOpenBarn={(barnId) => handleSelectBarn(barnId)}
                 onOpenAnimalFilter={openAnimalFilter}
                 onOpenQuickRegister={() => {

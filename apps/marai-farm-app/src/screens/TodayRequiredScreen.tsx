@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Baby,
-  Check,
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
@@ -19,11 +18,8 @@ import { playAlert } from '../utils/sounds';
 import { buildFarmReportSnapshot } from '../utils/reportBuilder';
 import type { AnimalFilter } from '../domain/types';
 import {
-  abnormalStatusLabel,
   formatArabicDate,
   formatNumber,
-  formatWeightChangeSummary,
-  speciesSingleLabel,
 } from '../utils/formatters';
 
 interface TodayRequiredScreenProps {
@@ -36,7 +32,6 @@ interface TodayRequiredScreenProps {
   onOpenBarns: () => void;
   onDataChanged: () => void;
   onSavedWithUndo?: (token: UndoToken) => void;
-  onQuickRegister: (action: 'weight' | 'health' | 'birth' | 'purchase' | 'sale' | 'dead') => void;
   onOpenBarn: (barnId: string) => void;
   onOpenAnimalFilter: (filter: AnimalFilter) => void;
   onOpenQuickRegister: () => void;
@@ -52,7 +47,6 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
   onOpenBarns,
   onDataChanged,
   onSavedWithUndo,
-  onQuickRegister,
   onOpenBarn,
   onOpenAnimalFilter,
   onOpenQuickRegister,
@@ -139,69 +133,6 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
   const hasOverdueVax = summary.dueVaccinations.some((v) => v.vaccination.scheduled_date < today);
   const hasOverdueBirth = summary.upcomingBirths.some((b) => b.isOverdue);
 
-  const handleMarkVaxDone = async (id: string, name: string) => {
-    const { undo } = await farmRepo.runWithUndo(`تم تسجيل تحصين: ${name}`, () =>
-      farmRepo.markVaccinationDone(id, today),
-    );
-    if (onSavedWithUndo) onSavedWithUndo(undo);
-    else onDataChanged();
-  };
-
-  const handleQuickBarnAllOk = async (barnId: string, barnName: string) => {
-    const { undo } = await farmRepo.runWithUndo(`تمت جولة "${barnName}" — كله سليم`, () =>
-      farmRepo.submitDailyCheck({
-        barn_id: barnId,
-        check_date: today,
-        feed_status: 'normal',
-        water_status: 'normal',
-        activity_status: 'normal',
-        behavior_status: 'normal',
-      }),
-    );
-    if (onSavedWithUndo) onSavedWithUndo(undo);
-    else onDataChanged();
-  };
-
-  const summaryTiles = [
-    {
-      label: 'بلاغات',
-      count: summary.openAbnormalCases.length,
-      tone:
-        summary.openAbnormalCases.length > 0
-          ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]'
-          : 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
-      onClick: () => onOpenDailyCheck(summary.openAbnormalCases[0]?.abnormalCase.barn_id),
-    },
-    {
-      label: 'جولات',
-      count: summary.uncheckedBarnsToday.length,
-      tone:
-        summary.uncheckedBarnsToday.length > 0
-          ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
-          : 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
-      onClick: () => onOpenDailyCheck(summary.uncheckedBarnsToday[0]?.id),
-    },
-    {
-      label: 'تحصينات',
-      count: summary.dueVaccinations.length,
-      tone: hasOverdueVax
-        ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]'
-        : summary.dueVaccinations.length > 0
-          ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
-          : 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
-      onClick: onOpenVaccinations,
-    },
-    {
-      label: 'ولادات',
-      count: summary.upcomingBirths.length,
-      tone: hasOverdueBirth
-        ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]'
-        : summary.upcomingBirths.length > 0
-          ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
-          : 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
-      onClick: onOpenBreeding,
-    },
-  ];
 
   const pendingRows: Array<{
     key: string;
