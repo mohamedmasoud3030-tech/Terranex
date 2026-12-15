@@ -9,6 +9,14 @@
   const lb = document.getElementById("lb");
   if (lb) initGallery(lb);
 
+  // زرار الحجز الثابت بيظهر بعد ما العميل ينزل تحت الهيرو، عشان ما يبقاش مكرر مع زرار الهيرو.
+  const sticky = document.querySelector(".sticky-cta");
+  if (sticky) {
+    const sync = () => sticky.classList.toggle("show", window.scrollY > 420);
+    window.addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+
   function initForm(form) {
     const toEn = s => s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
     const el = n => form.elements[n];
