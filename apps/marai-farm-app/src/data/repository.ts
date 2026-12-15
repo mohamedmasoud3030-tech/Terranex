@@ -104,7 +104,7 @@ export interface TodayRequiredSummary {
   /** آخر العمليات المسجلة فعليًا (الأحدث أولًا) لجدول «آخر العمليات» في شاشة اليوم. */
   recentActivity: Array<{
     id: string;
-    type: 'وزن' | 'تحصين' | 'ولادة' | 'بلاغ' | 'جولة' | 'علاج';
+    type: 'وزن' | 'تحصين' | 'ولادة' | 'بلاغ' | 'جولة' | 'علاج' | 'نقل' | 'مصروف' | 'علف' | 'عزل';
     title: string;
     detail: string;
     at: string;
@@ -2588,6 +2588,11 @@ export class FarmRepository {
       breedings,
       feedItems,
       weights,
+      healthEvents,
+      animalMoves,
+      expenses,
+      feedConsumptions,
+      isolations,
       settings,
       traderBalances,
       closings,
@@ -2601,6 +2606,11 @@ export class FarmRepository {
       this.getBreedings(),
       this.getFeedItems(),
       db.weights.filter((w) => !w.deleted_at).toArray(),
+      db.health_events.filter((h) => !h.deleted_at).toArray(),
+      db.animal_moves.filter((m) => !m.deleted_at).toArray(),
+      db.expenses.filter((e) => !e.deleted_at).toArray(),
+      db.feed_consumptions.filter((c) => !c.deleted_at).toArray(),
+      db.isolations.filter((i) => !i.deleted_at).toArray(),
       this.getSettings(),
       this.getTraderBalances(),
       this.getMonthlyClosings(),
@@ -2691,14 +2701,28 @@ export class FarmRepository {
       recentActivity: (() => {
         const animalById = new Map(animals.map((a) => [a.id, a]));
         const barnById = new Map(barns.map((b) => [b.id, b]));
+        const feedById = new Map(feedItems.map((f) => [f.id, f]));
         const rows: Array<{
           id: string;
-          type: 'وزن' | 'تحصين' | 'ولادة' | 'بلاغ' | 'جولة' | 'علاج';
+          type: 'وزن' | 'تحصين' | 'ولادة' | 'بلاغ' | 'جولة' | 'علاج' | 'نقل' | 'مصروف' | 'علف' | 'عزل';
           title: string;
           detail: string;
           at: string;
           animal_id?: string | null;
         }> = [];
+
+        // كل صف لازم يقول: إيه اللي اتعمل، على أنهي رأس/عنبر، وإمتى.
+        const tagOf = (animalId?: string | null) => {
+          const a = animalId ? animalById.get(animalId) : undefined;
+          return a ? `رأس ${a.ear_tag}` : '';
+        };
+        const barnOf = (barnId?: string | null) => (barnId ? (barnById.get(barnId)?.name ?? '') : '');
+        const barnOfAnimal = (animalId?: string | null) => {
+          const a = animalId ? animalById.get(animalId) : undefined;
+          return barnOf(a?.barn_id);
+        };
+        const join = (...parts: Array<string | null | undefined>) =>
+          parts.filter((part) => Boolean(part && String(part).trim())).join(' · ');
 
         for (const w of weights) {
           const a = animalById.get(w.animal_id);
@@ -2706,60 +2730,118 @@ export class FarmRepository {
           rows.push({
             id: `w-${w.id}`,
             type: 'وزن',
-            title: `رأس ${a.ear_tag}`,
-            detail: `${w.weight_kg} كجم`,
+            title: `وزن ${tagOf(w.animal_id)}`,
+            detail: join(`${w.weight_kg} كجم`, barnOf(a.barn_id)),
             at: w.created_at || `${w.measured_at}T00:00:00.000Z`,
             animal_id: a.id,
           });
         }
         for (const v of vaccinations) {
           if (v.status !== 'done') continue;
-          const a = v.animal_id ? animalById.get(v.animal_id) : undefined;
-          const b = v.barn_id ? barnById.get(v.barn_id) : undefined;
           rows.push({
             id: `v-${v.id}`,
             type: 'تحصين',
-            title: v.vaccine_name,
-            detail: a ? `رأس ${a.ear_tag}` : (b?.name ?? 'المزرعة'),
-            at: v.created_at,
+            title: `تحصين ${v.vaccine_name}`,
+            detail: join(tagOf(v.animal_id), barnOf(v.barn_id)) || 'المزرعة',
+            at: v.created_at || `${v.scheduled_date}T00:00:00.000Z`,
+            animal_id: v.animal_id,
           });
         }
         for (const br of breedings) {
           if (!br.actual_birth_date) continue;
-          const a = animalById.get(br.animal_id);
           rows.push({
             id: `b-${br.id}`,
             type: 'ولادة',
-            title: a ? `رأس ${a.ear_tag}` : 'ولادة',
-            detail: br.actual_birth_date,
-            at: br.created_at,
-            animal_id: a?.id ?? null,
+            title: `ولادة ${tagOf(br.animal_id)}`.trim(),
+            detail: barnOfAnimal(br.animal_id) || 'المزرعة',
+            at: br.created_at || `${br.actual_birth_date}T00:00:00.000Z`,
+            animal_id: br.animal_id,
           });
         }
         for (const ac of abnormalCases) {
-          const b = barnById.get(ac.barn_id);
           rows.push({
             id: `a-${ac.id}`,
             type: 'بلاغ',
-            title: b?.name ?? 'بلاغ',
-            detail: ac.report_notes?.slice(0, 40) || 'حالة غير طبيعية',
+            title: `بلاغ ${barnOf(ac.barn_id) || 'المزرعة'}`,
+            detail: join(tagOf(ac.animal_id), ac.report_notes?.slice(0, 40) || 'حالة غير طبيعية'),
             at: ac.created_at,
+            animal_id: ac.animal_id,
           });
         }
         for (const c of checksToday) {
-          const b = barnById.get(c.barn_id);
           rows.push({
             id: `c-${c.id}`,
             type: 'جولة',
-            title: b?.name ?? 'جولة',
+            title: `جولة ${barnOf(c.barn_id) || 'عنبر'}`,
             detail: c.is_all_ok ? 'كله سليم' : 'فيها بلاغ',
             at: c.created_at,
           });
         }
+        for (const h of healthEvents) {
+          if (!animalById.get(h.animal_id)) continue;
+          rows.push({
+            id: `h-${h.id}`,
+            type: 'علاج',
+            title: `علاج ${tagOf(h.animal_id)}`,
+            detail: join(h.description || h.treatment, barnOfAnimal(h.animal_id)),
+            at: h.created_at || `${h.event_date}T00:00:00.000Z`,
+            animal_id: h.animal_id,
+          });
+        }
+        for (const m of animalMoves) {
+          if (!animalById.get(m.animal_id)) continue;
+          rows.push({
+            id: `m-${m.id}`,
+            type: 'نقل',
+            title: `نقل ${tagOf(m.animal_id)}`,
+            detail: `من ${barnOf(m.from_barn_id) || 'خارج العنابر'} إلى ${barnOf(m.to_barn_id) || 'عنبر'}`,
+            at: m.created_at || `${m.moved_at}T00:00:00.000Z`,
+            animal_id: m.animal_id,
+          });
+        }
+        for (const e of expenses) {
+          rows.push({
+            id: `e-${e.id}`,
+            type: 'مصروف',
+            title: `مصروف ${e.category}`,
+            detail: join(e.description, `${e.amount} ج.م`, barnOf(e.barn_id), tagOf(e.animal_id)),
+            at: e.created_at || `${e.expense_date}T00:00:00.000Z`,
+            animal_id: e.animal_id,
+          });
+        }
+        for (const fc of feedConsumptions) {
+          rows.push({
+            id: `f-${fc.id}`,
+            type: 'علف',
+            title: `صرف علف ${feedById.get(fc.feed_item_id)?.name ?? ''}`.trim(),
+            detail: join(`${fc.qty_kg} كجم`, barnOf(fc.barn_id)),
+            at: fc.created_at || `${fc.consumption_date}T00:00:00.000Z`,
+          });
+        }
+        for (const iso of isolations) {
+          if (!animalById.get(iso.animal_id)) continue;
+          rows.push({
+            id: `i-${iso.id}`,
+            type: 'عزل',
+            title: `عزل ${tagOf(iso.animal_id)}`,
+            detail: join(iso.reason, barnOfAnimal(iso.animal_id)),
+            at: iso.created_at || `${iso.entry_date}T00:00:00.000Z`,
+            animal_id: iso.animal_id,
+          });
+        }
+
+        // من غير تكرار: نفس العملية على نفس الرأس/العنبر في نفس اليوم تظهر مرة واحدة.
+        const seen = new Set<string>();
         return rows
-          .filter((r) => Boolean(r.at))
+          .filter((row) => Boolean(row.at))
           .sort((x, y) => (x.at < y.at ? 1 : -1))
-          .slice(0, 8);
+          .filter((row) => {
+            const key = `${row.type}|${row.animal_id ?? ''}|${row.title}|${row.at.slice(0, 10)}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
+          .slice(0, 12);
       })(),
       barnsOverview: barns
         .filter((b) => !b.deleted_at)

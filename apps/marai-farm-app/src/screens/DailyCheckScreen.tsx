@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { KeypadNumberField } from '../components/KeypadNumberField';
 import { AlertTriangle, CheckCircle2, ClipboardCheck } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
-import { PageHero } from '../components/PageHero';
+import { PageStats } from '../components/PageStats';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import type { AbnormalCase, AbnormalCaseStatus, Animal, Barn, CheckItemStatus, DailyCheck } from '../domain/types';
@@ -171,20 +171,15 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
 
   return (
     <div className="space-y-4">
-      <PageHero
-        kicker="جولات مسجلة النهاردة"
-        value={formatNumber(doneBarns)}
-        unit={`من ${formatNumber(barns.length)} عنبر`}
-        chip={`${formatNumber(openCases.length)} بلاغ مفتوح`}
-        footer={
-          doneBarns === barns.length && barns.length > 0 ? (
-            <span>كل العنابر اتجولت النهاردة</span>
-          ) : (
-            <span>
-              متبقي {formatNumber(Math.max(0, barns.length - doneBarns))} عنبر من{' '}
-              {formatNumber(barns.length)}
-            </span>
-          )
+      <PageStats
+        items={[
+          { value: formatNumber(doneBarns), label: `من ${formatNumber(barns.length)} عنبر` },
+          { value: formatNumber(openCases.length), label: 'بلاغ مفتوح' },
+        ]}
+        note={
+          doneBarns === barns.length && barns.length > 0
+            ? 'كل العنابر اتجولت النهاردة'
+            : `متبقي ${formatNumber(Math.max(0, barns.length - doneBarns))} عنبر من ${formatNumber(barns.length)}`
         }
       />
 
@@ -289,7 +284,7 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
               <select
                 value={flaggedAnimalId}
                 onChange={(e) => setFlaggedAnimalId(e.target.value)}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               >
                 <option value="">عام على العنبر بالكامل</option>
                 {barnAnimals.map((a) => (
@@ -457,7 +452,7 @@ export const DailyCheckScreen: React.FC<DailyCheckScreenProps> = ({
                 placeholder="اسم العلاج / الدواء *"
                 value={treatmentName}
                 onChange={(e) => setTreatmentName(e.target.value)}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
               <div>
                 <KeypadNumberField label="فترة الأمان (يوم)" suffix="يوم" value={withdrawalDays} onChange={setWithdrawalDays} />

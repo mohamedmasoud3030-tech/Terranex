@@ -6,13 +6,27 @@ import type { Species } from '../domain/types';
  */
 export const APP_GREEN = '#15693E';
 
+// الألوان دي بتتحط inline، فبتتخطى قواعد الوضع الليلي في index.css. عشان كده
+// كل لون بيعدي على CSS variable وليها قيمة غامقة في الوضع الليلي (وإلا بيفضل غامق على غامق).
 export const speciesColors: Record<Species, { dot: string; text: string; badge: string }> = {
   // أبقار: أخضر التطبيق نفسه
-  cow: { dot: '#15693E', text: '#15693E', badge: 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]' },
+  cow: {
+    dot: 'var(--sp-cow-dot, #15693E)',
+    text: 'var(--sp-cow-text, #15693E)',
+    badge: 'bg-[#F0F7F3] border-[#CBE4D4] text-[#15693E]',
+  },
   // جاموس: أزرق رمادي هادي
-  buffalo: { dot: '#3F5A6B', text: '#3F5A6B', badge: 'bg-[#EEF3F6] border-[#CBD9E2] text-[#3F5A6B]' },
+  buffalo: {
+    dot: 'var(--sp-buffalo-dot, #3F5A6B)',
+    text: 'var(--sp-buffalo-text, #3F5A6B)',
+    badge: 'bg-[#EEF3F6] border-[#CBD9E2] text-[#3F5A6B]',
+  },
   // أغنام: بني ذهبي هادي
-  sheep: { dot: '#8A6A2F', text: '#8A6A2F', badge: 'bg-[#FBF5E9] border-[#EADCC0] text-[#8A6A2F]' },
+  sheep: {
+    dot: 'var(--sp-sheep-dot, #8A6A2F)',
+    text: 'var(--sp-sheep-text, #8A6A2F)',
+    badge: 'bg-[#FBF5E9] border-[#EADCC0] text-[#8A6A2F]',
+  },
 };
 
 export type StatusTone = 'present' | 'isolated' | 'dead' | 'sold';
@@ -34,4 +48,4 @@ export const herdCardColors = {
 
 /** لون العنبر حسب نوعه (مختلط = رمادي أخضر هادي). */
 export const barnFocusColor = (focus: Species | 'mixed'): string =>
-  focus === 'mixed' ? '#6B7A6F' : speciesColors[focus].dot;
+  focus === 'mixed' ? 'var(--sp-mixed-dot, #6B7A6F)' : speciesColors[focus].dot;

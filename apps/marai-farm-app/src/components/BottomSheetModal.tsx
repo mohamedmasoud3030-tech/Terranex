@@ -86,7 +86,7 @@ export const BottomSheetModal: React.FC<BottomSheetModalProps> = ({
                   type="button"
                   onClick={onBack}
                   aria-label="رجوع"
-                  className="min-h-[44px] min-w-[44px] rounded-xl bg-[#F7F8F6] flex items-center justify-center text-[#141C16] shrink-0"
+                  className="min-h-[40px] min-w-[44px] rounded-xl bg-[#F7F8F6] flex items-center justify-center text-[#141C16] shrink-0"
                 >
                   <ArrowRight className="w-5 h-5" />
                 </button>
@@ -98,7 +98,7 @@ export const BottomSheetModal: React.FC<BottomSheetModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="إغلاق"
-              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-[#2F3A32] hover:bg-[#F7F8F6] shrink-0"
+              className="min-h-[40px] min-w-[44px] rounded-xl flex items-center justify-center text-[#2F3A32] hover:bg-[#F7F8F6] shrink-0"
             >
               <X className="w-5 h-5" />
             </button>

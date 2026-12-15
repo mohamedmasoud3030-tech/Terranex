@@ -478,7 +478,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                   type="month"
                   value={closingMonth}
                   onChange={(e) => setClosingMonth(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 />
               </div>
               <div>
@@ -490,12 +490,12 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                   value={closingNotes}
                   onChange={(e) => setClosingNotes(e.target.value)}
                   placeholder="مثال: بعد مراجعة فواتير الكهرباء والعمالة"
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 />
               </div>
               <button
                 type="submit"
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold hover:bg-[#115532]"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-sm font-semibold hover:bg-[#115532]"
               >
                 اعتماد وإقفال الشهر
               </button>
@@ -585,7 +585,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddExpense(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
+                className="min-h-[40px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -598,7 +598,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setTargetType('barn')}
-                className={`min-h-[44px] rounded-xl text-sm font-semibold border ${
+                className={`min-h-[40px] rounded-xl text-sm font-semibold border ${
                   targetType === 'barn'
                     ? 'bg-[#15693E] text-white border-[#15693E]'
                     : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
@@ -609,7 +609,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setTargetType('animal')}
-                className={`min-h-[44px] rounded-xl text-sm font-semibold border ${
+                className={`min-h-[40px] rounded-xl text-sm font-semibold border ${
                   targetType === 'animal'
                     ? 'bg-[#15693E] text-white border-[#15693E]'
                     : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
@@ -625,7 +625,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                 <select
                   value={targetBarnId}
                   onChange={(e) => setTargetBarnId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   {barns.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -640,7 +640,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                 <select
                   value={targetAnimalId}
                   onChange={(e) => setTargetAnimalId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   {animals.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -657,7 +657,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   <option value="labor">عمالة</option>
                   <option value="electricity">كهرباء</option>
@@ -679,7 +679,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="مثال: فاتورة كهرباء شهر ديسمبر"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               />
             </div>
 
@@ -703,7 +703,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
 
             <button
               type="submit"
-              className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold"
+              className="w-full min-h-[42px] rounded-xl bg-[#15693E] text-white font-bold"
             >
               حفظ المصروف
             </button>
@@ -723,7 +723,7 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setCorrectingExp(null)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
+                className="min-h-[40px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -748,12 +748,12 @@ export const FinancialsScreen: React.FC<FinancialsScreenProps> = ({
                 value={correctionReason}
                 onChange={(e) => setCorrectionReason(e.target.value)}
                 placeholder="مثال: تصحيح رقم الفاتورة بعد المراجعة"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               />
             </div>
             <button
               type="submit"
-              className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold"
+              className="w-full min-h-[42px] rounded-xl bg-[#15693E] text-white font-bold"
             >
               حفظ التصحيح
             </button>

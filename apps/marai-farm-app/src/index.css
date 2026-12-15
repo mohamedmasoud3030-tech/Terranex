@@ -298,10 +298,10 @@ html.kb-open body {
   }
 }
 .btn {
-  min-height: 46px;
-  border-radius: 14px;
-  padding: 6px 10px;
-  font-size: 13px;
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 5px 9px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.2;
   display: inline-flex;
@@ -334,7 +334,7 @@ html.kb-open body {
   color: #fff;
 }
 .btn-icon {
-  min-width: 46px;
+  min-width: 40px;
   padding: 6px;
 }
 .page-head {
@@ -522,4 +522,20 @@ html[data-theme='dark'] .btn-primary {
   background: #1f8b52;
   border-color: #1f8b52;
   color: #fff;
+}
+
+/* نص شارة الأغنام: لون بني غامق كان بيفضل غامق على خلفية غامقة */
+html[data-theme='dark'] .text-\[\#8A6A2F\] {
+  color: #e3c78a !important;
+}
+
+/* ألوان الأنواع بتتحط inline، فمحتاجة قيم غامقة في الوضع الليلي */
+html[data-theme='dark'] {
+  --sp-cow-text: #6fd39b;
+  --sp-cow-dot: #3f9c6b;
+  --sp-buffalo-text: #9ec3d6;
+  --sp-buffalo-dot: #6a92a8;
+  --sp-sheep-text: #e3c78a;
+  --sp-sheep-dot: #b08d3f;
+  --sp-mixed-dot: #9aa89d;
 }

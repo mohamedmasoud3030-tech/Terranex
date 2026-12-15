@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { DateField } from '../components/DateField';
 import { AlertTriangle, Baby, Check, Plus } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
-import { PageHero } from '../components/PageHero';
+import { PageStats } from '../components/PageStats';
 import { farmRepo } from '../data/repository';
 import { getTodayIsoDate, getUpcomingBirthAlerts } from '../domain/calculations';
 import type {
@@ -155,21 +155,14 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
 
   return (
     <div className="space-y-6">
-      <PageHero
-        kicker="حوامل مؤكد"
-        value={formatNumber(activePregnancies.length)}
-        unit="رأس"
-        chip={`${formatNumber(presentFemales.length)} أنثى موجودة`}
-        stats={[
+      <PageStats
+        items={[
+          { value: formatNumber(activePregnancies.length), label: 'حوامل مؤكد' },
           { value: formatNumber(pendingPregnancies.length), label: 'في انتظار التأكيد' },
           { value: formatNumber(closedPregnancies.length), label: 'منتهية' },
-          { value: formatNumber(animals.filter((a) => a.status === 'present' && a.sex === 'male').length), label: 'ذكور' },
+          { value: formatNumber(presentFemales.length), label: 'أنثى موجودة' },
         ]}
-        footer={
-          <span>
-            {nearestBirth ? `أقرب ولادة متوقعة ${formatArabicDate(nearestBirth)}` : 'مفيش ولادات متوقعة مسجلة'}
-          </span>
-        }
+        note={nearestBirth ? `أقرب ولادة متوقعة ${formatArabicDate(nearestBirth)}` : 'مفيش ولادات متوقعة مسجلة'}
       />
 
       <div className="page-head">
@@ -459,8 +452,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => handleStatusUpdate(b.id, 'aborted')}
-                        className="btn"
-                        style={{ background: '#FEF2F2', borderColor: '#FECACA', color: '#C81E1E' }}
+                        className="btn bg-[#FEF2F2] border-[#FECACA] text-[#C81E1E]"
                       >
                         إجهاض
                       </button>
@@ -501,7 +493,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
               required
               value={femaleId}
               onChange={(e) => setFemaleId(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             >
               {presentFemales.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -520,7 +512,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
               type="text"
               value={sireInfo}
               onChange={(e) => setSireInfo(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
           </div>
         </form>
@@ -576,7 +568,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                       next[idx].sex = e.target.value as AnimalSex;
                       setNewborns(next);
                     }}
-                    className="min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-base"
+                    className="min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-white text-base"
                   >
                     <option value="female">أنثى</option>
                     <option value="male">ذكر</option>
@@ -604,7 +596,7 @@ export const BreedingScreen: React.FC<BreedingScreenProps> = ({
                   { ear_tag: '', sex: 'male', birth_weight_kg: '', estimated_value: '' },
                 ])
               }
-              className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E2E6DF] text-sm font-bold text-[#15693E]"
+              className="min-h-[40px] px-3 py-2 rounded-xl border border-[#E2E6DF] text-sm font-bold text-[#15693E]"
             >
               + إضافة مولود آخر
             </button>

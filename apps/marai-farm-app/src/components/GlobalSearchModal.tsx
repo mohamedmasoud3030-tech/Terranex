@@ -69,7 +69,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[46px] rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base font-bold text-[#141C16]"
+          className="w-full min-h-[40px] rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base font-bold text-[#141C16]"
         >
           إغلاق
         </button>

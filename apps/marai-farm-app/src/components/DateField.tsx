@@ -34,7 +34,7 @@ export const DateField: React.FC<DateFieldProps> = ({
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const textSize = size === 'sm' ? 'text-sm' : 'text-base';
-  const minHeight = size === 'sm' ? 'min-h-[44px]' : 'min-h-[46px]';
+  const minHeight = size === 'sm' ? 'min-h-[40px]' : 'min-h-[40px]';
 
   const openPicker = () => {
     if (disabled) return;

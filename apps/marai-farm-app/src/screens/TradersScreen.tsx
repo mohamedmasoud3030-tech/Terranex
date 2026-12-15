@@ -257,14 +257,14 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
                           : '',
                     );
                   }}
-                  className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#15693E] text-white text-xs sm:text-sm font-semibold hover:bg-[#115532] whitespace-nowrap"
+                  className="flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-[#15693E] text-white text-xs sm:text-sm font-semibold hover:bg-[#115532] whitespace-nowrap"
                 >
                   تسجيل دفعة / تحصيل
                 </button>
                 <button
                   type="button"
                   onClick={() => openLedger(b)}
-                  className="min-h-[44px] px-3 py-2 rounded-xl border border-[#E2E6DF] text-xs sm:text-sm font-semibold text-[#141C16] hover:bg-[#F7F8F6] flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[40px] px-3 py-2 rounded-xl border border-[#E2E6DF] text-xs sm:text-sm font-semibold text-[#141C16] hover:bg-[#F7F8F6] flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <FileText className="w-4 h-4" />
                   <span>كشف الحساب</span>
@@ -287,7 +287,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
               <button
                 type="button"
                 onClick={() => setShowAddTrader(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
+                className="min-h-[40px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -304,7 +304,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="مثال: شركة النيل للأعلاف"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               />
             </div>
 
@@ -314,7 +314,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
                 <select
                   value={traderType}
                   onChange={(e) => setTraderType(e.target.value as TraderType)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   <option value="supplier">مورد</option>
                   <option value="buyer">مشتري</option>
@@ -338,13 +338,13 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold"
+              className="w-full min-h-[42px] rounded-xl bg-[#15693E] text-white font-bold"
             >
               حفظ التاجر
             </button>
@@ -366,7 +366,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
               <button
                 type="button"
                 onClick={() => setPayTarget(null)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
+                className="min-h-[40px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -379,7 +379,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
               <button
                 type="button"
                 onClick={() => setDirection('paid_to_trader')}
-                className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border flex items-center justify-center gap-1.5 ${
+                className={`min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold border flex items-center justify-center gap-1.5 ${
                   direction === 'paid_to_trader'
                     ? 'bg-[#15693E] text-white border-[#15693E]'
                     : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
@@ -391,7 +391,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
               <button
                 type="button"
                 onClick={() => setDirection('received_from_trader')}
-                className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border flex items-center justify-center gap-1.5 ${
+                className={`min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold border flex items-center justify-center gap-1.5 ${
                   direction === 'received_from_trader'
                     ? 'bg-[#15693E] text-white border-[#15693E]'
                     : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
@@ -419,13 +419,13 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
                 value={payNotes}
                 onChange={(e) => setPayNotes(e.target.value)}
                 placeholder="مثال: سداد جزء من حساب العلف"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold"
+              className="w-full min-h-[42px] rounded-xl bg-[#15693E] text-white font-bold"
             >
               تأكيد الدفعة
             </button>
@@ -453,7 +453,7 @@ export const TradersScreen: React.FC<TradersScreenProps> = ({ refreshTick, onDat
               <button
                 type="button"
                 onClick={() => setLedgerTarget(null)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
+                className="min-h-[40px] min-w-[44px] flex items-center justify-center rounded-xl text-[#526056]"
               >
                 <X className="w-5 h-5" />
               </button>

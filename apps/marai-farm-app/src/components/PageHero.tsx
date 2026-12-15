@@ -56,7 +56,7 @@ export const PageHero: React.FC<PageHeroProps> = ({ kicker, value, unit, chip, s
                 key={stat.label}
                 type="button"
                 onClick={stat.onClick}
-                className="px-1 min-h-[44px] rounded-xl flex flex-col items-center justify-center active:bg-white/10"
+                className="px-1 min-h-[40px] rounded-xl flex flex-col items-center justify-center active:bg-white/10"
                 aria-label={`عرض قايمة ${stat.label}`}
               >
                 <div className="text-base font-extrabold tabular-nums leading-none">{stat.value}</div>
@@ -86,7 +86,7 @@ export const PageHero: React.FC<PageHeroProps> = ({ kicker, value, unit, chip, s
             );
             const cls = stat.wide
               ? 'col-span-4 min-h-[34px] rounded-xl bg-white/10 px-2.5 flex items-center justify-between gap-3'
-              : 'min-h-[46px] rounded-xl bg-white/10 px-1 py-1.5 flex flex-col items-center justify-center';
+              : 'min-h-[40px] rounded-xl bg-white/10 px-1 py-1.5 flex flex-col items-center justify-center';
             return stat.onClick ? (
               <button
                 key={stat.label}

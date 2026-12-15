@@ -786,7 +786,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 placeholder="الشكوى أو الأعراض (اختياري)"
                 value={healthDesc}
                 onChange={(e) => setHealthDesc(e.target.value)}
-                className="w-full min-h-[48px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[42px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
               <div className="space-y-1.5">
                 <label className="block text-sm font-bold text-[#2F3A32]">
@@ -798,7 +798,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                       key={d}
                       type="button"
                       onClick={() => setWithdrawalDays(d)}
-                      className={`min-h-[44px] rounded-xl text-sm font-bold border ${
+                      className={`min-h-[40px] rounded-xl text-sm font-bold border ${
                         withdrawalDays === d
                           ? 'bg-[#15693E] text-white border-[#15693E]'
                           : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
@@ -824,7 +824,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setNewbornSex('female')}
-                  className={`min-h-[48px] rounded-xl font-bold border ${
+                  className={`min-h-[42px] rounded-xl font-bold border ${
                     newbornSex === 'female'
                       ? 'bg-[#15693E] text-white border-[#15693E]'
                       : 'bg-[#F7F8F6] border-[#E2E6DF]'
@@ -835,7 +835,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setNewbornSex('male')}
-                  className={`min-h-[48px] rounded-xl font-bold border ${
+                  className={`min-h-[42px] rounded-xl font-bold border ${
                     newbornSex === 'male'
                       ? 'bg-[#15693E] text-white border-[#15693E]'
                       : 'bg-[#F7F8F6] border-[#E2E6DF]'
@@ -874,7 +874,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                     key={sp}
                     type="button"
                     onClick={() => setBuySpecies(sp)}
-                    className={`min-h-[44px] rounded-xl text-sm font-bold border ${
+                    className={`min-h-[40px] rounded-xl text-sm font-bold border ${
                       buySpecies === sp
                         ? 'bg-[#15693E] text-white border-[#15693E]'
                         : 'bg-[#F7F8F6] border-[#E2E6DF]'
@@ -888,7 +888,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setBuySex('male')}
-                  className={`min-h-[44px] rounded-xl text-sm font-bold border ${
+                  className={`min-h-[40px] rounded-xl text-sm font-bold border ${
                     buySex === 'male'
                       ? 'bg-[#15693E] text-white border-[#15693E]'
                       : 'bg-[#F7F8F6] border-[#E2E6DF]'
@@ -899,7 +899,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setBuySex('female')}
-                  className={`min-h-[44px] rounded-xl text-sm font-bold border ${
+                  className={`min-h-[40px] rounded-xl text-sm font-bold border ${
                     buySex === 'female'
                       ? 'bg-[#15693E] text-white border-[#15693E]'
                       : 'bg-[#F7F8F6] border-[#E2E6DF]'
@@ -911,7 +911,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
               <select
                 value={buyBarnId}
                 onChange={(e) => setBuyBarnId(e.target.value)}
-                className="w-full min-h-[48px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[42px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 {barns.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -951,7 +951,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setSaleMode('per_kg')}
-                  className={`min-h-[46px] rounded-xl text-sm font-bold border ${
+                  className={`min-h-[40px] rounded-xl text-sm font-bold border ${
                     saleMode === 'per_kg'
                       ? 'bg-[#15693E] text-white border-[#15693E]'
                       : 'bg-[#F7F8F6] border-[#E2E6DF]'
@@ -962,7 +962,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setSaleMode('per_head')}
-                  className={`min-h-[46px] rounded-xl text-sm font-bold border ${
+                  className={`min-h-[40px] rounded-xl text-sm font-bold border ${
                     saleMode === 'per_head'
                       ? 'bg-[#15693E] text-white border-[#15693E]'
                       : 'bg-[#F7F8F6] border-[#E2E6DF]'
@@ -1010,7 +1010,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 placeholder="السبب (اختياري)"
                 value={deadNotes}
                 onChange={(e) => setDeadNotes(e.target.value)}
-                className="w-full min-h-[48px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[42px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
             </div>
           )}

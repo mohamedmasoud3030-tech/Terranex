@@ -17,7 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
-import { PageHero } from '../components/PageHero';
+import { PageStats } from '../components/PageStats';
 import { farmRepo, type AnimalProfileBundle, type UndoToken } from '../data/repository';
 import { computeSalePrice, daysDiff, getTodayIsoDate } from '../domain/calculations';
 import type {
@@ -511,7 +511,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                   setHeaderMenuOpen(false);
                   setConfirmDeleteOpen(true);
                 }}
-                className="w-full min-h-[44px] px-3 rounded-lg text-sm font-bold text-[#C81E1E] hover:bg-[#FEF2F2] flex items-center gap-2"
+                className="w-full min-h-[40px] px-3 rounded-lg text-sm font-bold text-[#C81E1E] hover:bg-[#FEF2F2] flex items-center gap-2"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>حذف ملف الرأس</span>
@@ -521,19 +521,14 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
         </div>
       </div>
 
-      <PageHero
-        kicker={`آخر وزن مسجل · ${formatArabicDate(latestWeightRecord?.measured_at ?? animal.entry_date)}`}
-        value={
-          weightMetrics.latestWeightKg !== null ? formatNumber(weightMetrics.latestWeightKg) : '—'
-        }
-        unit="كجم"
-        chip={statusLabel(animal.status)}
-        stats={[
+      <PageStats
+        items={[
           {
-            value:
-              weightMetrics.entryWeightKg !== null
-                ? formatNumber(weightMetrics.entryWeightKg)
-                : '—',
+            value: weightMetrics.latestWeightKg !== null ? formatNumber(weightMetrics.latestWeightKg) : '—',
+            label: 'آخر وزن (كجم)',
+          },
+          {
+            value: weightMetrics.entryWeightKg !== null ? formatNumber(weightMetrics.entryWeightKg) : '—',
             label: 'وزن الدخول',
           },
           {
@@ -545,23 +540,14 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
           },
           { value: formatNumber(ageDays), label: 'العمر (يوم)' },
         ]}
-        footer={
-          <>
-            <span>
-              {animal.ear_tag} · {barn?.name ?? 'بدون عنبر'}
-            </span>
-            <span className="text-white/80">
-              {weightMetrics.count > 0 ? `${formatNumber(weightMetrics.count)} قياس وزن` : 'مفيش قياسات'}
-            </span>
-          </>
-        }
+        note={`${statusLabel(animal.status)} · ${animal.ear_tag} · ${barn?.name ?? 'بدون عنبر'}`}
       />
 
       {/* زر تعديل ظاهر — مش مخبّي في القائمة */}
       <button
         type="button"
         onClick={openEditSheet}
-        className="w-full min-h-[48px] rounded-xl border-2 border-[#15693E] bg-white text-[#15693E] text-base font-bold flex items-center justify-center gap-2"
+        className="w-full min-h-[42px] rounded-xl border-2 border-[#15693E] bg-white text-[#15693E] text-base font-bold flex items-center justify-center gap-2"
       >
         <Pencil className="w-4 h-4" />
         <span>تعديل بيانات الرأس</span>
@@ -598,7 +584,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
             <select
               value={editBarnId}
               onChange={(e) => setEditBarnId(e.target.value)}
-              className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             >
               {barns.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -614,7 +600,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               <select
                 value={editSpecies}
                 onChange={(e) => setEditSpecies(e.target.value as Species)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="cow">أبقار</option>
                 <option value="buffalo">جاموس</option>
@@ -626,7 +612,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               <select
                 value={editSex}
                 onChange={(e) => setEditSex(e.target.value as AnimalSex)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="female">أنثى</option>
                 <option value="male">ذكر</option>
@@ -637,7 +623,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               <select
                 value={editPurpose}
                 onChange={(e) => setEditPurpose(e.target.value as AnimalPurpose)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="breeding">تربية</option>
                 <option value="fattening">تسمين</option>
@@ -649,7 +635,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               <select
                 value={editSource}
                 onChange={(e) => setEditSource(e.target.value as AnimalSource)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="purchase">شراء</option>
                 <option value="born_on_farm">مولود بالمزرعة</option>
@@ -679,7 +665,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                     key={c}
                     type="button"
                     onClick={() => setEditColor(active ? '' : c)}
-                    className={`min-h-[44px] px-3.5 rounded-xl border text-sm font-bold ${
+                    className={`min-h-[40px] px-3.5 rounded-xl border text-sm font-bold ${
                       active
                         ? 'bg-[#15693E] text-white border-[#15693E]'
                         : 'bg-white text-[#141C16] border-[#E2E6DF]'
@@ -708,7 +694,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
             <select
               value={editMotherId}
               onChange={(e) => setEditMotherId(e.target.value)}
-              className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             >
               <option value="">بدون</option>
               {allAnimals
@@ -753,14 +739,14 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
             <button
               type="button"
               onClick={handleConfirmDelete}
-              className="flex-1 min-h-[48px] px-4 rounded-xl bg-[#C81E1E] text-white text-base font-bold"
+              className="flex-1 min-h-[42px] px-4 rounded-xl bg-[#C81E1E] text-white text-base font-bold"
             >
               نعم، حذف
             </button>
             <button
               type="button"
               onClick={() => setConfirmDeleteOpen(false)}
-              className="min-h-[48px] px-5 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-base font-bold text-[#141C16]"
+              className="min-h-[42px] px-5 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-base font-bold text-[#141C16]"
             >
               إلغاء
             </button>
@@ -957,8 +943,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                     setOtherActionsOpen(false);
                     setModal('isolation');
                   }}
-                  className="btn"
-                  style={{ background: '#FFF7ED', borderColor: '#FED7AA', color: '#C2410C' }}
+                  className="btn bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]"
                 >
                   <ShieldAlert className="w-4 h-4" />
                   <span>عزل</span>
@@ -986,7 +971,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                   setErrorMsg(null);
                   setModal('status');
                 }}
-                className={`min-h-[46px] px-3 py-2 rounded-xl border text-sm font-bold ${
+                className={`min-h-[40px] px-3 py-2 rounded-xl border text-sm font-bold ${
                   activeWithdrawal
                     ? 'border-[#FECACA] bg-[#FEF2F2] text-[#C81E1E]'
                     : 'border-[#E2E6DF] bg-[#F7F8F6] text-[#141C16]'
@@ -1267,7 +1252,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               placeholder="ملاحظة"
               value={weightNotes}
               onChange={(e) => setWeightNotes(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
           </form>
         )}
@@ -1281,7 +1266,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               placeholder="وصف الحالة *"
               value={healthDesc}
               onChange={(e) => setHealthDesc(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
             <input
               required
@@ -1289,7 +1274,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               placeholder="العلاج / الدواء *"
               value={healthTreatment}
               onChange={(e) => setHealthTreatment(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
             <div>
               <KeypadNumberField label="فترة الأمان (أيام)" value={withdrawalDays} onChange={setWithdrawalDays} />
@@ -1299,7 +1284,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               placeholder="ملاحظات"
               value={healthNotes}
               onChange={(e) => setHealthNotes(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
           </form>
         )}
@@ -1310,7 +1295,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               required
               value={moveBarnId}
               onChange={(e) => setMoveBarnId(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             >
               {barns
                 .filter((b) => b.id !== animal.barn_id)
@@ -1326,7 +1311,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               placeholder="ملاحظة"
               value={moveNotes}
               onChange={(e) => setMoveNotes(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
           </form>
         )}
@@ -1340,7 +1325,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               placeholder="سبب العزل *"
               value={isoReason}
               onChange={(e) => setIsoReason(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
           </form>
         )}
@@ -1357,7 +1342,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
             <select
               value={newStatus}
               onChange={(e) => setNewStatus(e.target.value as AnimalStatus)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             >
               <option value="sold">مباعة</option>
               <option value="slaughtered">مذبوحة</option>
@@ -1370,7 +1355,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => setPricingMode('per_kg')}
-                    className={`min-h-[46px] rounded-xl text-sm font-bold border ${
+                    className={`min-h-[40px] rounded-xl text-sm font-bold border ${
                       pricingMode === 'per_kg'
                         ? 'bg-[#15693E] text-white border-[#15693E]'
                         : 'bg-[#F7F8F6] text-[#141C16]'
@@ -1381,7 +1366,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => setPricingMode('per_head')}
-                    className={`min-h-[46px] rounded-xl text-sm font-bold border ${
+                    className={`min-h-[40px] rounded-xl text-sm font-bold border ${
                       pricingMode === 'per_head'
                         ? 'bg-[#15693E] text-white border-[#15693E]'
                         : 'bg-[#F7F8F6] text-[#141C16]'
@@ -1431,7 +1416,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
               placeholder="بيانات الطلوقة"
               value={sireInfo}
               onChange={(e) => setSireInfo(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             />
           </form>
         )}

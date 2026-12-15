@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Baby,
+  CalendarCheck,
   CheckCircle2,
   CheckSquare,
   ClipboardCheck,
@@ -28,9 +29,11 @@ import { UndoToast } from './components/UndoToast';
 import { farmRepo, type SyncStatusInfo, type UndoToken } from './data/repository';
 import type { AnimalFilter } from './domain/types';
 import { ModalHistoryProvider, useModalHistoryContext } from './hooks/useModalHistory';
+import { useLandingBookings } from './hooks/useLandingBookings';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { getSupabaseClient } from './lib/supabase';
 import { AnimalProfileScreen } from './screens/AnimalProfileScreen';
+import { BookingsScreen } from './screens/BookingsScreen';
 import { BarnsScreen } from './screens/BarnsScreen';
 import { BreedingScreen } from './screens/BreedingScreen';
 import { DailyCheckScreen } from './screens/DailyCheckScreen';
@@ -79,7 +82,15 @@ function useKeyboardViewportVars() {
   }, []);
 }
 
-type TabKey = 'today' | 'barns' | 'daily_check' | 'feed' | 'breeding' | 'financials' | 'settings';
+type TabKey =
+  | 'today'
+  | 'barns'
+  | 'daily_check'
+  | 'feed'
+  | 'breeding'
+  | 'bookings'
+  | 'financials'
+  | 'settings';
 
 interface PageViewState {
   activeTab: TabKey;
@@ -148,6 +159,15 @@ const AppShell: React.FC = () => {
     queueItems: [],
   });
   const [refreshTick, setRefreshTick] = useState(0);
+  const {
+    bookings,
+    newCount: newBookingsCount,
+    loading: bookingsLoading,
+    error: bookingsError,
+    busyId: bookingBusyId,
+    reload: reloadBookings,
+    setStatus: setBookingStatus,
+  } = useLandingBookings(refreshTick);
   const [ready, setReady] = useState(false);
 
   const mainScrollRef = useRef<HTMLElement | null>(null);
@@ -480,6 +500,7 @@ const AppShell: React.FC = () => {
     { key: 'daily_check', label: 'الجولة اليومية', icon: <ClipboardCheck className="w-5 h-5" /> },
     { key: 'feed', label: 'العلف', icon: <Package className="w-5 h-5" /> },
     { key: 'breeding', label: 'الولادات', icon: <Baby className="w-5 h-5" /> },
+    { key: 'bookings', label: 'الحجوزات', icon: <CalendarCheck className="w-5 h-5" /> },
     { key: 'financials', label: 'الحسابات والمصروفات', icon: <Wallet className="w-5 h-5" /> },
     { key: 'settings', label: 'الإعدادات والحساب', icon: <Settings className="w-5 h-5" /> },
   ];
@@ -510,6 +531,15 @@ const AppShell: React.FC = () => {
       tint: '#FBF5E9',
       darkTint: '#262014',
       darkColor: '#e3c78a',
+    },
+    {
+      key: 'bookings',
+      label: 'الحجوزات',
+      icon: <CalendarCheck className="w-6 h-6" />,
+      color: '#0F766E',
+      tint: '#EFFCF9',
+      darkTint: '#122A26',
+      darkColor: '#6fd3bd',
     },
     {
       key: 'financials',
@@ -552,7 +582,7 @@ const AppShell: React.FC = () => {
           <button
             type="button"
             onClick={() => setQuickAddOpen(true)}
-            className="w-full min-h-[48px] px-4 rounded-2xl bg-[#15693E] text-white font-bold flex items-center justify-center gap-2 hover:bg-[#115532]"
+            className="w-full min-h-[42px] px-4 rounded-2xl bg-[#15693E] text-white font-bold flex items-center justify-center gap-2 hover:bg-[#115532]"
           >
             <Plus className="w-5 h-5" />
             <span>تسجيل سريع</span>
@@ -567,7 +597,7 @@ const AppShell: React.FC = () => {
                 key={item.key}
                 type="button"
                 onClick={() => navigateTo(item.key)}
-                className={`w-full min-h-[48px] px-4 py-2 rounded-xl flex items-center gap-3 text-sm font-bold transition-colors whitespace-nowrap ${
+                className={`w-full min-h-[42px] px-4 py-2 rounded-xl flex items-center gap-3 text-sm font-bold transition-colors whitespace-nowrap ${
                   active ? 'bg-[#15693E] text-white' : 'text-[#141C16] hover:bg-[#F7F8F6]'
                 }`}
               >
@@ -734,6 +764,16 @@ const AppShell: React.FC = () => {
                 onOpenAnimal={openAnimal}
                 onDataChanged={triggerRefresh}
               />
+            ) : activeTab === 'bookings' ? (
+              <BookingsScreen
+                bookings={bookings}
+                newCount={newBookingsCount}
+                loading={bookingsLoading}
+                error={bookingsError}
+                busyId={bookingBusyId}
+                onSetStatus={setBookingStatus}
+                onReload={reloadBookings}
+              />
             ) : activeTab === 'financials' ? (
               <FinancialsScreen
                 refreshTick={refreshTick}
@@ -761,9 +801,8 @@ const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('today')}
-              className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs"
+              className="min-h-[42px] flex flex-col items-center justify-center gap-0.5 text-xs text-[#15693E]"
               style={{
-                color: '#15693E',
                 opacity: !selectedAnimalId && activeTab === 'today' ? 1 : 0.6,
                 fontWeight: !selectedAnimalId && activeTab === 'today' ? 800 : 600,
               }}
@@ -775,9 +814,8 @@ const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('barns')}
-              className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs"
+              className="min-h-[42px] flex flex-col items-center justify-center gap-0.5 text-xs text-[#3F5A6B]"
               style={{
-                color: '#3F5A6B',
                 opacity: !selectedAnimalId && activeTab === 'barns' ? 1 : 0.6,
                 fontWeight: !selectedAnimalId && activeTab === 'barns' ? 800 : 600,
               }}
@@ -792,7 +830,7 @@ const AppShell: React.FC = () => {
                 setMoreMenuOpen(false);
                 setQuickAddOpen(true);
               }}
-              className="min-h-[48px] mx-1 rounded-2xl text-white flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold shadow-sm active:scale-[0.97]"
+              className="min-h-[42px] mx-1 rounded-2xl text-white flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold shadow-sm active:scale-[0.97]"
               style={{ background: '#1C7A4A' }}
             >
               <Plus className="w-5 h-5" />
@@ -802,9 +840,8 @@ const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => setMoreMenuOpen((prev) => !prev)}
-              className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xs"
+              className="min-h-[42px] flex flex-col items-center justify-center gap-0.5 text-xs text-[#526056]"
               style={{
-                color: '#526056',
                 opacity: isMoreActive || moreMenuOpen ? 1 : 0.6,
                 fontWeight: isMoreActive || moreMenuOpen ? 800 : 600,
               }}
@@ -842,7 +879,14 @@ const AppShell: React.FC = () => {
                 }}
               >
                 <span style={{ color: darkMode ? item.darkColor : item.color }}>{item.icon}</span>
-                <span>{item.label}</span>
+                <span className="flex items-center gap-1.5">
+                  {item.label}
+                  {item.key === 'bookings' && newBookingsCount > 0 && (
+                    <span className="min-w-[20px] h-5 px-1 rounded-full bg-[#C2410C] text-white text-[11px] font-extrabold flex items-center justify-center">
+                      {newBookingsCount}
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}

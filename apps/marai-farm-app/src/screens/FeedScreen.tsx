@@ -3,7 +3,7 @@ import { KeypadNumberField } from '../components/KeypadNumberField';
 import { DateField } from '../components/DateField';
 import { AlertTriangle, ArrowDownLeft, Plus, ShoppingBag } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
-import { PageHero } from '../components/PageHero';
+import { PageStats } from '../components/PageStats';
 import { farmRepo } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import type {
@@ -136,22 +136,18 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
 
   return (
     <div className="space-y-6">
-      <PageHero
-        kicker="إجمالي العلف في المخزن"
-        value={formatNumber(Math.round(totalStockKg))}
-        unit="كجم"
-        chip={`${formatNumber(items.filter((i) => !i.deleted_at).length)} أصناف`}
-        footer={
-          feedDaysCover === null ? (
-            <span>مفيش معدل استهلاك مسجل</span>
-          ) : (
-            <>
-              <span>يكفي {formatNumber(feedDaysCover)} يوم</span>
-              <span className="text-white/80">
-                {lowCount > 0 ? `${formatNumber(lowCount)} صنف قارب على النفاد` : 'الأرصدة آمنة'}
-              </span>
-            </>
-          )
+      <PageStats
+        items={[
+          { value: formatNumber(Math.round(totalStockKg)), label: 'كجم في المخزن' },
+          { value: formatNumber(items.filter((i) => !i.deleted_at).length), label: 'أصناف' },
+          ...(feedDaysCover === null ? [] : [{ value: formatNumber(feedDaysCover), label: 'يوم يكفي' }]),
+        ]}
+        note={
+          feedDaysCover === null
+            ? 'مفيش معدل استهلاك مسجل'
+            : lowCount > 0
+              ? `${formatNumber(lowCount)} صنف قارب على النفاد`
+              : 'الأرصدة آمنة'
         }
       />
 
@@ -332,7 +328,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
               <select
                 value={feedId}
                 onChange={(e) => setFeedId(e.target.value)}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 {items.map((i) => (
                   <option key={i.id} value={i.id}>
@@ -346,7 +342,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
               <select
                 value={issueBarnId}
                 onChange={(e) => setIssueBarnId(e.target.value)}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 {barns.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -378,7 +374,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
               <select
                 value={feedId}
                 onChange={(e) => setFeedId(e.target.value)}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 {items.map((i) => (
                   <option key={i.id} value={i.id}>
@@ -409,7 +405,7 @@ export const FeedScreen: React.FC<FeedScreenProps> = ({ refreshTick, onDataChang
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="مثال: ردة خشنة"
-                className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">

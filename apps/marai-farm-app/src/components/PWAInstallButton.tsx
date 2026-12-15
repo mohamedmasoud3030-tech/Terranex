@@ -18,7 +18,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'compact' | 'full' }> = ({
       <button
         type="button"
         onClick={install}
-        className={`min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-[#15693E] text-white font-semibold transition-colors hover:bg-[#115532] active:scale-[0.98] whitespace-nowrap shrink-0 ${
+        className={`min-h-[40px] flex items-center justify-center gap-2 rounded-xl bg-[#15693E] text-white font-semibold transition-colors hover:bg-[#115532] active:scale-[0.98] whitespace-nowrap shrink-0 ${
           variant === 'full' ? 'w-full px-5 py-3 text-base' : 'px-4 py-2 text-sm'
         }`}
       >
@@ -34,7 +34,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'compact' | 'full' }> = ({
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className={`min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-[#15693E] text-[#15693E] bg-white font-semibold transition-colors hover:bg-[#15693E]/5 whitespace-nowrap shrink-0 ${
+          className={`min-h-[40px] flex items-center justify-center gap-2 rounded-xl border border-[#15693E] text-[#15693E] bg-white font-semibold transition-colors hover:bg-[#15693E]/5 whitespace-nowrap shrink-0 ${
             variant === 'full' ? 'w-full px-5 py-3 text-base' : 'px-4 py-2 text-sm'
           }`}
         >
@@ -51,7 +51,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'compact' | 'full' }> = ({
             <button
               type="button"
               onClick={() => setShowIOSGuide(false)}
-              className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold hover:bg-[#115532]"
+              className="w-full min-h-[42px] rounded-xl bg-[#15693E] text-white font-bold hover:bg-[#115532]"
             >
               فهمت
             </button>

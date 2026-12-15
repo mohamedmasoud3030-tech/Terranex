@@ -39,7 +39,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({ token, onDismiss }) => {
             type="button"
             onClick={onDismiss}
             aria-label="إغلاق"
-            className="min-h-[44px] min-w-[36px] flex items-center justify-center text-white/70 hover:text-white"
+            className="min-h-[40px] min-w-[36px] flex items-center justify-center text-white/70 hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>

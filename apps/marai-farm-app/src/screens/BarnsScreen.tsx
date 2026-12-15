@@ -19,7 +19,7 @@ import {
   Pencil,
 } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
-import { PageHero } from '../components/PageHero';
+import { PageStats } from '../components/PageStats';
 import { speciesColors, statusColors, herdCardColors, barnFocusColor } from '../utils/colors';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
@@ -337,7 +337,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             type="text"
             value={editBarnName}
             onChange={(e) => setEditBarnName(e.target.value)}
-            className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -346,7 +346,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             <select
               value={editBarnFocus}
               onChange={(e) => setEditBarnFocus(e.target.value as Species | 'mixed')}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             >
               <option value="cow">أبقار</option>
               <option value="buffalo">جاموس</option>
@@ -370,7 +370,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             value={editBarnNotes}
             onChange={(e) => setEditBarnNotes(e.target.value)}
             placeholder="ملاحظات اختيارية..."
-            className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
           />
         </div>
       </form>
@@ -501,14 +501,14 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 key={animal.id}
                 type="button"
                 onClick={() => onOpenAnimal(animal.id)}
-                className="w-full min-h-[68px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-right hover:bg-[#F7F8F6]"
+                className="w-full min-h-[58px] px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3 text-right hover:bg-[#F7F8F6]"
                 style={{
                   boxShadow: `inset -4px 0 0 ${speciesColors[animal.species].dot}`,
                 }}
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono font-bold text-lg text-[#141C16]">
+                    <span className="font-mono font-bold text-base text-[#141C16]">
                       {animal.ear_tag}
                     </span>
                     <span className="text-[#2F3A32]">·</span>
@@ -540,7 +540,6 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                     status={animal.status}
                     isolated={activeIsolatedIds.has(animal.id)}
                   />
-                  <span className="text-xs font-semibold text-[#15693E]">عرض الملف</span>
                 </div>
               </button>
             ))
@@ -661,7 +660,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 value={selectedBarnId || targetBarnId}
                 onChange={(e) => setTargetBarnId(e.target.value)}
                 disabled={Boolean(selectedBarnId)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 {barns.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -675,7 +674,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               <select
                 value={species}
                 onChange={(e) => setSpecies(e.target.value as Species)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="cow">أبقار</option>
                 <option value="buffalo">جاموس</option>
@@ -687,7 +686,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               <select
                 value={sex}
                 onChange={(e) => setSex(e.target.value as AnimalSex)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="female">أنثى</option>
                 <option value="male">ذكر</option>
@@ -698,7 +697,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               <select
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value as AnimalPurpose)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="breeding">تربية</option>
                 <option value="fattening">تسمين</option>
@@ -710,7 +709,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               <select
                 value={source}
                 onChange={(e) => setSource(e.target.value as AnimalSource)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="purchase">شراء</option>
                 <option value="born_on_farm">مولود بالمزرعة</option>
@@ -755,7 +754,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               <select
                 value={motherId}
                 onChange={(e) => setMotherId(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               >
                 <option value="">غير محددة</option>
                 {femaleAnimals.map((m) => (
@@ -778,7 +777,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             value={animalNotes}
             onChange={(e) => setAnimalNotes(e.target.value)}
             placeholder="ملاحظات اختيارية..."
-            className="w-full min-h-[46px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
           />
         </form>
       </BottomSheetModal>
@@ -839,56 +838,45 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
   return (
     <div className="space-y-6">
-      <PageHero
-        kicker="الرؤوس الموجودة في المزرعة"
-        value={formatNumber(presentAnimals.length)}
-        unit="رأس"
-        chip={`${formatNumber(barns.length)} عنابر`}
-        stats={[
-          {
-            value: formatNumber(calvesMale),
-            label: 'عجول ذكور',
-            tint: herdCardColors.calvesMale,
-            onClick: () => onChangeAnimalFilter('calves_male'),
-          },
-          {
-            value: formatNumber(calvesFemale),
-            label: 'عجول إناث',
-            tint: herdCardColors.calvesFemale,
-            onClick: () => onChangeAnimalFilter('calves_female'),
-          },
-          {
-            value: formatNumber(sheepMale),
-            label: 'خرفان ذكور',
-            tint: herdCardColors.sheepMale,
-            onClick: () => onChangeAnimalFilter('sheep_male'),
-          },
-          {
-            value: formatNumber(sheepFemale),
-            label: 'خرفان إناث',
-            tint: herdCardColors.sheepFemale,
-            onClick: () => onChangeAnimalFilter('sheep_female'),
-          },
-          {
-            value: formatNumber(bornOnFarm),
-            label: 'مواليد',
-            onClick: () => onChangeAnimalFilter('born'),
-            wide: true,
-          },
+      <PageStats
+        items={[
+          { value: formatNumber(presentAnimals.length), label: 'رأس' },
+          { value: formatNumber(barns.length), label: 'عنابر' },
+          { value: formatNumber(calvesMale + calvesFemale), label: 'عجول' },
+          { value: formatNumber(sheepMale + sheepFemale), label: 'خرفان' },
+          { value: formatNumber(bornOnFarm), label: 'مواليد' },
         ]}
-        footer={
-          barns.length === 0 ? (
-            <span>لسه مفيش عنابر — ابدأ بإضافة أول عنبر</span>
-          ) : barns.every((b) => barnsCheckedToday.has(b.id)) ? (
-            <span>جولات العنابر خلصت النهاردة</span>
-          ) : (
-            <span>
-              متبقي {formatNumber(barns.filter((b) => !barnsCheckedToday.has(b.id)).length)} عنبر من{' '}
-              {formatNumber(barns.length)}
-            </span>
-          )
+        note={
+          barns.length === 0
+            ? 'لسه مفيش عنابر — ابدأ بإضافة أول عنبر'
+            : barns.every((b) => barnsCheckedToday.has(b.id))
+              ? 'جولات العنابر خلصت النهاردة'
+              : `متبقي ${formatNumber(barns.filter((b) => !barnsCheckedToday.has(b.id)).length)} عنبر من ${formatNumber(barns.length)}`
         }
       />
+
+      <div className="flex flex-wrap gap-1.5">
+        {([
+          ['calves_male', 'عجول ذكور'],
+          ['calves_female', 'عجول إناث'],
+          ['sheep_male', 'خرفان ذكور'],
+          ['sheep_female', 'خرفان إناث'],
+          ['born', 'مواليد'],
+        ] as Array<[AnimalFilter, string]>).map(([filterKey, label]) => (
+          <button
+            key={filterKey}
+            type="button"
+            onClick={() => onChangeAnimalFilter(filterKey)}
+            className={`min-h-[34px] px-2.5 rounded-xl border text-[11px] font-bold ${
+              animalFilter === filterKey
+                ? 'bg-[#15693E] border-[#15693E] text-white'
+                : 'bg-white border-[#E2E6DF] text-[#2F3A32]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       {animalFilter !== 'all' ? (
         <section className="space-y-2">
@@ -923,12 +911,12 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                   key={animal.id}
                   type="button"
                   onClick={() => onOpenAnimal(animal.id)}
-                  className="w-full min-h-[68px] px-4 py-3.5 flex items-center justify-between gap-4 text-right hover:bg-[#F7F8F6]"
+                  className="w-full min-h-[58px] px-3 py-2.5 flex items-center justify-between gap-3 text-right hover:bg-[#F7F8F6]"
                   style={{ boxShadow: `inset -4px 0 0 ${speciesColors[animal.species].dot}` }}
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-bold text-lg text-[#141C16]">{animal.ear_tag}</span>
+                      <span className="font-mono font-bold text-base text-[#141C16]">{animal.ear_tag}</span>
                       <span className="text-[#2F3A32]">·</span>
                       <span
                         className="text-sm font-bold"
@@ -954,7 +942,6 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                         ? `${formatNumber(latestWeights.get(animal.id) as number)} كجم`
                         : 'مفيش وزن'}
                     </span>
-                    <span className="text-xs font-semibold text-[#15693E]">عرض الملف</span>
                   </div>
                 </button>
               ))
@@ -1037,74 +1024,68 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             return (
               <div
                 key={barn.id}
-                className="rounded-2xl bg-white border-2 p-5 flex flex-col justify-between gap-4"
-                style={{ borderColor: barnFocusColor(barn.species_focus) }}
+                className="rounded-2xl bg-white border border-[#E2E6DF] p-3.5 flex flex-col gap-2.5"
+                style={{ boxShadow: `inset -4px 0 0 ${barnFocusColor(barn.species_focus)}` }}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-lg font-bold text-[#141C16]">{barn.name}</h3>
-                    <div className="text-xs text-[#2F3A32] mt-1 flex items-center gap-1.5">
-                      <span
-                        className="inline-block w-2 h-2 rounded-full"
-                        style={{ background: barnFocusColor(barn.species_focus) }}
-                      />
-                      <span>
-                        {speciesLabel(barn.species_focus)} · السعة {formatNumber(barn.capacity)} رأس
-                      </span>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-extrabold text-[#141C16] truncate">{barn.name}</h3>
+                    <div className="text-[11px] font-medium text-[#526056] mt-0.5 truncate">
+                      {speciesLabel(barn.species_focus)} · السعة {formatNumber(barn.capacity)} رأس
                     </div>
                   </div>
-                  <div className="text-left">
-                    <div className="text-2xl font-bold text-[#141C16] tabular-nums">
+                  <div className="text-left shrink-0">
+                    <span className="text-xl font-extrabold text-[#141C16] tabular-nums">
                       {formatNumber(presentCount)}
-                    </div>
-                    <div className="text-xs text-[#2F3A32]">موجودة</div>
-                  </div>
-                </div>
-
-                <div className="text-xs text-[#2F3A32] tabular-nums leading-5">
-                  <div>
-                    الوزن:{' '}
-                    <span className="font-bold text-[#141C16]">
-                      {weighed.length > 0 ? `${formatNumber(Math.round(totalWeight))} كجم` : '—'}
-                    </span>{' '}
-                    · المتوسط:{' '}
-                    <span className="font-bold text-[#141C16]">
-                      {avgWeight !== null ? `${formatNumber(Math.round(avgWeight))} كجم` : '—'}
                     </span>
-                  </div>
-                  <div>
-                    القيمة:{' '}
-                    <span className="font-bold text-[#141C16]">
-                      {priced.length > 0 ? money(totalValue) : '—'}
-                    </span>{' '}
-                    · {formatNumber(presentCount)} رأس
+                    <span className="text-[11px] font-bold text-[#526056] mr-1">موجودة</span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E2E6DF] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold">
+                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#F7F8F6] px-1.5 py-1.5 text-center">
+                  <div>
+                    <div className="text-[10px] font-bold text-[#526056]">الوزن</div>
+                    <div className="text-xs font-extrabold text-[#141C16] tabular-nums">
+                      {weighed.length > 0 ? `${formatNumber(Math.round(totalWeight))}` : '—'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold text-[#526056]">المتوسط</div>
+                    <div className="text-xs font-extrabold text-[#141C16] tabular-nums">
+                      {avgWeight !== null ? `${formatNumber(Math.round(avgWeight))}` : '—'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold text-[#526056]">القيمة</div>
+                    <div className="text-xs font-extrabold text-[#141C16] tabular-nums">
+                      {priced.length > 0 ? money(totalValue) : '—'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 text-[11px] font-bold min-w-0">
                     {!checkedToday ? (
                       <>
-                        <ClipboardCheck className="w-4 h-4 text-[#C2410C]" />
-                        <span className="text-[#C2410C]">لم تتم جولة اليوم</span>
+                        <ClipboardCheck className="w-3.5 h-3.5 text-[#C2410C] shrink-0" />
+                        <span className="text-[#C2410C] truncate">لم تتم جولة اليوم</span>
                       </>
                     ) : hasAbnormal ? (
                       <>
-                        <AlertTriangle className="w-4 h-4 text-[#C81E1E]" />
-                        <span className="text-[#C81E1E]">حالة غير طبيعية</span>
+                        <AlertTriangle className="w-3.5 h-3.5 text-[#C81E1E] shrink-0" />
+                        <span className="text-[#C81E1E] truncate">حالة غير طبيعية</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-4 h-4 text-[#15693E]" />
-                        <span className="text-[#15693E]">جولة اليوم سليمة</span>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#15693E] shrink-0" />
+                        <span className="text-[#15693E] truncate">جولة اليوم سليمة</span>
                       </>
                     )}
                   </div>
-
                   <button
                     type="button"
                     onClick={() => onSelectBarn(barn.id)}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F7F8F6] text-sm font-semibold text-[#141C16]"
+                    className="min-h-[34px] px-3 rounded-xl bg-[#F7F8F6] text-[11px] font-bold text-[#141C16] shrink-0"
                   >
                     عرض الرؤوس
                   </button>
@@ -1161,7 +1142,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                         await farmRepo.exitIsolation(iso.id, getTodayIsoDate());
                         onDataChanged();
                       }}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-xs font-semibold"
+                      className="min-h-[40px] px-4 py-2 rounded-xl bg-[#15693E] text-white text-xs font-semibold"
                     >
                       إخراج من العزل اليوم
                     </button>
@@ -1240,13 +1221,13 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             value={barnName}
             onChange={(e) => setBarnName(e.target.value)}
             placeholder="اسم العنبر *"
-            className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
           />
           <div className="grid grid-cols-2 gap-3">
             <select
               value={barnFocus}
               onChange={(e) => setBarnFocus(e.target.value as Species | 'mixed')}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             >
               <option value="cow">أبقار</option>
               <option value="buffalo">جاموس</option>
@@ -1281,13 +1262,13 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             value={vaxName}
             onChange={(e) => setVaxName(e.target.value)}
             placeholder="اسم التحصين (مثال: الحمى القلاعية) *"
-            className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
           />
           <div className="grid grid-cols-2 gap-3">
             <select
               value={vaxBarnId}
               onChange={(e) => setVaxBarnId(e.target.value)}
-              className="w-full min-h-[48px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
             >
               {barns.map((b) => (
                 <option key={b.id} value={b.id}>

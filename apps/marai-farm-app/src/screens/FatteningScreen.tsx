@@ -335,7 +335,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNewCycle(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="min-h-[40px] min-w-[44px] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -348,7 +348,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 value={cycleName}
                 onChange={(e) => setCycleName(e.target.value)}
                 placeholder="مثال: دورة تسمين الربيع 2027"
-                className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -357,7 +357,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 <select
                   value={cycleBarnId}
                   onChange={(e) => setCycleBarnId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   {barns.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -371,7 +371,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 <select
                   value={cycleSpecies}
                   onChange={(e) => setCycleSpecies(e.target.value as Species)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   <option value="cow">أبقار</option>
                   <option value="buffalo">جاموس</option>
@@ -383,7 +383,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               <label className="block text-xs font-semibold text-[#526056] mb-1">تاريخ البداية</label>
               <DateField value={cycleDate} onChange={setCycleDate} size="sm" />
             </div>
-            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
+            <button type="submit" className="w-full min-h-[42px] rounded-xl bg-[#15693E] text-white font-bold">
               بدء الدورة
             </button>
           </form>
@@ -402,7 +402,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setShowBatchBuy(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="min-h-[40px] min-w-[44px] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -419,7 +419,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                   required
                   value={batchCycleId}
                   onChange={(e) => setBatchCycleId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   {cycles
                     .filter((c) => c.cycle.status === 'open')
@@ -435,7 +435,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 <select
                   value={batchTraderId}
                   onChange={(e) => setBatchTraderId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   <option value="">بدون تاجر محدد</option>
                   {traders
@@ -455,7 +455,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 <select
                   value={batchDistMode}
                   onChange={(e) => setBatchDistMode(e.target.value as 'by_weight' | 'equal')}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   <option value="by_weight">حسب وزن الدخول</option>
                   <option value="equal">بالتساوي على الرؤوس</option>
@@ -466,7 +466,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                 <select
                   value={batchPayMode}
                   onChange={(e) => setBatchPayMode(e.target.value as PaymentMode)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
+                  className="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-sm"
                 >
                   <option value="cash">نقدي بالكامل</option>
                   <option value="credit">آجل / دفعة مقدمة</option>
@@ -520,7 +520,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
                       next[idx].sex = e.target.value as AnimalSex;
                       setBatchHeads(next);
                     }}
-                    className="col-span-3 min-h-[44px] px-2 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-xs"
+                    className="col-span-3 min-h-[40px] px-2 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-xs"
                   >
                     <option value="male">ذكر</option>
                     <option value="female">أنثى</option>
@@ -543,7 +543,7 @@ export const FatteningScreen: React.FC<FatteningScreenProps> = ({
               ))}
             </div>
 
-            <button type="submit" className="w-full min-h-[48px] rounded-xl bg-[#15693E] text-white font-bold">
+            <button type="submit" className="w-full min-h-[42px] rounded-xl bg-[#15693E] text-white font-bold">
               تأكيد شراء الدفعة وتوزيع السعر
             </button>
           </form>

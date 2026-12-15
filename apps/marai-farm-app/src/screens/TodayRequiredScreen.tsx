@@ -253,7 +253,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
                 key={item.label}
                 type="button"
                 onClick={() => onOpenAnimalFilter(item.filter)}
-                className="min-h-[46px] rounded-xl px-1 py-1.5 flex flex-col items-center justify-center active:opacity-90"
+                className="min-h-[40px] rounded-xl px-1 py-1.5 flex flex-col items-center justify-center active:opacity-90"
                 style={{ background: item.tint }}
                 aria-label={`عرض قايمة ${item.label}`}
               >
@@ -424,7 +424,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
           </div>
         ) : (
           <div className="rounded-2xl bg-white border border-[#E2E6DF] divide-y divide-[#E2E6DF] overflow-hidden">
-            {summary.recentActivity.slice(0, 3).map((row) => {
+            {summary.recentActivity.slice(0, 5).map((row) => {
               const tone =
                 row.type === 'بلاغ'
                   ? 'bg-[#FEF2F2] text-[#C81E1E]'
@@ -438,7 +438,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
               const when = new Date(row.at);
               const dateText = Number.isNaN(when.getTime())
                 ? row.at.slice(0, 10)
-                : when.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' });
+                : `${when.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' })} · ${when.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`;
               const content = (
                 <>
                   <div className="flex items-center gap-2.5 min-w-0">

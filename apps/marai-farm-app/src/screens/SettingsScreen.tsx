@@ -438,7 +438,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 placeholder="البريد الإلكتروني"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
               <input
                 required
@@ -448,7 +448,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 placeholder="كلمة المرور (6 أحرف على الأقل)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
+                className="w-full min-h-[40px] px-3.5 rounded-xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
             </div>
 
@@ -467,7 +467,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full sm:w-auto min-h-[46px] px-6 rounded-xl bg-[#15693E] text-white text-sm font-bold disabled:opacity-60"
+              className="w-full sm:w-auto min-h-[40px] px-6 rounded-xl bg-[#15693E] text-white text-sm font-bold disabled:opacity-60"
             >
               {authLoading ? 'جاري التنفيذ...' : 'تسجيل الدخول وحفظ المزرعة'}
             </button>
@@ -558,7 +558,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             type="button"
             disabled={reportBusy !== null}
             onClick={() => handleExportPdf()}
-            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#15693E] text-white text-sm font-bold hover:bg-[#115532] disabled:opacity-60 flex items-center justify-center gap-2"
+            className="min-h-[42px] px-4 py-2.5 rounded-xl bg-[#15693E] text-white text-sm font-bold hover:bg-[#115532] disabled:opacity-60 flex items-center justify-center gap-2"
           >
             <FileDown className="w-4 h-4 shrink-0" />
             <span>{reportBusy === 'pdf' ? 'جاري تجهيز PDF...' : 'تصدير PDF'}</span>
@@ -568,7 +568,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             type="button"
             disabled={reportBusy !== null}
             onClick={() => handlePrintReport()}
-            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-white border-2 border-[#15693E] text-[#15693E] text-sm font-bold hover:bg-[#F0F7F3] disabled:opacity-60 flex items-center justify-center gap-2"
+            className="min-h-[42px] px-4 py-2.5 rounded-xl bg-white border-2 border-[#15693E] text-[#15693E] text-sm font-bold hover:bg-[#F0F7F3] disabled:opacity-60 flex items-center justify-center gap-2"
           >
             <Printer className="w-4 h-4 shrink-0" />
             <span>{reportBusy === 'print' ? 'جاري تجهيز الطباعة...' : 'طباعة مباشرة'}</span>
@@ -578,7 +578,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             type="button"
             disabled={reportBusy !== null}
             onClick={handlePreviewReport}
-            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-[#141C16] text-sm font-bold hover:bg-[#EFF2EC] disabled:opacity-60 flex items-center justify-center gap-2"
+            className="min-h-[42px] px-4 py-2.5 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-[#141C16] text-sm font-bold hover:bg-[#EFF2EC] disabled:opacity-60 flex items-center justify-center gap-2"
           >
             <Eye className="w-4 h-4 shrink-0" />
             <span>{reportBusy === 'preview' ? 'جاري التحميل...' : 'معاينة التقرير'}</span>
@@ -650,7 +650,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <button
           type="button"
           onClick={() => setResetConfirmOpen(true)}
-          className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E2E6DF] text-xs font-bold text-[#141C16] hover:bg-[#F7F8F6] flex items-center gap-1.5"
+          className="min-h-[40px] px-4 py-2 rounded-xl border border-[#E2E6DF] text-xs font-bold text-[#141C16] hover:bg-[#F7F8F6] flex items-center gap-1.5"
         >
           <RotateCcw className="w-4 h-4" />
           <span>مسح كل البيانات</span>
@@ -668,7 +668,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <button
               type="button"
               onClick={() => setResetConfirmOpen(false)}
-              className="min-h-[48px] rounded-xl bg-white border border-[#E2E6DF] text-[#141C16] font-bold"
+              className="min-h-[42px] rounded-xl bg-white border border-[#E2E6DF] text-[#141C16] font-bold"
             >
               إلغاء
             </button>
@@ -678,7 +678,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 setResetConfirmOpen(false);
                 await onResetDemo();
               }}
-              className="min-h-[48px] rounded-xl bg-[#C81E1E] text-white font-bold"
+              className="min-h-[42px] rounded-xl bg-[#C81E1E] text-white font-bold"
             >
               أيوة، امسح كل حاجة
             </button>
@@ -706,7 +706,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               type="button"
               disabled={reportBusy !== null}
               onClick={() => handleExportPdf(reportSnapshot)}
-              className="min-h-[48px] px-4 rounded-xl bg-[#15693E] text-white text-sm font-bold hover:bg-[#115532] disabled:opacity-60 flex items-center justify-center gap-2"
+              className="min-h-[42px] px-4 rounded-xl bg-[#15693E] text-white text-sm font-bold hover:bg-[#115532] disabled:opacity-60 flex items-center justify-center gap-2"
             >
               <FileDown className="w-4 h-4 shrink-0" />
               <span>{reportBusy === 'pdf' ? 'جاري التصدير...' : 'تحميل PDF'}</span>
@@ -715,7 +715,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               type="button"
               disabled={reportBusy !== null}
               onClick={() => handlePrintReport(reportSnapshot)}
-              className="min-h-[48px] px-4 rounded-xl bg-white border-2 border-[#15693E] text-[#15693E] text-sm font-bold hover:bg-[#F0F7F3] disabled:opacity-60 flex items-center justify-center gap-2"
+              className="min-h-[42px] px-4 rounded-xl bg-white border-2 border-[#15693E] text-[#15693E] text-sm font-bold hover:bg-[#F0F7F3] disabled:opacity-60 flex items-center justify-center gap-2"
             >
               <Printer className="w-4 h-4 shrink-0" />
               <span>{reportBusy === 'print' ? 'جاري الطباعة...' : 'طباعة مباشرة'}</span>
