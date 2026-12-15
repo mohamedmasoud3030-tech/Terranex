@@ -60,7 +60,7 @@ body.over .head{position:absolute;inset-inline:0;top:0;background:transparent;bo
 .head-in{display:flex;align-items:center;gap:var(--s3);min-height:62px;width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad)}
 .brand{display:flex;align-items:center;gap:var(--s2)}
 .head .btn{margin-inline-start:var(--s2)}
-.brand img{width:38px;height:38px;border-radius:50%}
+.brand img{width:44px;height:auto}
 .brand-name{font-family:var(--display);font-size:1.18rem;letter-spacing:.02em}
 .nav{display:none}
 .menu{position:relative;margin-inline-start:auto}
