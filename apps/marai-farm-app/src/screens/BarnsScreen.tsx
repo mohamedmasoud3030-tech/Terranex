@@ -37,7 +37,6 @@ import type {
   Vaccination,
 } from '../domain/types';
 import {
-  formatDateNumeric,
   formatArabicDate,
   formatNumber,
   purposeLabel,
@@ -799,10 +798,8 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   };
   const calvesMale = presentCowBuffalo.filter((a) => isCalf(a) && a.sex === 'male').length;
   const calvesFemale = presentCowBuffalo.filter((a) => isCalf(a) && a.sex === 'female').length;
-  const calves = calvesMale + calvesFemale;
   const sheepMale = presentAnimals.filter((a) => a.species === 'sheep' && a.sex === 'male').length;
   const sheepFemale = presentAnimals.filter((a) => a.species === 'sheep' && a.sex === 'female').length;
-  const sheepCount = sheepMale + sheepFemale;
   const bornOnFarm = presentAnimals.filter((a) => a.source === 'born_on_farm').length;
   const barnsCheckedToday = new Set(checksToday.map((c) => c.barn_id));
 

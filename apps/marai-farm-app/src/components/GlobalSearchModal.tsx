@@ -6,6 +6,8 @@ import { speciesSingleLabel, statusLabel } from '../utils/formatters';
 import { BottomSheetModal } from './BottomSheetModal';
 import { NumericKeypad, type NumericKeypadKey } from './NumericKeypad';
 
+const RECENT_TAGS_KEY = 'terranex_recent_tags';
+
 interface GlobalSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -20,8 +22,15 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Animal[]>([]);
   const [barns, setBarns] = useState<Map<string, Barn>>(new Map());
+  const [recentTags, setRecentTags] = useState<string[]>([]);
 
   // أرقام الأذن أرقام بس، فالبحث بيتكتب على كيبورد التطبيق نفسه (مفيش كيبورد آيفون).
+  const rememberTag = (tag: string) => {
+    const next = [tag, ...recentTags.filter((t) => t !== tag)].slice(0, 3);
+    setRecentTags(next);
+    window.localStorage.setItem(RECENT_TAGS_KEY, JSON.stringify(next));
+  };
+
   const handleKey = (key: NumericKeypadKey) => {
     if (key === 'مسح') setQuery('');
     else if (key === 'حذف') setQuery((prev) => prev.slice(0, -1));
@@ -30,6 +39,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    setQuery('');
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(RECENT_TAGS_KEY) ?? '[]');
+      setRecentTags(Array.isArray(stored) ? stored.filter((t) => typeof t === 'string').slice(0, 3) : []);
+    } catch {
+      setRecentTags([]);
+    }
     let active = true;
     Promise.all([farmRepo.searchAnimalsByEarTag(query), farmRepo.getBarns()]).then(
       ([animalsList, barnsList]) => {
@@ -80,6 +96,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             </button>
           ) : null}
         </div>
+        {recentTags.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold text-[#526056]">آخر أرقام:</span>
+            {recentTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setQuery(tag)}
+                className="min-h-[36px] px-3 rounded-xl border-2 border-[#CBE4D4] bg-white text-sm font-bold text-[#15693E] tabular-nums"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <NumericKeypad onKey={handleKey} />
 
         <div className="divide-y divide-[#E2E6DF] rounded-2xl border border-[#E2E6DF] bg-white">
@@ -95,6 +126,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                   key={animal.id}
                   type="button"
                   onClick={() => {
+                    rememberTag(animal.ear_tag);
                     onSelectAnimal(animal.id);
                     onClose();
                   }}

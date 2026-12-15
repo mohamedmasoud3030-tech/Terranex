@@ -11,7 +11,6 @@ import {
   RefreshCw,
   Search,
   Settings,
-  StickyNote,
   Wallet,
   Warehouse,
   WifiOff,

@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Baby,
-  Delete,
   HeartPulse,
   Scale,
   ShoppingBag,
@@ -91,6 +90,9 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
   const [saleHeadPrice, setSaleHeadPrice] = useState('');
 
   const [deadNotes, setDeadNotes] = useState('');
+  /** بعد الحفظ: لو فيه «الرأس اللي بعده» بنعرض لوحة تأكيد بدل ما نقفل الشيت. */
+  const [savedInfo, setSavedInfo] = useState<{ animalTag: string; weightKg: number } | null>(null);
+  const [dupAcknowledged, setDupAcknowledged] = useState(false);
 
   // Which number the shared keypad is typing into. No native keyboard anywhere.
   const [activeNumeric, setActiveNumeric] = useState<
@@ -130,6 +132,8 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
     setSalePricePerKg('');
     setSaleHeadPrice('');
     setDeadNotes('');
+    setSavedInfo(null);
+    setDupAcknowledged(false);
 
     Promise.all([
       farmRepo.getAnimals(),
@@ -166,6 +170,28 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
     if (!selectedAnimal || action !== 'sale') return null;
     return getActiveWithdrawalWarning(healthEvents, selectedAnimal.id, getTodayIsoDate());
   }, [selectedAnimal, action, healthEvents]);
+
+  // حماية من التكرار: وزن مسجل النهاردة لنفس الرأس، أو نفس العلاج مسجل النهاردة.
+  const todayWeightRecord = useMemo(() => {
+    if (!selectedAnimal || action !== 'weight') return null;
+    const info = latestWeightInfo.get(selectedAnimal.id);
+    if (!info || info.measuredAt !== getTodayIsoDate()) return null;
+    return { weight_kg: info.weightKg };
+  }, [selectedAnimal, action, latestWeightInfo]);
+
+  const healthDuplicate = useMemo(() => {
+    if (!selectedAnimal || action !== 'health') return null;
+    const treatment = treatmentName.trim();
+    if (!treatment) return null;
+    return (
+      healthEvents.find(
+        (event) =>
+          event.animal_id === selectedAnimal.id &&
+          event.event_date === getTodayIsoDate() &&
+          (event.treatment ?? '').trim() === treatment,
+      ) ?? null
+    );
+  }, [selectedAnimal, action, healthEvents, treatmentName]);
 
   const chooseAction = (nextAction: QuickActionType) => {
     setAction(nextAction);
@@ -286,19 +312,36 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
       if (action === 'weight' && selectedAnimal) {
         const w = Number(weightKg);
         if (!(w > 0)) throw new Error('اكتب الوزن بالكيلو');
+        const existing = await farmRepo.getWeightOnDate(selectedAnimal.id, today);
         const { undo } = await farmRepo.runWithUndo(
-          `تم تسجيل وزن ${selectedAnimal.ear_tag} (${formatNumber(w)} كجم)`,
-          () =>
-            farmRepo.addWeight({
-              animal_id: selectedAnimal.id,
-              weight_kg: w,
-              measured_at: today,
-            }),
+          existing
+            ? `تم تعديل وزن ${selectedAnimal.ear_tag} النهاردة لـ ${formatNumber(w)} كجم`
+            : `تم تسجيل وزن ${selectedAnimal.ear_tag} (${formatNumber(w)} كجم)`,
+          async () => {
+            if (existing) {
+              await farmRepo.correctWeight(existing.id, w, 'تصحيح وزن نفس اليوم');
+            } else {
+              await farmRepo.addWeight({
+                animal_id: selectedAnimal.id,
+                weight_kg: w,
+                measured_at: today,
+              });
+            }
+          },
         );
         onSaved(undo);
-        onClose();
+        // سيب الشيت مفتوح عشان يسجل الرأس اللي بعده على طول.
+        setSavedInfo({ animalTag: selectedAnimal.ear_tag, weightKg: w });
+        setSelectedAnimal(null);
+        setEarDigits('');
+        setWeightKg('');
+        setActiveNumeric(null);
       } else if (action === 'health' && selectedAnimal) {
         if (!treatmentName.trim()) throw new Error('اكتب اسم الدواء أو العلاج');
+        if (healthDuplicate && !dupAcknowledged) {
+          setDupAcknowledged(true);
+          throw new Error('العلاج ده مسجل النهاردة بالفعل — اضغط حفظ تاني لو عايز تسجله تاني');
+        }
         const { undo } = await farmRepo.runWithUndo(
           `تم تسجيل علاج الرأس ${selectedAnimal.ear_tag}`,
           () =>
@@ -423,7 +466,7 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
           : undefined
       }
       footer={
-        step === 'form' ? (
+        step === 'form' && !savedInfo ? (
           <button
             type="submit"
             form="quick-register-form"
@@ -619,6 +662,54 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
             </div>
           )}
 
+          {savedInfo && (
+            <div className="space-y-3">
+              <div className="rounded-2xl bg-[#F0F7F3] border-2 border-[#15693E] p-4 text-center space-y-1">
+                <div className="text-base font-extrabold text-[#15693E]">
+                  تم تسجيل وزن {savedInfo.animalTag} — {formatNumber(savedInfo.weightKg)} كجم
+                </div>
+                <div className="text-xs font-medium text-[#2F3A32]">
+                  لو خلصت اضغط «تم»، ولو فيه رأس تانية اضغط «الرأس اللي بعده».
+                </div>
+              </div>
+              <div className="btn-row">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSavedInfo(null);
+                    setStep('pick_animal');
+                  }}
+                  className="btn btn-primary"
+                >
+                  الرأس اللي بعده
+                </button>
+                <button type="button" onClick={onClose} className="btn btn-secondary">
+                  تم
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!savedInfo && action === 'weight' && selectedAnimal && todayWeightRecord && (
+            <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] p-3 text-sm font-bold text-[#C2410C] flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                الرأس دي مسجل لها وزن النهاردة ({formatNumber(todayWeightRecord.weight_kg)} كجم). لو حفظت
+                هيتعدّل نفس السجل بدل ما يتضاف وزن تاني.
+              </span>
+            </div>
+          )}
+
+          {!savedInfo && healthDuplicate && (
+            <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] p-3 text-sm font-bold text-[#C2410C] flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                نفس العلاج ({healthDuplicate.treatment}) مسجل للرأس دي النهاردة. لو متأكد اضغط الحفظ
+                تاني للتأكيد.
+              </span>
+            </div>
+          )}
+
           {errorMsg && (
             <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3 text-sm font-bold text-[#C81E1E]">
               {errorMsg}
@@ -684,7 +775,10 @@ export const QuickRegisterSheet: React.FC<QuickRegisterSheetProps> = ({
                 type="text"
                 placeholder="اسم الدواء / العلاج *"
                 value={treatmentName}
-                onChange={(e) => setTreatmentName(e.target.value)}
+                onChange={(e) => {
+                  setTreatmentName(e.target.value);
+                  setDupAcknowledged(false);
+                }}
                 className="w-full min-h-[52px] px-4 rounded-2xl border border-[#E2E6DF] bg-[#F7F8F6] text-base"
               />
               <input

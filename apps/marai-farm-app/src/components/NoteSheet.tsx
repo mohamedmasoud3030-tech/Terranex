@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, Trash2, StickyNote, UserRound } from 'lucide-react';
 import { farmRepo } from '../data/repository';
 import type { FarmNote } from '../domain/types';
-import { getCurrentSession } from '../lib/supabase';
 import { formatArabicDate } from '../utils/formatters';
 import { BottomSheetModal } from './BottomSheetModal';
 

@@ -1670,6 +1670,15 @@ export class FarmRepository {
     });
   }
 
+  /** وزن الرأس المسجل في يوم معين (لو موجود) — بيستخدم لمنع التكرار. */
+  async getWeightOnDate(animalId: string, date: string): Promise<WeightRecord | null> {
+    await this.ensureInitialized();
+    const rows = await db.weights
+      .filter((w) => !w.deleted_at && w.animal_id === animalId && w.measured_at === date)
+      .toArray();
+    return rows[0] ?? null;
+  }
+
   async getWeights(): Promise<WeightRecord[]> {
     await this.ensureInitialized();
     return db.weights.filter((w) => !w.deleted_at).toArray();
