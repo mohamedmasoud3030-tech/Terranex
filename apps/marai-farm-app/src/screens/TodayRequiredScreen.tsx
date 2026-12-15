@@ -10,11 +10,13 @@ import {
   Scale,
   Syringe,
   Plus,
+  FileDown,
 } from 'lucide-react';
 import { farmRepo, type TodayRequiredSummary, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
 import { herdCardColors, barnFocusColor } from '../utils/colors';
 import { playAlert } from '../utils/sounds';
+import { buildFarmReportSnapshot } from '../utils/reportBuilder';
 import type { AnimalFilter } from '../domain/types';
 import {
   abnormalStatusLabel,
@@ -56,6 +58,9 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
   onOpenQuickRegister,
 }) => {
   const [summary, setSummary] = useState<TodayRequiredSummary | null>(null);
+  const [tomorrowVax, setTomorrowVax] = useState<Array<{ id: string; name: string; target: string }>>([]);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportMsg, setReportMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -75,6 +80,47 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
       active = false;
     };
   }, [refreshTick]);
+
+  // تحصين مستحق بكرة (تنبيه قبل اليوم).
+  useEffect(() => {
+    let active = true;
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const iso = tomorrow.toISOString().slice(0, 10);
+    Promise.all([farmRepo.getVaccinations(), farmRepo.getBarns()]).then(([vax, barns]) => {
+      if (!active) return;
+      const barnName = new Map(barns.map((b) => [b.id, b.name]));
+      setTomorrowVax(
+        vax
+          .filter((v) => v.status === 'scheduled' && v.scheduled_date === iso)
+          .map((v) => ({
+            id: v.id,
+            name: v.vaccine_name,
+            target: v.barn_id ? (barnName.get(v.barn_id) ?? 'عنبر') : 'المزرعة',
+          })),
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [refreshTick]);
+
+  const handleWeeklyReport = async () => {
+    setReportBusy(true);
+    setReportMsg(null);
+    try {
+      const snap = await buildFarmReportSnapshot();
+      const { exportReportToPdf } = await import('../utils/pdfExport');
+      const fileName = await exportReportToPdf(snap, 'full');
+      setReportMsg(`تم حفظ تقرير الأسبوع (${fileName})`);
+    } catch (err) {
+      setReportMsg(err instanceof Error ? err.message : 'تعذر إنشاء التقرير');
+    } finally {
+      setReportBusy(false);
+    }
+  };
+
+
 
   if (!summary) {
     return (
@@ -297,6 +343,36 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
           </div>
         )}
       </section>
+      {tomorrowVax.length > 0 ? (
+        <section className="rounded-2xl bg-[#FFF7ED] border-2 border-[#FED7AA] p-3 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-extrabold text-[#C2410C]">تحصين مستحق بكرة</span>
+            <span className="text-xs font-bold text-[#C2410C] tabular-nums">
+              {formatNumber(tomorrowVax.length)} تحصين
+            </span>
+          </div>
+          <div className="text-xs font-medium text-[#2F3A32] leading-5">
+            {tomorrowVax
+              .slice(0, 3)
+              .map((v) => `${v.name} — ${v.target}`)
+              .join(' · ')}
+            {tomorrowVax.length > 3 ? ` +${formatNumber(tomorrowVax.length - 3)}` : ''}
+          </div>
+        </section>
+      ) : null}
+
+      <div className="btn-row">
+        <button type="button" onClick={handleWeeklyReport} disabled={reportBusy} className="btn btn-secondary">
+          <FileDown className="w-4 h-4 text-[#15693E]" />
+          <span>{reportBusy ? 'جاري تجهيز التقرير...' : 'تقرير الأسبوع PDF'}</span>
+        </button>
+      </div>
+      {reportMsg ? (
+        <div className="rounded-xl bg-[#F0F7F3] border border-[#CBE4D4] p-2.5 text-xs font-bold text-[#15693E]">
+          {reportMsg}
+        </div>
+      ) : null}
+
       {/* 1) كارت القطيع الأخضر */}
       <section className="rounded-3xl bg-[#15693E] text-white overflow-hidden shadow-sm">
         <div className="px-3.5 pt-3 pb-2.5">
