@@ -10,7 +10,9 @@ const PORTIONS = ["ربع", "نصف", "كامل"];
 const ORDER_TYPES = ["لحمة", "خروف كامل", "ذبيحة", "مصنّعات"];
 const CUT_TYPES = ["كتف", "رقبة", "ضلوع", "فخذ", "موزة", "ريش"];
 const CUTTING_STYLES = ["مكعبات", "شرائح", "مفروم", "صحيح", "حسب الطلب"];
-const FULFILLMENTS = ["استلام", "توصيل"];
+// القاعدة في قاعدة البيانات: fulfillment لازم يكون pickup أو delivery (زي دالة submit_landing_booking).
+// الفورم بيبعت عربي، والـAPI بيحوّله للإنجليزي قبل التخزين.
+const FULFILLMENT_MAP = { "استلام": "pickup", "توصيل": "delivery", pickup: "pickup", delivery: "delivery" };
 const LIMIT = 5, WINDOW_MS = 3600 * 1000;
 const toEn = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 const bad = (res, code, error) => res.status(code).json({ ok: false, error });
@@ -43,14 +45,16 @@ module.exports = async (req, res) => {
   const orderType = oneOf(b.order_type, ORDER_TYPES);
   const cutType = oneOf(b.cut_type, CUT_TYPES);
   const cuttingStyle = oneOf(b.cutting_style, CUTTING_STYLES);
-  const fulfillment = oneOf(b.fulfillment, FULFILLMENTS);
+  const rawFulfillment = String(b.fulfillment == null ? "" : b.fulfillment).trim();
+  const fulfillment = { value: rawFulfillment ? (FULFILLMENT_MAP[rawFulfillment] || null) : null };
+  if (rawFulfillment && !fulfillment.value) fulfillment.error = true;
   if (orderType.error || cutType.error || cuttingStyle.error || fulfillment.error) return bad(res, 400, "invalid");
   let quantity = null;
   const rawQty = toEn(String(b.quantity_kg == null ? "" : b.quantity_kg)).trim();
   if (rawQty) {
     if (!/^\d{1,3}(\.\d{1,2})?$/.test(rawQty)) return bad(res, 400, "invalid");
     const n = Number(rawQty);
-    if (!(n >= 0.5 && n <= 500)) return bad(res, 400, "invalid");
+    if (!(n > 0 && n <= 500)) return bad(res, 400, "invalid");
     quantity = rawQty;
   }
   let preferredTime = null;
@@ -93,14 +97,16 @@ module.exports = async (req, res) => {
        where (select count(*) from public.landing_bookings where ip_hash = $6 and created_at > now() - interval '1 hour') < $7
        returning 1`;
     const hasExtras = !!(orderType.value || cutType.value || cuttingStyle.value || quantity || fulfillment.value || preferredTime);
+    // الاستعلام الأساسي بياخد ٧ باراميترات بس، فلازم نقص الباقي (زيادة عدد الباراميترات بتفشل الإدخال).
+    const baseParams = params.slice(0, 7);
     let r;
     try {
-      r = await client.query(hasExtras ? withExtras : base, params);
+      r = await client.query(hasExtras ? withExtras : base, hasExtras ? params : baseParams);
     } catch (e) {
       const code = e && e.code;
       // 42703 = عمود مش موجود، 42804/22P02 = نوع القيمة مش مطابق للعمود
       if (hasExtras && (code === "42703" || code === "42804" || code === "22P02")) {
-        r = await client.query(base, params);
+        r = await client.query(base, baseParams);
       } else {
         throw e;
       }
