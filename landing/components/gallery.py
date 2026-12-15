@@ -1,44 +1,20 @@
 # -*- coding: utf-8 -*-
-from ..config import LEAD, PHOTO_GROUPS
-
-
-def _item(pid, alt, cap):
-    return (
-        f'      <li><button type="button" class="gal-item" data-full="assets/gallery/{pid}-1100.webp" data-cap="{cap}">'
-        f'<img src="assets/gallery/{pid}-560.webp" srcset="assets/gallery/{pid}-560.webp 560w, assets/gallery/{pid}-1100.webp 1100w" '
-        f'sizes="(min-width:760px) 30vw, 45vw" alt="{alt}" width="560" height="560" loading="lazy" decoding="async"></button>'
-        f'<p class="cap">{cap}</p></li>'
-    )
-
-
-def _grid(items):
-    return '<ul class="gal">\n' + "\n".join(_item(*i) for i in items) + '\n    </ul>\n'
-
-
-def lead():
-    """أقوى صورة: بتاخد عرض الصفحة في أول المعرض."""
-    pid, alt, cap = LEAD
-    return (
-        f'  <figure class="gal-lead">'
-        f'<button type="button" class="gal-item" data-full="assets/gallery/{pid}-1100.webp" data-cap="{cap}">'
-        f'<img src="assets/gallery/{pid}-1100.webp" alt="{alt}" width="1100" height="1100" loading="lazy" decoding="async"></button>'
-        f'<figcaption class="cap">{cap}</figcaption></figure>\n'
-    )
+from ..config import STRIP
 
 
 def gallery():
-    blocks = [lead()]
-    for title, desc, items in PHOTO_GROUPS:
-        if not items:  # قسم من غير صور مش بيظهر خالص
-            continue
-        blocks.append(
-            f'  <div class="gset">\n    <h3>{title}</h3>\n    '
-            + _grid(items) + '  </div>\n'
-        )
+    """شريط صور من المزرعة، والصور بتتفتح كبيرة."""
+    items = "".join(
+        f'    <li><button type="button" class="gal-item" data-full="{full}" data-cap="{cap}">'
+        f'<img src="{small}" alt="{alt}" width="560" height="560" loading="lazy" decoding="async"></button></li>'
+        for small, full, alt, cap in STRIP
+    )
     return f'''<section class="wrap sec" id="gallery">
-  <h2>شفنا بعينك</h2>
-  <p>كل صورة من تصوير المزرعة.</p>
-{"".join(blocks)}</section>
+  <h2>صور من المزرعة</h2>
+  <ul class="gal">
+{items}
+  </ul>
+</section>
 <dialog id="lb" aria-label="صورة كبيرة">
   <img alt="">
   <p class="cap"></p>
@@ -53,7 +29,7 @@ def mini_gallery():
         ("gh-a59", "عجول بتأكل عند الحوض", "عجول على الحوض"),
         ("gh-a43", "حملان في الحظيرة", "حملان في الحظيرة"),
         ("gh-a02", "ميزان الوزن الأصفر", "ميزان الشركة"),
-        ("gh-a26", "خروفان في ساحة المزرعة", "أغنام في الساحة"),
+        ("gh-a26", "خروف في ساحة المزرعة", "أغنام في الساحة"),
     ]
     rows = "\n".join(
         f'    <li><button type="button" class="gal-item" data-full="assets/gallery/{p}-1100.webp" data-cap="{c}">'

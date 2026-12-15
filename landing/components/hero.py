@@ -3,10 +3,12 @@ from ..ui import btn
 
 
 def hero():
-    return f'''<section class="wrap hero">
-  <h1>مزرعة أغنام وعجول في المحمودية</h1>
-  <p class="lead">من مزرعتنا في البحيرة، من الأمهات للتسليم.</p>
-  <div class="actions">
+    """الهيرو: صورة المزرعة كبيرة، عنوان قصير، وزرار واحد."""
+    return f'''<section class="hero">
+  <img class="hero-img" src="assets/farm-2.jpg" alt="صف من أغنام المزرعة على المعلف" width="793" height="1400" fetchpriority="high" decoding="async">
+  <div class="hero-in">
+    <p class="eyebrow">من مزرعتنا في البحيرة</p>
+    <h1>اللحمة البلدي على أصلها</h1>
     {btn("book.html", "احجز جزء", "main")}
   </div>
 </section>

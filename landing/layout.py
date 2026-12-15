@@ -2,7 +2,7 @@
 """الهيكل الخارجي لكل صفحة: الهيد، الهيدر، الفوتر، والسكربت."""
 
 
-def shell(current, title, desc, body, with_gallery=False):
+def shell(current, title, desc, body, with_gallery=False, body_class=""):
     from .components.header import header
     from .components.footer import footer
     from .components.sticky import sticky_cta
@@ -21,7 +21,7 @@ def shell(current, title, desc, body, with_gallery=False):
 <link rel="preload" as="font" type="font/woff" href="assets/fonts/tajawal-regular.woff" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="{body_class}">
 <a class="skip" href="#main">تخطي إلى المحتوى</a>
 {header(current)}<main id="main">
 {body}

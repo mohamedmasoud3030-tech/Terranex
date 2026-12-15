@@ -12,7 +12,9 @@
   // زرار الحجز الثابت بيظهر بعد ما العميل ينزل تحت الهيرو، عشان ما يبقاش مكرر مع زرار الهيرو.
   const sticky = document.querySelector(".sticky-cta");
   if (sticky) {
-    const sync = () => sticky.classList.toggle("show", window.scrollY > 420);
+    const hero = document.querySelector(".hero");
+    const at = () => (hero ? hero.offsetHeight * 0.72 : 420);
+    const sync = () => sticky.classList.toggle("show", window.scrollY > at());
     window.addEventListener("scroll", sync, { passive: true });
     sync();
   }

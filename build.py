@@ -9,8 +9,8 @@ from landing.layout import shell
 from landing.pages import about, book, contact, home
 
 PAGES = {
-    "index.html": ("استثمار حيواني وتنمية زراعية",
-                   "TerraNex شركة للاستثمار الحيواني والتنمية الزراعية بمزرعة حقيقية في مركز المحمودية بالبحيرة.",
+    "index.html": ("اللحمة البلدي على أصلها",
+                   "TerraNex: لحمة بلدي من مزرعتنا في مركز المحمودية بالبحيرة، من الأمهات للتسليم.",
                    home.body, True),
     "book.html": ("احجز", "نموذج حجز: ربع أو نصف أو كامل.", book.body, False),
     "about.html": ("عن المزرعة", "عن مزرعة TerraNex في مركز المحمودية بالبحيرة.", about.body, True),
@@ -20,7 +20,8 @@ PAGES = {
 
 def main():
     for filename, (title, desc, body, with_gallery) in PAGES.items():
-        html = shell(filename, title, desc, body(), with_gallery=with_gallery)
+        body_class = "over" if filename == "index.html" else ""
+        html = shell(filename, title, desc, body(), with_gallery=with_gallery, body_class=body_class)
         with open(filename, "w", encoding="utf-8") as f:
             f.write(html)
     print("ok", list(PAGES))
