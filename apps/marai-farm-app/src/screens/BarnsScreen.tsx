@@ -19,7 +19,6 @@ import {
   Pencil,
 } from 'lucide-react';
 import { BottomSheetModal } from '../components/BottomSheetModal';
-import { PageStats } from '../components/PageStats';
 import { speciesColors, statusColors, herdCardColors, barnFocusColor } from '../utils/colors';
 import { farmRepo, type UndoToken } from '../data/repository';
 import { getTodayIsoDate } from '../domain/calculations';
@@ -838,22 +837,6 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
 
   return (
     <div className="space-y-6">
-      <PageStats
-        items={[
-          { value: formatNumber(presentAnimals.length), label: 'رأس' },
-          { value: formatNumber(barns.length), label: 'عنابر' },
-          { value: formatNumber(calvesMale + calvesFemale), label: 'عجول' },
-          { value: formatNumber(sheepMale + sheepFemale), label: 'خرفان' },
-          { value: formatNumber(bornOnFarm), label: 'مواليد' },
-        ]}
-        note={
-          barns.length === 0
-            ? 'لسه مفيش عنابر — ابدأ بإضافة أول عنبر'
-            : barns.every((b) => barnsCheckedToday.has(b.id))
-              ? 'جولات العنابر خلصت النهاردة'
-              : `متبقي ${formatNumber(barns.filter((b) => !barnsCheckedToday.has(b.id)).length)} عنبر من ${formatNumber(barns.length)}`
-        }
-      />
 
       <div className="flex flex-wrap gap-1.5">
         {([
