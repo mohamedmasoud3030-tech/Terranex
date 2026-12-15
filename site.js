@@ -32,7 +32,11 @@
       if (box) box.textContent = msg || "";
       const holder = name === "portion" ? form.querySelector("fieldset") : el(name) && el(name).closest(".field");
       if (holder) holder.classList.toggle("bad", !!msg);
-      if (name !== "form" && el(name)) el(name).setAttribute("aria-invalid", msg ? "true" : "false");
+      if (name !== "form") {
+        // «portion» مجموعة راديو مش عنصر واحد، فبتتعلّم على كل واحد لوحده.
+        const nodes = name === "portion" ? form.querySelectorAll('input[name="portion"]') : [el(name)];
+        nodes.forEach(n => { if (n && n.setAttribute) n.setAttribute("aria-invalid", msg ? "true" : "false"); });
+      }
     };
 
     const rules = {
