@@ -490,6 +490,8 @@ const AppShell: React.FC = () => {
     icon: React.ReactNode;
     color: string;
     tint: string;
+    darkTint: string;
+    darkColor: string;
   }> = [
     {
       key: 'feed',
@@ -497,6 +499,8 @@ const AppShell: React.FC = () => {
       icon: <Package className="w-6 h-6" />,
       color: '#B45309',
       tint: '#FFF7ED',
+      darkTint: '#2a2013',
+      darkColor: '#fbbf7a',
     },
     {
       key: 'breeding',
@@ -504,6 +508,8 @@ const AppShell: React.FC = () => {
       icon: <Baby className="w-6 h-6" />,
       color: '#8A6A2F',
       tint: '#FBF5E9',
+      darkTint: '#262014',
+      darkColor: '#e3c78a',
     },
     {
       key: 'financials',
@@ -511,6 +517,8 @@ const AppShell: React.FC = () => {
       icon: <Wallet className="w-6 h-6" />,
       color: '#3F5A6B',
       tint: '#EEF3F6',
+      darkTint: '#182430',
+      darkColor: '#9ec3d6',
     },
     {
       key: 'settings',
@@ -518,6 +526,8 @@ const AppShell: React.FC = () => {
       icon: <Settings className="w-6 h-6" />,
       color: '#526056',
       tint: '#F4F6F4',
+      darkTint: '#1b2620',
+      darkColor: '#a3b2a7',
     },
   ];
 
@@ -825,13 +835,13 @@ const AppShell: React.FC = () => {
                 onClick={() => navigateTo(item.key)}
                 className="min-h-[84px] p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 text-sm font-bold"
                 style={{
-                  borderColor: item.color,
-                  background: active ? item.tint : '#FFFFFF',
-                  color: active ? item.color : '#141C16',
+                  borderColor: darkMode ? item.darkColor : item.color,
+                  background: darkMode ? item.darkTint : active ? item.tint : '#FFFFFF',
+                  color: darkMode ? '#e8efe9' : active ? item.color : '#141C16',
                   gridColumn: isLastOdd ? 'span 2' : undefined,
                 }}
               >
-                <span style={{ color: item.color }}>{item.icon}</span>
+                <span style={{ color: darkMode ? item.darkColor : item.color }}>{item.icon}</span>
                 <span>{item.label}</span>
               </button>
             );
