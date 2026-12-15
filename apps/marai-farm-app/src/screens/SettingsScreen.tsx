@@ -19,6 +19,7 @@ import {
   LogOut,
   Printer,
   RefreshCw,
+  Moon,
   RotateCcw,
   Volume2,
   Wifi,
@@ -67,6 +68,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   // Supabase Owner Auth
   const [cloudUser, setCloudUser] = useState<User | null>(null);
+  const [dark, setDark] = useState(
+    () => typeof window !== 'undefined' && window.localStorage.getItem('terranex_theme') === 'dark',
+  );
   const [soundOn, setSoundOn] = useState(isSoundEnabled());
   const [soundVol, setSoundVol] = useState<SoundVolume>(getSoundVolume());
   const [email, setEmail] = useState('');
@@ -254,6 +258,41 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </div>
 
       {/* Owner Cloud Account & Backup Sync */}
+      <section
+        className="rounded-2xl bg-white border-2 p-5 space-y-3"
+        style={{ borderColor: '#3F5A6B' }}
+      >
+        <div className="flex items-center gap-2.5">
+          <Moon className="w-5 h-5 text-[#3F5A6B]" />
+          <h3 className="text-base font-bold text-[#141C16]">المظهر</h3>
+        </div>
+        <div className="seg">
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('terranex:theme', { detail: { dark: false } }));
+              setDark(false);
+            }}
+            className={`seg-item ${!dark ? 'seg-item-active' : ''}`}
+          >
+            نهاري
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('terranex:theme', { detail: { dark: true } }));
+              setDark(true);
+            }}
+            className={`seg-item ${dark ? 'seg-item-active' : ''}`}
+          >
+            ليلي
+          </button>
+        </div>
+        <p className="text-xs font-medium text-[#526056]">
+          الوضع الليلي بيقلب ألوان الواجهة كلها لدرجات غامقة مريحة، والاختيار بيتحفظ على الجهاز.
+        </p>
+      </section>
+
       <section
         className="rounded-2xl bg-white border-2 p-5 space-y-4"
         style={{ borderColor: '#2A8A57' }}

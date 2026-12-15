@@ -378,46 +378,80 @@ html.kb-open body {
   color: #fff;
 }
 
-/* ---- وضع الشمس: خط أكبر وتباين أعلى لقراءة وسط النهار ---- */
-html[data-sun='1'] {
-  font-size: 18.5px; /* +16% تقريبًا */
+/* ---- الثيم الليلي (Dark) ---- */
+html[data-theme='dark'] {
+  color-scheme: dark;
 }
-/* النصوص الثانوية تبقى غامقة مش رمادي فاتح */
-html[data-sun='1'] .text-\[\#2F3A32\] {
-  color: #101812 !important;
+html[data-theme='dark'] body {
+  background-color: #0e1512;
+  color: #e8efe9;
 }
-html[data-sun='1'] .text-\[\#526056\] {
-  color: #1b241e !important;
+/* الأسطح */
+html[data-theme='dark'] .bg-white,
+html[data-theme='dark'] .bg-white\/95 {
+  background-color: #16201b !important;
 }
-html[data-sun='1'] .text-\[\#8A938C\] {
-  color: #2b352e !important;
+html[data-theme='dark'] .bg-\[\#F7F8F6\] {
+  background-color: #121a16 !important;
 }
-html[data-sun='1'] .text-white\/85 {
-  color: rgba(255, 255, 255, 0.95) !important;
+html[data-theme='dark'] .bg-\[\#F0F7F3\] {
+  background-color: #163024 !important;
 }
-/* حدود أتخن وأوضح */
-html[data-sun='1'] .border {
-  border-width: 1.5px;
+html[data-theme='dark'] .bg-\[\#EEF3F6\] {
+  background-color: #182430 !important;
 }
-html[data-sun='1'] .border-2 {
-  border-width: 2.5px;
+html[data-theme='dark'] .bg-\[\#FFF7ED\] {
+  background-color: #2a2013 !important;
 }
-html[data-sun='1'] [class*='border-[#E2E6DF]'] {
-  border-color: #93a094 !important;
+html[data-theme='dark'] .bg-\[\#FEF2F2\] {
+  background-color: #2a1518 !important;
 }
-html[data-sun='1'] [class*='border-[#CBE4D4]'] {
-  border-color: #7fb495 !important;
+html[data-theme='dark'] .bg-\[\#EEF2FF\] {
+  background-color: #1a2033 !important;
 }
-/* مسافات أوسع شوية عشان الزحمة */
-html[data-sun='1'] .space-y-2 > :not([hidden]) ~ :not([hidden]) {
-  margin-top: 0.65rem;
+html[data-theme='dark'] .bg-\[\#FBF5E9\] {
+  background-color: #262014 !important;
 }
-html[data-sun='1'] .space-y-3 > :not([hidden]) ~ :not([hidden]) {
-  margin-top: 0.95rem;
+/* النصوص */
+html[data-theme='dark'] .text-\[\#141C16\] {
+  color: #f1f7f2 !important;
 }
-html[data-sun='1'] .space-y-4 > :not([hidden]) ~ :not([hidden]) {
-  margin-top: 1.35rem;
+html[data-theme='dark'] .text-\[\#2F3A32\] {
+  color: #c4d2c7 !important;
 }
-html[data-sun='1'] .gap-2 {
-  gap: 0.65rem;
+html[data-theme='dark'] .text-\[\#526056\] {
+  color: #a3b2a7 !important;
+}
+html[data-theme='dark'] .text-\[\#8A938C\] {
+  color: #94a398 !important;
+}
+html[data-theme='dark'] .text-\[\#15693E\] {
+  color: #6fd39b !important;
+}
+html[data-theme='dark'] .text-\[\#C81E1E\] {
+  color: #ff8b8b !important;
+}
+html[data-theme='dark'] .text-\[\#C2410C\] {
+  color: #ffb07a !important;
+}
+/* الحدود والفواصل */
+html[data-theme='dark'] .border-\[\#E2E6DF\] {
+  border-color: #2b3a32 !important;
+}
+html[data-theme='dark'] .border-\[\#CBE4D4\] {
+  border-color: #2f5c44 !important;
+}
+html[data-theme='dark'] .divide-\[\#E2E6DF\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2b3a32 !important;
+}
+html[data-theme='dark'] .border-\[\#FECACA\] {
+  border-color: #5a2a2a !important;
+}
+html[data-theme='dark'] .border-\[\#FED7AA\] {
+  border-color: #5a3a1c !important;
+}
+/* الهيدر والشريط السفلي */
+html[data-theme='dark'] header,
+html[data-theme='dark'] nav {
+  background-color: rgba(14, 21, 18, 0.94) !important;
 }

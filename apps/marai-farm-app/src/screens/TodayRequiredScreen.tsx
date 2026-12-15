@@ -201,6 +201,7 @@ export const TodayRequiredScreen: React.FC<TodayRequiredScreenProps> = ({
         </section>
       ) : null}
 
+
       {/* 1) كارت القطيع الأخضر */}
       <section className="rounded-3xl bg-[#15693E] text-white overflow-hidden shadow-sm">
         <div className="px-3.5 pt-3 pb-2.5">

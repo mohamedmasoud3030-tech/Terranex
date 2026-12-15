@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Moon,
   Sun,
   Wallet,
   Warehouse,
@@ -135,8 +136,8 @@ const AppShell: React.FC = () => {
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [savedFlash, setSavedFlash] = useState<string | null>(null);
-  const [sunMode, setSunMode] = useState(
-    () => typeof window !== 'undefined' && window.localStorage.getItem(SUN_KEY) === '1',
+  const [darkMode, setDarkMode] = useState(
+    () => typeof window !== 'undefined' && window.localStorage.getItem(THEME_KEY) === 'dark',
   );
   const [undoToken, setUndoToken] = useState<UndoToken | null>(null);
   const [syncingNow, setSyncingNow] = useState(false);
@@ -423,11 +424,21 @@ const AppShell: React.FC = () => {
     });
   };
 
-  // وضع الشمس: بيحفظ الاختيار وبيطبّقه على الصفحة كلها.
+  // الثيم النهاري/الليلي: بيتحفظ وبيتطبق على الصفحة كلها، وبيتغير من الإعدادات كمان.
   useEffect(() => {
-    document.documentElement.setAttribute('data-sun', sunMode ? '1' : '0');
-    window.localStorage.setItem(SUN_KEY, sunMode ? '1' : '0');
-  }, [sunMode]);
+    const apply = (dark: boolean) => {
+      setDarkMode(dark);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      window.localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+    };
+    apply(window.localStorage.getItem(THEME_KEY) === 'dark');
+    const onTheme = (event: Event) => {
+      const detail = (event as CustomEvent<{ dark?: boolean }>).detail;
+      if (typeof detail?.dark === 'boolean') apply(detail.dark);
+    };
+    window.addEventListener('terranex:theme', onTheme as EventListener);
+    return () => window.removeEventListener('terranex:theme', onTheme as EventListener);
+  }, []);
 
   // شريط تأكيد أخضر بعد أي حفظ ناجح، بيختفي لوحده.
   useEffect(() => {
@@ -587,17 +598,16 @@ const AppShell: React.FC = () => {
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setSunMode((prev) => !prev)}
-                aria-pressed={sunMode}
-                title="وضع الشمس: خط أكبر وتباين أعلى"
-                className={`min-h-[40px] rounded-xl flex items-center justify-center gap-1.5 border px-2 ${
-                  sunMode
-                    ? 'bg-[#C2410C] border-[#C2410C] text-white font-extrabold'
-                    : 'bg-white border-[#E2E6DF] text-[#526056] font-bold'
-                }`}
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent('terranex:theme', { detail: { dark: !darkMode } }),
+                  )
+                }
+                aria-pressed={darkMode}
+                title={darkMode ? 'الوضع النهاري' : 'الوضع الليلي'}
+                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center border border-[#E2E6DF] bg-white text-[#526056]"
               >
-                <Sun className="w-4 h-4" />
-                <span className="text-[11px]">{sunMode ? 'شمس مفعّل' : 'شمس'}</span>
+                {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
               {!isOnline && (
                 <span
@@ -872,7 +882,7 @@ const AppShell: React.FC = () => {
   );
 };
 
-const SUN_KEY = 'terranex_sun_mode';
+const THEME_KEY = 'terranex_theme';
 
 export default function App() {
   useKeyboardViewportVars();
