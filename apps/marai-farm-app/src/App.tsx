@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Baby,
+  CheckCircle2,
   CheckSquare,
   ClipboardCheck,
   Cloud,
@@ -132,6 +133,7 @@ const AppShell: React.FC = () => {
   >(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [savedFlash, setSavedFlash] = useState<string | null>(null);
   const [undoToken, setUndoToken] = useState<UndoToken | null>(null);
   const [syncingNow, setSyncingNow] = useState(false);
   const [syncBannerMsg, setSyncBannerMsg] = useState<string | null>(null);
@@ -417,6 +419,21 @@ const AppShell: React.FC = () => {
     });
   };
 
+  // شريط تأكيد أخضر بعد أي حفظ ناجح، بيختفي لوحده.
+  useEffect(() => {
+    let timer: number | null = null;
+    const onSaved = () => {
+      setSavedFlash('تم الحفظ');
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => setSavedFlash(null), 1600);
+    };
+    window.addEventListener('terranex:saved', onSaved as EventListener);
+    return () => {
+      window.removeEventListener('terranex:saved', onSaved as EventListener);
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, []);
+
   // الأصوات: تكة خفيفة على أي ضغطة، وتأكيد على أزرار الحفظ.
   useEffect(() => {
     const onPointerDown = () => warmUpAudio();
@@ -643,6 +660,10 @@ const AppShell: React.FC = () => {
                 }}
                 onOpenBarn={(barnId) => handleSelectBarn(barnId)}
                 onOpenAnimalFilter={openAnimalFilter}
+                onOpenQuickRegister={() => {
+                  setQuickAddAction(null);
+                  setQuickAddOpen(true);
+                }}
               />
             ) : activeTab === 'barns' ? (
               <BarnsScreen
@@ -810,6 +831,15 @@ const AppShell: React.FC = () => {
       />
 
       <UndoToast token={undoToken} onDismiss={() => setUndoToken(null)} />
+
+      {savedFlash ? (
+        <div className="pointer-events-none fixed inset-x-3 bottom-24 z-[60] flex justify-center">
+          <div className="rounded-2xl bg-[#15693E] text-white px-5 py-2.5 text-sm font-extrabold shadow-lg flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>{savedFlash}</span>
+          </div>
+        </div>
+      ) : null}
 
       <NoteSheet isOpen={noteOpen} onClose={() => setNoteOpen(false)} onSaved={triggerRefresh} />
 

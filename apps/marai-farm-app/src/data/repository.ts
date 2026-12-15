@@ -108,6 +108,8 @@ export interface TodayRequiredSummary {
     title: string;
     detail: string;
     at: string;
+    /** لو العملية على رأس معينة: يفتح ملفها للتعديل بضغطة. */
+    animal_id?: string | null;
   }>;
   /** كروت العنابر في شاشة اليوم: العدد الموجود والسعة وحالة جولة النهاردة. */
   barnsOverview: Array<{
@@ -426,6 +428,10 @@ export class FarmRepository {
     this.activeUndoCapture = captured;
     try {
       const result = await fn();
+      // إشعار موحّد لكل حفظ ناجح: شريط التأكيد الأخضر في الواجهة.
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('terranex:saved', { detail: { label } }));
+      }
       return {
         result,
         undo: {
@@ -2691,6 +2697,7 @@ export class FarmRepository {
           title: string;
           detail: string;
           at: string;
+          animal_id?: string | null;
         }> = [];
 
         for (const w of weights) {
@@ -2702,6 +2709,7 @@ export class FarmRepository {
             title: `رأس ${a.ear_tag}`,
             detail: `${w.weight_kg} كجم`,
             at: w.created_at || `${w.measured_at}T00:00:00.000Z`,
+            animal_id: a.id,
           });
         }
         for (const v of vaccinations) {
@@ -2725,6 +2733,7 @@ export class FarmRepository {
             title: a ? `رأس ${a.ear_tag}` : 'ولادة',
             detail: br.actual_birth_date,
             at: br.created_at,
+            animal_id: a?.id ?? null,
           });
         }
         for (const ac of abnormalCases) {
