@@ -380,17 +380,44 @@ html.kb-open body {
 
 /* ---- وضع الشمس: خط أكبر وتباين أعلى لقراءة وسط النهار ---- */
 html[data-sun='1'] {
-  font-size: 17.5px;
+  font-size: 18.5px; /* +16% تقريبًا */
 }
+/* النصوص الثانوية تبقى غامقة مش رمادي فاتح */
 html[data-sun='1'] .text-\[\#2F3A32\] {
-  color: #1b241e !important;
+  color: #101812 !important;
 }
 html[data-sun='1'] .text-\[\#526056\] {
-  color: #2f3a32 !important;
+  color: #1b241e !important;
 }
 html[data-sun='1'] .text-\[\#8A938C\] {
-  color: #3c463f !important;
+  color: #2b352e !important;
 }
-html[data-sun='1'] .border-\[\#E2E6DF\] {
-  border-color: #b9c2b8 !important;
+html[data-sun='1'] .text-white\/85 {
+  color: rgba(255, 255, 255, 0.95) !important;
+}
+/* حدود أتخن وأوضح */
+html[data-sun='1'] .border {
+  border-width: 1.5px;
+}
+html[data-sun='1'] .border-2 {
+  border-width: 2.5px;
+}
+html[data-sun='1'] [class*='border-[#E2E6DF]'] {
+  border-color: #93a094 !important;
+}
+html[data-sun='1'] [class*='border-[#CBE4D4]'] {
+  border-color: #7fb495 !important;
+}
+/* مسافات أوسع شوية عشان الزحمة */
+html[data-sun='1'] .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.65rem;
+}
+html[data-sun='1'] .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.95rem;
+}
+html[data-sun='1'] .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1.35rem;
+}
+html[data-sun='1'] .gap-2 {
+  gap: 0.65rem;
 }

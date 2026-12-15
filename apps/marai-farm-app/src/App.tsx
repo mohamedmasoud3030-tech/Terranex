@@ -580,7 +580,7 @@ const AppShell: React.FC = () => {
                 className="min-h-[42px] px-3 sm:px-4 rounded-xl bg-[#F7F8F6] border border-[#E2E6DF] text-sm font-medium text-[#2F3A32] hover:text-[#141C16] flex items-center gap-2 whitespace-nowrap"
               >
                 <Search className="w-4 h-4 shrink-0" />
-                <span>بحث برقم الأذن</span>
+                <span className="hidden sm:inline">بحث برقم الأذن</span>
               </button>
             </div>
 
@@ -590,13 +590,14 @@ const AppShell: React.FC = () => {
                 onClick={() => setSunMode((prev) => !prev)}
                 aria-pressed={sunMode}
                 title="وضع الشمس: خط أكبر وتباين أعلى"
-                className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center border ${
+                className={`min-h-[40px] rounded-xl flex items-center justify-center gap-1.5 border px-2 ${
                   sunMode
-                    ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]'
-                    : 'bg-white border-[#E2E6DF] text-[#526056]'
+                    ? 'bg-[#C2410C] border-[#C2410C] text-white font-extrabold'
+                    : 'bg-white border-[#E2E6DF] text-[#526056] font-bold'
                 }`}
               >
                 <Sun className="w-4 h-4" />
+                <span className="text-[11px]">{sunMode ? 'شمس مفعّل' : 'شمس'}</span>
               </button>
               {!isOnline && (
                 <span
