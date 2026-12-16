@@ -16,24 +16,10 @@ def contact_list(with_delivery=False):
 '''
 
 
-PICS = [
-    ("gh-a59", "عجول بتأكل عند الحوض"),
-    ("gh-a43", "حملان في الحظيرة"),
-]
-
-
-def _pics():
-    rows = "\n".join(
-        f'    <img src="assets/gallery/{p}-560.webp" alt="{a}" width="560" height="560" loading="lazy" decoding="async">'
-        for p, a in PICS
-    )
-    return f'  <div class="contact-pics">\n{rows}\n  </div>\n'
-
-
 def contact_block():
     return f'''<section class="wrap sec" id="contact">
   <h2>تواصل</h2>
-{_pics()}{contact_list()}{branch_card()}
+{contact_list()}{branch_card()}
   <div class="actions">{btn(WA_LINK, "كلمنا على واتساب", "line", ' rel="noopener"')}</div>
 </section>
 '''
