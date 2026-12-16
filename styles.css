@@ -96,7 +96,6 @@ body.over .head{position:absolute;inset-inline:0;top:0;background:transparent;bo
 .hero-text{margin-top:0}
 .hero-brand .eyebrow{font-size:clamp(1rem,3.8vw,1.2rem);letter-spacing:.1em;margin-bottom:var(--s3)}
 .hero-brand h1{margin-inline:auto}
-body.over .brand-logo{display:none}
 
 /* ── جملة تحت الهيرو ──────────────────────────────────── */
 .statement{padding-block:clamp(34px,9vw,64px);text-align:center}
