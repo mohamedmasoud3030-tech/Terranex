@@ -31,6 +31,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     window.localStorage.setItem(RECENT_TAGS_KEY, JSON.stringify(next));
   };
 
+  // الكتابة من كيبورد الجهاز: أرقام بس، بنفس قواعد كيبورد التطبيق.
+  const handleTypedTag = (raw: string) => {
+    setQuery(raw.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '').slice(0, 12));
+  };
+
   const handleKey = (key: NumericKeypadKey) => {
     if (key === 'مسح') setQuery('');
     else if (key === 'حذف') setQuery((prev) => prev.slice(0, -1));
@@ -78,14 +83,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       <div className="space-y-3">
         <div className="flex items-center gap-2.5 px-3.5 min-h-[56px] rounded-2xl border-2 border-[#15693E] bg-[#F0F7F3]">
           <Search className="w-5 h-5 text-[#15693E] shrink-0" />
-          <span
+          <input
+            value={query}
+            onChange={(event) => handleTypedTag(event.target.value)}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            enterKeyHint="search"
+            aria-label="رقم الأذن"
+            placeholder="رقم الأذن"
             dir="ltr"
-            className={`flex-1 font-mono text-2xl font-extrabold tracking-wider tabular-nums ${
-              query ? 'text-[#141C16]' : 'text-[#8A938C]'
-            }`}
-          >
-            {query || 'رقم الأذن'}
-          </span>
+            autoFocus
+            className="flex-1 min-w-0 bg-transparent font-mono text-2xl font-extrabold tracking-wider tabular-nums text-[#141C16] placeholder:text-[#8A938C] outline-none"
+          />
           {query ? (
             <button
               type="button"
