@@ -91,9 +91,9 @@ body.over .head{position:absolute;inset-inline:0;top:0;background:transparent;bo
 .hero .eyebrow{color:rgba(244,239,230,.8)}
 .hero-brand{min-height:min(88vh,740px);align-items:stretch;background:radial-gradient(ellipse at 50% 22%,#1c1813 0%,#0d0b09 58%,var(--bg) 100%)}
 .hero-brand:after{content:none}
-.hero-brand .hero-in{display:flex;flex-direction:column;text-align:center;padding-block:clamp(76px,13vw,104px) clamp(26px,5vw,44px)}
-.hero-logo{display:block;width:clamp(200px,46vw,300px);height:auto;margin:0 auto;filter:drop-shadow(0 20px 44px rgba(0,0,0,.6))}
-.hero-text{margin-top:auto}
+.hero-brand .hero-in{display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,4.5vw,34px);text-align:center;padding-block:clamp(40px,8vw,72px) clamp(26px,5vw,44px)}
+.hero-logo{display:block;width:clamp(260px,88vw,420px);height:auto;margin:0 auto;filter:drop-shadow(0 20px 44px rgba(0,0,0,.6))}
+.hero-text{margin-top:0}
 .hero-brand .eyebrow{font-size:clamp(1rem,3.8vw,1.2rem);letter-spacing:.1em;margin-bottom:var(--s3)}
 .hero-brand h1{margin-inline:auto}
 body.over .brand-logo{display:none}
