@@ -5,7 +5,7 @@ create table if not exists public.landing_bookings (
   created_at timestamptz not null default now(),
   name text not null check (char_length(name) between 2 and 80),
   phone text not null check (phone ~ '^\+?[0-9]{10,13}$'),
-  portion text not null check (portion in ('ربع','نصف','كامل')),
+  portion text not null check (portion in ('ربع','نصف','كامل','بالكيلو')),
   delivery_date date not null,
   note text check (note is null or char_length(note) <= 300),
   status text not null default 'pending',
