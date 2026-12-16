@@ -162,6 +162,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       <span className="text-sm font-medium text-[#141C16]">
                         {speciesSingleLabel(animal.species)}
                       </span>
+                      {animal.color ? (
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#F7F8F6] border border-[#E2E6DF] text-[#2F3A32]">
+                          {animal.color}
+                        </span>
+                      ) : null}
                     </div>
                     <div className="text-sm text-[#2F3A32] mt-0.5">{barnName}</div>
                   </div>

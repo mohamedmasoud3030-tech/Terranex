@@ -552,9 +552,15 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   function renderAddAnimalModal() {
     const femaleAnimals = animals.filter((a) => a.sex === 'female');
     const typedTag = earTag.trim().toLowerCase();
-    const existingTagMatch = typedTag
-      ? (animals.find((a) => a.ear_tag.trim().toLowerCase() === typedTag) ?? null)
-      : null;
+    const typedColor = animalColor.trim().toLowerCase();
+    const sameTagAnimals = typedTag
+      ? animals.filter((a) => a.ear_tag.trim().toLowerCase() === typedTag)
+      : [];
+    const existingTagMatch =
+      sameTagAnimals.find((a) => (a.color ?? '').trim().toLowerCase() === typedColor) ?? null;
+    const otherColorMatches = sameTagAnimals.filter(
+      (a) => (a.color ?? '').trim().toLowerCase() !== typedColor,
+    );
     const matchWeight = existingTagMatch ? latestWeights.get(existingTagMatch.id) : undefined;
     return (
       <BottomSheetModal
@@ -607,6 +613,13 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                   <NumericKeypad
                     onKey={(key) => setEarTag((prev) => applyKeypadKey(prev, key))}
                   />
+                </div>
+              ) : null}
+              {!existingTagMatch && otherColorMatches.length > 0 ? (
+                <div className="mt-2 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] px-3 py-2 text-xs font-bold text-[#C2410C]">
+                  الرقم ده موجود بالفعل بلون{' '}
+                  {otherColorMatches.map((a) => a.color).filter(Boolean).join(' و') || 'تاني'} — لو
+                  اللون مختلف عندك سجّله عادي كرأس جديدة، واللون هو اللي بيفرّق بينهم.
                 </div>
               ) : null}
               {existingTagMatch ? (

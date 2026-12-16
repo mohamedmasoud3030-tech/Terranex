@@ -765,8 +765,21 @@ export class FarmRepository {
     if (!cleanTag) throw new Error('رقم الأذن مطلوب');
 
     const allAnimals = await this.getAnimals();
-    if (allAnimals.some((a) => a.ear_tag.toLowerCase() === cleanTag.toLowerCase())) {
-      throw new Error(`رقم الأذن "${cleanTag}" مستخدم بالفعل لرأس أخرى`);
+    // الرقم لوحده مش هوية الرأس: ممكن يكون نفس الرقم بلون مختلف (33 أصفر و33 أخضر).
+    const cleanColor = (input.color ?? '').trim().toLowerCase();
+    const sameTag = allAnimals.filter(
+      (a) => a.ear_tag.trim().toLowerCase() === cleanTag.toLowerCase(),
+    );
+    if (sameTag.some((a) => (a.color ?? '').trim().toLowerCase() === cleanColor)) {
+      throw new Error(
+        `رقم الأذن "${cleanTag}"${cleanColor ? ` بلون "${input.color?.trim()}"` : ''} مستخدم بالفعل لرأس أخرى`,
+      );
+    }
+    if (sameTag.length > 0 && !cleanColor) {
+      const colors = sameTag.map((a) => a.color?.trim()).filter(Boolean);
+      throw new Error(
+        `رقم الأذن "${cleanTag}" موجود بالفعل${colors.length ? ` بلون ${colors.join(' و')}` : ''} — اكتب اللون (أصفر، أخضر…) عشان تفرّق بينهم`,
+      );
     }
 
     const stamp = nowIso();
@@ -1019,10 +1032,21 @@ export class FarmRepository {
     const cleanTag = input.ear_tag.trim();
     if (!cleanTag) throw new Error('رقم الأذن مطلوب');
     const allAnimals = await this.getAnimals();
-    const duplicated = allAnimals.some(
+    const cleanColor = (input.color ?? '').trim().toLowerCase();
+    const sameTag = allAnimals.filter(
       (a) => a.id !== animal.id && a.ear_tag.trim().toLowerCase() === cleanTag.toLowerCase(),
     );
-    if (duplicated) throw new Error(`رقم الأذن "${cleanTag}" مستخدم بالفعل لرأس أخرى`);
+    if (sameTag.some((a) => (a.color ?? '').trim().toLowerCase() === cleanColor)) {
+      throw new Error(
+        `رقم الأذن "${cleanTag}"${cleanColor ? ` بلون "${input.color?.trim()}"` : ''} مستخدم بالفعل لرأس أخرى`,
+      );
+    }
+    if (sameTag.length > 0 && !cleanColor) {
+      const colors = sameTag.map((a) => a.color?.trim()).filter(Boolean);
+      throw new Error(
+        `رقم الأذن "${cleanTag}" موجود بالفعل${colors.length ? ` بلون ${colors.join(' و')}` : ''} — اكتب اللون عشان تفرّق بينهم`,
+      );
+    }
 
     const today = getTodayIsoDate();
     if (!input.entry_date) throw new Error('تاريخ الدخول مطلوب');
