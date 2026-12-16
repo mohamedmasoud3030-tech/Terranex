@@ -213,23 +213,35 @@
     });
   }
 
-  // زرار نسخ رقم الدفع: كليب بورد، ولو المتصفح رفض بنعمل تحديد يدوي.
+  // زرار نسخ رقم الدفع: كليب بورد، ولو المتصفح رفض أو اتعلق بنعمل نسخ يدوي.
   function initCopy() {
     document.querySelectorAll(".pay-copy").forEach(b => {
-      b.addEventListener("click", async () => {
+      b.addEventListener("click", () => {
         const v = b.dataset.copy || "";
-        let ok = false;
-        try { await navigator.clipboard.writeText(v); ok = true; } catch (e) { ok = false; }
-        if (!ok) {
+        let settled = false;
+        const finish = ok => {
+          if (settled) return;
+          settled = true;
+          b.textContent = ok ? "اتنسخ" : "حدده بصباعك";
+          b.classList.toggle("ok", ok);
+          clearTimeout(b._t);
+          b._t = setTimeout(() => { b.textContent = "انسخ"; b.classList.remove("ok"); }, 1800);
+        };
+        const fallback = () => {
           const t = document.createElement("textarea");
           t.value = v; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.top = "-100px";
           document.body.appendChild(t); t.select();
+          let ok = false;
           try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
           document.body.removeChild(t);
+          finish(ok);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(v).then(() => finish(true), fallback);
+          setTimeout(() => { if (!settled) fallback(); }, 800);
+        } else {
+          fallback();
         }
-        b.textContent = ok ? "اتنسخ" : "حدده بصباعك";
-        b.classList.toggle("ok", ok);
-        setTimeout(() => { b.textContent = "انسخ"; b.classList.remove("ok"); }, 1800);
       });
     });
   }

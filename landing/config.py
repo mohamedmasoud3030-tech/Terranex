@@ -13,10 +13,10 @@ OG_IMAGE = SITE + "/assets/og-logo.jpg"
 WA = "201010154221"
 PHONE_DISPLAY = "01010154221"
 # عنوان المزرعة — محمد أكده ٦ ديسمبر ٢٠٢٦.
-ADDRESS = "حلق الجمل، مركز المحمودية، البحيرة"
+ADDRESS = "مركز المحمودية، البحيرة"
 HOURS = "من ٨ الصبح لـ٨ بالليل"
 
-MAP = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote("حلق الجمل مركز المحمودية البحيرة")
+MAP = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote("مركز المحمودية البحيرة")
 WA_TEXT = urllib.parse.quote("السلام عليكم، عايز أعرف أكتر عن TerraNex")
 WA_BOOK_TEXT = urllib.parse.quote("السلام عليكم، عايز أحجز من TerraNex")
 WA_LINK = f"https://wa.me/{WA}?text={WA_TEXT}"
@@ -116,8 +116,12 @@ STRIP = [
      "عجول سوداء على حوض العلف تحت سقف العنبر", "عجول على العلف"),
     ("assets/gallery/f-gh-a58-001-560.webp", "assets/gallery/f-gh-a58-001-1100.webp",
      "عجول بتأكل على الحوض جوه عنبر بسقف معدني", "عجول في العنبر"),
+    ("assets/gallery/gh-a17-560.webp", "assets/gallery/gh-a17-1100.webp",
+     "أغنام بتأكل من المعلف في أرض المزرعة", "على المعلف"),
     ("assets/gallery/f-gh-a50-005-560.webp", "assets/gallery/f-gh-a50-005-1100.webp",
      "عجل قريب بيأكل القش", "وقت العليقة"),
+    ("assets/gallery/gh-a39-560.webp", "assets/gallery/gh-a39-1100.webp",
+     "خرفان واقفة على المعلف في ساحة المزرعة", "في الساحة"),
     ("assets/gallery/f-gh-a28-001-560.webp", "assets/gallery/f-gh-a28-001-1100.webp",
      "خروف من القطيع واقف في ساحة المزرعة", "من القطيع"),
     ("assets/gallery/f-gh-a44-001-560.webp", "assets/gallery/f-gh-a44-001-1100.webp",
