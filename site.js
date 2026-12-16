@@ -9,6 +9,8 @@
   const lb = document.getElementById("lb");
   if (lb) initGallery(lb);
 
+  initCopy();
+
   // زرار الحجز الثابت بيظهر بعد ما العميل ينزل تحت الهيرو، عشان ما يبقاش مكرر مع زرار الهيرو.
   const sticky = document.querySelector(".sticky-cta");
   if (sticky) {
@@ -195,6 +197,10 @@
         done.querySelector('[data-sum="quantity"]').textContent = d.quantity_kg ? d.quantity_kg + " كجم" : "—";
         done.querySelector('[data-sum="fulfillment"]').textContent = [d.fulfillment, timePick ? timePick.dataset.label : ""].filter(Boolean).join(" · ");
         done.querySelector('[data-sum="date"]').textContent = d.date;
+        const payWa = done.querySelector(".pay-wa");
+        if (payWa && payWa.dataset.base) {
+          payWa.href = payWa.dataset.base + "?text=" + encodeURIComponent("السلام عليكم، أنا " + d.name + "، حوّلت مبلغ الحجز وبعتلك صورة التحويل");
+        }
         form.hidden = true;
         done.hidden = false;
         done.focus();
@@ -204,6 +210,27 @@
         setErr("form", "حصلت مشكلة في الإرسال. جرّب تاني أو كلمنا على واتساب.");
         loading(false);
       }
+    });
+  }
+
+  // زرار نسخ رقم الدفع: كليب بورد، ولو المتصفح رفض بنعمل تحديد يدوي.
+  function initCopy() {
+    document.querySelectorAll(".pay-copy").forEach(b => {
+      b.addEventListener("click", async () => {
+        const v = b.dataset.copy || "";
+        let ok = false;
+        try { await navigator.clipboard.writeText(v); ok = true; } catch (e) { ok = false; }
+        if (!ok) {
+          const t = document.createElement("textarea");
+          t.value = v; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.top = "-100px";
+          document.body.appendChild(t); t.select();
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(t);
+        }
+        b.textContent = ok ? "اتنسخ" : "حدده بصباعك";
+        b.classList.toggle("ok", ok);
+        setTimeout(() => { b.textContent = "انسخ"; b.classList.remove("ok"); }, 1800);
+      });
     });
   }
 

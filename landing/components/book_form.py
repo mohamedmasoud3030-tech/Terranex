@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """فورم الحجز: أزرار اختيار جاهزة بدل الكتابة، وكل خانة ليها رسالة خطأ تحتها."""
-from ..config import CUT_TYPES, CUTTING_STYLES, FULFILLMENTS, ORDER_TYPES, TIME_WINDOWS, WA_BOOK_LINK
+from ..config import (CUT_TYPES, CUTTING_STYLES, FULFILLMENTS, ORDER_TYPES, PAY_METHODS, TIME_WINDOWS,
+                       WA, WA_BOOK_LINK, WA_PAY_LINK)
 
 PORTIONS = ["ربع", "نصف", "كامل"]
 
@@ -18,6 +19,25 @@ def _picks(name, options, legend, hint="", cols=3, extra=""):
       {hint_html}
       <p class="err" id="e-{name}" data-err="{name}" role="alert"></p>
     </fieldset>'''
+
+
+
+def pay_block():
+    """بلوك الدفع: الطريقتين، الرقم بزرار نسخ، وخطوة إرسال صورة التحويل على واتساب."""
+    rows = "".join(
+        f'<li><span class="pay-name">{name}</span>'
+        f'<span class="pay-num" dir="ltr">{num}</span>'
+        f'<button type="button" class="pay-copy" data-copy="{num}" aria-label="انسخ رقم {name}">انسخ</button></li>'
+        for name, num in PAY_METHODS
+    )
+    return f'''    <div class="pay">
+      <h3>الدفع</h3>
+      <p class="pay-lead">بعد ما نأكد السعر على واتساب، حوّل المبلغ على أي طريقة من دول:</p>
+      <ul class="pay-list">{rows}</ul>
+      <p class="pay-note">بعد التحويل ابعت صورة التحويل على واتساب على نفس الرقم. الحجز بيتأكد لما التحويل يوصل.</p>
+      <a class="btn btn-main pay-wa" href="{WA_PAY_LINK}" data-base="https://wa.me/{WA}" rel="noopener">ابعت صورة التحويل على واتساب</a>
+    </div>
+'''
 
 
 def book_form():
@@ -79,6 +99,6 @@ def book_form():
       <div><dt>التاريخ</dt><dd data-sum="date"></dd></div>
     </dl>
     <p>هنكلمك على رقمك نأكد السعر والتسليم.</p>
-    <div class="actions"><a class="btn btn-line" href="{WA_BOOK_LINK}" rel="noopener">كلمنا على واتساب</a></div>
+{pay_block()}
   </div>
 '''

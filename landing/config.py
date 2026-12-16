@@ -21,6 +21,13 @@ WA_TEXT = urllib.parse.quote("السلام عليكم، عايز أعرف أكت
 WA_BOOK_TEXT = urllib.parse.quote("السلام عليكم، عايز أحجز من TerraNex")
 WA_LINK = f"https://wa.me/{WA}?text={WA_TEXT}"
 WA_BOOK_LINK = f"https://wa.me/{WA}?text={WA_BOOK_TEXT}"
+
+# الدفع: تحويل على فودافون كاش أو إنستا باي على نفس الرقم — محمد أكده ١٦ ديسمبر ٢٠٢٦.
+# مفيش بوابة دفع على الموقع، والعميل بيبعت صورة التحويل على واتساب.
+PAY_NUMBER = "01010154221"
+PAY_METHODS = [("فودافون كاش", PAY_NUMBER), ("إنستا باي", PAY_NUMBER)]
+WA_PAY_TEXT = urllib.parse.quote("السلام عليكم، حوّلت مبلغ الحجز وبعتلك صورة التحويل")
+WA_PAY_LINK = f"https://wa.me/{WA}?text={WA_PAY_TEXT}"
 TEL_LINK = f"tel:+{WA}"
 
 NAV = [
