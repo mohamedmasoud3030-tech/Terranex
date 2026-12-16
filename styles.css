@@ -182,7 +182,8 @@ dialog#lb .cap{text-align:center;margin:var(--s2) 0;font-size:.9rem}
 .contact-pics img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .foot{border-top:1px solid var(--line-soft);padding-block:var(--s6) var(--s5);color:var(--ink-dim);font-size:var(--fs-small)}
 .foot-in{display:grid;gap:var(--s2)}
-.foot-brand{font-family:var(--display);font-size:1.3rem;color:var(--ink);margin:0}
+.foot-brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.3rem;color:var(--ink);margin:0}
+.foot-logo{width:30px;height:auto;display:block;flex:none}
 .foot .addr{margin:0}
 
 /* ── الزرار الثابت ────────────────────────────────────── */
