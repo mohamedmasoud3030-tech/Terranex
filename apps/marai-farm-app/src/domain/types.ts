@@ -66,6 +66,8 @@ export interface Animal extends BaseRecord {
   ear_tag: string;
   /** لون الرأس كما يوصفه صاحب المزرعة (أسود، أبيض، بني…). نص حر، فاضي لو مش مسجل. */
   color?: string;
+  /** لون التاج (الأذن) نفسه: أصفر، أخضر… بيفرّق بين رأسين ليهم نفس الرقم. */
+  tag_color?: string;
   species: Species;
   sex: AnimalSex;
   purpose: AnimalPurpose;

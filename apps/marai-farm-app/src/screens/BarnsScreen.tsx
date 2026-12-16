@@ -61,6 +61,9 @@ interface BarnsScreenProps {
 
 export const ANIMAL_COLORS = ['أسود', 'أبيض', 'بني', 'رمادي', 'أحمر', 'أبلق'] as const;
 
+/** ألوان التاج (الأذن) نفسها: بيفرّق بين رأسين ليهم نفس الرقم. */
+export const TAG_COLORS = ['أصفر', 'أخضر', 'أحمر', 'أزرق', 'أبيض'] as const;
+
 export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   selectedBarnId,
   animalFilter,
@@ -152,6 +155,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   const [purchasePrice, setPurchasePrice] = useState('');
   const [animalNotes, setAnimalNotes] = useState('');
   const [animalColor, setAnimalColor] = useState('');
+  const [animalTagColor, setAnimalTagColor] = useState('');
   const [tagKeypadOpen, setTagKeypadOpen] = useState(false);
 
   // Add Vaccination
@@ -272,6 +276,7 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             payment_mode: 'cash',
             notes: animalNotes,
             color: animalColor,
+            tag_color: animalTagColor,
           }),
       );
       setEarTag('');
@@ -552,14 +557,14 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
   function renderAddAnimalModal() {
     const femaleAnimals = animals.filter((a) => a.sex === 'female');
     const typedTag = earTag.trim().toLowerCase();
-    const typedColor = animalColor.trim().toLowerCase();
+    const typedColor = animalTagColor.trim().toLowerCase();
     const sameTagAnimals = typedTag
       ? animals.filter((a) => a.ear_tag.trim().toLowerCase() === typedTag)
       : [];
     const existingTagMatch =
-      sameTagAnimals.find((a) => (a.color ?? '').trim().toLowerCase() === typedColor) ?? null;
+      sameTagAnimals.find((a) => (a.tag_color ?? '').trim().toLowerCase() === typedColor) ?? null;
     const otherColorMatches = sameTagAnimals.filter(
-      (a) => (a.color ?? '').trim().toLowerCase() !== typedColor,
+      (a) => (a.tag_color ?? '').trim().toLowerCase() !== typedColor,
     );
     const matchWeight = existingTagMatch ? latestWeights.get(existingTagMatch.id) : undefined;
     return (
@@ -618,8 +623,8 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
               {!existingTagMatch && otherColorMatches.length > 0 ? (
                 <div className="mt-2 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] px-3 py-2 text-xs font-bold text-[#C2410C]">
                   الرقم ده موجود بالفعل بلون{' '}
-                  {otherColorMatches.map((a) => a.color).filter(Boolean).join(' و') || 'تاني'} — لو
-                  اللون مختلف عندك سجّله عادي كرأس جديدة، واللون هو اللي بيفرّق بينهم.
+                  {otherColorMatches.map((a) => a.tag_color).filter(Boolean).join(' و') || 'تاني'} — لو
+                  لون التاج مختلف عندك سجّله عادي كرأس جديدة، ولون التاج هو اللي بيفرّق بينهم.
                 </div>
               ) : null}
               {existingTagMatch ? (
@@ -729,6 +734,34 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
             </div>
             <div>
               <KeypadNumberField label="وزن الدخول (كجم)" suffix="كجم" value={entryWeight} onChange={setEntryWeight} />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-[#2F3A32] mb-1">
+                لون التاج (الأذن)
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {TAG_COLORS.map((c) => {
+                  const active = animalTagColor === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setAnimalTagColor(active ? '' : c)}
+                      aria-pressed={active}
+                      className={`min-h-[38px] px-3 rounded-xl text-sm font-bold border ${
+                        active
+                          ? 'bg-[#C2410C] text-white border-[#C2410C]'
+                          : 'bg-[#F7F8F6] text-[#141C16] border-[#E2E6DF]'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-[#526056] mt-1">
+                نفس الرقم ينفع يتكرر لو التاج بلون مختلف.
+              </p>
             </div>
             <div>
               <label className="block text-sm font-semibold text-[#2F3A32] mb-1">لون الرأس</label>
@@ -912,7 +945,12 @@ export const BarnsScreen: React.FC<BarnsScreenProps> = ({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-bold text-base text-[#141C16]">{animal.ear_tag}</span>
+                      <span className="font-mono font-bold text-base text-[#141C16]">
+                        {animal.ear_tag}
+                        {animal.tag_color ? (
+                          <span className="text-[11px] font-bold text-[#C2410C]"> · {animal.tag_color}</span>
+                        ) : null}
+                      </span>
                       <span className="text-[#2F3A32]">·</span>
                       <span
                         className="text-sm font-bold"

@@ -742,6 +742,7 @@ export class FarmRepository {
   async addAnimal(input: {
     ear_tag: string;
     color?: string;
+    tag_color?: string;
     species: Species;
     sex: AnimalSex;
     purpose?: AnimalPurpose;
@@ -765,20 +766,20 @@ export class FarmRepository {
     if (!cleanTag) throw new Error('رقم الأذن مطلوب');
 
     const allAnimals = await this.getAnimals();
-    // الرقم لوحده مش هوية الرأس: ممكن يكون نفس الرقم بلون مختلف (33 أصفر و33 أخضر).
-    const cleanColor = (input.color ?? '').trim().toLowerCase();
+    // الرقم لوحده مش هوية الرأس: ممكن يكون نفس الرقم بتاج لون تاني (33 أصفر و33 أخضر).
+    const cleanColor = (input.tag_color ?? '').trim().toLowerCase();
     const sameTag = allAnimals.filter(
       (a) => a.ear_tag.trim().toLowerCase() === cleanTag.toLowerCase(),
     );
     if (sameTag.some((a) => (a.color ?? '').trim().toLowerCase() === cleanColor)) {
       throw new Error(
-        `رقم الأذن "${cleanTag}"${cleanColor ? ` بلون "${input.color?.trim()}"` : ''} مستخدم بالفعل لرأس أخرى`,
+        `رقم الأذن "${cleanTag}"${cleanColor ? ` بتاج "${input.tag_color?.trim()}"` : ''} مستخدم بالفعل لرأس أخرى`,
       );
     }
     if (sameTag.length > 0 && !cleanColor) {
-      const colors = sameTag.map((a) => a.color?.trim()).filter(Boolean);
+      const colors = sameTag.map((a) => a.tag_color?.trim()).filter(Boolean);
       throw new Error(
-        `رقم الأذن "${cleanTag}" موجود بالفعل${colors.length ? ` بلون ${colors.join(' و')}` : ''} — اكتب اللون (أصفر، أخضر…) عشان تفرّق بينهم`,
+        `رقم الأذن "${cleanTag}" موجود بالفعل${colors.length ? ` بتاج ${colors.join(' و')}` : ''} — اختار لون التاج (أصفر، أخضر…) عشان تفرّق بينهم`,
       );
     }
 
@@ -789,6 +790,7 @@ export class FarmRepository {
       farm_id: farm.id,
       ear_tag: cleanTag,
       color: input.color?.trim() || '',
+      tag_color: input.tag_color?.trim() || '',
       species: input.species,
       sex: input.sex,
       purpose: input.purpose ?? (input.fattening_cycle_id ? 'fattening' : 'breeding'),
@@ -1012,6 +1014,7 @@ export class FarmRepository {
     animal_id: string;
     ear_tag: string;
     color: string;
+    tag_color?: string;
     species: Species;
     sex: AnimalSex;
     purpose: AnimalPurpose;
@@ -1032,19 +1035,19 @@ export class FarmRepository {
     const cleanTag = input.ear_tag.trim();
     if (!cleanTag) throw new Error('رقم الأذن مطلوب');
     const allAnimals = await this.getAnimals();
-    const cleanColor = (input.color ?? '').trim().toLowerCase();
+    const cleanColor = (input.tag_color ?? '').trim().toLowerCase();
     const sameTag = allAnimals.filter(
       (a) => a.id !== animal.id && a.ear_tag.trim().toLowerCase() === cleanTag.toLowerCase(),
     );
     if (sameTag.some((a) => (a.color ?? '').trim().toLowerCase() === cleanColor)) {
       throw new Error(
-        `رقم الأذن "${cleanTag}"${cleanColor ? ` بلون "${input.color?.trim()}"` : ''} مستخدم بالفعل لرأس أخرى`,
+        `رقم الأذن "${cleanTag}"${cleanColor ? ` بتاج "${input.tag_color?.trim()}"` : ''} مستخدم بالفعل لرأس أخرى`,
       );
     }
     if (sameTag.length > 0 && !cleanColor) {
-      const colors = sameTag.map((a) => a.color?.trim()).filter(Boolean);
+      const colors = sameTag.map((a) => a.tag_color?.trim()).filter(Boolean);
       throw new Error(
-        `رقم الأذن "${cleanTag}" موجود بالفعل${colors.length ? ` بلون ${colors.join(' و')}` : ''} — اكتب اللون عشان تفرّق بينهم`,
+        `رقم الأذن "${cleanTag}" موجود بالفعل${colors.length ? ` بتاج ${colors.join(' و')}` : ''} — اختار لون التاج عشان تفرّق بينهم`,
       );
     }
 
@@ -1073,6 +1076,7 @@ export class FarmRepository {
     const updated: Animal = {
       ...animal,
       ear_tag: cleanTag,
+      tag_color: input.tag_color !== undefined ? input.tag_color.trim() : (animal.tag_color ?? ''),
       color: input.color.trim(),
       species: input.species,
       sex: input.sex,
