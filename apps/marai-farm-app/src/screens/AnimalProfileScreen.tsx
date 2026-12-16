@@ -31,7 +31,7 @@ import type {
   SalePricingMode,
   Species,
 } from '../domain/types';
-import { ANIMAL_COLORS } from './BarnsScreen';
+import { ANIMAL_COLORS, TAG_COLORS } from './BarnsScreen';
 import {
   formatDateNumeric,
   formatArabicDate,
@@ -120,6 +120,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
   const [editOpen, setEditOpen] = useState(false);
   const [editTag, setEditTag] = useState('');
   const [editColor, setEditColor] = useState('');
+  const [editTagColor, setEditTagColor] = useState('');
   const [editSpecies, setEditSpecies] = useState<Species>('cow');
   const [editSex, setEditSex] = useState<AnimalSex>('female');
   const [editPurpose, setEditPurpose] = useState<AnimalPurpose>('breeding');
@@ -337,6 +338,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
     const a = bundle.animal;
     setEditTag(a.ear_tag);
     setEditColor(a.color ?? '');
+    setEditTagColor(a.tag_color ?? '');
     setEditSpecies(a.species);
     setEditSex(a.sex);
     setEditPurpose(a.purpose);
@@ -364,6 +366,7 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
         animal_id: bundle.animal.id,
         ear_tag: editTag,
         color: editColor,
+        tag_color: editTagColor,
         species: editSpecies,
         sex: editSex,
         purpose: editPurpose,
@@ -653,6 +656,31 @@ export const AnimalProfileScreen: React.FC<AnimalProfileScreenProps> = ({
           <div>
             <label className="block text-sm font-semibold text-[#2F3A32] mb-1">تاريخ الدخول</label>
             <DateField value={editEntryDate} onChange={setEditEntryDate} label="تاريخ الدخول" />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-[#2F3A32] mb-1">
+              لون التاج (الأذن)
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {TAG_COLORS.map((c) => {
+                const active = editTagColor === c;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setEditTagColor(active ? '' : c)}
+                    className={`min-h-[38px] px-3 rounded-xl border text-sm font-bold ${
+                      active
+                        ? 'bg-[#C2410C] text-white border-[#C2410C]'
+                        : 'bg-white text-[#141C16] border-[#E2E6DF]'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div>
