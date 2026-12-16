@@ -197,7 +197,7 @@ export async function syncWithSupabase(
   localFarmId: string,
   localFarmName: string,
   lastSyncedAt: string | null,
-): Promise<{ pushed: number; pulled: number; syncedAt: string }> {
+): Promise<{ pushed: number; pulled: number; syncedAt: string; pushErrors: string[] }> {
   const { cloudFarmId } = await ensureCloudFarmForUser(
     client,
     localFarmId,
@@ -209,6 +209,7 @@ export async function syncWithSupabase(
   // 1. Push only real user-created queue items in dependency order
   const queueItems = await db.sync_queue.orderBy('created_at').toArray();
   const pendingIds = new Set<string>();
+  const pushErrors: string[] = [];
   let pushed = 0;
 
   for (const tableName of SYNC_TABLE_ORDER) {
@@ -230,31 +231,61 @@ export async function syncWithSupabase(
       return clean;
     });
 
-    const { error } = await client
-      .from(tableName)
-      .upsert(rowsToUpsert, { onConflict: 'id' });
-
-    if (error) {
+    const describe = (error: unknown) => {
       const err = error as { message?: string; code?: string; details?: string; hint?: string };
-      const detail = [err.message ?? 'خطأ غير معروف', err.code ? `code=${err.code}` : '', err.details ?? '', err.hint ?? '']
+      return [err.message ?? 'خطأ غير معروف', err.code ? `code=${err.code}` : '', err.details ?? '', err.hint ?? '']
         .filter(Boolean)
         .join(' · ');
-      for (const q of batch) {
+    };
+
+    const markFailed = async (items: typeof batch, detail: string) => {
+      for (const q of items) {
         await db.sync_queue.update(q.id, {
           attempts: q.attempts + 1,
           last_error: detail,
         });
       }
-      throw new Error(`فشل رفع جدول ${tableName}: ${detail}`);
+    };
+
+    const markPushed = async (items: typeof batch) => {
+      await db.transaction('rw', db.sync_queue, async () => {
+        for (const q of items) {
+          const current = await db.sync_queue.get(q.id);
+          if (current?.created_at === q.created_at) await db.sync_queue.delete(q.id);
+          pushed += 1;
+        }
+      });
+    };
+
+    const { error } = await client.from(tableName).upsert(rowsToUpsert, { onConflict: 'id' });
+
+    if (!error) {
+      await markPushed(batch);
+      continue;
     }
 
-    await db.transaction('rw', db.sync_queue, async () => {
-      for (const q of batch) {
-        const current = await db.sync_queue.get(q.id);
-        if (current?.created_at === q.created_at) await db.sync_queue.delete(q.id);
-        pushed += 1;
+    // سجل واحد بايظ مينفعش يوقف باقي الجداول: بنجرّب كل صف لوحده،
+    // والصالح بيتشال من الطابور، والبايظ بس هو اللي بيفضل مستني.
+    const okItems: typeof batch = [];
+    const failedItems: typeof batch = [];
+    let firstDetail = describe(error);
+
+    for (const item of batch) {
+      const row = { ...item.payload, farm_id: cloudFarmId };
+      const single = await client.from(tableName).upsert([row], { onConflict: 'id' });
+      if (single.error) {
+        failedItems.push(item);
+        if (firstDetail === describe(error)) firstDetail = describe(single.error);
+      } else {
+        okItems.push(item);
       }
-    });
+    }
+
+    if (okItems.length > 0) await markPushed(okItems);
+    if (failedItems.length > 0) {
+      await markFailed(failedItems, firstDetail);
+      pushErrors.push(`جدول ${tableName}: ${firstDetail}`);
+    }
   }
 
   // 2. Pull remote changes since lastSyncedAt (or full pull if first sync)
@@ -306,5 +337,6 @@ export async function syncWithSupabase(
     pushed,
     pulled,
     syncedAt: new Date().toISOString(),
+    pushErrors,
   };
 }

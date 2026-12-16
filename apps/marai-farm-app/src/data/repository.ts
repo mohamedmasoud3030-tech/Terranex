@@ -594,9 +594,11 @@ export class FarmRepository {
       synced: res.pushed,
       pulled: res.pulled,
       message:
-        res.pushed > 0 || res.pulled > 0
-          ? `تم الحفظ السحابي (${res.pushed} مرفوع · ${res.pulled} محدّث).`
-          : 'كل بيانات المزرعة محفوظة ومحدثة.',
+        res.pushErrors.length > 0
+          ? `اتحفظ ${res.pushed} سجل، وفيه ${res.pushErrors.length} جدول فيه سجلات مش محفوظة على السيرفر: ${res.pushErrors.join(' | ')}`
+          : res.pushed > 0 || res.pulled > 0
+            ? `تم الحفظ السحابي (${res.pushed} مرفوع · ${res.pulled} محدّث).`
+            : 'كل بيانات المزرعة محفوظة ومحدثة.',
     };
   }
 
