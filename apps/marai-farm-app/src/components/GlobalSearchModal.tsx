@@ -52,13 +52,23 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       setRecentTags([]);
     }
     let active = true;
-    Promise.all([farmRepo.searchAnimalsByEarTag(query), farmRepo.getBarns()]).then(
-      ([animalsList, barnsList]) => {
-        if (!active) return;
-        setResults(animalsList);
-        setBarns(new Map(barnsList.map((b) => [b.id, b])));
-      },
-    );
+    farmRepo.getBarns().then((barnsList) => {
+      if (!active) return;
+      setBarns(new Map(barnsList.map((b) => [b.id, b])));
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  // البحث بيتنفّذ مع كل تغيير في الرقم، من غير ما يمسح اللي المستخدم كتبه.
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    farmRepo.searchAnimalsByEarTag(query).then((animalsList) => {
+      if (!active) return;
+      setResults(animalsList);
+    });
     return () => {
       active = false;
     };
