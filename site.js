@@ -127,7 +127,11 @@
         const n = r.name;
         touched[n] = true;
         if (n === "order_type") { syncVisibility(); check("cut_type"); }
-        if (n === "portion") { syncVisibility(); check("quantity_kg"); }
+        if (n === "portion") {
+          syncVisibility();
+          setErr("quantity_kg", "");
+          if (el("portion").value === "بالكيلو") el("quantity_kg").focus();
+        }
         check(n);
       }));
 
