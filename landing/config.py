@@ -5,6 +5,10 @@
 """
 import urllib.parse
 
+# العنوان الرسمي للموقع (لازم absolute في وسوم المشاركة).
+SITE = "https://terranex-landing.vercel.app"
+OG_IMAGE = SITE + "/assets/og-logo.jpg"
+
 # رقم واتساب الشركة — محمد أكده ٦ ديسمبر ٢٠٢٦.
 WA = "201010154221"
 PHONE_DISPLAY = "01010154221"
