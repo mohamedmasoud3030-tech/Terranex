@@ -99,6 +99,14 @@ PRODUCTS = [
 
 # شريط الصور في الرئيسية: (صورة صغيرة, صورة كبيرة, وصف, كابشن)
 STRIP = [
+    ("assets/gallery/f-user-01-560.webp", "assets/gallery/f-user-01-1100.webp",
+     "قطيع الأغنام على المعلف في المزرعة والبيت خلفه", "على المعلف"),
+    ("assets/gallery/f-user-02-560.webp", "assets/gallery/f-user-02-1100.webp",
+     "قطيع أغنام وجديان جوه المزرعة وسور من البوص", "من المزرعة"),
+    ("assets/gallery/f-user-03-560.webp", "assets/gallery/f-user-03-1100.webp",
+     "منظر واسع للقطيع على المعلف والعنابر خلفه", "القطيع كله"),
+    ("assets/gallery/f-user-04-560.webp", "assets/gallery/f-user-04-1100.webp",
+     "عجول سوداء على حوض العلف تحت سقف العنبر", "عجول على العلف"),
     ("assets/gallery/f-gh-a61-002-560.webp", "assets/gallery/f-gh-a61-002-1100.webp",
      "قطيع أغنام على المعلف في أرض المزرعة", "القطيع على المعلف"),
     ("assets/gallery/f-gh-a61-001-560.webp", "assets/gallery/f-gh-a61-001-1100.webp",
