@@ -99,22 +99,22 @@ PRODUCTS = [
 
 # شريط الصور في الرئيسية: (صورة صغيرة, صورة كبيرة, وصف, كابشن)
 STRIP = [
-    ("assets/gallery/gh-b01-560.webp", "assets/gallery/gh-b01-1100.webp",
-     "قطيع أغنام بيأكل البرسيم من حوض خرساني في أرض المزرعة", "القطيع على الحوض"),
-    ("assets/gallery/gh-b02-560.webp", "assets/gallery/gh-b02-1100.webp",
-     "عجول التسمين واقفة على حوض العلف تحت مظلة معدنية", "عجول على العلف"),
-    ("assets/gallery/gh-b03-560.webp", "assets/gallery/gh-b03-1100.webp",
-     "خروفان في ساحة المزرعة والنخل في الخلفية", "من ساحة المزرعة"),
-    ("assets/gallery/gh-b04-560.webp", "assets/gallery/gh-b04-1100.webp",
-     "ماعز وخرفان جوه حظيرة على فرشة قش", "في الحظيرة"),
-    ("assets/gallery/gh-b05-560.webp", "assets/gallery/gh-b05-1100.webp",
-     "مجموعة أغنام في ساحة المزرعة جنب مقطورة حمراء", "أغنام في الساحة"),
-    ("assets/gallery/gh-b06-560.webp", "assets/gallery/gh-b06-1100.webp",
-     "لقطة قريبة لعجل بيمضغ القش على الحوض", "من العجول"),
     ("assets/gallery/gh-a61-560.webp", "assets/gallery/gh-a61-1100.webp",
-     "قطيع أغنام بيأكل البرسيم على المعلف في أرض المزرعة", "القطيع على المعلف"),
-    ("assets/farm-3.jpg", "assets/farm-3.jpg",
-     "عجول المزرعة عند حوض العلف", "على الحوض"),
+     "قطيع أغنام بيأكل البرسيم على المعلف في أرض المزرعة", "القطيع في أرض المزرعة"),
+    ("assets/gallery/gh-a59-560.webp", "assets/gallery/gh-a59-1100.webp",
+     "منظر واسع لعجول بتأكل عند الحوض الخرساني", "عجول على الحوض"),
+    ("assets/gallery/gh-a58-560.webp", "assets/gallery/gh-a58-1100.webp",
+     "عجول بتأكل القش تحت سقف معدني", "عجول التسمين تحت المظلة"),
+    ("assets/gallery/gh-a39-560.webp", "assets/gallery/gh-a39-1100.webp",
+     "خروفان واقفين على مقطورة حمراء والمزرعة خلفهم", "من ساحة المزرعة"),
+    ("assets/gallery/gh-a43-560.webp", "assets/gallery/gh-a43-1100.webp",
+     "مجموعة حملان في حظيرة", "حملان في الحظيرة"),
+    ("assets/gallery/gh-a28-560.webp", "assets/gallery/gh-a28-1100.webp",
+     "خروف من قطيع المزرعة واقف على أرضية المزرعة", "من قطيع المزرعة"),
+    ("assets/gallery/gh-a35-560.webp", "assets/gallery/gh-a35-1100.webp",
+     "خروف بني وأبيض عند الميزان الأصفر", "على الميزان"),
+    ("assets/gallery/gh-a02-560.webp", "assets/gallery/gh-a02-1100.webp",
+     "قفص ميزان الوزن الأصفر بشعار TERRANEX LLC", "ميزان الشركة"),
 ]
 
 # فرع الجزارة في الإسكندرية — العنوان والتليفونين من بوستر المحل اللي محمد بعته
