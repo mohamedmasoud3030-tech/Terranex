@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 from ..components import faq as faq_mod
-from ..components.collections import collections
 from ..components.contact import contact_block
 from ..components.gallery import gallery
 from ..components.hero import hero
@@ -12,7 +11,6 @@ def body():
     return "".join([
         hero(),
         statement(),
-        collections(),
         products(),
         gallery(),
         faq_mod.faq(faq_mod.HOME),

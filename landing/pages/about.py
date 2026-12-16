@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-from ..components.gallery import mini_gallery
 from ..config import ADDRESS, WA_LINK
 from ..ui import btn
 
@@ -14,8 +13,7 @@ def body():
     <li><b>المتابعة</b><span>وزن بيتقاس على ميزان الشركة.</span></li>
     <li><b>الصور</b><span>صور من مزرعتنا ومواشينا.</span></li>
   </ul>
-  <h2 class="about-h2">صور من المزرعة</h2>
-{mini_gallery()}  <div class="actions">{btn(WA_LINK, "كلمنا على واتساب", "line", ' rel="noopener"')}</div>
+  <div class="actions">{btn(WA_LINK, "كلمنا على واتساب", "line", ' rel="noopener"')}</div>
 </section>
 <dialog id="lb" aria-label="صورة كبيرة">
   <img alt="">
