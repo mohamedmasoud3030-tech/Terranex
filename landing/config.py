@@ -129,8 +129,6 @@ STRIP = [
      "خروف من القطيع واقف في ساحة المزرعة", "من القطيع"),
     ("assets/gallery/f-gh-a28-006-560.webp", "assets/gallery/f-gh-a28-006-1100.webp",
      "خروف ماشي في ساحة المزرعة", "في الساحة"),
-    ("assets/gallery/f-gh-a28-005-560.webp", "assets/gallery/f-gh-a28-005-1100.webp",
-     "خروف في ساحة المزرعة والزرع حواليه", "في الساحة"),
     ("assets/gallery/f-gh-a18-001-560.webp", "assets/gallery/f-gh-a18-001-1100.webp",
      "خروف كامل الجسم واقف في الساحة", "خروف من القطيع"),
     ("assets/gallery/f-gh-a18-012-560.webp", "assets/gallery/f-gh-a18-012-1100.webp",
