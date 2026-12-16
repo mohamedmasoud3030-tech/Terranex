@@ -253,7 +253,7 @@ fieldset[hidden]{display:none}
   .colls{grid-template-columns:repeat(4,1fr);gap:var(--s3)}
   .prods{grid-template-columns:repeat(3,1fr);gap:var(--s5) var(--s4)}
   .prod img{aspect-ratio:1}
-  .gal{grid-template-columns:repeat(3,1fr);gap:var(--s3)}
+  .gal{grid-template-columns:repeat(4,1fr);gap:var(--s3)}
   .gal-mini{grid-template-columns:repeat(4,1fr)}
   .contact{grid-template-columns:repeat(2,1fr);gap:0 var(--s6)}
   .form{max-width:600px}
