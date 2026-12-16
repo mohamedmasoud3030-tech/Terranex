@@ -6,7 +6,7 @@ const { Client } = require("pg");
 const { readState } = require("./_lib/channel");
 const ALLOWED = ["name", "phone", "portion", "date", "note", "website",
   "order_type", "cut_type", "cutting_style", "quantity_kg", "fulfillment", "preferred_time"];
-const PORTIONS = ["ربع", "نصف", "كامل"];
+const PORTIONS = ["ربع", "نصف", "كامل", "بالكيلو"];
 const ORDER_TYPES = ["لحمة", "خروف كامل", "ذبيحة", "مصنّعات"];
 const CUT_TYPES = ["كتف", "رقبة", "ضلوع", "فخذ", "موزة", "ريش"];
 const CUTTING_STYLES = ["مكعبات", "شرائح", "مفروم", "صحيح", "حسب الطلب"];
@@ -57,6 +57,7 @@ module.exports = async (req, res) => {
     if (!(n > 0 && n <= 500)) return bad(res, 400, "invalid");
     quantity = rawQty;
   }
+  if (portion === "بالكيلو" && !quantity) return bad(res, 400, "invalid");
   let preferredTime = null;
   const rawTime = String(b.preferred_time == null ? "" : b.preferred_time).trim();
   if (rawTime) {

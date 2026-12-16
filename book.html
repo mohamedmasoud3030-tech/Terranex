@@ -61,11 +61,16 @@
       <p class="err" id="e-order_type" data-err="order_type" role="alert"></p>
     </fieldset>
     <fieldset class="pick-set" data-set="portion" aria-describedby="e-portion">
-      <legend>الجزء</legend>
-      <div class="picks picks-3"><label class="pick"><input type="radio" name="portion" value="ربع"><span>ربع</span></label><label class="pick"><input type="radio" name="portion" value="نصف"><span>نصف</span></label><label class="pick"><input type="radio" name="portion" value="كامل"><span>كامل</span></label></div>
-      
+      <legend>الكمية</legend>
+      <div class="picks picks-2"><label class="pick"><input type="radio" name="portion" value="ربع"><span>ربع</span></label><label class="pick"><input type="radio" name="portion" value="نصف"><span>نصف</span></label><label class="pick"><input type="radio" name="portion" value="كامل"><span>كامل</span></label><label class="pick"><input type="radio" name="portion" value="بالكيلو"><span>بالكيلو</span></label></div>
+      <p class="hint">اختار ربع أو نص أو كامل، أو بالكيلو وتكتب الوزن</p>
       <p class="err" id="e-portion" data-err="portion" role="alert"></p>
     </fieldset>
+    <div class="field" id="kilo" hidden>
+      <label for="quantity_kg">الكمية بالكيلو</label>
+      <input id="quantity_kg" name="quantity_kg" type="number" inputmode="decimal" min="0.5" max="500" step="0.5" placeholder="مثال 5" aria-describedby="e-quantity_kg">
+      <p class="err" id="e-quantity_kg" data-err="quantity_kg" role="alert"></p>
+    </div>
     <fieldset class="pick-set" data-set="cut_type" aria-describedby="e-cut_type">
       <legend>نوع القطعة</legend>
       <div class="picks picks-3"><label class="pick"><input type="radio" name="cut_type" value="كتف"><span>كتف</span></label><label class="pick"><input type="radio" name="cut_type" value="رقبة"><span>رقبة</span></label><label class="pick"><input type="radio" name="cut_type" value="ضلوع"><span>ضلوع</span></label><label class="pick"><input type="radio" name="cut_type" value="فخذ"><span>فخذ</span></label><label class="pick"><input type="radio" name="cut_type" value="موزة"><span>موزة</span></label><label class="pick"><input type="radio" name="cut_type" value="ريش"><span>ريش</span></label></div>
@@ -78,11 +83,6 @@
       
       <p class="err" id="e-cutting_style" data-err="cutting_style" role="alert"></p>
     </fieldset>
-    <div class="field">
-      <label for="quantity_kg">الكمية بالكيلو (اختياري)</label>
-      <input id="quantity_kg" name="quantity_kg" type="number" inputmode="decimal" min="0.5" max="500" step="0.5" placeholder="مثال 5" aria-describedby="e-quantity_kg">
-      <p class="err" id="e-quantity_kg" data-err="quantity_kg" role="alert"></p>
-    </div>
     <fieldset class="pick-set" data-set="fulfillment" aria-describedby="e-fulfillment">
       <legend>استلام ولا توصيل</legend>
       <div class="picks picks-3"><label class="pick"><input type="radio" name="fulfillment" value="استلام"><span>استلام</span></label><label class="pick"><input type="radio" name="fulfillment" value="توصيل"><span>توصيل</span></label></div>

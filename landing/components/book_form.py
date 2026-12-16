@@ -3,7 +3,7 @@
 from ..config import (CUT_TYPES, CUTTING_STYLES, FULFILLMENTS, ORDER_TYPES, PAY_METHODS, TIME_WINDOWS,
                        WA, WA_BOOK_LINK, WA_PAY_LINK)
 
-PORTIONS = ["ربع", "نصف", "كامل"]
+PORTIONS = ["ربع", "نصف", "كامل", "بالكيلو"]
 
 
 def _picks(name, options, legend, hint="", cols=3, extra=""):
@@ -59,14 +59,14 @@ def book_form():
       <p class="err" id="e-phone" data-err="phone" role="alert"></p>
     </div>
 {_picks("order_type", ORDER_TYPES, "نوع الطلب", cols=2)}
-{_picks("portion", PORTIONS, "الجزء")}
-{_picks("cut_type", CUT_TYPES, "نوع القطعة", cols=3)}
-{_picks("cutting_style", CUTTING_STYLES, "طريقة التقطيع", cols=3)}
-    <div class="field">
-      <label for="quantity_kg">الكمية بالكيلو (اختياري)</label>
+{_picks("portion", PORTIONS, "الكمية", "اختار ربع أو نص أو كامل، أو بالكيلو وتكتب الوزن", cols=2)}
+    <div class="field" id="kilo" hidden>
+      <label for="quantity_kg">الكمية بالكيلو</label>
       <input id="quantity_kg" name="quantity_kg" type="number" inputmode="decimal" min="0.5" max="500" step="0.5" placeholder="مثال 5" aria-describedby="e-quantity_kg">
       <p class="err" id="e-quantity_kg" data-err="quantity_kg" role="alert"></p>
     </div>
+{_picks("cut_type", CUT_TYPES, "نوع القطعة", cols=3)}
+{_picks("cutting_style", CUTTING_STYLES, "طريقة التقطيع", cols=3)}
 {_picks("fulfillment", FULFILLMENTS, "استلام ولا توصيل")}
     <div class="field">
       <label for="date">تاريخ التسليم</label>

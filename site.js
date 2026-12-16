@@ -57,16 +57,16 @@
     const syncVisibility = () => {
       const type = el("order_type").value;
       const needCut = type === "لحمة";
-      const needQty = type === "لحمة" || type === "مصنّعات";
+      const byKilo = el("portion").value === "بالكيلو";
       const cutSet = group("cut_type");
-      const qtyField = el("quantity_kg").closest(".field");
+      const kiloField = document.getElementById("kilo");
       if (cutSet) {
         cutSet.hidden = !needCut;
         if (!needCut) { form.querySelectorAll('input[name="cut_type"]').forEach(r => { r.checked = false; }); setErr("cut_type", ""); }
       }
-      if (qtyField) {
-        qtyField.hidden = !needQty;
-        if (!needQty) { el("quantity_kg").value = ""; setErr("quantity_kg", ""); }
+      if (kiloField) {
+        kiloField.hidden = !byKilo;
+        if (!byKilo) { el("quantity_kg").value = ""; setErr("quantity_kg", ""); }
       }
     };
 
@@ -84,15 +84,16 @@
         return "";
       },
       order_type() { return el("order_type").value ? "" : "اختار نوع الطلب"; },
-      portion() { return el("portion").value ? "" : "اختار ربع أو نصف أو كامل"; },
+      portion() { return el("portion").value ? "" : "اختار ربع أو نص أو كامل أو بالكيلو"; },
       cut_type() {
         if (el("order_type").value !== "لحمة") return "";
         return el("cut_type").value ? "" : "اختار نوع القطعة";
       },
       cutting_style() { return ""; },
       quantity_kg() {
+        if (el("portion").value !== "بالكيلو") return "";
         const raw = toEn(el("quantity_kg").value).trim();
-        if (!raw) return el("order_type").value === "لحمة" ? "اكتب الكمية بالكيلو" : "";
+        if (!raw) return "اكتب الكمية بالكيلو";
         const n = Number(raw);
         if (!isFinite(n) || n < 0.5) return "أقل كمية نصف كيلو";
         if (n > 500) return "الكمية كبيرة أوي، كلمنا على واتساب";
@@ -125,7 +126,8 @@
       r.addEventListener("change", () => {
         const n = r.name;
         touched[n] = true;
-        if (n === "order_type") { syncVisibility(); check("cut_type"); check("quantity_kg"); }
+        if (n === "order_type") { syncVisibility(); check("cut_type"); }
+        if (n === "portion") { syncVisibility(); check("quantity_kg"); }
         check(n);
       }));
 
@@ -136,7 +138,7 @@
       order_type: el("order_type").value,
       cut_type: el("cut_type").value,
       cutting_style: el("cutting_style").value,
-      quantity_kg: toEn(el("quantity_kg").value).trim(),
+      quantity_kg: el("portion").value === "بالكيلو" ? toEn(el("quantity_kg").value).trim() : "",
       fulfillment: el("fulfillment").value,
       preferred_time: el("preferred_time").value,
       date: date.value,
@@ -194,12 +196,13 @@
         done.querySelector('[data-sum="name"]').textContent = d.name;
         done.querySelector('[data-sum="order_type"]').textContent = [d.order_type, d.cutting_style].filter(Boolean).join(" · ");
         done.querySelector('[data-sum="cut"]').textContent = d.cut_type || "—";
-        done.querySelector('[data-sum="quantity"]').textContent = d.quantity_kg ? d.quantity_kg + " كجم" : "—";
+        done.querySelector('[data-sum="quantity"]').textContent = d.portion + (d.quantity_kg ? " · " + d.quantity_kg + " كجم" : "");
         done.querySelector('[data-sum="fulfillment"]').textContent = [d.fulfillment, timePick ? timePick.dataset.label : ""].filter(Boolean).join(" · ");
         done.querySelector('[data-sum="date"]').textContent = d.date;
         const payWa = done.querySelector(".pay-wa");
         if (payWa && payWa.dataset.base) {
-          payWa.href = payWa.dataset.base + "?text=" + encodeURIComponent("السلام عليكم، أنا " + d.name + "، حوّلت مبلغ الحجز وبعتلك صورة التحويل");
+          const qty = d.portion + (d.quantity_kg ? " · " + d.quantity_kg + " كجم" : "");
+          payWa.href = payWa.dataset.base + "?text=" + encodeURIComponent("السلام عليكم، أنا " + d.name + "، حوّلت مبلغ الحجز (" + qty + ") وبعتلك صورة التحويل");
         }
         form.hidden = true;
         done.hidden = false;
