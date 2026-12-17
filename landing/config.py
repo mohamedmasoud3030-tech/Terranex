@@ -120,6 +120,12 @@ STRIP = [
      "كبش بقرون كبيرة واقف وسط القطيع", "كبش القطيع"),
     ("assets/gallery/u-pen-01-560.webp", "assets/gallery/u-pen-01-1100.webp",
      "منظر واسع لعجول وبقر على العلف جوه العنبر", "العنبر من جوه"),
+    ("assets/gallery/u-cow-01-560.webp", "assets/gallery/u-cow-01-1100.webp",
+     "بقرة سوداء وبيضاء واقفة في ساحة المزرعة قدام قفص تيرانكس", "بقرة في الساحة"),
+    ("assets/gallery/u-worker-01-560.webp", "assets/gallery/u-worker-01-1100.webp",
+     "عامل بيمشي وسط البقر جوه حظيرة المزرعة", "جوه الحظيرة"),
+    ("assets/gallery/u-feed-01-560.webp", "assets/gallery/u-feed-01-1100.webp",
+     "بقر واقف على خط العلف جوه العنبر", "خط العلف"),
     ("assets/gallery/f-gh-a44-001-560.webp", "assets/gallery/f-gh-a44-001-1100.webp",
      "ميزان الوزن الأصفر بشعار تيرانكس في المزرعة", "ميزان الشركة"),
 ]
