@@ -36,7 +36,7 @@ def shell(current, title, desc, body, with_gallery=False, body_class=""):
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{OG_IMAGE}">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0e0b">
+<meta name="theme-color" content="#0a1410">
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="preload" as="font" type="font/woff" href="assets/fonts/tajawal-regular.woff" crossorigin>
 <link rel="stylesheet" href="styles.css">

@@ -1,5 +1,5 @@
 /* TerraNex landing — ستايل واحد لكل الصفحات.
-   أسود غامق، أبيض دافي، ودهبي للزرار الأساسي بس.
+   أخضر غامق زي الشعار، أبيض دافي، ودهبي للزرار الأساسي بس.
    العناوين بخط Amiri (سيريف)، والنص Tajawal. موبايل أول، والتوسيع بـ min-width. */
 @font-face{font-family:Amiri;font-weight:400;font-display:swap;src:url(assets/fonts/amiri-400.woff2) format("woff2")}
 @font-face{font-family:Amiri;font-weight:700;font-display:swap;src:url(assets/fonts/amiri-700.woff2) format("woff2")}
@@ -7,14 +7,14 @@
 @font-face{font-family:Tajawal;font-weight:700;font-display:swap;src:url(assets/fonts/tajawal-bold.woff) format("woff")}
 
 :root{
-  --gold:#E9C46A;
+  --gold:#c6a967;
   --gold-ink:#171104;
-  --gold-dim:#8d7b50;
-  --bg:#0a0908;
-  --bg-2:#100f0e;
-  --surface:#151312;
+  --gold-dim:#937f52;
+  --bg:#0a1410;
+  --bg-2:#0e1a14;
+  --surface:#12211a;
   --ink:#f4efe6;
-  --ink-dim:#a29b90;
+  --ink-dim:#a4b0a5;
   --line:rgba(244,239,230,.12);
   --line-soft:rgba(244,239,230,.07);
   --danger:#ff9b8a;
@@ -73,7 +73,7 @@ body.over .head{position:absolute;inset-inline:0;top:0;background:transparent;bo
 /* ── الأزرار ──────────────────────────────────────────── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:50px;padding:0 var(--s6);border:1px solid transparent;font:700 1rem var(--font);cursor:pointer;text-align:center;transition:background .2s,color .2s,border-color .2s}
 .btn-main{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
-.btn-main:hover{background:#f0d183}
+.btn-main:hover{background:#ddc188}
 .btn-line{border-color:rgba(244,239,230,.28);color:var(--ink);background:transparent}
 .btn-line:hover{border-color:var(--gold);color:var(--gold)}
 .btn-sm{min-height:40px;padding:0 var(--s4);font-size:.9rem}
@@ -89,7 +89,7 @@ body.over .head{position:absolute;inset-inline:0;top:0;background:transparent;bo
 .hero h1{color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.5)}
 .hero .btn{margin-top:var(--s5)}
 .hero .eyebrow{color:rgba(244,239,230,.8)}
-.hero-brand{min-height:min(88vh,740px);align-items:stretch;background:radial-gradient(ellipse at 50% 22%,#1c1813 0%,#0d0b09 58%,var(--bg) 100%)}
+.hero-brand{min-height:min(88vh,740px);align-items:stretch;background:radial-gradient(ellipse at 50% 22%,#16281c 0%,#08110d 58%,var(--bg) 100%)}
 .hero-brand:after{content:none}
 .hero-brand .hero-in{display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,4.5vw,34px);text-align:center;padding-block:clamp(40px,8vw,72px) clamp(26px,5vw,44px)}
 .hero-logo{display:block;width:clamp(260px,88vw,420px);height:auto;margin:0 auto;filter:drop-shadow(0 20px 44px rgba(0,0,0,.6))}
@@ -121,7 +121,7 @@ body.over .head{position:absolute;inset-inline:0;top:0;background:transparent;bo
 .coll:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,5,4,.8) 0%,rgba(6,5,4,.1) 45%,transparent 70%)}
 .coll span{position:absolute;inset-inline:0;bottom:0;z-index:1;padding:var(--s3) var(--s3) var(--s4);font-family:var(--display);font-weight:700;font-size:1.12rem;color:#fff}
 .coll:hover img{transform:scale(1.06)}
-.coll-logo img{object-fit:contain;padding:16%;background:radial-gradient(circle at 50% 45%,#1a1712,#0a0908 70%)}
+.coll-logo img{object-fit:contain;padding:16%;background:radial-gradient(circle at 50% 45%,#16281c,#0a1410 70%)}
 
 /* ── القطع ────────────────────────────────────────────── */
 .prods{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4) var(--s3)}
@@ -186,7 +186,7 @@ dialog#lb .cap{text-align:center;margin:var(--s2) 0;font-size:.9rem}
 .foot .addr{margin:0}
 
 /* ── الزرار الثابت ────────────────────────────────────── */
-.sticky-cta{position:fixed;inset-inline:0;bottom:0;z-index:15;display:flex;justify-content:center;transform:translateY(130%);transition:transform .22s ease;padding:var(--s2) var(--pad) calc(var(--s2) + env(safe-area-inset-bottom));background:rgba(10,9,8,.94);border-top:1px solid var(--line-soft);backdrop-filter:blur(8px)}
+.sticky-cta{position:fixed;inset-inline:0;bottom:0;z-index:15;display:flex;justify-content:center;transform:translateY(130%);transition:transform .22s ease;padding:var(--s2) var(--pad) calc(var(--s2) + env(safe-area-inset-bottom));background:rgba(10,20,16,.94);border-top:1px solid var(--line-soft);backdrop-filter:blur(8px)}
 .sticky-cta.show{transform:none}
 .sticky-cta .btn{min-height:44px;min-width:200px;font-size:.95rem}
 
@@ -196,7 +196,7 @@ dialog#lb .cap{text-align:center;margin:var(--s2) 0;font-size:.9rem}
 label,legend{font-weight:700;font-size:.98rem}
 input,select,textarea{font:400 1rem var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:0 var(--s3);min-height:var(--tap);width:100%;border-radius:0}
 textarea{padding-block:var(--s3);min-height:96px;resize:vertical}
-input::placeholder{color:#6f6a62}
+input::placeholder{color:#6f7c72}
 input:focus,select:focus,textarea:focus,.btn:focus-visible,summary:focus-visible,.pick input:focus-visible+span{outline:1px solid var(--gold);outline-offset:2px}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:var(--s2)}
 fieldset[hidden]{display:none}

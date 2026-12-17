@@ -13,7 +13,7 @@ def _phones():
 def branch_card():
     """بلوك الفرع في قسم التواصل: الشعار جنب العنوان والتليفونين."""
     return f'''  <div class="branch">
-    <img class="branch-logo" src="{BRANCH_LOGO}" alt="شعار {BRANCH_NAME}" width="84" height="94" loading="lazy" decoding="async">
+    <img class="branch-logo" src="{BRANCH_LOGO}" alt="شعار {BRANCH_NAME}" width="84" height="84" loading="lazy" decoding="async">
     <div class="branch-body">
       <p class="branch-name">فرعنا: {BRANCH_NAME}</p>
       <p class="branch-addr">{BRANCH_ADDRESS}</p>
