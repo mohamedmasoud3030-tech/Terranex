@@ -37,9 +37,12 @@ alter table marai_farm.audit_logs enable row level security;
 grant usage on schema marai_farm to authenticated;
 grant select, insert, update, delete on marai_farm.audit_logs to authenticated;
 
+-- العضوية (marai_farm.members) بتتحط من سكيما التطبيق نفسها، مش من الميجريشنز.
+-- لو القاعدة لسه مفيهاش العضوية (قاعدة فاضية أو replay) بنسيب الـpolicy وخلاص
+-- بدل ما الميجريشن يفشل ويكسر السلسلة كلها.
 do $$
 begin
-  if not exists (
+  if to_regclass('marai_farm.members') is not null and not exists (
     select 1 from pg_policies
     where schemaname = 'marai_farm' and tablename = 'audit_logs' and policyname = 'audit_logs_member_all'
   ) then
