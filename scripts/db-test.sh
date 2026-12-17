@@ -70,6 +70,14 @@ psql_exec -d postgres -c "create database \"$DB\";"
 
 run_file "$DB" "$ROOT/supabase/tests/00_supabase_shim.sql"
 
+# The farm app (apps/marai-farm-app) keeps its own schema outside this migration
+# chain: schema.sql is applied to the project by hand. Replay it here, before the
+# migrations that add marai_farm policies, functions and indexes on top of it, so
+# a fresh database has the same shape as production.
+if [[ -f "$ROOT/apps/marai-farm-app/supabase/schema.sql" ]]; then
+  run_file "$DB" "$ROOT/apps/marai-farm-app/supabase/schema.sql"
+fi
+
 shopt -s nullglob
 migrations=("$ROOT"/supabase/migrations/*.sql)
 if (( ${#migrations[@]} == 0 )); then
