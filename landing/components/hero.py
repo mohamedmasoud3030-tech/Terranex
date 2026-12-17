@@ -10,7 +10,7 @@ def hero():
     <div class="hero-text">
       <p class="eyebrow">من مزرعتنا في البحيرة</p>
       <h1>اللحمة البلدي على أصلها</h1>
-      {btn("book.html", "احجز جزء", "main")}
+      {btn("/book", "احجز جزء", "main")}
     </div>
   </div>
 </section>

@@ -9,7 +9,7 @@ def shell(current, title, desc, body, with_gallery=False, body_class=""):
     from .components.sticky import sticky_cta
 
     sticky = "" if current == "book.html" else sticky_cta()
-    page_url = SITE + "/" if current == "index.html" else f"{SITE}/{current}"
+    page_url = SITE + "/" if current == "index.html" else f"{SITE}/{current[:-5]}"
     full_title = f"{title} | TerraNex"
     return f'''<!doctype html>
 <html lang="ar" dir="rtl">

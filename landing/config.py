@@ -31,10 +31,10 @@ WA_PAY_LINK = f"https://wa.me/{WA}?text={WA_PAY_TEXT}"
 TEL_LINK = f"tel:+{WA}"
 
 NAV = [
-    ("index.html", "الرئيسية"),
-    ("index.html#products", "القطع"),
-    ("index.html#gallery", "الصور"),
-    ("contact.html", "تواصل"),
+    ("/", "الرئيسية"),
+    ("/#products", "القطع"),
+    ("/#gallery", "الصور"),
+    ("/contact", "تواصل"),
 ]
 
 # صور المعرض: أقوى صورة الأول (LEAD)، وبعدها أقسام بالترتيب المنطقي:
