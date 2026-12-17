@@ -4,19 +4,30 @@
 -- Idempotent: تقدر تتشغّل أكتر من مرة.
 
 -- ١) أعمدة فورم الحجز الجديدة (نوع الطلب، القطعة، طريقة التقطيع، الكمية، الاستلام/التوصيل).
-alter table public.landing_bookings add column if not exists order_type text;
-alter table public.landing_bookings add column if not exists cut_type text;
-alter table public.landing_bookings add column if not exists cutting_style text;
-alter table public.landing_bookings add column if not exists quantity_kg numeric(6, 2);
-alter table public.landing_bookings add column if not exists fulfillment text;
-alter table public.landing_bookings add column if not exists preferred_time text;
+-- لو جدول الحجوزات نفسه مش موجود في القاعدة (قاعدة فاضية أو replay) بنسيب الخطوة دي
+-- بملاحظة بدل ما الميجريشن يفشل ويكسر السلسلة اللي بعده.
+do $$
+begin
+  if to_regclass('public.landing_bookings') is null then
+    raise notice 'landing bookings absent: the conversion columns are not added';
+    return;
+  end if;
 
-comment on column public.landing_bookings.order_type is 'نوع الطلب: لحمة / خروف كامل / ذبيحة / مصنّعات';
-comment on column public.landing_bookings.cut_type is 'نوع القطعة: كتف، رقبة، ضلوع، فخذ، موزة، ريش، ...';
-comment on column public.landing_bookings.cutting_style is 'طريقة التقطيع: مكعبات / شرائح / مفروم / صحيح / حسب الطلب';
-comment on column public.landing_bookings.quantity_kg is 'الكمية التقريبية بالكيلو';
-comment on column public.landing_bookings.fulfillment is 'استلام أو توصيل';
-comment on column public.landing_bookings.preferred_time is 'الميعاد المفضّل للاستلام أو التوصيل';
+  execute 'alter table public.landing_bookings add column if not exists order_type text';
+  execute 'alter table public.landing_bookings add column if not exists cut_type text';
+  execute 'alter table public.landing_bookings add column if not exists cutting_style text';
+  execute 'alter table public.landing_bookings add column if not exists quantity_kg numeric(6, 2)';
+  execute 'alter table public.landing_bookings add column if not exists fulfillment text';
+  execute 'alter table public.landing_bookings add column if not exists preferred_time text';
+
+  execute 'comment on column public.landing_bookings.order_type is ''نوع الطلب: لحمة / خروف كامل / ذبيحة / مصنّعات''';
+  execute 'comment on column public.landing_bookings.cut_type is ''نوع القطعة: كتف، رقبة، ضلوع، فخذ، موزة، ريش، ...''';
+  execute 'comment on column public.landing_bookings.cutting_style is ''طريقة التقطيع: مكعبات / شرائح / مفروم / صحيح / حسب الطلب''';
+  execute 'comment on column public.landing_bookings.quantity_kg is ''الكمية التقريبية بالكيلو''';
+  execute 'comment on column public.landing_bookings.fulfillment is ''استلام أو توصيل''';
+  execute 'comment on column public.landing_bookings.preferred_time is ''الميعاد المفضّل للاستلام أو التوصيل''';
+end
+$$;
 
 -- ٢) قراءة كل الحجوزات (كل الحالات) للأعضاء.
 create or replace function marai_farm.list_landing_bookings()
